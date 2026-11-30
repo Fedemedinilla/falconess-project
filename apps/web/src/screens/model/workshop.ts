@@ -8,16 +8,27 @@
  * The checks here only grey out what the sim would refuse; the sim still validates the input and
  * its WorkshopError is shown if it does.
  */
-import type { ActiveSkill, PartType, SeasonState, Skill, WorkshopOp } from "@falconess/schema";
+import type {
+  ActiveSkill,
+  PartType,
+  Position,
+  RunInput,
+  SeasonState,
+  Skill,
+  WorkshopOp,
+  WorkshopVisitOp,
+} from "@falconess/schema";
 import {
   type FrameBuild,
   installPart,
   learnCap,
   maxDurability,
+  type Ruleset,
   rerollCost,
   resolveFrameBuild,
   type SimContext,
 } from "@falconess/sim";
+import { withPosition } from "./position";
 
 /** Most ops one workshop input carries (RunInput schema). */
 export const MAX_WORKSHOP_OPS = 8;
@@ -213,4 +224,29 @@ export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkil
 /** Hangar frames whose quirks can be rerolled (Boneyard). */
 export function rerollableFrames(ctx: SimContext, state: SeasonState): string[] {
   return state.hangar.filter((id) => ctx.content.getFrame(id).quirkSlots > 0);
+}
+
+/** The order as a v3 visit's ops (ADR-0018: wings and skills), or undefined if it holds other ops. */
+export function visitOps(ops: readonly WorkshopOp[]): WorkshopVisitOp[] | undefined {
+  const out: WorkshopVisitOp[] = [];
+  for (const op of ops) {
+    if (op.op !== "equip-frame" && op.op !== "learn-skill") return undefined;
+    out.push(op);
+  }
+  return out;
+}
+
+/**
+ * The input a «Confirmar» sends: on a ruleset with `workshopVisit` (v3, ADR-0018) an order of
+ * wings and skills is a visit, which spends no week and carries no race position; otherwise (v1,
+ * v2, or an op a visit does not take) it is the week's `workshop`, with the race's position.
+ */
+export function workshopInput(
+  ruleset: Ruleset,
+  ops: readonly WorkshopOp[],
+  position: Position | undefined,
+): RunInput {
+  const vops = ruleset.season.workshopVisit ? visitOps(ops) : undefined;
+  if (vops !== undefined) return { kind: "workshop:visit", ops: vops };
+  return withPosition({ kind: "workshop", ops: [...ops] }, position);
 }

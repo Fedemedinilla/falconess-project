@@ -4,6 +4,8 @@ import {
   learnCap,
   maxDurability,
   RULESET_V1,
+  RULESET_V2,
+  RULESET_V3,
   startSeason,
   WorkshopError,
 } from "@falconess/sim";
@@ -20,6 +22,7 @@ import {
   planReport,
   rerollableFrames,
   withPart,
+  workshopInput,
 } from "./workshop";
 
 const ctx = { ruleset: RULESET_V1, content: getContent() };
@@ -155,3 +158,37 @@ function scrapEarned(before: SeasonState, after: SeasonState): number {
 function maxAfter(s: SeasonState): number {
   return durabilityOf(ctx, s, s.equippedFrame).max;
 }
+
+describe("workshopInput: the input a «Confirmar» sends", () => {
+  const equip = { op: "equip-frame", frameId: "mule" } as const;
+  const learn = { op: "learn-skill", skillId: "draft-tuck" } as const;
+  const repair = { op: "repair" } as const;
+
+  it("on v3 (ADR-0018) wings and skills go as a visit, which spends no week and carries no position", () => {
+    expect(workshopInput(RULESET_V3, [equip, learn], "lead")).toEqual({
+      kind: "workshop:visit",
+      ops: [equip, learn],
+    });
+  });
+
+  it("on v1 and v2 it is still the week's workshop, with the race's position", () => {
+    for (const ruleset of [RULESET_V1, RULESET_V2]) {
+      expect(workshopInput(ruleset, [equip], "lead")).toEqual({
+        kind: "workshop",
+        ops: [equip],
+        position: "lead",
+      });
+      expect(workshopInput(ruleset, [equip], undefined)).toEqual({
+        kind: "workshop",
+        ops: [equip],
+      });
+    }
+  });
+
+  it("on v3 an op a visit does not take keeps the week's workshop", () => {
+    expect(workshopInput(RULESET_V3, [equip, repair], undefined)).toEqual({
+      kind: "workshop",
+      ops: [equip, repair],
+    });
+  });
+});

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, t, test } from "./fixtures";
-import { closeWeek, playUntil, RACE_WEEK, RUN_KEY, startSeason } from "./play";
+import { closeWeek, playUntil, RACE_WEEK, RUN_KEY, readTurn, startSeason } from "./play";
 
 /**
  * The pre-race position card (ADR-0008): on a goal race week and in the free race, her wings'
@@ -191,4 +191,27 @@ test("a v3 race week: the card names the distance, her letter and her passive; t
   ).toBeVisible();
   await expect(page.locator('[id^="taller-bastidor-"]').first()).toBeAttached();
   await page.click("#taller-volver");
+});
+
+test("the tester view's workshop on v3 is a visit (ADR-0018): its «Confirmar» spends no week", async ({
+  page,
+}) => {
+  await startSeason(page, "peregrina", "pt-e2e-v3-visita");
+  const before = await readTurn(page);
+  await page.click("#accion-workshop");
+  await expect(page.locator("#taller")).toBeVisible();
+  // the wings' look: any frame of the hangar but the one she wears
+  await page.locator('[id^="taller-bastidor-"]:not(:checked)').first().check();
+  await page.click("#taller-confirmar");
+  await expect(page.locator("#taller")).toHaveCount(0);
+  const saved = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key) ?? "null") as { inputs: { kind: string }[] },
+    RUN_KEY,
+  );
+  expect(saved.inputs.length).toBe(before.inputs + 1);
+  expect(saved.inputs.at(-1)?.kind).toBe("workshop:visit");
+  // «Lo que pasó» names the visit, and no week went by: still week 1, with its actions
+  if ((await page.locator("#semana-dialogo[open]").count()) > 0) await closeWeek(page);
+  await expect(page.getByTitle(t("ui.top.week.long", { turn: 1, turns: 48 }))).toBeAttached();
+  await expect(page.locator("#accion-rest")).toBeEnabled();
 });
