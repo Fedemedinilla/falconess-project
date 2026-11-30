@@ -121,6 +121,35 @@ distinta y cada Falconess random es única.
    combinación de distancia y posición, y por lo tanto otras cajas para mezclar. Ejemplo: después de
    Peregrina, una de milla que corre de Pelotón.
 
+### Decisiones del dueño, segunda ronda (2026-11-30)
+
+8. **La temporada de una principal lleva herencia y no gasta cajas.** Por ejemplo, Peregrina con
+   una caja de Caracara y otra de Cernícala como padres: las cajas vuelven al inventario con sus
+   cargas intactas. Solo la temporada de una random gasta cargas.
+9. **Inventario de 20 cajas negras.** Con el inventario lleno, el jugador decide qué hacer con cada
+   caja:
+   - **gastarla** en una random (sus dos cargas);
+   - **desarmarla**, que da plumas plateadas;
+   - **romperla**, para hacer lugar.
+
+   Se pueden comprar más lugares, pero 20 alcanzan para jugar sin pagar.
+10. **Principio de recursos: que se puedan gastar, no que se rompan solos.** Nada se desgasta por
+    usarlo de forma normal: no queremos «el hacha que se rompe al tercer árbol» y un inventario de 30
+    hachas. Cada recurso tiene un uso que lo consume si el jugador quiere, y una forma de renovarse.
+11. **Todos los modos están abiertos desde el principio.** Cuando se consigue una principal nueva
+    (por ejemplo, de la gacha), se tiene todo con ella: su historia y su temporada.
+    [MÁS ADELANTE] Un sistema de afecto por detrás, como en Umamusume, donde el afecto con una
+    Falconess abre más capítulos de su historia. Por ahora no se implementa.
+12. **La energía se recupera con el tiempo.** El costo de cada temporada se discute en la sección 6.
+13. **Los contratos se pagan con plumas plateadas.** Lo que ayuda a progresar no va detrás de un
+    muro de pago.
+14. **La gacha siempre tiene pity** y tiene dos formas de tirar en la misma gacha: con plumas
+    plateadas o con doradas. [ABIERTO] Cómo conviven las dos: ver la sección 8.
+15. **Regla de la tienda:** solo comodidad, para quien tiene plata y no tiempo. **Nunca** se vende:
+    - renovar las cargas de una caja negra;
+    - elegir directamente una Falconess random (en vez de un contrato);
+    - nada que dé más stats, mejores probabilidades o cajas más fuertes.
+
 ## 5. Economía
 
 ### Monedas
