@@ -282,6 +282,7 @@ export function describeInput(ctx: SimContext, input: RunInput): string {
             crew: gameText(c.getManufacturer(input.manufacturer).crew.textKey),
           });
     case "workshop":
+    case "workshop:visit":
       return ui("ui.log.workshop", { ops: input.ops.map((op) => describeOp(ctx, op)).join(", ") });
     default:
       return gameText(`action.${input.kind}`);
