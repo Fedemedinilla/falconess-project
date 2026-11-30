@@ -1,6 +1,6 @@
 import type { CupRound, Position, SeasonState } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { PlayerAdviceNote } from "../race/AdviceNote";
 import { pageLabels, Replay } from "../race/RaceReplay";
 import { describeInput } from "../screens/model/describe";
@@ -306,13 +306,48 @@ function RaceBody({ again, children }: { again: boolean; children: ReactNode }) 
  * The replay, mounted one frame after the race's screen (ADR-0017, open decision 6): its first
  * frame and its measures (≈ 180 ms at 4×) no longer hold the tap that opened the screen, which
  * paints first with its head and «Saltar». A hidden tab paints no frame: it mounts when the tab
- * shows. Mounted again inside the screen («Ver otra vez», `late` false) it comes at once, with its
- * own fade (§2.6). Read at its mount.
+ * shows. On a tablet it also waits for the column's widening to end (`useFrameSettled`). Mounted
+ * again inside the screen («Ver otra vez», `late` false) it comes at once, with its own fade
+ * (§2.6). Read at its mount.
  */
 function LateReplay({ late, children }: { late: boolean; children: ReactNode }) {
   const [wait] = useState(late);
   const ready = useNextFrame();
-  return !wait || ready ? children : null;
+  const mark = useRef<HTMLSpanElement>(null);
+  const settled = useFrameSettled(mark, wait && ready);
+  if (!wait || (ready && settled)) return children;
+  return <span ref={mark} hidden />;
+}
+
+/**
+ * On a tablet the column widens for the race over 280 ms (L5, F26), and the replay's mount
+ * (≈ 180 ms at 4×) inside it drops frames of that widening (traspaso 2026-11-30, tarea 6): once
+ * `check` holds, it waits until the width transitions running on its column end. Where the column
+ * does not move (a phone, the wide screen, reduced motion) it is settled at once.
+ */
+function useFrameSettled(mark: RefObject<HTMLElement | null>, check: boolean): boolean {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!check || settled) return;
+    const column = mark.current?.closest("[data-app]");
+    // getAnimations flushes the styles: the widening started by the screen change is there
+    const widening = (column?.getAnimations() ?? []).filter(
+      (a) => a instanceof CSSTransition && /width/.test(a.transitionProperty),
+    );
+    if (widening.length === 0) {
+      setSettled(true);
+      return;
+    }
+    let live = true;
+    // a cancelled transition (a reload, the screen gone) settles it too
+    void Promise.allSettled(widening.map((a) => a.finished)).then(() => {
+      if (live) setSettled(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [check, settled, mark]);
+  return settled;
 }
 
 /**
