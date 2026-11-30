@@ -2180,6 +2180,7 @@
   line-height: 17px;
   color: var(--tx2);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .resultGood .resultT b (another screen) */
 .heirT b {
   color: var(--ink);
   font-family: var(--cn);
@@ -2281,6 +2282,7 @@
   font-size: 13px;
   color: var(--tx2);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .resultGood .resultT b (another screen) */
 .histT b {
   color: var(--ink);
   font-size: 15px;
@@ -2788,6 +2790,7 @@
   box-shadow: 0 4px 14px rgb(20 32 43 / 0.25);
   animation: crewIn 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .resultGood .resultT b (another screen) */
 .crewInCard b {
   font-size: 12px;
   line-height: 14px;
@@ -2930,6 +2933,7 @@
   color: #fff;
   box-shadow: 0 4px 12px rgb(20 32 43 / 0.25);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .btnCrews > span + span (another control) */
 .drawerTab span {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
