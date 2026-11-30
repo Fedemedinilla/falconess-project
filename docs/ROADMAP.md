@@ -1,6 +1,6 @@
 # Roadmap de desarrollo: Falconess (MVP y primeras pruebas jugables)
 
-Versión 0.4 · 2026-11-12 (estado real en §0) · Fuente de verdad del diseño: `docs/BRIEF.md`
+Versión 0.5 · 2026-11-30 (estado real en §0) · Fuente de verdad del diseño: `docs/BRIEF.md`
 
 **Prioridades acordadas (v0.2):** la variedad del dominio va primero: personajes, stats, marcas y
 sus reglas, estilos, bastidores, piezas, peculiaridades y habilidades. El gacha y el multiplayer
@@ -14,12 +14,12 @@ desviación requiere un ADR en `docs/decisions/` antes de aplicarse.
 
 ---
 
-## 0. Estado al 2026-11-13
+## 0. Estado al 2026-11-30
 
 El plan de 30 días se siguió hasta la fase 2. Desde ahí el trabajo se guió por las pruebas del
 dueño en un iPhone: la carrera pasó a ser de vuelo (ruleset v3), la interfaz se hizo para el
 celular en React (sin Phaser) y se agregaron sistemas que el plan no tenía. Cada desvío tiene su
-ADR (0006-0015). Juego publicado para pruebas, siempre en la última versión:
+ADR (0006-0018). Juego publicado para pruebas, siempre en la última versión:
 https://fedemedinilla.github.io/falconess-project/ (GitHub Pages, `.github/workflows/demo.yml`, se
 publica solo en cada push a `playtest-ui` o `main`), además del artifact de claude.ai «Prueba
 jugable Falconess» y la demo en un archivo (`pnpm --filter @falconess/web build:demo`).
@@ -68,16 +68,59 @@ jugable Falconess» y la demo en un archivo (`pnpm --filter @falconess/web build
 - Canon, temporada y «¿y si…?» (`docs/design/canon.md`): el método para escribir todas las
   historias; la temporada es para jugar y sacar cajas, el canon se muestra en el Modo Historia. La temporada de cada Falconess es suya: sus metas no
   tocan el calendario compartido ni a las otras. Reglas de escenas en `docs/design/escenas.md`.
-- Nombres compuestos para las Falconess (estilo Special Week): generador en preparación en otra
-  sesión (`docs/handoff/generador-de-nombres.md`).
+- Nombres compuestos para las Falconess (estilo Special Week): el generador (`pnpm names`,
+  `docs/handoff/generador-de-nombres.md`) entró a `main` con el PR #1 y todavía no está en
+  `playtest-ui` (`package.json:25-26` de `main`).
+- Sintonía con las cuadrillas, «3 + 1» (ADR-0016, 2026-11-13): cada cuadrilla se para en un
+  entrenamiento y suma +10 %, o +25 % desde vínculo 80 (`packages/sim/src/rulesets/v3/constants.ts:844`).
+- El flujo del celular (`#juego`) rearmado sobre un modelo de flujo, con capas y movimiento propios
+  (ADR-0017, 2026-11-15 a 11-17), y el «Menú» agrupado con el riel de lecturas en la semana
+  (ADR-0017 §11, 2026-11-18).
+- Demo del Modo Historia (desde el 2026-11-22): el prólogo y los capítulos 1, 2 y 4 a 8
+  (`apps/web/public/historia/index.html:241`), en castellano e inglés (`index.html:8849-8854`),
+  enlazada desde el título (`apps/web/src/mobile/TitleScreen.tsx:52`).
+- Lo del 2026-11-28 y 11-30 (PR #8 a #12):
+  - **El taller ya no cuesta una semana** (ADR-0018, PR #11): en v3 el celular manda
+    `workshop:visit` (`apps/web/src/mobile/flow/commands.ts:216-225`), que no cierra la semana ni
+    cuesta vigor (ADR-0018, decisión 2). Lo habilita la bandera `workshopVisit`: `true` en v3
+    (`packages/sim/src/rulesets/v3/constants.ts:792`), `false` en v1
+    (`packages/sim/src/rulesets/v1/constants.ts:119`); sin ella la visita se rechaza
+    (`packages/sim/src/season/advance.ts:122`). El `workshop` viejo queda para las partidas guardadas.
+  - **La baranda E1 de Exigente entra a `pnpm balance:barandas`** (ADR-0012, «E1 entra a
+    `pnpm balance:barandas`», PR #11): la carrera de meta corre con stats × 1,2, con tope 1200, y la
+    temporada conserva las reales (`apps/cli/src/balance/owner-level.ts:2-4`); el veredicto es
+    `e1Outcome` (`apps/cli/src/balance/barandas.ts:153`). Caracara vuelve a la banda con `fieldPm`
+    1100 en su final de Exigente (`docs/design/barandas-balance.md:186-189`).
+  - **Las hojas cierran al toque** (ADR-0017, decisión abierta 2, resuelta, PR #10): el `<dialog>`
+    se cierra al pedir el cierre y el fundido lo hace una copia inerte sin ids
+    (`fadingCopy`, `apps/web/src/ui/useModalDialog.ts:148`, `:240-248`).
+  - **El riel compacto** (PR #12): bajo 740 px de alto cada botón del riel va en una línea de 30 px,
+    para que la tarjeta de la pista de la semana de carrera no lo tape
+    (`apps/web/src/mobile/Mobile.module.css:3128-3136`). ADR-0017 §11 todavía no lo cuenta.
+  - **«Correr» más rápido** (ADR-0017, decisión abierta 6, resuelta para «Correr», PR #9): guarda la
+    carrera que corrió (`onGoalRace`, `packages/sim/src/season/advance.ts:23`; `stepRaceLog`,
+    `apps/web/src/game/goal-race.ts:40`) y monta la repetición un cuadro después (`LateReplay`,
+    `apps/web/src/mobile/RaceScreens.tsx:312`). A ×4 el proceso del toque bajó de 533 a 162 ms de
+    mediana (ADR-0017 «Medición», `docs/decisions/ADR-0017-flujo-del-celular.md:465`).
+  - **El chat sigue el tuteo del capítulo 6** (PR #8): un tema de chat puede traer respuestas
+    `afterScene` para después de una escena (`packages/schema/src/story.ts:98`).
 
 **En pausa (dueño, 2026-11-13):** la chatarra salió del juego y los eventos de la temporada están en
 pausa en la v3, para reformularlos (`docs/design/eventos-en-pausa.md`).
 
-**Decisiones abiertas:** el taller cuesta una semana (T4 decía que no); las carreras opcionales (T3)
-no están en el juego; el Sprint, la Escalera y el Circuito piden las mismas letras. (Cerrada el
-2026-11-28: la baranda de Exigente, E1, entra a `pnpm balance:barandas` con el método que aprobó el
-dueño, ADR-0012.)
+**Decisiones abiertas:** las carreras opcionales (T3) no están en el juego; el Sprint, la Escalera y
+el Circuito piden las mismas letras; en el flujo del celular quedan las 3, 4, 5, 7 y 9 de ADR-0017 y,
+de la 6, elegir la acción, que sigue simulando la vista previa en el toque (ADR-0017
+«Decisiones abiertas»). Cerradas el 2026-11-28: el taller ya no cuesta una semana (ADR-0018); la
+baranda de Exigente, E1, entra a `pnpm balance:barandas` con el método que aprobó el dueño
+(ADR-0012); las hojas cierran al toque y «Correr» no simula dos veces (ADR-0017, decisiones 2 y 6).
+
+**Lo que falta del taller sin semana:** la vista de pruebas todavía manda el `workshop` viejo, que
+gasta la semana, también en v3 (`apps/web/src/screens/Workshop.tsx:98`).
+
+**Barandas al 2026-11-28** (`docs/design/temporada-v3.md:1423-1426`): B1, B4, B5, B6, B8 y E1
+pasan; B2 y B3 frágiles; B7 falla por la máquina cargada (p95 5,49 y 6,98 ms contra 5). [SIN
+VERIFICAR] B7 con la máquina quieta.
 
 **Pendiente del dueño, para más adelante:**
 
@@ -86,6 +129,9 @@ dueño, ADR-0012.)
   `demo.yml` siga publicando.
 - Los retratos de Peregrina (prompts listos en `docs/design/prompts-arte-provisional.md`).
 - Los nombres definitivos de la Jefa, la Novata y Milana (del generador de nombres).
+- Probar en el aparato la repetición en la tableta (su montaje puede caer dentro del ensanchamiento
+  del marco) y el riel compacto a 640 px de alto.
+- Confirmar qué era «F5»: se tomó como la regla de las alas de la tarjeta de posición.
 
 **Siguiente paso:** la fase 5. El cuestionario PT3 dentro del juego, la página de itch.io y la
 primera ronda de testers con la temporada de Peregrina completa.
