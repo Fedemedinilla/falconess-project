@@ -105,8 +105,8 @@ distinta y cada Falconess random es única.
    - tope de 100 puntos;
    - cada temporada cuesta 30, así que con el tope se juegan tres seguidas y quedan 10;
    - para seguir, un ítem de energía que se gana jugando o se compra en la tienda.
-   - [ABIERTO] Si se recupera con el tiempo, a qué ritmo, y si la temporada de una principal y la
-     de una random cuestan lo mismo.
+   - se recupera con el tiempo ([ABIERTO] a qué ritmo);
+   - la temporada de una random no cuesta energía (sección 10).
    - **PvP y Guilds no gastan energía.**
 3. **Sin clima ni tipo de suelo** por ahora. Coincide con ADR-0007 (pistas sin biomas): la variedad
    la dan las pistas y sus perfiles.
@@ -144,7 +144,7 @@ distinta y cada Falconess random es única.
 13. **Los contratos se pagan con plumas plateadas.** Lo que ayuda a progresar no va detrás de un
     muro de pago.
 14. **La gacha siempre tiene pity** y tiene dos formas de tirar en la misma gacha: con plumas
-    plateadas o con doradas. [ABIERTO] Cómo conviven las dos: ver la sección 12.
+    plateadas o con doradas: mismas tasas y pity compartido (sección 12).
 15. **Regla de la tienda:** solo comodidad, para quien tiene plata y no tiempo. **Nunca** se vende:
     - renovar las cargas de una caja negra;
     - elegir directamente una Falconess random (en vez de un contrato);
@@ -195,10 +195,13 @@ línea:
 3. **Gacha de Falconess principales:** si una principal nueva solo sale pagando, sus cajas (otra
    combinación de distancia y posición) son ventaja en el PvP.
 
-[ABIERTO] Cómo se compensa:
-- límites por semana para lo comprado;
-- la principal nueva conseguible con plumas plateadas o con pity;
-- el mismo contrato doble como premio de PvP, que ya está decidido.
+Cómo se compensa:
+- **la principal nueva se consigue también con plumas plateadas**, con pity compartido entre las
+  dos monedas (gacha A, sección 12);
+- **los contratos 1 de 3 se pagan con plumas plateadas** (13);
+- **el contrato doble también es premio de PvP** (4);
+- [ABIERTO] si hace falta un límite por semana para los ítems de energía y los contratos dobles
+  comprados.
 
 El schema ya protege una regla estructural: la gacha solo puede traer Falconess o alas, nunca
 piezas ni rasgos (`packages/schema/src/gacha.ts:4-8`).
