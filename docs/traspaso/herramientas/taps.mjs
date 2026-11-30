@@ -23,7 +23,9 @@ import { pathToFileURL } from "node:url";
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
-  return i >= 0 && args[i + 1] !== undefined && !args[i + 1].startsWith("--") ? args[i + 1] : fallback;
+  return i >= 0 && args[i + 1] !== undefined && !args[i + 1].startsWith("--")
+    ? args[i + 1]
+    : fallback;
 };
 const flag = (name) => args.includes(`--${name}`);
 
@@ -50,10 +52,14 @@ if (!existsSync(join(app, "dist", "index.html"))) {
 const fixture = JSON.parse(readFileSync(join(app, "e2e", "saves", "peregrina-w10.json"), "utf8"));
 const base = `http://127.0.0.1:${port}/`;
 
-const server = spawn(vite, ["preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
-  cwd: app,
-  stdio: "ignore",
-});
+const server = spawn(
+  vite,
+  ["preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"],
+  {
+    cwd: app,
+    stdio: "ignore",
+  },
+);
 const stop = () => server.kill("SIGTERM");
 process.on("exit", stop);
 for (let i = 0; ; i++) {
@@ -114,7 +120,8 @@ async function until(page, ready) {
     if (await ready()) return;
     if ((await count(page, "#m-capitulo")) > 0) await page.click("#m-capitulo-saltar");
     else if ((await count(page, "#m-inspiracion")) > 0) await page.click("#m-inspiracion-seguir");
-    else if ((await count(page, "#m-efectos")) > 0) await page.click("#m-efectos", { timeout: 2000 }).catch(() => {});
+    else if ((await count(page, "#m-efectos")) > 0)
+      await page.click("#m-efectos", { timeout: 2000 }).catch(() => {});
     else await page.waitForTimeout(100);
   }
   throw new Error("the screen did not come");
@@ -142,7 +149,11 @@ for (let i = 0; i < samples; i++) {
   await page.goto(base);
   await page.click("#m-titulo");
   await page.click("#m-continuar");
-  await until(page, async () => (await count(page, "#m-descansar")) > 0 && (await page.locator("#m-descansar").isEnabled()));
+  await until(
+    page,
+    async () =>
+      (await count(page, "#m-descansar")) > 0 && (await page.locator("#m-descansar").isEnabled()),
+  );
   rows.choose.push(await tap(page, cdp, "#m-descansar"));
   await until(
     page,
