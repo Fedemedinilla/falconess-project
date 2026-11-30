@@ -435,7 +435,7 @@ describe("the season's end (D, F3)", () => {
     expect(queue(t, mine)).toEqual([
       "replay",
       "finish",
-      "scene:peregrina-long-lost@race",
+      "scene:peregrina-long-won@race",
       "race-result",
       "fx:race:mood-up+points",
       "idle",
@@ -450,7 +450,7 @@ describe("the season's end (D, F3)", () => {
     const again = [
       "replay",
       "finish",
-      "scene:peregrina-long-lost@race",
+      "scene:peregrina-long-won@race",
       "race-result",
       "fx:race:mood-up+points",
       "idle",
@@ -461,7 +461,7 @@ describe("the season's end (D, F3)", () => {
     t.weeks.clear();
     expect(queue(t, INITIAL_UI)).toEqual([
       "fx:race:mood-up+points",
-      "scene:peregrina-long-lost@end",
+      "scene:peregrina-long-won@end",
       "idle",
     ]);
     // nor with a record of another run, or of its result seen
@@ -482,7 +482,7 @@ describe("the season's end (D, F3)", () => {
     const t = loadSave("peregrina-w48");
     decide(t, { kind: "rest" });
     const mine = race(t, { kind: "rest" });
-    t.story.markSeen("1", "peregrina-long-lost");
+    t.story.markSeen("1", "peregrina-long-won");
     t.weeks.markRaceSeen(fpOf(t));
     t.game.acknowledgeStep();
     expect(queue(t, mine)).toEqual(["idle"]);

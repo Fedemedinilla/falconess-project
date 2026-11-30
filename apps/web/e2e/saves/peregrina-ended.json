@@ -77,7 +77,7 @@
     "peregrina-invitation",
     "peregrina-tiresome",
     "peregrina-long",
-    "peregrina-long-lost"
+    "peregrina-long-won"
   ],
   "expect": {
     "turn": 48,
@@ -104,7 +104,7 @@
       },
       {
         "turn": 48,
-        "place": 2
+        "place": 1
       }
     ],
     "next": {},

@@ -176,7 +176,7 @@ describe("the week's effects", () => {
     decide(t, { kind: "rest" });
     const mine = race(t, { kind: "rest" });
     const fp = fpOf(t);
-    t.story.markSeen("1", "peregrina-long-lost");
+    t.story.markSeen("1", "peregrina-long-won");
     const done = reduceUi(mine, {
       type: "done",
       keys: ["race:replay", "race:finish", "race:result"].map((k) => `${fp}/${k}`),
