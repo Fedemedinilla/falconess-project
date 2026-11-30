@@ -71,6 +71,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      "@axe-core/playwright":
+        specifier: 4.14.0
+        version: 4.14.0(playwright-core@1.63.0)
       "@falconess/content":
         specifier: workspace:*
         version: link:../../packages/content
@@ -134,6 +137,15 @@ importers:
         version: link:../content
 
 packages:
+  "@axe-core/playwright@4.14.0":
+    resolution:
+      {
+        integrity: sha512-SGUhG5PIHd2eMdpgBF2PyQLOhX+qyDR2PT4cmoS4Qk2ak+jX/rrSvst9l0PGv5WTHolKpUMvVmoHpr4cZgf1RQ==,
+      }
+    engines: { node: ">=22.12.0" }
+    peerDependencies:
+      playwright-core: ">= 1.0.0"
+
   "@biomejs/biome@2.6.3":
     resolution:
       {
@@ -724,6 +736,13 @@ packages:
       }
     engines: { node: ">=12" }
 
+  axe-core@4.14.1:
+    resolution:
+      {
+        integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==,
+      }
+    engines: { node: ">=4" }
+
   chai@6.3.0:
     resolution:
       {
@@ -1170,6 +1189,11 @@ packages:
       }
 
 snapshots:
+  "@axe-core/playwright@4.14.0(playwright-core@1.63.0)":
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.63.0
+
   "@biomejs/biome@2.6.3":
     optionalDependencies:
       "@biomejs/cli-android-arm64": 2.6.3
@@ -1391,6 +1415,8 @@ snapshots:
   "@vitest/spy@5.0.5": {}
 
   assertion-error@2.0.1: {}
+
+  axe-core@4.14.1: {}
 
   chai@6.3.0: {}
 
