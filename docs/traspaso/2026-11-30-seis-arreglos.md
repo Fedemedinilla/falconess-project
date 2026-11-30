@@ -150,7 +150,7 @@ Primero la 3, porque necesita la máquina quieta. Después la 1 y la 2, en ese o
    - **Listo:** tres corridas seguidas de `ci` en verde en el PR (`workflow_dispatch`), o el PR con la propuesta y los datos.
 2. **Los tests inestables bajo carga.**
    - **La lista:**
-     - e2e: mobile-menu:98 (es y en) y :232; mobile-motion:918, :1462 y :1691; mobile-season:292; mobile-reload:196;
+     - e2e: mobile-menu:98 (es y en) y :232; mobile-motion:918, :1343, :1462 y :1691; mobile-season:292; mobile-reload:196;
      - unidad: `packages/race-view/src/first-person.test.ts:53`.
    - **Qué hacer:** encontrar la causa de cada uno. Los arreglos válidos son esperar una condición en vez de un tiempo, o el reloj de Playwright (lección del 2026-11-10). No sirve subir tiempos límite a ciegas, ni `test.retry`.
    - **No tocar código de la app,** salvo que el test destape un error real. En ese caso, va un test que falla primero.
