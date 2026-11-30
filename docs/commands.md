@@ -84,4 +84,4 @@ scripts above are checked by `tests/repo/commands.test.ts`.
   worktrees (`playwright.config.ts:20-21`).
 - `test:e2e:dev`: the `app` project on the dev server, where React's warnings fail a test.
 - `test:e2e:shots`: `build`, then the screenshots for review (`shots` project, never in CI;
-  `playwright.config.ts:12`).
+  `playwright.config.ts:13`).
