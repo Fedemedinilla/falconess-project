@@ -47,6 +47,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # which runner this job got: GitHub's 4-vCPU runners come in two speeds (×1.8 apart in the
+      # bench), and the timing gates read differently on each (docs/traspaso, tarea 1)
+      - name: Runner CPU
+        run: |
+          cpu="$(lscpu | sed -n 's/^Model name: *//p') · $(nproc) CPU"
+          echo "$cpu"
+          echo "Runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
@@ -65,6 +72,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # which runner this job got: GitHub's 4-vCPU runners come in two speeds (×1.8 apart in the
+      # bench), and the timing gates read differently on each (docs/traspaso, tarea 1)
+      - name: Runner CPU
+        run: |
+          cpu="$(lscpu | sed -n 's/^Model name: *//p') · $(nproc) CPU"
+          echo "$cpu"
+          echo "Runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
       # writes its table to $GITHUB_STEP_SUMMARY before checking the p95 gate
       - run: pnpm bench
 
@@ -79,6 +93,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # which runner this job got: GitHub's 4-vCPU runners come in two speeds (×1.8 apart in the
+      # bench), and the timing gates read differently on each (docs/traspaso, tarea 1)
+      - name: Runner CPU
+        run: |
+          cpu="$(lscpu | sed -n 's/^Model name: *//p') · $(nproc) CPU"
+          echo "$cpu"
+          echo "Runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm sim:batch -- --runs 1000 --report out/smoke.json --max-wall-ms 6000
 
   barandas-quick:
@@ -92,6 +113,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # which runner this job got: GitHub's 4-vCPU runners come in two speeds (×1.8 apart in the
+      # bench), and the timing gates read differently on each (docs/traspaso, tarea 1)
+      - name: Runner CPU
+        run: |
+          cpu="$(lscpu | sed -n 's/^Model name: *//p') · $(nproc) CPU"
+          echo "$cpu"
+          echo "Runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm balance:barandas -- --quick --label ci
       - if: always()
         run: cat out/barandas/barandas-ci-quick.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -114,6 +142,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # which runner this job got: GitHub's 4-vCPU runners come in two speeds (×1.8 apart in the
+      # bench), and the timing gates read differently on each (docs/traspaso, tarea 1)
+      - name: Runner CPU
+        run: |
+          cpu="$(lscpu | sed -n 's/^Model name: *//p') · $(nproc) CPU"
+          echo "$cpu"
+          echo "Runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm --filter @falconess/web exec playwright install --with-deps chromium
       - run: pnpm --filter @falconess/web test:e2e
       - if: failure()
