@@ -140,11 +140,11 @@ distinta y cada Falconess random es única.
     (por ejemplo, de la gacha), se tiene todo con ella: su historia y su temporada.
     [MÁS ADELANTE] Un sistema de afecto por detrás, como en Umamusume, donde el afecto con una
     Falconess abre más capítulos de su historia. Por ahora no se implementa.
-12. **La energía se recupera con el tiempo.** El costo de cada temporada se discute en la sección 6.
+12. **La energía se recupera con el tiempo.** El costo de cada temporada se discute en la sección 10.
 13. **Los contratos se pagan con plumas plateadas.** Lo que ayuda a progresar no va detrás de un
     muro de pago.
 14. **La gacha siempre tiene pity** y tiene dos formas de tirar en la misma gacha: con plumas
-    plateadas o con doradas. [ABIERTO] Cómo conviven las dos: ver la sección 8.
+    plateadas o con doradas. [ABIERTO] Cómo conviven las dos: ver la sección 12.
 15. **Regla de la tienda:** solo comodidad, para quien tiene plata y no tiempo. **Nunca** se vende:
     - renovar las cargas de una caja negra;
     - elegir directamente una Falconess random (en vez de un contrato);
@@ -154,10 +154,10 @@ distinta y cada Falconess random es única.
 
 ### Monedas
 
-| Moneda               | Cómo se consigue                                                  | En qué se gasta                                                                                                                 |
-| -------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Plumas plateadas** | Nota de cada temporada, ligas, contratos diarios, ítems de premio | Mantenimiento, lugares iniciales, consumibles comunes, [ABIERTO] contratos 1 de 3                                               |
-| **Plumas doradas**   | Compra con dinero, track pago del pase, pocas por hitos           | Cosméticos, lugares extra (almacén, bóveda de cajas, presets de squad), pase, ítems de energía, contrato doble, [ABIERTO] gacha |
+| Moneda               | Cómo se consigue                                                                         | En qué se gasta                                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Plumas plateadas** | Nota de cada temporada, ligas, contratos diarios, ítems de premio, desarmar cajas negras | Mantenimiento, lugares iniciales, consumibles comunes, contratos 1 de 3, tiradas de gacha                                            |
+| **Plumas doradas**   | Compra con dinero, track pago del pase, pocas por hitos                                  | Cosméticos, lugares extra (almacén, inventario de cajas, presets de squad), pase, ítems de energía, contrato doble, tiradas de gacha |
 
 Hoy el juego ya da una moneda por nota al cerrar la temporada: `feathers`
 (`packages/sim/src/season/advance.ts:30-31`, tabla `feathersByGrade` en
@@ -166,13 +166,13 @@ Hoy el juego ya da una moneda por nota al cerrar la temporada: `feathers`
 ### Consumibles
 
 - **Ítem de energía:** suma energía de entrenamiento. Se gana jugando o se compra.
-- **Contrato 1 de 3:** recluta una Falconess random. [ABIERTO] Si es un ticket o un costo en plumas.
+- **Contrato 1 de 3:** recluta una Falconess random. Se paga con plumas plateadas.
 - **Contrato doble:** quedarse con 2 de las 3. Premio de PvP o compra.
 
 ### Lugares (almacenamiento)
 
 - Almacén de Falconess random: 12 lugares. [ABIERTO] Si se amplía con plumas doradas.
-- Bóveda de cajas negras: [ABIERTO] cuántos lugares.
+- Inventario de cajas negras: 20 lugares, ampliable con plumas doradas.
 - Presets de squad: [ABIERTO].
 
 ### Pase de temporada
@@ -205,16 +205,16 @@ piezas ni rasgos (`packages/schema/src/gacha.ts:4-8`).
 
 ## 7. Lo que cambia en lo que ya existe
 
-| Hoy                                                                                                              | Cambio                                                                                                                                                                       | Toca                          |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| La temporada de una principal hereda dos cajas como padres (ADR-0013)                                            | La de una principal **no gasta cajas**: solo las produce. La herencia pasa a la temporada de una random. [ABIERTO] Si la de una principal puede llevar padres sin gastarlos. | sim, schema, ADR nuevo        |
-| Las metas de Peregrina siguen su historia (cuatro «salir primera» y la Larga contra Milana, ADR-0014 y ADR-0015) | Metas dentro de su especialidad. Milana y la Larga pasan a su modo historia.                                                                                                 | contenido, `balance:barandas` |
-| `BlackBox` no tiene cargas (`packages/schema/src/blackbox.ts:7-34`)                                              | Agregar cargas (2) y su descuento atómico al usarla.                                                                                                                         | schema, ADR                   |
-| No hay Falconess random, ni almacén, ni contratos                                                                | Generador con semilla, almacén de 12, 3 titulares, contrato 1 de 3.                                                                                                          | schema, sim, web              |
-| No hay temporada para una random                                                                                 | Temporada más larga, sin historia, que gasta cajas.                                                                                                                          | sim, contenido                |
-| No hay energía                                                                                                   | Tope 100, 30 por temporada, ítem de energía.                                                                                                                                 | web y servidor                |
-| `feathers` es la única moneda                                                                                    | Plumas plateadas y doradas.                                                                                                                                                  | schema, economía              |
-| El PvP no existe (BRIEF §10 lo deja preparado)                                                                   | Ligas con formato y squads de 3.                                                                                                                                             | todo, con servidor            |
+| Hoy                                                                                                              | Cambio                                                                                                                    | Toca                          |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| La temporada de una principal hereda dos cajas como padres, que no se gastan (ADR-0013)                          | Sigue con herencia y **no gasta cargas**. La temporada de una random también hereda, y esa sí gasta 1 carga de cada caja. | sim, schema, ADR nuevo        |
+| Las metas de Peregrina siguen su historia (cuatro «salir primera» y la Larga contra Milana, ADR-0014 y ADR-0015) | Metas dentro de su especialidad. Milana y la Larga pasan a su modo historia.                                              | contenido, `balance:barandas` |
+| `BlackBox` no tiene cargas (`packages/schema/src/blackbox.ts:7-34`)                                              | Agregar cargas (2), su descuento atómico al usarla, el inventario de 20 y desarmar por plumas plateadas.                  | schema, ADR                   |
+| No hay Falconess random, ni almacén, ni contratos                                                                | Generador con semilla, almacén de 12, 3 titulares, contrato 1 de 3.                                                       | schema, sim, web              |
+| No hay temporada para una random                                                                                 | Temporada más larga, sin historia, que gasta cajas.                                                                       | sim, contenido                |
+| No hay energía                                                                                                   | Tope 100, 30 por temporada, ítem de energía.                                                                              | web y servidor                |
+| `feathers` es la única moneda                                                                                    | Plumas plateadas y doradas.                                                                                               | schema, economía              |
+| El PvP no existe (BRIEF §10 lo deja preparado)                                                                   | Ligas con formato y squads de 3.                                                                                          | todo, con servidor            |
 
 ## 8. Orden propuesto para construirlo
 
@@ -228,15 +228,90 @@ piezas ni rasgos (`packages/schema/src/gacha.ts:4-8`).
 
 ## 9. Preguntas abiertas de esta capa
 
-1. ¿La temporada de una principal lleva padres (sin gastarlos) o va siempre sin herencia?
-2. ¿Los modos se desbloquean con la Historia de Nina, o están todos abiertos desde el principio?
-3. Energía: ¿se recupera con el tiempo? ¿Cuesta lo mismo la temporada de una principal que la de una
-   random?
-4. ¿Cómo se paga el contrato 1 de 3: ticket o plumas plateadas?
-5. Gacha: ¿con qué moneda? ¿Hay pity? ¿La principal nueva se puede conseguir sin pagar?
-6. ¿Dónde entra la dificultad Exigente (ADR-0012) en este mapa: la temporada de una principal, la
-   de una random o las dos?
-7. ¿Cuántos lugares tiene la bóveda de cajas?
+Resueltas el 2026-11-30: herencia de la principal (8), desbloqueos (11), recuperación de la energía
+(12), pago del contrato (13), pity de la gacha (14) e inventario de cajas (9).
+
+Quedan:
+1. Cuánta energía cuesta cada temporada (sección 10).
+2. Cómo encajan Normal y Exigente con este mapa (sección 11).
+3. Cómo conviven las dos monedas en una misma gacha (sección 12).
+4. A qué ritmo se recupera la energía.
+5. Cuántas plumas plateadas da desarmar una caja (¿según su nota y las cargas que le quedan?).
+
+## 10. Energía: cuánto cuesta cada temporada
+
+**El problema:** la temporada de una random ya consume dos cargas de caja negra. Si además cuesta
+energía, se cobra dos veces la misma actividad.
+
+**Un dato que ordena todo:** una caja tiene 2 cargas y una temporada de una random gasta 2 (una de
+cada padre). O sea, **cada temporada de una random gasta, en promedio, una caja entera**, y cada caja
+salió de una temporada de una principal. Con la principal a 30, una random ya cuesta 30 de energía
+**por adentro**, aunque no se la cobre.
+
+| Opción                      | Principal         | Random                                              | A favor                                                                                                                                                                                       | En contra                                                                                                                                           |
+| --------------------------- | ----------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Iguales**              | 30                | 30                                                  | Simple: «una temporada = 30».                                                                                                                                                                 | Cobra dos veces: en total la random sale ≈ 60 (30 por la caja que gasta + 30). Y además es más larga. Es lo que el dueño ve injusto.                |
+| **B. La random más barata** | 30                | 10–15                                               | Reconoce la caja que gasta. Sigue habiendo un tope diario de crías.                                                                                                                           | Dos números para recordar. Un costo chico se siente como un impuesto sin sentido.                                                                   |
+| **C. La random gratis**     | 30                | 0                                                   | **Un costo por actividad:** farmear cuesta energía; criar cuesta cajas. Nunca se cobra dos veces. Las crías quedan limitadas igual, porque las cajas salen de temporadas que cuestan energía. | Si hay cajas que no salen de temporadas (premios de liga, préstamos de Guild), esas crías no tienen tope de energía: se limita del lado del premio. |
+| **D. Energía por semanas**  | 30 por 48 semanas | proporcional a su largo (ej. 40 si dura 64 semanas) | Paga por tiempo de juego.                                                                                                                                                                     | Cobra dos veces y más caro: lo peor para el jugador.                                                                                                |
+
+**Recomendación: C.** Farmear cuesta energía y criar cuesta cajas. Es justo, se explica en una
+frase y sigue el principio 10: cada recurso con un solo uso claro. Si en las pruebas las crías
+resultan demasiado rápidas, se pasa a B con un costo chico, sin rehacer nada.
+
+[ABIERTO] Elección del dueño.
+
+## 11. Dificultad: Normal y Exigente en este mapa
+
+**Hoy** (ADR-0012), en la temporada de una principal:
+
+|                      | Normal                                | Exigente                                                                    |
+| -------------------- | ------------------------------------- | --------------------------------------------------------------------------- |
+| Tope por stat        | 900                                   | 1200                                                                        |
+| Estrellas de la caja | hasta 2★ (la 3★ pide una stat ≥ 1000) | hasta 3★                                                                    |
+| Metas                | las de su calendario                  | escalera más dura y la Copa contra Gerifalte, que se arma sobre la jugadora |
+
+**Límite técnico:** 1200 es el techo del motor de carrera congelado (`statMax`; ADR-0012, decisión
+1). Una dificultad que «saltee el tope» por encima de 1200 pide cambiar el motor, con ADR y
+barandas. Dentro de 1200 se puede escalonar libremente.
+
+**Para qué sirve el tope en este mapa:** sin tope, una random criada con cajas muy buenas crece sin
+límite, y el PvP se decide por quién farmeó más. Con topes, el progreso tiene escalones claros y el
+PvP se puede dividir por clase.
+
+| Opción                                          | Cómo funciona                                                                                                                                                      | A favor                                                          | En contra                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **A. Como hoy**                                 | Dos dificultades, en las dos temporadas (principal y random).                                                                                                      | Ya existe y está medido (E1).                                    | Un solo salto grande (900 → 1200). Normal deja de servir rápido. |
+| **B. Escalera de rangos** (estilo Star Savior)  | Tres o cuatro rangos, por ejemplo 900 / 1000 / 1100 / 1200. Cada uno se abre pasando el anterior, con metas más duras y cajas de más estrellas.                    | Siempre hay un siguiente objetivo. El tope ordena la progresión. | Más metas para calibrar y más barandas que medir por rango.      |
+| **C. El tope en la random, no en la principal** | La principal corre con un tope fijo; la dificultad elegida solo cambia sus metas y las estrellas de la caja. La random hereda un tope según la mejor caja que use. | Junta la dificultad con la calidad de las cajas.                 | Más difícil de explicar.                                         |
+
+**Recomendación: B en la temporada de una principal**, combinada con **ligas por clase**:
+- cada liga dice su tope, por ejemplo «Clase 900» o «Clase abierta (1200)»;
+- un jugador nuevo compite desde el principio, en su clase;
+- Normal sigue sirviendo, para farmear cajas de la clase baja;
+- los rangos altos dan las cajas de 3★.
+
+Lo que ya existe (Normal = 900, Exigente = 1200) son los dos extremos; la escalera agrega escalones
+en el medio.
+
+[ABIERTO] Elección del dueño. Y una pregunta más: la temporada de una random, ¿tiene dificultad
+propia, o la decide la liga para la que se cría?
+
+## 12. Gacha de dos monedas
+
+El dueño quiere una sola gacha que se pueda tirar con plumas plateadas y con doradas.
+
+| Opción                                | Cómo funciona                                                                                                          | A favor                                                      | En contra                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| **A. Mismo pozo, dos precios**        | Una tirada cuesta X plateadas o Y doradas, con las mismas tasas. El pity cuenta las tiradas de las dos monedas juntas. | Lo más simple y justo: pagar solo acelera.                   | Hay que balancear X para que se pueda llegar al pity sin pagar en una temporada del pase. |
+| **B. Plateadas con límite**           | Plateadas: una tirada por día o por semana. Doradas: sin límite. Pity compartido.                                      | Controla la inflación de la moneda blanda.                   | El límite se siente como un muro.                                                         |
+| **C. Pity con plateadas garantizado** | Las doradas tiran al azar. Con plateadas no se tira: se junta para el pity, que da la principal destacada segura.      | Asegura que cualquiera la consigue en la temporada del pase. | Quien juega gratis nunca vive la emoción de la tirada.                                    |
+
+**Recomendación: A**, con el pity calibrado para que un jugador gratis activo llegue a la principal
+destacada dentro de la temporada del pase. Así la principal nueva no es pay-to-win: cualquiera la
+tiene; pagar solo la trae antes.
+
+[ABIERTO] Elección del dueño, y los números (precio por tirada, pity, plumas plateadas por semana).
 
 ## Fuentes
 
