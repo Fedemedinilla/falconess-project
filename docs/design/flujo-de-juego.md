@@ -232,14 +232,14 @@ Resueltas el 2026-11-30:
 - herencia de la principal (8), desbloqueos (11), recuperación de la energía (12), pago del
   contrato (13), pity de la gacha (14) e inventario de cajas (9);
 - el costo de energía de cada temporada: **opción C** (sección 10);
-- la dificultad: **opción B**, escalera de rangos con ligas por clase (sección 11);
+- la dificultad: **opción B**, escalera de rangos con ligas por clase, y la clase de una random
+  sale de sus cajas (sección 11);
 - la gacha de dos monedas: **opción A** (sección 12).
 
 Quedan:
 1. A qué ritmo se recupera la energía.
 2. Cuántas plumas plateadas da desarmar una caja (¿según su nota y las cargas que le quedan?).
-3. Cómo se decide la clase de una Falconess random (sección 11, «Clase de una random»).
-4. Los números de la escalera (cuántos rangos y sus topes) y de la gacha (precio por tirada, pity,
+3. Los números de la escalera (cuántos rangos y sus topes) y de la gacha (precio por tirada, pity,
    plumas plateadas por semana).
 
 ## 10. Energía: cuánto cuesta cada temporada
@@ -303,13 +303,10 @@ en el medio.
 copas de Umamusume: un torneo dice su clase, y solo entran las Falconess de esa clase. A una liga
 de tope 900 no entra una Falconess criada con cajas de Exigente; las demás no clasifican.
 
-**Clase de una random** [ABIERTO]: hay dos formas de decidirla, y el dueño elige:
-1. **Por sus stats finales:** entra a la liga de 900 si ninguna stat pasa de 900. Simple, pero una
-   Falconess criada con cajas de Exigente que quedó por debajo de 900 entraría igual.
-2. **Por la clase de sus cajas** (recomendada): la temporada de una random corre con el tope del
-   rango más alto de sus dos cajas, y su `Build` lleva esa clase. Una caja de Exigente da clase
-   1200, aunque las stats hayan quedado bajas. Es lo que pide el dueño: la caja define a qué copa se
-   puede ir.
+**Clase de una random. Decidido por el dueño (2026-11-30): por la clase de sus cajas.** La
+temporada de una random corre con el tope del rango más alto de sus dos cajas, y su `Build` lleva
+esa clase. Una caja de Exigente da clase 1200 aunque sus stats hayan quedado bajas: la caja define
+a qué copa se puede ir.
 
 ## 12. Gacha de dos monedas
 
