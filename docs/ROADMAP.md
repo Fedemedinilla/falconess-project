@@ -110,17 +110,21 @@ pausa en la v3, para reformularlos (`docs/design/eventos-en-pausa.md`).
 
 **Decisiones abiertas:** las carreras opcionales (T3) no están en el juego; el Sprint, la Escalera y
 el Circuito piden las mismas letras; en el flujo del celular quedan las 3, 4, 5, 7 y 9 de ADR-0017 y,
-de la 6, elegir la acción, que sigue simulando la vista previa en el toque (ADR-0017
-«Decisiones abiertas»). Cerradas el 2026-11-28: el taller ya no cuesta una semana (ADR-0018); la
+de la 6, elegir la acción, que sigue simulando la vista previa en el toque: el perfil del
+2026-11-30 muestra que el 64 % del toque es esa carrera, y sacarla pide una opción en `packages/sim`
+(ADR-0017 «Medición»). Cerradas el 2026-11-28: el taller ya no cuesta una semana (ADR-0018); la
 baranda de Exigente, E1, entra a `pnpm balance:barandas` con el método que aprobó el dueño
 (ADR-0012); las hojas cierran al toque y «Correr» no simula dos veces (ADR-0017, decisiones 2 y 6).
 
-**Lo que falta del taller sin semana:** la vista de pruebas todavía manda el `workshop` viejo, que
-gasta la semana, también en v3 (`apps/web/src/screens/Workshop.tsx:98`).
+**El taller sin semana, completo** (2026-11-30): la vista de pruebas también manda una visita en
+v3; el celular y ella arman el input con `workshopInput`
+(`apps/web/src/screens/model/workshop.ts:244-252`, `apps/web/src/screens/Workshop.tsx:100`).
 
 **Barandas al 2026-11-28** (`docs/design/temporada-v3.md:1423-1426`): B1, B4, B5, B6, B8 y E1
-pasan; B2 y B3 frágiles; B7 falla por la máquina cargada (p95 5,49 y 6,98 ms contra 5). [SIN
-VERIFICAR] B7 con la máquina quieta.
+pasan; B2 y B3 frágiles; B7 falla por la máquina cargada (p95 5,49 y 6,98 ms contra 5). Medida el
+2026-11-30 con la máquina quieta, **B7 también falla** (p95 de la Travesía 7,30 y 6,17 ms): issue #14,
+con el perfil. Las puertas de tiempo del CI dependen del corredor de GitHub (el AMD EPYC 7763 es
+×1,8 más lento); la propuesta está en el PR #15.
 
 **Pendiente del dueño, para más adelante:**
 
@@ -129,12 +133,17 @@ VERIFICAR] B7 con la máquina quieta.
   `demo.yml` siga publicando.
 - Los retratos de Peregrina (prompts listos en `docs/design/prompts-arte-provisional.md`).
 - Los nombres definitivos de la Jefa, la Novata y Milana (del generador de nombres).
-- Probar en el aparato la repetición en la tableta (su montaje puede caer dentro del ensanchamiento
-  del marco) y el riel compacto a 640 px de alto.
+- Probar en una tableta real si se nota la espera de ≈ 0,3 s antes de la carrera (la repetición
+  espera el ensanchamiento del marco desde el 2026-11-30) y el riel compacto a 640 px de alto.
 - Confirmar qué era «F5»: se tomó como la regla de las alas de la tarjeta de posición.
 
-**Siguiente paso:** la fase 5. El cuestionario PT3 dentro del juego, la página de itch.io y la
-primera ronda de testers con la temporada de Peregrina completa.
+**Cambio de rumbo (dueño, 2026-11-30):** la temporada de una Falconess principal pasa a ser una
+fábrica de cajas negras que se repite muchas veces, y las cajas sirven para criar Falconess random
+(estilo XCOM) que compiten en ligas PvP. Modos, recorrido del jugador y economía en
+`docs/design/flujo-de-juego.md` (PR #25).
+
+**Siguiente paso:** el diseño de la Falconess random (qué define su semilla, el contrato 1 de 3) y
+después el del PvP. La fase 5 (cuestionario PT3, itch.io, testers) queda detrás de este cambio.
 
 ---
 

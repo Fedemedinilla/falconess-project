@@ -153,3 +153,8 @@ Detalle de cada comando: docs/commands.md.
 - (2026-11-28) El fundido del splash termina a `--foot` del pie de la pantalla (266 px; 248 px bajo 700 px de alto): si cambia la altura de la tira, la barra o las píldoras, cambia `--foot` (`mobile-flow.spec` lo mide).
 - (2026-11-28) No editar specs ni `packages/content/text/*.json` mientras corre un e2e: cada worker los lee al empezar su spec, no al compilar, y las fallas salen falsas.
 - (2026-11-28) Bajo 740 px de alto el riel de lectura va en una línea por botón (30 px) para que la tarjeta de la pista de la semana de carrera no lo tape; a 640 px el riel alto desbordaba la columna (cortaba «Taller») y el `--foot` de 220 px se había medido sobre ese desborde: al cambiar algo arriba de la tira, volver a medir `--foot` en 640, 700 y 720.
+- (2026-11-30) `flock … -c 'while pgrep -f <patrón>; …'` nunca suelta el lock: `pgrep -f` encuentra su propio shell, que lleva el patrón en la línea de comandos.
+- (2026-11-30) Las puertas de tiempo del CI dependen del corredor: el AMD EPYC 7763 de ubuntu-latest es ×1,8 más lento (bench, batch-smoke, tests con 5 s); el CPU sale en el paso `Runner CPU` de cada trabajo.
+- (2026-11-30) En un e2e de movimiento, `holdNewAnimations` antes del toque: `freezeAt` rebobina todas las animaciones, también las viejas a medio camino, y un fundido corto puede terminar antes de que se lo lea.
+- (2026-11-30) Un paso del flujo espera con `useFlowTimer`, nunca con `finished` ni `transitionend` (`no-animationend.test.ts`): para esperar una transición, leer lo que le falta y esperar ese tiempo.
+- (2026-11-30) Biome también formatea Markdown: una tabla nueva en `docs/` se alinea con `biome format --write <archivo>` (uno solo, nunca la carpeta).
