@@ -45,38 +45,43 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   `--ruleset v1|v2|v3`, default `CURRENT_RULESET` (v3 since ADR-0011); S7 plays the ruleset's
   reference policy, so the default measures metric 7 with the careful policy and `--ruleset v1`
   with the lowest-stat one, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). `--max-wall-ms n`
-  exits 1 when the batch's wall time reaches n ms (CI's batch-smoke uses 6000).
+  exits 1 when the batch's wall time reaches n ms (`apps/cli/src/batch/gate.ts:131`; CI's
+  batch-smoke uses 6000, `.github/workflows/ci.yml:82`).
 - `pnpm sim:season-batch -- --runs 500`: seasons with the ruleset's reference policy (v2: careful,
   v1: lowest stat, byte for byte the v1 output of `5f0fd65` apart from the `ruleset v1` header
   line, until ADR-0007 removed biomes and wind), stat curve and grades, goal races won and by place, goal pass rates. `--ruleset` as in
   `pnpm sim` (default v3; on v3 metric 7 per Falconess is guardrail B4's number).
-- `pnpm balance:barandas`: the eight balance guardrails B1-B8 of race v3 (ADR-0010) and Exigente's
-  E1 (ADR-0012; docs/design/barandas-balance.md), measured as `apps/cli/src/balance/barandas.json` says (two seed
-  bases, 1600 races per cell, 1000 seasons per Falconess and base; ≈ 30-40 min on 4 cores, cached
-  per engine in out/barandas/cache). Prints PASA / FALLA / FRÁGIL per guardrail, writes
+- `pnpm balance:barandas`: the eight balance guardrails B1-B8 of race v3 (ADR-0010) and
+  Exigente's E1 (ADR-0012; `apps/cli/src/balance-barandas.ts:2`; docs/design/barandas-balance.md),
+  measured as `apps/cli/src/balance/barandas.json` says (two seed bases, 1600 races per cell,
+  1000 seasons per Falconess and base; ≈ 30-40 min on 4 cores, cached per engine in
+  out/barandas/cache). Prints PASA / FALLA / FRÁGIL per guardrail, writes
   out/barandas/barandas-<label>.{json,md} and exits 1 if one fails or has no data. **Required, in
   full, for every balance change** (paste the table in the PR). `-- --quick`: small samples, the CI
   gate on B8 (0 bytes) and on the harness, never a balance verdict. `--workers n`,
-  `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir`; `--record-invariance` rewrites the B8 references
-  (lead + ADR).
+  `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
+  `--record-invariance` rewrites the B8 references (lead + ADR).
 - `pnpm dev`: the web app (apps/web: the phone game and the tester view) on the Vite dev server.
+  The phone game is `#juego` (`apps/web/src/app/App.tsx:67`).
 - `pnpm web:build`: apps/web to dist/ and the single-file tester page to dist-artifact/.
 - `pnpm web:e2e`: both builds of apps/web, then its browser tests in Chromium (apps/web/README.md):
   seasons played by clicks, goal-race replays, copy and load, free race, the post-race tips, the
-  phone game, the published page.
+  phone game (`apps/web/playwright.config.ts:63`), the published page.
 
 ## apps/web scripts
 
-Run with `pnpm --filter @falconess/web <script>` (apps/web/package.json). Only the root scripts above
-are checked by `tests/repo/commands.test.ts`.
+Run with `pnpm --filter @falconess/web <script>` (`apps/web/package.json:6-15`). Only the root
+scripts above are checked by `tests/repo/commands.test.ts`.
 
 - `dev`: the Vite dev server (what `pnpm dev` runs).
-- `build`: the standard app to dist/.
+- `build`: the standard app to dist/ (`apps/web/vite.config.ts:18`).
 - `build:artifact`: the single-file page to dist-artifact/falconess-playtest.html.
 - `build:demo`: `build:artifact`, then dist-demo/index.html, the same page with its own doctype,
-  charset and viewport, to open as a file or from a static host.
+  charset and viewport, to open as a file or from a static host (`apps/web/scripts/demo.mjs:1-4`).
 - `preview`: `vite preview` of dist/.
 - `test:e2e`: both builds, then the `app` and `artifact` Playwright projects (what `pnpm web:e2e`
-  runs). `E2E_PORT` moves the server, for parallel worktrees.
+  runs; `apps/web/playwright.config.ts:59-66`). `E2E_PORT` moves the server, for parallel
+  worktrees (`playwright.config.ts:20-21`).
 - `test:e2e:dev`: the `app` project on the dev server, where React's warnings fail a test.
-- `test:e2e:shots`: `build`, then the screenshots for review (`shots` project, never in CI).
+- `test:e2e:shots`: `build`, then the screenshots for review (`shots` project, never in CI;
+  `playwright.config.ts:12`).
