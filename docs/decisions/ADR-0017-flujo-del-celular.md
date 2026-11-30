@@ -471,6 +471,35 @@ valores absolutos son más altos que los de arriba; lo que vale es la comparaci�
 «full») y el montaje de la pantalla sin la repetición. `choose` no cambió de código; su diferencia es
 el ruido del contenedor (otra corrida del mismo día, antes → después: 229 → 233 ms de proceso a 4×).
 
+**Perfil de «elegir la acción» (2026-11-30).** Se midió en `06024fd` con el mismo script, que ahora
+está en el repo (`docs/traspaso/herramientas/taps.mjs`, rama `claude/traspaso`). A 4×, 10 muestras,
+`choose` dio 277 / 299 ms de proceso y 324 / 360 ms a la pintura (mediana / p90).
+
+Una variante del script graba el perfil de CPU (CDP `Profiler`, cada 100 µs) alrededor del toque,
+sobre una compilación sin minificar. De los ≈ 300 ms ocupados del toque, en tiempo inclusivo:
+
+| Parte del toque                                           | ms  | %   |
+| --------------------------------------------------------- | --- | --- |
+| `choose` → `previewResult` → `advanceSeason`              | 193 | 64  |
+| de eso, `closeTurn` → `runGoalRace` (la carrera de meta)  | 191 | 64  |
+| de eso, `simulateRace`                                    | 180 | 60  |
+| de eso, `generateField`                                   | 8   | 3   |
+| `applyAction` (el entrenamiento o el descanso)            | 1   | 0   |
+| React: `performWorkOnRoot` (render y commit)              | 64  | 21  |
+| `focus()` de la pantalla nueva (estilo y diseño forzados) | 27  | 9   |
+
+La causa es una sola. La vista previa juega la semana entera con `advanceSeason`, y en una semana de
+carrera eso incluye la carrera de meta, sin posición (`bare`). Esa carrera no se muestra ni se usa:
+la pantalla lee la parte de la acción (`stepFx`, `trainBeat`, `apps/web/src/mobile/flow/beats.ts:113-115`), y la carrera de verdad corre en
+«Correr», con la posición elegida. **Nada se simula dos veces en el toque, pero se simula una
+carrera que se tira.**
+
+Sacarla del toque pide tocar `packages/sim`. No se cambió nada: queda como pregunta para el dueño
+(decisión abierta 6). La propuesta es que `AdvanceOptions` acepte que la vista previa se detenga
+antes de la carrera, y que `previewResult` la use. El efecto esperado es de ≈ 190 ms menos a 4×,
+[SIN VERIFICAR] con el mismo resultado en todo lo que la pantalla lee hoy: falta comprobar que ningún número que se muestra antes de «Correr» salga del estado posterior a la carrera (por ejemplo, el sonido de `trainingCue` lee `preview.step.after`, `apps/web/src/mobile/flow/commands.ts:211`). Lo que queda en la web (React y `focus`,
+≈ 90 ms) ya está en el orden de «Correr».
+
 ## Comprobaciones en aparatos
 
 Lo que las pruebas no pueden reemplazar; las hace el dueño a mano:
