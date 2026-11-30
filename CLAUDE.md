@@ -152,3 +152,8 @@ Detalle de cada comando: docs/commands.md.
 - (2026-11-28) Un `<dialog>` cerrado con `close()` sigue en la página y `document.activeElement` queda en su botón hasta el cuadro siguiente: si el foco no pudo volver, soltarlo (`blur`) para que `focusLost` lo vea. Las hojas se cierran al pedir el cierre y una copia `[data-sheet-copy]` hace el fundido (ADR-0017 §9).
 - (2026-11-28) El fundido del splash termina a `--foot` del pie de la pantalla (266 px; 220 px bajo 700 px de alto): si cambia la altura de la tira, la barra o las píldoras, cambia `--foot` (`mobile-flow.spec` lo mide).
 - (2026-11-28) No editar specs ni `packages/content/text/*.json` mientras corre un e2e: cada worker los lee al empezar su spec, no al compilar, y las fallas salen falsas.
+- `flock … -c 'while pgrep -f <patrón>; …'` nunca suelta el lock: `pgrep -f` encuentra su propio shell, que lleva el patrón en la línea de comandos.
+- Las puertas de tiempo del CI dependen del corredor: el AMD EPYC 7763 de ubuntu-latest es ×1,8 más lento (bench, batch-smoke, tests con 5 s); el CPU sale en el paso `Runner CPU` de cada trabajo.
+- En un e2e de movimiento, `holdNewAnimations` antes del toque: `freezeAt` rebobina todas las animaciones, también las viejas a medio camino, y un fundido corto puede terminar antes de que se lo lea.
+- Un paso del flujo espera con `useFlowTimer`, nunca con `finished` ni `transitionend` (`no-animationend.test.ts`): para esperar una transición, leer lo que le falta y esperar ese tiempo.
+- Biome también formatea Markdown: una tabla nueva en `docs/` se alinea con `biome format --write <archivo>` (uno solo, nunca la carpeta).
