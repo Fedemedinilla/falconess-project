@@ -490,14 +490,14 @@ sobre una compilación sin minificar. De los ≈ 300 ms ocupados del toque, en t
 
 La causa es una sola. La vista previa juega la semana entera con `advanceSeason`, y en una semana de
 carrera eso incluye la carrera de meta, sin posición (`bare`). Esa carrera no se muestra ni se usa:
-la pantalla lee solo la parte de la acción (`stepFx`, `trainBeat`), y la carrera de verdad corre en
+la pantalla lee la parte de la acción (`stepFx`, `trainBeat`, `apps/web/src/mobile/flow/beats.ts:113-115`), y la carrera de verdad corre en
 «Correr», con la posición elegida. **Nada se simula dos veces en el toque, pero se simula una
 carrera que se tira.**
 
 Sacarla del toque pide tocar `packages/sim`. No se cambió nada: queda como pregunta para el dueño
 (decisión abierta 6). La propuesta es que `AdvanceOptions` acepte que la vista previa se detenga
 antes de la carrera, y que `previewResult` la use. El efecto esperado es de ≈ 190 ms menos a 4×,
-con el mismo estado para todo lo que la pantalla lee hoy. Lo que queda en la web (React y `focus`,
+[SIN VERIFICAR] con el mismo resultado en todo lo que la pantalla lee hoy: falta comprobar que ningún número que se muestra antes de «Correr» salga del estado posterior a la carrera (por ejemplo, el sonido de `trainingCue` lee `preview.step.after`, `apps/web/src/mobile/flow/commands.ts:211`). Lo que queda en la web (React y `focus`,
 ≈ 90 ms) ya está en el orden de «Correr».
 
 ## Comprobaciones en aparatos
