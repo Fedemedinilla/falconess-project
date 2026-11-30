@@ -478,15 +478,15 @@ está en el repo (`docs/traspaso/herramientas/taps.mjs`, rama `claude/traspaso`)
 Una variante del script graba el perfil de CPU (CDP `Profiler`, cada 100 µs) alrededor del toque,
 sobre una compilación sin minificar. De los ≈ 300 ms ocupados del toque, en tiempo inclusivo:
 
-| Parte del toque | ms | % |
-| --- | --- | --- |
-| `choose` → `previewResult` → `advanceSeason` | 193 | 64 |
-| de eso, `closeTurn` → `runGoalRace` (la carrera de meta) | 191 | 64 |
-| de eso, `simulateRace` | 180 | 60 |
-| de eso, `generateField` | 8 | 3 |
-| `applyAction` (el entrenamiento o el descanso) | 1 | 0 |
-| React: `performWorkOnRoot` (render y commit) | 64 | 21 |
-| `focus()` de la pantalla nueva (estilo y diseño forzados) | 27 | 9 |
+| Parte del toque                                           | ms  | %   |
+| --------------------------------------------------------- | --- | --- |
+| `choose` → `previewResult` → `advanceSeason`              | 193 | 64  |
+| de eso, `closeTurn` → `runGoalRace` (la carrera de meta)  | 191 | 64  |
+| de eso, `simulateRace`                                    | 180 | 60  |
+| de eso, `generateField`                                   | 8   | 3   |
+| `applyAction` (el entrenamiento o el descanso)            | 1   | 0   |
+| React: `performWorkOnRoot` (render y commit)              | 64  | 21  |
+| `focus()` de la pantalla nueva (estilo y diseño forzados) | 27  | 9   |
 
 La causa es una sola. La vista previa juega la semana entera con `advanceSeason`, y en una semana de
 carrera eso incluye la carrera de meta, sin posición (`bare`). Esa carrera no se muestra ni se usa:
