@@ -111,6 +111,22 @@ export async function holdAnimations(page: Page): Promise<void> {
   });
 }
 
+/**
+ * `holdAnimations`, and every finite animation already running ends where it ends: from here on
+ * `freezeAt` moves only what the next tap mounts. A loaded machine leaves earlier ones mid-way (a
+ * result panel's rise, a scene's exit), and `freezeAt(page, 0)` would rewind them too: «Saltar»
+ * read 0 under one of them on a CI runner (mobile-motion «Ver otra vez», traspaso tarea 2).
+ */
+export async function holdNewAnimations(page: Page): Promise<void> {
+  await holdAnimations(page);
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      const end = a.effect?.getComputedTiming().endTime;
+      if (typeof end === "number" && Number.isFinite(end)) a.finish();
+    }
+  });
+}
+
 /** The opacity an element shows: the product of the computed opacities up its ancestors. */
 export async function opacityOf(page: Page, selector: string): Promise<number> {
   return page.locator(selector).evaluate((el) => {

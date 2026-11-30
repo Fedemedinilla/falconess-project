@@ -53,26 +53,31 @@ describe("first-person view (from the v3 log only)", () => {
   it("her eyes rise with her bands; the nose is up in a climb and down in a dive", () => {
     let climbs = 0;
     let dives = 0;
-    for (const [, log] of goldens) {
+    // every row of every lane of the twelve goldens (about 10^5 cameras): the checks are plain
+    // comparisons gathered into one list, since an `expect` per row and check (about 10^6) took
+    // the whole 5-s budget of a slow CI runner (verify of PRs #7, #9 and #10)
+    const wrong: string[] = [];
+    for (const [file, log] of goldens) {
       const model = flightModel(log);
       if (!model) continue;
       for (const t of model.tracks)
         for (let r = 0; r <= model.rows; r += 1) {
           const cam = fpvCamera(model, t.lane, r);
-          expect(cam.eyeM).toBeGreaterThanOrEqual(FPV_EYE_M);
-          if (cam.band === 3 && cam.phase === FLIGHT_PHASE.hold)
-            expect(cam.eyeM).toBeGreaterThan(FPV_EYE_M + 8);
+          const at = `${file} lane ${t.lane} row ${r}`;
+          if (!(cam.eyeM >= FPV_EYE_M)) wrong.push(`${at}: eye ${cam.eyeM} under ${FPV_EYE_M}`);
+          if (cam.band === 3 && cam.phase === FLIGHT_PHASE.hold && !(cam.eyeM > FPV_EYE_M + 8))
+            wrong.push(`${at}: band 3 hold, eye ${cam.eyeM}`);
           if (cam.phase === FLIGHT_PHASE.climb && cam.pitch > 0.3) climbs++;
           if (cam.phase === FLIGHT_PHASE.dive) {
-            expect(cam.pitch).toBeLessThan(0);
-            expect(cam.fovKick).toBe(1);
+            if (!(cam.pitch < 0)) wrong.push(`${at}: dive, pitch ${cam.pitch}`);
+            if (cam.fovKick !== 1) wrong.push(`${at}: dive, fovKick ${cam.fovKick}`);
             dives++;
           }
-          expect(Math.abs(cam.pitch)).toBeLessThanOrEqual(1);
-          expect(cam.speedFx).toBeGreaterThanOrEqual(0);
-          expect(cam.speedFx).toBeLessThanOrEqual(1);
+          if (!(Math.abs(cam.pitch) <= 1)) wrong.push(`${at}: pitch ${cam.pitch}`);
+          if (!(cam.speedFx >= 0 && cam.speedFx <= 1)) wrong.push(`${at}: speedFx ${cam.speedFx}`);
         }
     }
+    expect(wrong.slice(0, 20)).toEqual([]);
     expect(climbs).toBeGreaterThan(50);
     expect(dives).toBeGreaterThan(20);
   });

@@ -23,6 +23,7 @@ import {
   hideTab,
   holdAnimations,
   holdClock,
+  holdNewAnimations,
   opacityOf,
   present,
   runClock,
@@ -603,7 +604,7 @@ test("«Ver otra vez» brings the replay back into the race's screen with a fade
   // every animation held where it starts (a slow replay mount, or a loaded machine, would let a
   // 200 ms fade end before a wait for it): the same screen (its head and «Saltar» whole), only the
   // replay comes in, clear at its first frame and whole at 200 ms, in its place
-  await holdAnimations(page);
+  await holdNewAnimations(page);
   await page.click("#m-ver-otra-vez");
   await freezeAt(page, 0);
   await expect(page.locator("#m-carrera-vuelo")).toBeAttached();
@@ -921,6 +922,9 @@ test("a new screen fades in by opacity only and takes a tap from its first frame
   page,
 }) => {
   await startMobile(page);
+  // held from the tap: a loaded machine would let the 200 ms fade end before `freezeAt` reads it
+  // (gone from getAnimations, the screen reads 1: 2 runs of 3 under load, traspaso tarea 2)
+  await holdNewAnimations(page);
   await page.click("#m-entrenar");
   // its first frame: clear over the sky, in its place (no transform on a screen, ever)
   await freezeAt(page, 0);
