@@ -15,6 +15,7 @@ import { cx } from "../ui/cx";
 import { useFlowTimer } from "../ui/flowTimer";
 import { useNextFrame } from "../ui/nextFrame";
 import { isRepeatTap } from "../ui/tap";
+import { widthTimeLeft } from "../ui/widening";
 import { Glyph } from "./Glyph";
 import { useLeaving } from "./LayerHost";
 import s from "./Mobile.module.css";
@@ -332,14 +333,10 @@ function useFrameSettled(mark: RefObject<HTMLElement | null>, check: boolean): b
     if (!check) return;
     const column = mark.current?.closest("[data-app]");
     // getAnimations flushes the styles: the widening started by the screen change is there
-    let ms = 0;
-    for (const a of column?.getAnimations() ?? []) {
-      if (!(a instanceof CSSTransition) || !/width/.test(a.transitionProperty)) continue;
-      const end = a.effect?.getComputedTiming().endTime;
-      const now = a.currentTime;
-      if (typeof end === "number" && typeof now === "number") ms = Math.max(ms, end - now);
-    }
-    setLeft(Math.max(0, Math.ceil(ms)));
+    const transitions = (column?.getAnimations() ?? []).filter(
+      (a): a is CSSTransition => a instanceof CSSTransition,
+    );
+    setLeft(widthTimeLeft(transitions));
   }, [check, mark]);
   const [settled, setSettled] = useState(false);
   useFlowTimer(
