@@ -228,15 +228,19 @@ piezas ni rasgos (`packages/schema/src/gacha.ts:4-8`).
 
 ## 9. Preguntas abiertas de esta capa
 
-Resueltas el 2026-11-30: herencia de la principal (8), desbloqueos (11), recuperación de la energía
-(12), pago del contrato (13), pity de la gacha (14) e inventario de cajas (9).
+Resueltas el 2026-11-30:
+- herencia de la principal (8), desbloqueos (11), recuperación de la energía (12), pago del
+  contrato (13), pity de la gacha (14) e inventario de cajas (9);
+- el costo de energía de cada temporada: **opción C** (sección 10);
+- la dificultad: **opción B**, escalera de rangos con ligas por clase (sección 11);
+- la gacha de dos monedas: **opción A** (sección 12).
 
 Quedan:
-1. Cuánta energía cuesta cada temporada (sección 10).
-2. Cómo encajan Normal y Exigente con este mapa (sección 11).
-3. Cómo conviven las dos monedas en una misma gacha (sección 12).
-4. A qué ritmo se recupera la energía.
-5. Cuántas plumas plateadas da desarmar una caja (¿según su nota y las cargas que le quedan?).
+1. A qué ritmo se recupera la energía.
+2. Cuántas plumas plateadas da desarmar una caja (¿según su nota y las cargas que le quedan?).
+3. Cómo se decide la clase de una Falconess random (sección 11, «Clase de una random»).
+4. Los números de la escalera (cuántos rangos y sus topes) y de la gacha (precio por tirada, pity,
+   plumas plateadas por semana).
 
 ## 10. Energía: cuánto cuesta cada temporada
 
@@ -259,7 +263,8 @@ salió de una temporada de una principal. Con la principal a 30, una random ya c
 frase y sigue el principio 10: cada recurso con un solo uso claro. Si en las pruebas las crías
 resultan demasiado rápidas, se pasa a B con un costo chico, sin rehacer nada.
 
-[ABIERTO] Elección del dueño.
+**Decidido por el dueño (2026-11-30): C.** La temporada de una principal cuesta 30 de energía; la
+de una random no cuesta energía: su costo son las dos cargas de caja negra.
 
 ## 11. Dificultad: Normal y Exigente en este mapa
 
@@ -294,8 +299,17 @@ PvP se puede dividir por clase.
 Lo que ya existe (Normal = 900, Exigente = 1200) son los dos extremos; la escalera agrega escalones
 en el medio.
 
-[ABIERTO] Elección del dueño. Y una pregunta más: la temporada de una random, ¿tiene dificultad
-propia, o la decide la liga para la que se cría?
+**Decidido por el dueño (2026-11-30): B, la escalera de rangos, con ligas por clase**, como las
+copas de Umamusume: un torneo dice su clase, y solo entran las Falconess de esa clase. A una liga
+de tope 900 no entra una Falconess criada con cajas de Exigente; las demás no clasifican.
+
+**Clase de una random** [ABIERTO]: hay dos formas de decidirla, y el dueño elige:
+1. **Por sus stats finales:** entra a la liga de 900 si ninguna stat pasa de 900. Simple, pero una
+   Falconess criada con cajas de Exigente que quedó por debajo de 900 entraría igual.
+2. **Por la clase de sus cajas** (recomendada): la temporada de una random corre con el tope del
+   rango más alto de sus dos cajas, y su `Build` lleva esa clase. Una caja de Exigente da clase
+   1200, aunque las stats hayan quedado bajas. Es lo que pide el dueño: la caja define a qué copa se
+   puede ir.
 
 ## 12. Gacha de dos monedas
 
@@ -311,7 +325,9 @@ El dueño quiere una sola gacha que se pueda tirar con plumas plateadas y con do
 destacada dentro de la temporada del pase. Así la principal nueva no es pay-to-win: cualquiera la
 tiene; pagar solo la trae antes.
 
-[ABIERTO] Elección del dueño, y los números (precio por tirada, pity, plumas plateadas por semana).
+**Decidido por el dueño (2026-11-30): A.** Una sola gacha que se tira con plumas plateadas o con
+doradas, mismas tasas y pity compartido. [ABIERTO] Los números: precio por tirada, pity y plumas
+plateadas por semana.
 
 ## Fuentes
 
