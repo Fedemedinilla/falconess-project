@@ -30,6 +30,9 @@ function jobRuns(workflow: string): Map<string, string[]> {
 
 const CI = jobRuns(read(".github/workflows/ci.yml"));
 
+/** The step that names the runner's CPU: GitHub's runners come in two speeds, ×1.8 apart. */
+const RUNNER_CPU = 'echo "Runner CPU:';
+
 describe("CI workflow", () => {
   it("runs lint, typecheck, test and content validation", () => {
     const verify = CI.get("verify") ?? [];
@@ -41,10 +44,20 @@ describe("CI workflow", () => {
     expect([...CI.values()].flat()).toContain("pnpm bench");
   });
 
-  it("gives the benchmark its own job that runs nothing else but the install", () => {
+  it("gives the benchmark its own job that runs nothing else but the install (and names its CPU)", () => {
     const bench = CI.get("bench") ?? [];
-    expect(bench.filter((cmd) => !cmd.startsWith("pnpm install"))).toEqual(["pnpm bench"]);
+    expect(
+      bench.filter((cmd) => !cmd.startsWith("pnpm install") && !cmd.startsWith(RUNNER_CPU)),
+    ).toEqual(["pnpm bench"]);
     expect(CI.get("verify")).not.toContain("pnpm bench");
+  });
+
+  it("names the runner's CPU in every job whose result depends on time", () => {
+    for (const job of ["verify", "bench", "batch-smoke", "e2e"])
+      expect(
+        (CI.get(job) ?? []).some((cmd) => cmd.startsWith(RUNNER_CPU)),
+        job,
+      ).toBe(true);
   });
 
   it("has the bench write its numbers to the job summary before the gate", () => {
