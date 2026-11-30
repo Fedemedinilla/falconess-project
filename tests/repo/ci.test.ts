@@ -31,7 +31,7 @@ function jobRuns(workflow: string): Map<string, string[]> {
 const CI = jobRuns(read(".github/workflows/ci.yml"));
 
 /** The step that names the runner's CPU: GitHub's runners come in two speeds, ×1.8 apart. */
-const RUNNER_CPU = 'echo "Runner CPU:';
+const RUNNER_CPU = 'echo "Runner CPU ·';
 
 describe("CI workflow", () => {
   it("runs lint, typecheck, test and content validation", () => {
