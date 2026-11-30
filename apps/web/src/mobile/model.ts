@@ -13,7 +13,7 @@ import type {
   StatName,
   TrainingKind,
 } from "@falconess/schema";
-import { bondLevel, type SimContext, STAT_ORDER, statCap } from "@falconess/sim";
+import { bondLevel, mirrorOf, type SimContext, STAT_ORDER, statCap } from "@falconess/sim";
 import {
   type ActionKind,
   actionBlock,
@@ -234,7 +234,7 @@ export function weekMenu(ctx: SimContext, state: SeasonState): WeekMenu {
       weeksLeft: next.weeksLeft,
       distance: raceDistance(ctx, state, next.goal.courseId),
       cup: next.goal.cup,
-      mirror: next.goal.mirrorRival === true,
+      mirror: mirrorOf(ctx, next.goal) !== undefined,
       grade: next.goal.grade,
       named: next.goal.namedRival?.id,
     },

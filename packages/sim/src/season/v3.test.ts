@@ -228,6 +228,33 @@ describe("the Copa's rival (ADR-0012)", () => {
     const expected = floor + Math.floor(((3100 - floor) * M.excessPm) / 1000);
     expect(Math.abs(total - expected)).toBeLessThanOrEqual(5);
   });
+
+  it("takes a goal's own floor and excess when the goal gives them (a gentler rival on Normal)", () => {
+    const s = startSeason(ctx, "copa-suave", START("cernicala"));
+    const strong = {
+      ...s,
+      stats: { agility: 900, stamina: 600, technique: 500, courage: 400, intelligence: 700 },
+    };
+    const final = seasonGoalsOf(ctx, strong).at(-1);
+    if (!final) throw new Error("no goals");
+    const gentle = { floorPm: 900, excessPm: 500 } as const;
+    const goal = { ...final, mirrorRival: gentle };
+    const race = goalRaceSetup(ctx, { ...strong, turn: final.turn }, goal);
+    const mirror = race.entries.find((e) => e.runnerId === MIRROR_RUNNER_ID);
+    expect(mirror).toBeDefined();
+    const input = mirrorRivalInput(ctx, playerEntryInput(strong), final.turn, "falke", gentle);
+    const F = RULESET_V3.field;
+    const floor = Math.floor(
+      (5 * (F.rivalBase + F.rivalPerTurn * final.turn) * gentle.floorPm) / 1000,
+    );
+    const total = Object.values(input.baseStats).reduce((n, v) => n + v, 0);
+    const expected = floor + Math.floor(((3100 - floor) * gentle.excessPm) / 1000);
+    expect(Math.abs(total - expected)).toBeLessThanOrEqual(5);
+    // the ruleset's own numbers (80 % of the excess) build a stronger one
+    const usual = mirrorRivalInput(ctx, playerEntryInput(strong), final.turn, "falke");
+    const usualTotal = Object.values(usual.baseStats).reduce((n, v) => n + v, 0);
+    expect(usualTotal).toBeGreaterThan(total);
+  });
 });
 
 describe("inheritance with luck (ADR-0013)", () => {

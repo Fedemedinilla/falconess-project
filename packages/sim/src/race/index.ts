@@ -7,6 +7,7 @@ export {
   generateField,
   goalRaceSetup,
   MIRROR_RUNNER_ID,
+  mirrorOf,
   mirrorRivalInput,
   NAMED_RUNNER_PREFIX,
   namedRivalInput,

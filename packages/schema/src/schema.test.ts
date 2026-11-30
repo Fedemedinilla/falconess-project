@@ -3,7 +3,7 @@ import { buildContentIndex, ContentError, type RawContent } from "./content-inde
 import { DEFAULT_POSITION, FrameMods, POSITIONS, Position, STYLES } from "./core.js";
 import { Course, courseLength } from "./course.js";
 import { GameEvent } from "./event.js";
-import { Falconess } from "./falconess.js";
+import { Falconess, SeasonGoal } from "./falconess.js";
 import { Part } from "./frame.js";
 import { GachaPool } from "./gacha.js";
 import { RaceModifier } from "./modifiers.js";
@@ -315,6 +315,24 @@ describe("race positions (ADR-0008)", () => {
     expect(RaceResultEntry.parse(r)).toEqual(r);
     const { position: _p, ...without } = r;
     expect(RaceResultEntry.safeParse(without).success).toBe(false);
+  });
+});
+
+describe("season goal's rival on the player's level (ADR-0012)", () => {
+  const goal = { turn: 48, courseId: "sprint", minPlace: 1 };
+  it("takes the ruleset's numbers with true, or the goal's own floor and excess", () => {
+    expect(SeasonGoal.safeParse({ ...goal, mirrorRival: true }).success).toBe(true);
+    expect(
+      SeasonGoal.safeParse({ ...goal, mirrorRival: { floorPm: 900, excessPm: 500 } }).success,
+    ).toBe(true);
+  });
+  it("refuses numbers out of range or an unknown key", () => {
+    expect(
+      SeasonGoal.safeParse({ ...goal, mirrorRival: { floorPm: 100, excessPm: 500 } }).success,
+    ).toBe(false);
+    expect(
+      SeasonGoal.safeParse({ ...goal, mirrorRival: { floorPm: 900, excessPm: 500, x: 1 } }).success,
+    ).toBe(false);
   });
 });
 
