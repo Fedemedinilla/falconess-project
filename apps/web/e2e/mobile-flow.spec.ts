@@ -118,6 +118,8 @@ test("a race week's menu has no bar: the track drawer opens by itself, over no a
 const RAIL = ["#m-leer-guide", "#m-leer-goals", "#m-leer-crews", "#m-leer-log"];
 
 for (const size of [
+  { width: 360, height: 640 },
+  { width: 360, height: 720 },
   { width: 360, height: 740 },
   { width: 390, height: 844 },
   { width: 1024, height: 768 },
@@ -158,6 +160,8 @@ for (const who of ["peregrina", "cernicala", "caracara"])
     await startMobile(page, who);
     for (const size of [
       { width: 360, height: 640 },
+      { width: 360, height: 700 },
+      { width: 360, height: 720 },
       { width: 360, height: 740 },
       { width: 390, height: 844 },
       { width: 1024, height: 768 },
@@ -1035,8 +1039,11 @@ test("two scenes due at once (week 39): both play, both are marked seen with no 
   const list = await storyList(page);
   expect(list).toContain("peregrina-tears");
   expect(list).toContain("peregrina-rookie");
+  // «Historia» opened as the menu's sheet faded out (mobile-sheets): closed, nothing is left open.
+  // (A check for the menu's «Cerrar» at once could find the menu still on its way out, in the page
+  // but not visible, and wait on its click until the test's time ran out: CI, traspaso tarea 2.)
   await page.click("#m-historia-cerrar");
-  if (await present(page, "#m-menu-cerrar")) await page.click("#m-menu-cerrar");
+  await expect(page.locator("#m-historia")).toHaveCount(0);
   await expect(page.locator("#m-menu-dialogo")).toHaveCount(0);
   // and neither comes back by itself: another screen and back
   await page.click("#m-entrenar");

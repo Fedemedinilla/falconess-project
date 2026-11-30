@@ -8,7 +8,8 @@
       "!**/node_modules",
       "!tests/golden/**/*.json",
       "!apps/cli/src/race/__fixtures__/logs",
-      "!docs/design/prototipo"
+      "!docs/design/prototipo",
+      "!apps/web/public/historia/index.html"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

@@ -111,6 +111,18 @@ describe("a week's action in words", () => {
       }),
     ).toBe("Taller: equipar Shiden, aprender Segundo aliento, reparar");
   });
+
+  it("lists a v3 visit's operations like a workshop's (ADR-0018)", () => {
+    expect(
+      describeInput(ctx, {
+        kind: "workshop:visit",
+        ops: [
+          { op: "equip-frame", frameId: "shiden" },
+          { op: "learn-skill", skillId: "second-wind" },
+        ],
+      }),
+    ).toBe("Taller: equipar Shiden, aprender Segundo aliento");
+  });
 });
 
 describe("keys built at run time", () => {

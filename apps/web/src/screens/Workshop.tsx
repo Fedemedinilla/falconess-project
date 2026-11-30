@@ -19,7 +19,7 @@ import { PositionMark } from "../ui/PositionMark";
 import { scrollBehavior } from "../ui/useMedia";
 import { workshopVigor } from "./model/actions";
 import { describeActiveSkill, describeOp, describeSource } from "./model/describe";
-import { raceFrame, wingsPosition, withPosition } from "./model/position";
+import { raceFrame, wingsPosition } from "./model/position";
 import {
   durabilityOf,
   emptyPlan,
@@ -30,6 +30,7 @@ import {
   planReport,
   type WorkshopPlan,
   withPart,
+  workshopInput,
 } from "./model/workshop";
 import s from "./Workshop.module.css";
 
@@ -95,7 +96,8 @@ export function Workshop({ onClose, onDone, race, className }: WorkshopProps) {
   };
   const confirm = () => {
     if (report.ops.length === 0 || report.blocked) return;
-    const input = withPosition({ kind: "workshop", ops: [...report.ops] }, race?.position);
+    // v3 (ADR-0018): wings and skills are a visit, which spends no week, as on the phone
+    const input = workshopInput(ctx.ruleset, report.ops, race?.position);
     if (game.act(input, run.inputs.length)) onDone();
   };
 

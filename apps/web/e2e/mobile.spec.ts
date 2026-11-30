@@ -590,6 +590,7 @@ test("training scenes: Peregrina's art for the chosen training, cross-fading on 
 
 /** Lines of the page that read as Spanish (common Spanish-only words or punctuation). */
 async function spanishLines(page: Page): Promise<string[]> {
+  // biome-ignore lint/performance/useDomNodeTextContent: the rendered text is the point: its lines (split below) and only what shows, which textContent would not give
   const text = await page.evaluate(() => document.body.innerText);
   return text
     .split("\n")

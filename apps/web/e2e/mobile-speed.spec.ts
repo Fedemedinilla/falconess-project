@@ -66,3 +66,37 @@ test("«Correr» paints the race screen first and mounts the replay a frame late
   });
   expect(seen).toEqual({ atTap: { skip: true, replay: false }, later: true });
 });
+
+test("on a tablet the replay mounts once the frame's widening ends, not inside its 280 ms (open decision 6)", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await seedRun(page, "peregrina-w10");
+  await page.goto("./");
+  await continueRun(page);
+  await page.click("#m-descansar");
+  await toPosition(page);
+  // every frame from the tap on: is the column's width still moving, is the replay in
+  const frames = await page.evaluate(async () => {
+    const button = document.getElementById("m-correr");
+    if (!button) throw new Error("no «Correr»");
+    button.click();
+    const out: { widening: boolean; replay: boolean }[] = [];
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done(undefined)));
+    for (let i = 0; i < 90; i++) {
+      await frame();
+      const column = document.querySelector("[data-app][data-mode]");
+      const widening = (column?.getAnimations() ?? []).some(
+        (a) => a instanceof CSSTransition && /width/.test(a.transitionProperty),
+      );
+      out.push({ widening, replay: document.getElementById("m-carrera-vuelo") !== null });
+      if (!widening && out.some((f) => f.widening) && out.at(-1)?.replay) break;
+    }
+    return out;
+  });
+  // the frame did widen, the replay came, and never while it was widening
+  expect(frames.some((f) => f.widening)).toBe(true);
+  expect(frames.at(-1)?.replay).toBe(true);
+  expect(frames.filter((f) => f.widening && f.replay)).toEqual([]);
+});

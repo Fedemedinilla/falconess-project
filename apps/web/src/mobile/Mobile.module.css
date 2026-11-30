@@ -2180,6 +2180,7 @@
   line-height: 17px;
   color: var(--tx2);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .resultGood .resultT b (another screen) */
 .heirT b {
   color: var(--ink);
   font-family: var(--cn);
@@ -2281,6 +2282,7 @@
   font-size: 13px;
   color: var(--tx2);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .resultGood .resultT b (another screen) */
 .histT b {
   color: var(--ink);
   font-size: 15px;
@@ -2788,6 +2790,7 @@
   box-shadow: 0 4px 14px rgb(20 32 43 / 0.25);
   animation: crewIn 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .resultGood .resultT b (another screen) */
 .crewInCard b {
   font-size: 12px;
   line-height: 14px;
@@ -2930,6 +2933,7 @@
   color: #fff;
   box-shadow: 0 4px 12px rgb(20 32 43 / 0.25);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: never on the same element as .btnCrews > span + span (another control) */
 .drawerTab span {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -3122,9 +3126,24 @@
 .app .pWorkshop {
   --c: #6d8397;
 }
+/* a race week's track card (65 px) stands on the strip, and on a phone under 740 px tall the rail
+   reached down into it: each button puts its icon beside its name, one line high, and the rail
+   ends over the card (owner 2026-11-28; mobile-flow.spec measures 360 × 640 and 740) */
+@media (max-height: 739px) {
+  .rail {
+    gap: 3px;
+  }
+  .app .railBtn {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 10px 0 8px;
+  }
+}
 @media (max-height: 700px) {
   .hero {
-    --foot: 220px;
+    --foot: 248px;
   }
   .app .tbar {
     height: 58px;

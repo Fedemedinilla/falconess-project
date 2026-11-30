@@ -13,13 +13,13 @@ import type {
   StoryScene,
   TrainingKind,
   WorkshopOp,
-  WorkshopVisitOp,
 } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
 import type { GameController, GameErrorKind } from "../../game/controller";
 import { runFingerprint } from "../../game/run";
 import { TRAINING_KINDS } from "../../screens/model/actions";
 import { isRaceWeek, type WeekActionInput, withPosition } from "../../screens/model/position";
+import { visitOps } from "../../screens/model/workshop";
 import type { SoundCue } from "../sfx";
 import type { StoryStore } from "../storyModel";
 import type { WeekStore } from "./decidedWeek";
@@ -96,16 +96,6 @@ export type Commands = {
 /** Why the controller refused the last act, named as `ui.error.<kind>` names it. */
 function errorKindOf(game: FlowPorts["game"]): GameErrorKind {
   return game.getSnapshot().error?.kind ?? "unexpected";
-}
-
-/** The order as a v3 visit's ops (ADR-0018: wings and skills), or undefined if it holds other ops. */
-function visitOps(ops: readonly WorkshopOp[]): WorkshopVisitOp[] | undefined {
-  const out: WorkshopVisitOp[] = [];
-  for (const op of ops) {
-    if (op.op !== "equip-frame" && op.op !== "learn-skill") return undefined;
-    out.push(op);
-  }
-  return out;
 }
 
 /** The fingerprint of the run the controller holds now. */
