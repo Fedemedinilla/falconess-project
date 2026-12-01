@@ -1,6 +1,13 @@
 import type { CupRound, Position, SeasonState } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { PlayerAdviceNote } from "../race/AdviceNote";
 import { pageLabels, Replay } from "../race/RaceReplay";
 import { describeInput } from "../screens/model/describe";
@@ -328,26 +335,33 @@ function LateReplay({ late, children }: { late: boolean; children: ReactNode }) 
  * wide screen, reduced motion) it is settled at once.
  */
 function useFrameSettled(mark: RefObject<HTMLElement | null>, check: boolean): boolean {
-  const [left, setLeft] = useState<number | undefined>(undefined);
-  useEffect(() => {
-    if (!check) return;
+  // what the column's width transitions have left, and which look it was (a timer per look)
+  const [wait, setWait] = useState<{ left: number; look: number } | undefined>(undefined);
+  const measure = (look: number) => {
     const column = mark.current?.closest("[data-app]");
     // getAnimations flushes the styles: the widening started by the screen change is there
     const transitions = (column?.getAnimations() ?? []).filter(
       (a): a is CSSTransition => a instanceof CSSTransition,
     );
-    setLeft(widthTimeLeft(transitions));
-  }, [check, mark]);
-  const [settled, setSettled] = useState(false);
+    setWait({ left: widthTimeLeft(transitions), look });
+  };
+  // before paint: where nothing widens (a phone) the replay mounts in the same frame as the check,
+  // the frame after the race screen's (PR #9); an effect after paint cost one more render
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measured once, when the check comes
+  useLayoutEffect(() => {
+    if (check) measure(0);
+  }, [check]);
+  // when the wait is over, look again: on a loaded machine a widening that had not started yet
+  // can end a little after the time it had then; mount only once nothing widens any more
   useFlowTimer(
-    left === undefined || left === 0 ? undefined : left,
-    () => setSettled(true),
-    "replay",
+    wait === undefined || wait.left === 0 ? undefined : wait.left,
+    () => measure((wait?.look ?? 0) + 1),
+    `replay:${wait?.look ?? 0}`,
     // from the next frame: a timer due on the widening's last ms could still mount the replay in
-    // its last frame (seen once per full e2e run under load: one frame widening with the replay)
+    // its last frame
     { fromFrame: true },
   );
-  return settled || left === 0;
+  return wait?.left === 0;
 }
 
 /**
