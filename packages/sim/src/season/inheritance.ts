@@ -19,7 +19,9 @@ export function inspire(ctx: SimContext, d: Draft): void {
   const rng = new Rng(`${d.seed}/inspiration/${d.turn}`);
   let any = false;
   for (const [parent, p] of parents.entries()) {
-    const chance = I.inspirationChancePm[p.stars - 1] ?? 0;
+    // ADR-0020: a grandparent's factor, after the parents': `ancestorPm` ‰ of the chance and gain
+    const share = p.ancestor === true ? (I.luck?.ancestorPm ?? 1000) : 1000;
+    const chance = Math.floor(((I.inspirationChancePm[p.stars - 1] ?? 0) * share) / 1000);
     if (!rng.chancePermille("training", chance)) {
       logInspiration(d, { parent, stars: p.stars, inspired: false, stat: p.stat, gain: 0 });
       continue;
@@ -28,7 +30,7 @@ export function inspire(ctx: SimContext, d: Draft): void {
     const before = d.stats[p.stat];
     const after = Math.min(
       statCap(ctx.ruleset, d),
-      before + p.stars * ctx.ruleset.season.statInheritPerStar,
+      before + Math.floor((p.stars * ctx.ruleset.season.statInheritPerStar * share) / 1000),
     );
     d.stats[p.stat] = after;
     if (after !== before) addDelta(d, p.stat, after - before);

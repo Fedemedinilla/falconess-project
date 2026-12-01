@@ -113,10 +113,12 @@ export {
   trainingGains,
 } from "./season/training.js";
 export {
+  canLearnForeignUnique,
   learnCap,
   maxDurability,
   rerollCost,
   rollQuirks,
+  skillCost,
   WorkshopError,
 } from "./season/workshop.js";
 export {
