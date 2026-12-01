@@ -14,6 +14,21 @@
     "S": 1800,
     "SS": 2000
   },
+  "account": {
+    "dismantlePerCharge": {
+      "G": 0,
+      "F": 25,
+      "E": 50,
+      "D": 90,
+      "C": 125,
+      "B": 150,
+      "A": 190,
+      "S": 225,
+      "SS": 250
+    },
+    "boxSlots": 20,
+    "bottles": { "daily": 1, "firstGrade": "S", "firstGradeBottles": 1 }
+  },
   "pools": [
     {
       "id": "falconess-standard",

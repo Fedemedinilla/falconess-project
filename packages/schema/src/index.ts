@@ -1,3 +1,4 @@
+export * from "./account.js";
 export * from "./balance.js";
 export * from "./blackbox.js";
 export * from "./build.js";

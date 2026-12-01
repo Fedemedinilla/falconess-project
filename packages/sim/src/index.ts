@@ -1,4 +1,19 @@
+export {
+  dismantleValue,
+  type FinishedSeason,
+  NEW_ACCOUNT,
+  paySeason,
+  type SeasonPay,
+} from "./account/account.js";
 export { type FrameBuild, installPart, resolveFrameBuild } from "./frame-build.js";
+export {
+  type GachaPull,
+  type GachaRoll,
+  type RarityOf,
+  rollGacha,
+  sparkExchange,
+  topRarity,
+} from "./gacha/roll.js";
 export {
   canonicalJson,
   DETERMINISM_EXTRAS,

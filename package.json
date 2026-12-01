@@ -26,6 +26,7 @@
     "sim:race": "tsx apps/cli/src/sim-race.ts",
     "sim:season-batch": "tsx apps/cli/src/season-batch.ts",
     "balance:barandas": "tsx apps/cli/src/balance-barandas.ts",
+    "econ:sim": "tsx apps/cli/src/economy/econ-sim.ts",
     "dev": "pnpm --filter @falconess/web dev",
     "web:build": "pnpm --filter @falconess/web build && pnpm --filter @falconess/web build:artifact",
     "web:e2e": "pnpm --filter @falconess/web test:e2e"

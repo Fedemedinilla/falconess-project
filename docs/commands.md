@@ -61,6 +61,11 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   gate on B8 (0 bytes) and on the harness, never a balance verdict. `--workers n`,
   `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
   `--record-invariance` rewrites the B8 references (lead + ADR).
+- `pnpm econ:sim`: the economy simulator of E0 (docs/design/economia-e0.md): five player profiles
+  play 84 days with the energy, the account's rules and the gacha; per season length (`--durations
+  10,20,30,40`) seasons and boxes, silver feathers earned and spent, days to the featured, Gini.
+  Flags measure proposals without editing content (`apps/cli/src/economy/econ-sim.ts:1`); writes
+  out/econ-sim.json.
 - `pnpm dev`: the web app (apps/web: the phone game and the tester view) on the Vite dev server.
   The phone game is `#juego` (`apps/web/src/app/App.tsx:67`).
 - `pnpm web:build`: apps/web to dist/ and the single-file tester page to dist-artifact/.
