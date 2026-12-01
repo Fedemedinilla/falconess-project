@@ -10,6 +10,7 @@
     "kind": "turn",
     "turn": 44
   },
+  "inSeason": false,
   "lines": [
     {
       "speaker": "narrator",

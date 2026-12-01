@@ -348,9 +348,12 @@ test("a whole season on Rápido at 390 × 844: the title, every week tapped to t
       await page.click("#m-saltar");
       await toResult(page);
       await beat(`week ${w}: the race's result`);
-      // each of her goal races has a scene after it this season: it came before the result
+      // each of her goal races has a scene after it this season, which came before the result;
+      // her final's left the season for her story mode (ADR-0019): none after week 48's
       const marks = (await watched(page)).events.filter((e) => e.startsWith("("));
-      expect(marks.at(-1), `week ${w}: the scene after the race`).toBe("(after its scene)");
+      expect(marks.at(-1), `week ${w}: the scene after the race`).toBe(
+        w === 48 ? "(no scene)" : "(after its scene)",
+      );
       await page.click("#m-carrera-seguir");
     }
     if (w === 48) {
