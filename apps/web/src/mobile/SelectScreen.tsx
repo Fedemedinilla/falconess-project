@@ -7,7 +7,7 @@ import { defaultHangar } from "../screens/model/new-season";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { runnerArt } from "./art";
-import { boxText } from "./EndScreen";
+import { boxText } from "./boxText";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
 import { Glyph } from "./Glyph";
 import { LangButton } from "./LangButton";
