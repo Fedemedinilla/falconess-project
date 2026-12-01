@@ -183,7 +183,66 @@ Las tres se midieron con banderas, con la semilla `econ` y 200 jugadores por per
 
 ## 6. Pendientes
 
-- Medir cuánto dura una temporada en Normal, Rápido y Directo con una persona (previo de E0).
+- Medir cuánto dura una temporada jugada por una persona (§7 da el piso de máquina y un modelo).
 - Sumar las plumas de los eventos de la temporada a la distribución de §2 [SIN VERIFICAR].
 - Decidir la destacada y su parte de las SSR (hoy el contenido no tiene ninguna) y qué da una tirada
   del pozo de Falconess que no sale SSR (pregunta abierta de ADR-0021).
+
+## 7. Duración medida y números recomendados (2026-12-02)
+
+**El piso de máquina.** Un recorrido de Playwright jugó la temporada de Peregrina de
+`apps/web/e2e/saves/peregrina-ended.json`, la misma de `mobile-season.spec.ts`, a 390 × 844 y con
+la máquina quieta:
+- las escenas saltadas;
+- los efectos terminando solos;
+- las carreras miradas enteras, sin «Saltar»;
+- cada decisión tomada al instante.
+
+El spec quedó fuera del repo, porque solo mide.
+
+| Ritmo   | Total    | Carreras | Efectos | Toques | Escenas |
+| ------- | -------- | -------- | ------- | ------ | ------- |
+| Normal  | 7,24 min | 6,19 min | 0,70    | 186    | 12      |
+| Rápido  | 3,99 min | 3,11 min | 0,54    | 186    | 12      |
+| Directo | 0,65 min | 0,01 min | 0,39    | 176    | 12      |
+
+**El modelo:** duración ≈ piso + decisiones × tiempo de pensar.
+- Una temporada tiene unas 53 decisiones: 48 semanas y 5 carreras.
+- Con 3 a 8 s por decisión, se suman entre 2,7 y 7 minutos.
+- En el farmeo, las escenas vistas no se repiten.
+
+Así, una temporada repetida dura entre 10 y 14 minutos en Normal, entre 7 y 11 en Rápido y entre 3 y
+8 en Directo [SIN VERIFICAR con una persona].
+
+**Lo que cambia:** las filas de 20 a 40 minutos de §3 no son el caso del farmeo. Con 5 o 10 minutos,
+la energía frena a todos los perfiles antes que su tiempo de juego. El gratis activo juega 5,79
+temporadas por día: 4,8 de la recarga más la botella diaria. Bajo unos 15 minutos, la duración ya no
+mueve el ingreso: lo fija la energía.
+
+**Recomendación**, medida con `pnpm econ:sim -- --durations 10 --feathers-scale 80 --pity 150
+--dismantle-scale 50 --bought-bottles 1`, sin cambiar el contenido:
+- **plumas por nota a ×0,08:** C 80, B 96, A 120, S 144, SS 160;
+- **spark de 150 tiradas,** con la tirada en 150;
+- **desarme a ×0,05:** 1/16 de la nota por carga, la P2 de §5;
+- **tope de 1 botella comprada por día** (D2 del roadmap).
+
+**Resultado:**
+- **El gratis activo** consigue la destacada en el 100 % de los banners: mediana día 21, p90 día 33.
+- **La mezcla** da s/f 0,80, dentro de la meta del informe (0,8–1,0).
+- **El gratis casual** la consigue en el 27 % dentro del banner. La meta del informe es para el
+  activo.
+- **La ballena** juega 6,84 temporadas por día contra 5,79 del activo (+18 %). Su nota por caja es
+  la misma (correlación 0,04).
+
+| Escala de plumas | Mediana del activo | p90 del activo | En banner | s/f de la mezcla |
+| ---------------- | ------------------ | -------------- | --------- | ---------------- |
+| ×0,06            | día 33             | día 42         | 93 %      | 0,87             |
+| ×0,07            | día 27             | día 37         | 100 %     | 0,83             |
+| ×0,08            | día 21             | día 33         | 100 %     | 0,80             |
+| ×0,10            | día 11             | día 27         | 100 %     | 0,76             |
+
+Las cuatro filas usan las mismas banderas que la recomendación y cambian solo la escala. ×0,06 y
+×0,10 se corrieron con tope 2 de botellas compradas; con tope 1 cambia solo la ballena.
+
+Los números se aplican a `packages/content/gacha.json` con la aprobación del dueño, en un PR aparte.
+Los valores de hoy (×1) dan la destacada el día 1 o 2 y s/f 0,36.
