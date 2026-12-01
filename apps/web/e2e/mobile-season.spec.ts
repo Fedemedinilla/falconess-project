@@ -87,7 +87,6 @@ type Watched = {
 function watchSeason(cover: (args: readonly [string, string]) => Coverage): void {
   if (window !== window.top) return;
   const raf = window.requestAnimationFrame.bind(window);
-  const later = window.setTimeout.bind(window);
   const weeks: number[] = [];
   const events: string[] = [];
   const replays: number[] = [];
@@ -126,7 +125,12 @@ function watchSeason(cover: (args: readonly [string, string]) => Coverage): void
       afterEmblem = "waiting";
       emblemChecked = false;
     }
-    // rule 11: once the race mode takes the screen under the emblem, the emblem covers it all
+    // rule 11: once the race mode takes the screen under the emblem, the emblem covers it all,
+    // read once its fade in has ended on its own clock (the CSS's). The flow's timer that swaps
+    // the race mode in counts the same 160 ms from the emblem's first frame, but a loaded machine
+    // starts a composited animation late (its start time waits for the compositor), so a moment
+    // on the page's clock can find the fade mid-way; the two clocks side by side, frozen
+    // together, are mobile-motion's (rule 11 there, `freezeAt`)
     if (
       emblem &&
       !emblemChecked &&
@@ -134,14 +138,19 @@ function watchSeason(cover: (args: readonly [string, string]) => Coverage): void
     ) {
       emblemChecked = true;
       const at = lastWeek();
-      later(() => {
-        if (!byId("m-transicion")) return;
+      const check11 = () => {
+        if (byId("m-transicion") !== emblem) return;
         const c = cover(["#m-transicion", ""]);
         if (c.covered < c.points)
           problems.push(
             `week ${at}: rule 11, the emblem leaves the race mode in sight (${misses(c)})`,
           );
-      }, 100);
+      };
+      // a fade cancelled (the emblem gone or restarted) has nothing left to check
+      Promise.all(emblem.getAnimations().map((a) => a.finished)).then(
+        () => raf(check11),
+        () => undefined,
+      );
     }
     const chapter = byId("m-capitulo");
     const id = chapter?.getAttribute("data-scene") ?? "";
