@@ -40,8 +40,10 @@ historia de Peregrina.
    Es aditivo: ningún campo se renombra y `true` se lee como antes. `mirrorOf` lo resuelve
    (`packages/sim/src/race/field.ts`).
 5. **Las escenas de la final de Peregrina** (`peregrina-long`, `peregrina-long-won`,
-   `peregrina-long-lost`) y la de la semana 44 (`peregrina-tiresome`) hablan de Milana y la Larga.
-   [PENDIENTE DEL DUEÑO] Qué pasa con ellas en la temporada.
+   `peregrina-long-lost`) y la de la semana 44 (`peregrina-tiresome`) hablan de Milana y la Larga:
+   **quedan para su modo historia** (dueño, 2026-12-01). Una escena puede decir `inSeason: false`
+   (`packages/schema/src/story.ts`) y la temporada no la juega (`dueScenes`,
+   `apps/web/src/mobile/flow/scenes.ts`). Los archivos no se borran.
 
 ## Medida
 
