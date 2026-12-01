@@ -208,6 +208,32 @@ export type InheritanceConstants = {
   readonly inspirationTurns: readonly number[];
   /** Chance of an inspiration by the box's stars (1★, 2★, 3★), ‰. */
   readonly inspirationChancePm: readonly [number, number, number];
+  /** ADR-0020: the farming season's boxes; absent = ADR-0013's box (stat drawn, the rest fixed). */
+  readonly luck?: BoxLuckConstants;
+};
+
+/** ADR-0020 (docs/design/temporada-de-farmeo.md §4): luck and merit in every factor of a box. */
+export type BoxLuckConstants = {
+  /** Charges of a new box (flujo-de-juego §4). */
+  readonly charges: number;
+  /** Chance a learned skill stays in the box, ‰ by its rarity. */
+  readonly skillKeepPm: Readonly<Record<"R" | "SR" | "SSR", number>>;
+  /** Chance her unique skill stays in the box, ‰ by the season's grade (absent grades: never). */
+  readonly uniqueKeepPm: Readonly<Partial<Record<"A" | "S" | "SS", number>>>;
+  /** Stars of the position, skill and unique factors, ‰ for 1★, 2★, 3★, by the season's grade. */
+  readonly starsByGrade: Readonly<
+    Record<"low" | "A" | "S" | "SS", readonly [number, number, number]>
+  >;
+  /** Most stars a box from a season of this cap can carry (900: 2★, as the stat factor). */
+  readonly maxStarsByCap: ReadonlyArray<readonly [number, number]>;
+  /** What a grandparent's factor is worth next to a parent's: chance, gain and discount, ‰. */
+  readonly ancestorPm: number;
+  /** A skill's price off per star of it in a parent's box, ‰. */
+  readonly skillDiscountPmPerStar: number;
+  /** Most a skill's price can come down, ‰. */
+  readonly skillDiscountMaxPm: number;
+  /** Price of another Falconess's unique skill, before its discount. */
+  readonly uniqueLearnCost: number;
 };
 export const SEASON: SeasonConstants = SEASON_V1;
 

@@ -6,6 +6,7 @@ import {
   RULESET_V1,
   RULESET_V2,
   RULESET_V3,
+  skillCost,
   startSeason,
   WorkshopError,
 } from "@falconess/sim";
@@ -190,5 +191,40 @@ describe("workshopInput: the input a «Confirmar» sends", () => {
       kind: "workshop",
       ops: [equip, repair],
     });
+  });
+});
+
+describe("the workshop's skills with what the boxes brought (ADR-0020)", () => {
+  const v3 = { ruleset: RULESET_V3, content: getContent() };
+  const start = (hints?: Record<string, number>) => {
+    const s = startSeason(v3, "hints", {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    });
+    return hints === undefined ? s : { ...s, skillHints: hints };
+  };
+
+  it("lists each skill at the price she pays: a box's discount comes off", () => {
+    const plain = learnableSkills(v3, start()).find((k) => k.id === "hill-lungs");
+    const cheap = learnableSkills(v3, start({ "hill-lungs": 200 })).find(
+      (k) => k.id === "hill-lungs",
+    );
+    expect(plain?.cost).toBe(getContent().getSkill("hill-lungs").cost);
+    expect(cheap?.cost).toBe(Math.floor(((plain?.cost ?? 0) * 800) / 1000));
+  });
+
+  it("lists another Falconess's unique skill only when a box brought it", () => {
+    expect(learnableSkills(v3, start()).some((k) => k.id === "wind-hover")).toBe(false);
+    const u = learnableSkills(v3, start({ "wind-hover": 100 })).find((k) => k.id === "wind-hover");
+    expect(u?.cost).toBeGreaterThan(0);
+  });
+
+  it("counts what the plan spends at those prices", () => {
+    const s = { ...start({ "hill-lungs": 200 }), skillPoints: 500 };
+    const r = planReport(v3, s, { ...emptyPlan(s), learn: ["hill-lungs"] });
+    expect(r.skillPointsLeft).toBe(500 - skillCost(v3, s, "hill-lungs"));
+    expect(skillCost(v3, s, "hill-lungs")).toBeLessThan(getContent().getSkill("hill-lungs").cost);
   });
 });

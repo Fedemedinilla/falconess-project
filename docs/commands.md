@@ -76,12 +76,14 @@ scripts above are checked by `tests/repo/commands.test.ts`.
 - `dev`: the Vite dev server (what `pnpm dev` runs).
 - `build`: the standard app to dist/ (`apps/web/vite.config.ts:18`).
 - `build:artifact`: the single-file page to dist-artifact/falconess-playtest.html.
+- `build:gm`: the game-master build to dist-gm/: the app with the panel that moves energy and makes
+  black boxes to order (`apps/web/src/gm/flag.ts`); published at …/gm/ next to the demo.
 - `build:demo`: `build:artifact`, then dist-demo/index.html, the same page with its own doctype,
   charset and viewport, to open as a file or from a static host (`apps/web/scripts/demo.mjs:1-4`).
 - `preview`: `vite preview` of dist/.
-- `test:e2e`: both builds, then the `app` and `artifact` Playwright projects (what `pnpm web:e2e`
-  runs; `apps/web/playwright.config.ts:59-66`). `E2E_PORT` moves the server, for parallel
-  worktrees (`playwright.config.ts:20-21`).
+- `test:e2e`: the three builds, then the `app`, `artifact` and `gm` Playwright projects (what
+  `pnpm web:e2e` runs). `gm` runs on dist-gm/ on `E2E_PORT` + 1. `E2E_PORT` moves the servers, for
+  parallel worktrees.
 - `test:e2e:dev`: the `app` project on the dev server, where React's warnings fail a test.
 - `test:e2e:shots`: `build`, then the screenshots for review (`shots` project, never in CI;
   `playwright.config.ts:13`).

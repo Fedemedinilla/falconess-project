@@ -46,6 +46,7 @@ const SHARED_WORDS: Readonly<Record<string, string>> = {
   final: "a race phase and a cup round",
   semifinal: "a cup round",
   stats: "English in both languages",
+  stat: "English in both languages, like «stats»",
   hangar: "same word in both languages",
   firmware: "a part slot, English in both languages",
   boost: "a race mechanic, English in both languages",
