@@ -68,14 +68,24 @@ describe("CI workflow", () => {
     );
   });
 
-  it("runs the 1000-race batch smoke under 6 s in a job of its own (24.4)", () => {
+  it("runs the 1000-race batch smoke in a job of its own, with CI's margin: 12 s, not 6 (24.4, ADR-0023)", () => {
     const smoke = [...CI.entries()].filter(([, runs]) =>
       runs.some((cmd) => cmd.startsWith("pnpm sim:batch")),
     );
     expect(smoke.map(([job]) => job)).toEqual(["batch-smoke"]);
     const cmd = smoke[0]?.[1].find((c) => c.startsWith("pnpm sim:batch")) ?? "";
     expect(cmd).toMatch(/--runs 1000\b/);
-    expect(cmd).toMatch(/--max-wall-ms 6000\b/);
+    expect(cmd).toMatch(/--max-wall-ms 12000\b/);
+  });
+
+  it("gives the bench CI's margin: its p95 gate at 10 ms on GitHub's runners, 5 ms elsewhere (ADR-0023)", () => {
+    const workflow = read(".github/workflows/ci.yml");
+    const bench = workflow.slice(
+      workflow.indexOf("\n  bench:"),
+      workflow.indexOf("\n  batch-smoke:"),
+    );
+    expect(bench).toMatch(/BENCH_BUDGET_MS: "10"/);
+    expect(read("packages/sim/bench/race.bench.ts")).toMatch(/BENCH_BUDGET_MS/);
   });
 
   it("keeps the balance workflow", () => {
