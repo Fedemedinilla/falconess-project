@@ -234,23 +234,37 @@ export function goalRaceSetup(
   // ADR-0015: a named rival takes the lane and wings of the first rival the mirror does not use
   const named = goal.namedRival;
   if (named !== undefined) {
-    const slotId = goal.mirrorRival === true ? "rival-2" : "rival-1";
+    const slotId = mirrorOf(ctx, goal) !== undefined ? "rival-2" : "rival-1";
     const i = entries.findIndex((e) => e.runnerId === slotId);
     const slot = entries[i];
     if (slot === undefined) throw new Error(`goal race ${raceSeed}: no lane for ${named.id}`);
     const input = namedRivalInput(ctx, player, goal.turn, slot.frameId, named);
     entries[i] = freezeEntry(ctx.ruleset, ctx.content, input, course, slot.laneIndex);
   }
-  const M = ctx.ruleset.season.mirrorRival;
-  if (goal.mirrorRival !== true || M === undefined) return { course, raceSeed, entries };
+  const M = mirrorOf(ctx, goal);
+  if (M === undefined) return { course, raceSeed, entries };
   // ADR-0012: the Copa's rival takes the lane and wings of «rival-1» (the field's draws stay as
   // they were), built on the player's Falconess
   const i = entries.findIndex((e) => e.runnerId === "rival-1");
   const slot = entries[i];
   if (slot === undefined) throw new Error(`goal race ${raceSeed}: no rival lane for the mirror`);
-  const input = mirrorRivalInput(ctx, player, goal.turn, slot.frameId);
+  const input = mirrorRivalInput(ctx, player, goal.turn, slot.frameId, M);
   entries[i] = freezeEntry(ctx.ruleset, ctx.content, input, course, slot.laneIndex);
   return { course, raceSeed, entries };
+}
+
+/**
+ * The floor and excess of a goal's mirror rival (ADR-0012, ADR-0019): the goal's own, or the
+ * ruleset's with `true`; undefined when the goal has none or the ruleset has no mirror.
+ */
+export function mirrorOf(
+  ctx: SimContext,
+  goal: Pick<SeasonGoal, "mirrorRival">,
+): { readonly floorPm: number; readonly excessPm: number } | undefined {
+  const M = ctx.ruleset.season.mirrorRival;
+  if (M === undefined || goal.mirrorRival === undefined || goal.mirrorRival === false)
+    return undefined;
+  return goal.mirrorRival === true ? M : goal.mirrorRival;
 }
 
 /** ADR-0015: a named rival's runner id is this prefix and her id («named-milana»). */
@@ -320,9 +334,10 @@ export function mirrorRivalInput(
   player: EntryInput,
   turn: number,
   frameId: string,
+  params?: { readonly floorPm: number; readonly excessPm: number },
 ): EntryInput {
   const S = ctx.ruleset.season;
-  const M = S.mirrorRival;
+  const M = params ?? S.mirrorRival;
   if (M === undefined) throw new Error(`ruleset ${ctx.ruleset.version} has no mirror rival`);
   const F = ctx.ruleset.field;
   const floor = Math.floor(

@@ -10,6 +10,7 @@
     "kind": "goal-before",
     "goal": 4
   },
+  "inSeason": false,
   "lines": [
     {
       "speaker": "narrator",

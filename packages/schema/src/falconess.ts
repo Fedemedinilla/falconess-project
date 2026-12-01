@@ -49,6 +49,20 @@ export const NamedRival = z.strictObject({
 });
 export type NamedRival = z.infer<typeof NamedRival>;
 
+/**
+ * ADR-0012 and ADR-0019: the rival built on the player's own Falconess («Nemesis» in the code; its
+ * name on screen is the speaker's). `true` takes the ruleset's floor and excess; a goal can give its
+ * own (a gentler rival on Normal).
+ */
+export const MirrorRival = z.union([
+  z.boolean(),
+  z.strictObject({
+    floorPm: z.number().int().min(500).max(2000),
+    excessPm: z.number().int().min(0).max(1500),
+  }),
+]);
+export type MirrorRival = z.infer<typeof MirrorRival>;
+
 export const SeasonGoal = z.strictObject({
   turn: z.number().int().min(1).max(48),
   courseId: Slug,
@@ -56,7 +70,7 @@ export const SeasonGoal = z.strictObject({
   /** ADR-0012: a round of the Copa (its name on screen). */
   cup: CupRound.optional(),
   /** ADR-0012: the rival built on the player's own Falconess runs in this race. */
-  mirrorRival: z.boolean().optional(),
+  mirrorRival: MirrorRival.optional(),
   /**
    * ADR-0014: the race's grade on screen. Like Umamusume's G3 to G1, a lesser race has a weaker
    * field, so a sprinter can win most of her season (Sakura Bakushin O, Nishino Flower).

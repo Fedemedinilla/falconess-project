@@ -1381,11 +1381,11 @@ test("the second click of a double tap that ends a week's scene opens no race ca
   // scene's end opens by itself: where it will be, measured from a browser of its own
   const toScene = async (p: Page): Promise<void> => {
     await seedRun(p, "peregrina-w48");
-    // week 44's scene never seen: it plays as week 48 opens, over its menu
-    await unseenScenes(p, ["peregrina-tiresome"]);
+    // week 39's scene never seen: it plays as week 48 opens, over its menu
+    await unseenScenes(p, ["peregrina-first-vos"]);
     await p.goto("./");
     await continueRun(p);
-    await expect(p.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-tiresome");
+    await expect(p.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-first-vos");
   };
   const other = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const measure = await other.newPage();
@@ -1396,7 +1396,7 @@ test("the second click of a double tap that ends a week's scene opens no race ca
   await other.close();
   await toScene(page);
   const scene = page.locator("#m-capitulo");
-  await toLastLine(page, "story.peregrina-tiresome.12");
+  await toLastLine(page, "story.peregrina-first-vos.12");
   await page.mouse.dblclick(at.x, at.y);
   await expect(scene).toHaveCount(0);
   await page.waitForTimeout(300);
@@ -1408,14 +1408,14 @@ test("the second click of a double tap that ends a week's scene opens no race ca
   await expect(page.locator('[data-screen="plan"]')).toHaveCount(1);
 });
 
-/** Week 48's menu under week 44's scene, never seen, at its last line (as the tests above). */
+/** Week 48's menu under week 39's scene, never seen, at its last line (as the tests above). */
 async function w48UnderScene(page: Page): Promise<void> {
   await seedRun(page, "peregrina-w48");
-  await unseenScenes(page, ["peregrina-tiresome"]);
+  await unseenScenes(page, ["peregrina-first-vos"]);
   await page.goto("./");
   await continueRun(page);
-  await expect(page.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-tiresome");
-  await toLastLine(page, "story.peregrina-tiresome.12");
+  await expect(page.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-first-vos");
+  await toLastLine(page, "story.peregrina-first-vos.12");
 }
 
 for (const [control, what] of [

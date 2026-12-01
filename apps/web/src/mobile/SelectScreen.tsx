@@ -1,15 +1,20 @@
 import type { Difficulty } from "@falconess/schema";
 import { useState } from "react";
 import { readBoxes } from "../game/boxes";
+import { readEnergy, SEASON_COST, spendForSeason, writeEnergy } from "../game/energy";
 import { randomSeed } from "../game/seed";
+import { browserStore } from "../game/storage";
 import { useGame } from "../game/useGame";
+import { GM } from "../gm/flag";
 import { defaultHangar } from "../screens/model/new-season";
+import { type RankRecommendation, rankRecommendation } from "../screens/model/rank";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { runnerArt } from "./art";
-import { boxText } from "./EndScreen";
+import { boxText } from "./boxText";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
 import { Glyph } from "./Glyph";
+import { GmPanel } from "./GmPanel";
 import { LangButton } from "./LangButton";
 import s from "./Mobile.module.css";
 import { ErrorNotice } from "./NoticeHost";
@@ -30,9 +35,11 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [exporting, setExporting] = useState<ExportItem>();
   // ADR-0013: this browser's v3 boxes, up to two chosen as parents
-  const [boxes] = useState(() =>
-    readBoxes().filter((b) => b.rulesetVersion === ctx.ruleset.version),
-  );
+  const readMine = () => readBoxes().filter((b) => b.rulesetVersion === ctx.ruleset.version);
+  const [boxes, setBoxes] = useState(readMine);
+  // the game-master build (owner 2026-12-01): energy gates a season, and its panel makes boxes
+  const [energy, setEnergy] = useState(() => readEnergy(browserStore(), Date.now()));
+  const short = GM && energy.points < SEASON_COST;
   const [parents, setParents] = useState<readonly string[]>([]);
   const toggleParent = (id: string) =>
     setParents((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 2 ? [...p, id] : p));
@@ -47,6 +54,12 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
 
   const start = () => {
     if (!picked) return;
+    if (GM) {
+      const spent = spendForSeason(readEnergy(browserStore(), Date.now()), Date.now());
+      if (!spent) return;
+      writeEnergy(browserStore(), spent);
+      setEnergy(spent);
+    }
     const chosen = boxes.filter((b) => parents.includes(b.id));
     game.start(
       picked,
@@ -125,6 +138,14 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             ))}
           </fieldset>
         )}
+        {hasExigente && difficulty === "exigente" && picked && (
+          <RankAdvice
+            rec={rankRecommendation(
+              picked,
+              boxes.filter((b) => parents.includes(b.id)),
+            )}
+          />
+        )}
         {boxes.length > 0 && (
           <fieldset className={s.heir} id="m-herencia" aria-label={ui("ui.m.box.title")}>
             <p className={s.heirT}>
@@ -151,6 +172,17 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
               );
             })}
           </fieldset>
+        )}
+        {GM && (
+          <GmPanel
+            ctx={ctx}
+            energy={energy}
+            onEnergy={setEnergy}
+            onBoxes={() => {
+              setBoxes(readMine());
+              setParents([]);
+            }}
+          />
         )}
         <p className={s.aitag}>{ui("ui.m.aiArt")}</p>
         {saved && savedName && (
@@ -191,15 +223,31 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
           type="button"
           className={cx(s.btn, s.btnMain)}
           id="m-empezar"
-          disabled={!picked}
+          disabled={!picked || short}
           onClick={start}
         >
-          {picked
-            ? ui("ui.m.pick.start", { name: gameText(content.getFalconess(picked).textKey) })
-            : ui("ui.m.pick.none")}
+          {short
+            ? ui("ui.gm.energy.short", { cost: SEASON_COST, points: energy.points })
+            : picked
+              ? ui("ui.m.pick.start", { name: gameText(content.getFalconess(picked).textKey) })
+              : ui("ui.m.pick.none")}
         </button>
       </div>
       <ErrorNotice error={snap.error} onClose={() => game.clearError()} />
     </div>
+  );
+}
+
+/**
+ * The rank-1200 season's advice (temporada-de-farmeo §3): never a lock, the power it asks for and
+ * what the chosen parents bring.
+ */
+function RankAdvice({ rec }: { rec: RankRecommendation }) {
+  const have =
+    rec.have.length === 0 ? ui("ui.m.rank.none") : rec.have.map((n) => "★".repeat(n)).join(" + ");
+  return (
+    <p className={s.heirS} id="m-rango-recomendado" data-met={rec.met}>
+      {ui("ui.m.rank.recommend", { stars: "★".repeat(rec.stars) })} {ui("ui.m.rank.have", { have })}
+    </p>
   );
 }

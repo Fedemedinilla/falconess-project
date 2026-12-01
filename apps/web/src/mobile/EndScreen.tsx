@@ -1,4 +1,3 @@
-import type { BlackBox } from "@falconess/schema";
 import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import type { ActiveRun } from "../game/controller";
 import { useGame } from "../game/useGame";
@@ -9,6 +8,7 @@ import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
 import { runnerArt } from "./art";
+import { boxText } from "./boxText";
 import { Glyph } from "./Glyph";
 import s from "./Mobile.module.css";
 import { statCells } from "./model";
@@ -148,14 +148,4 @@ export function EndScreen({
       </div>
     </div>
   );
-}
-
-/** «Caja negra: Agilidad ★★ · Remate A». */
-export function boxText(box: BlackBox): string {
-  return ui("ui.m.box.line", {
-    stat: gameText(`stat.${box.factors.stat.stat}`),
-    stars: "★".repeat(box.factors.stat.stars),
-    position: gameText(`position.${box.factors.aptitude.key}`),
-    letter: box.factors.aptitude.letter,
-  });
 }

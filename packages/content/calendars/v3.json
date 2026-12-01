@@ -62,22 +62,13 @@
       },
       {
         "turn": 48,
-        "courseId": "crossing",
-        "minPlace": 8,
+        "courseId": "sprint",
+        "minPlace": 3,
         "grade": "g1",
         "fieldPm": 900,
-        "field": {
-          "sharesPm": [250, 300, 150, 140, 160],
-          "distanceLetter": "A"
-        },
-        "namedRival": {
-          "id": "milana",
-          "floorPm": 1050,
-          "excessPm": 800,
-          "sharesPm": [250, 340, 130, 110, 170],
-          "position": "stalk",
-          "distanceLetter": "A",
-          "skills": ["second-wind", "hill-lungs", "last-gasp"]
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
         }
       }
     ],
@@ -100,7 +91,11 @@
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4
+        "minPlace": 4,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
+        }
       }
     ],
     "caracara": [
@@ -122,7 +117,11 @@
       {
         "turn": 46,
         "courseId": "open-sky",
-        "minPlace": 3
+        "minPlace": 3,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
+        }
       }
     ]
   },
@@ -158,23 +157,14 @@
       },
       {
         "turn": 48,
-        "courseId": "crossing",
+        "courseId": "sprint",
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
         "fieldPm": 900,
-        "field": {
-          "sharesPm": [250, 300, 150, 140, 160],
-          "distanceLetter": "A"
-        },
-        "namedRival": {
-          "id": "milana",
-          "floorPm": 1150,
-          "excessPm": 800,
-          "sharesPm": [250, 340, 130, 110, 170],
-          "position": "stalk",
-          "distanceLetter": "A",
-          "skills": ["second-wind", "hill-lungs", "last-gasp"]
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 900
         }
       }
     ],
@@ -209,10 +199,11 @@
       },
       {
         "turn": 48,
-        "courseId": "steps",
+        "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": true
+        "mirrorRival": true,
+        "fieldPm": 1050
       }
     ],
     "caracara": [

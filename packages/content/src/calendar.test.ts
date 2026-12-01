@@ -47,9 +47,10 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
     for (const [id, goals] of Object.entries(cal.goals ?? {}))
       if (id !== "peregrina")
         for (const g of goals) expect([g.grade, g.fieldPm], id).toEqual([undefined, undefined]);
-    // Exigente: a field of her own only where E1 asked for it (2026-11-28, Caracara's final)
+    // Exigente: a field of her own only where E1 asked for it (2026-11-28, Caracara's final;
+    // ADR-0019, Cernícala's final in the Pista de saltos)
     const own: Record<string, readonly (number | undefined)[]> = {
-      cernicala: [undefined, undefined, undefined, undefined, undefined, undefined],
+      cernicala: [undefined, undefined, undefined, undefined, undefined, 1050],
       caracara: [undefined, undefined, undefined, undefined, undefined, 1100],
     };
     for (const [id, fields] of Object.entries(own)) {
@@ -64,19 +65,32 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
       ).toEqual(fields);
     }
   });
-  it("puts her goals where her identity is: Peregrina short, Cernícala Media, Caracara Larga", () => {
-    const dist = (f: string) => v3.getFalconess(f).seasonGoals.map((g) => distance(g.courseId));
-    // ADR-0014: four wins in her distances, then the Larga «Correr» (any place passes)
-    const pg = v3.getFalconess("peregrina").seasonGoals;
-    expect(
-      dist("peregrina")
-        .slice(0, 4)
-        .every((d) => d === "sprint" || d === "mile"),
-    ).toBe(true);
-    expect(pg.slice(0, 4).every((g) => g.minPlace === 1)).toBe(true);
-    expect([dist("peregrina")[4], pg[4]?.minPlace]).toEqual(["long", 8]);
-    expect(dist("cernicala").filter((d) => d === "medium")).toHaveLength(3);
-    expect(dist("caracara").filter((d) => d === "long")).toHaveLength(3);
+  it("puts every goal inside her specialty: never a distance where her letter is C (farming season)", () => {
+    // docs/design/temporada-de-farmeo.md §2.1: a goal may be off her specialty, never its contrary
+    for (const id of ["peregrina", "cernicala", "caracara"]) {
+      const f = v3.getFalconess(id);
+      const letters = f.distanceAptitude;
+      if (!letters) throw new Error(`${id} has no distance letters`);
+      for (const g of [...f.seasonGoals, ...(f.exigenteGoals ?? [])])
+        expect(letters[distance(g.courseId)], `${id} week ${g.turn}`).not.toBe("C");
+    }
+  });
+
+  it("ends each season in her specialty, against the rival built on the player (the Nemesis)", () => {
+    const finals: Record<string, string> = {
+      peregrina: "sprint",
+      cernicala: "medium",
+      caracara: "long",
+    };
+    for (const [id, d] of Object.entries(finals)) {
+      const f = v3.getFalconess(id);
+      for (const goals of [f.seasonGoals, f.exigenteGoals ?? []]) {
+        const last = goals.at(-1);
+        expect(last && distance(last.courseId), id).toBe(d);
+        expect(last?.mirrorRival, id).toBeTruthy();
+        expect(last?.namedRival, id).toBeUndefined();
+      }
+    }
   });
   it("leaves v1 and v2 on the Falconess's own goals and tracks", () => {
     const base = loadContent();

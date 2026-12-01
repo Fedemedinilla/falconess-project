@@ -1,5 +1,5 @@
 import type { Rng } from "@falconess/rng";
-import type { RunInput, WorkshopOp } from "@falconess/schema";
+import type { RunInput, SeasonState, WorkshopOp } from "@falconess/schema";
 import { installPart, resolveFrameBuild } from "../frame-build.js";
 import { flightOf } from "../race/flight.js";
 import { changeFatigue, type Draft, note, type SimContext } from "./context.js";
@@ -62,19 +62,50 @@ function equipFrame(ctx: SimContext, d: Draft, frameId: string): void {
   checkSkillsFit(ctx, d, `equip ${frameId}`);
 }
 
+/**
+ * What learning `skillId` costs her this season: its price, less what the boxes she inherited
+ * knock off it (ADR-0020, `skillHints`). Another Falconess's unique skill costs
+ * `uniqueLearnCost` before its discount; it can only be learned when a box brought it.
+ */
+export function skillCost(
+  ctx: SimContext,
+  state: Pick<SeasonState, "falconessId" | "skillHints">,
+  skillId: string,
+): number {
+  const skill = ctx.content.getSkill(skillId);
+  const luck = ctx.ruleset.season.inheritance?.luck;
+  const foreign = skill.uniqueTo !== undefined && skill.uniqueTo !== state.falconessId;
+  const base = foreign ? (luck?.uniqueLearnCost ?? skill.cost) : skill.cost;
+  const off = state.skillHints?.[skillId] ?? 0;
+  return Math.floor((base * (1000 - off)) / 1000);
+}
+
+/** ADR-0020: another Falconess's unique skill is learnable only when a box brought it. */
+export function canLearnForeignUnique(
+  state: Pick<SeasonState, "skillHints">,
+  skillId: string,
+): boolean {
+  return state.skillHints?.[skillId] !== undefined;
+}
+
 function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
   const skill = ctx.content.skills.get(skillId);
   if (skill === undefined) throw new WorkshopError(`unknown skill ${skillId}`);
   if (skill.kind !== "active")
     throw new WorkshopError(`${skillId} is a passive; it comes with a frame`);
-  if (skill.uniqueTo !== undefined && skill.uniqueTo !== d.falconessId)
+  if (
+    skill.uniqueTo !== undefined &&
+    skill.uniqueTo !== d.falconessId &&
+    !canLearnForeignUnique(d, skillId)
+  )
     throw new WorkshopError(`${skillId} is unique to ${skill.uniqueTo}`);
   if (d.learnedSkills.includes(skillId)) throw new WorkshopError(`${skillId} already learned`);
   const limit = learnCap(ctx, d);
   if (d.learnedSkills.length >= limit) throw new WorkshopError(`skill limit ${limit} reached`);
-  if (d.skillPoints < skill.cost)
-    throw new WorkshopError(`need ${skill.cost} skill points, have ${d.skillPoints}`);
-  d.skillPoints -= skill.cost;
+  const cost = skillCost(ctx, d, skillId);
+  if (d.skillPoints < cost)
+    throw new WorkshopError(`need ${cost} skill points, have ${d.skillPoints}`);
+  d.skillPoints -= cost;
   d.learnedSkills.push(skillId);
 }
 

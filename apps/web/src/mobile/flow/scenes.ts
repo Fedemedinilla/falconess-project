@@ -78,7 +78,8 @@ function byPriority(a: StoryScene, b: StoryScene): number {
 }
 
 /**
- * Every scene of hers due now in a mode (of the mode's kinds) and not seen in this season, in the
+ * Every scene of hers due now in a mode (of the mode's kinds), not seen in this season and not kept
+ * for her story mode (`inSeason: false`, ADR-0019), in the
  * order they play: by kind, then by goal or week, then by id, whatever order they came in (F13).
  */
 export function dueScenes(
@@ -92,6 +93,7 @@ export function dueScenes(
     .filter(
       (sc) =>
         sc.falconess === state.falconessId &&
+        sc.inSeason !== false &&
         !seen.has(sc.id) &&
         SCENE_KINDS[where].includes(sc.trigger.kind) &&
         triggerHolds(ctx, state, sc.trigger),

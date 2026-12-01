@@ -194,7 +194,7 @@ describe("a decided race week (C: the action's part, the race mode up to «Corre
     readonly input: WeekActionInput;
     readonly from: "menu" | "train" | "workshop";
     readonly action: readonly string[];
-    readonly scene: string;
+    readonly scene: string | undefined;
     /** The position the card preselects: her wings' after the action (F5). */
     readonly wings: Position;
   }[] = [
@@ -222,7 +222,8 @@ describe("a decided race week (C: the action's part, the race mode up to «Corre
       input: { kind: "workshop", ops: [{ op: "learn-skill", skillId: "clean-start" }] },
       from: "workshop",
       action: ["fx:action:skills"],
-      scene: "peregrina-long",
+      // her finale's scene is kept for her story mode (ADR-0019): no scene before this race
+      scene: undefined,
       wings: "closer",
     },
     {
@@ -246,7 +247,7 @@ describe("a decided race week (C: the action's part, the race mode up to «Corre
         const expected = [
           ...c.action,
           emblem ? "emblem" : "enter",
-          `scene:${c.scene}@prerace`,
+          ...(c.scene === undefined ? [] : [`scene:${c.scene}@prerace`]),
           "position",
         ];
         const queued = beats(t, mine, page);
@@ -435,7 +436,6 @@ describe("the season's end (D, F3)", () => {
     expect(queue(t, mine)).toEqual([
       "replay",
       "finish",
-      "scene:peregrina-long-lost@race",
       "race-result",
       "fx:race:mood-up+points",
       "idle",
@@ -447,23 +447,12 @@ describe("the season's end (D, F3)", () => {
     decide(t, { kind: "rest" });
     race(t, { kind: "rest" });
     expect(stateOf(t).status).toBe("ended");
-    const again = [
-      "replay",
-      "finish",
-      "scene:peregrina-long-lost@race",
-      "race-result",
-      "fx:race:mood-up+points",
-      "idle",
-    ];
+    const again = ["replay", "finish", "race-result", "fx:race:mood-up+points", "idle"];
     expect(queue(t, INITIAL_UI)).toEqual(again);
     // an End an older build saved (its last week never read, F3) has no such record: its last race
     // never plays again, only that week's effects over the End, then what is left of its scenes
     t.weeks.clear();
-    expect(queue(t, INITIAL_UI)).toEqual([
-      "fx:race:mood-up+points",
-      "scene:peregrina-long-lost@end",
-      "idle",
-    ]);
+    expect(queue(t, INITIAL_UI)).toEqual(["fx:race:mood-up+points", "idle"]);
     // nor with a record of another run, or of its result seen
     t.weeks.markRaced("v3|another|48|00000000");
     expect(queue(t, INITIAL_UI)[0]).toBe("fx:race:mood-up+points");
@@ -482,7 +471,7 @@ describe("the season's end (D, F3)", () => {
     const t = loadSave("peregrina-w48");
     decide(t, { kind: "rest" });
     const mine = race(t, { kind: "rest" });
-    t.story.markSeen("1", "peregrina-long-lost");
+    t.story.markSeen("1", "peregrina-long-won");
     t.weeks.markRaceSeen(fpOf(t));
     t.game.acknowledgeStep();
     expect(queue(t, mine)).toEqual(["idle"]);

@@ -383,6 +383,8 @@ const I8 = invariant(
       const hers = first.facts.scenes.filter((sc) => sc.falconess === states[0]?.falconessId);
       const due = new Set(
         hers
+          // a scene kept for her story mode is never due in the season (ADR-0019)
+          .filter((sc) => sc.inSeason !== false)
           .filter((sc) => states.some((s) => triggerHolds(w.ctx, s, sc.trigger)))
           .map((sc) => sc.id),
       );

@@ -232,11 +232,11 @@ test("the track drawer waits for the layer in front, as everything else does (ow
 }) => {
   test.setTimeout(90_000);
   await seedRun(page, "peregrina-w48");
-  // week 44's scene never seen: it plays as week 48 (a race week) opens, over its menu
-  await unseenScenes(page, ["peregrina-tiresome"]);
+  // week 39's scene never seen: it plays as week 48 (a race week) opens, over its menu
+  await unseenScenes(page, ["peregrina-first-vos"]);
   await page.goto("./");
   await continueRun(page);
-  await expect(page.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-tiresome");
+  await expect(page.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-first-vos");
   // the menu is under it: nothing opens by itself while a layer is in front
   await expect(page.locator("#m-pista-tab")).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator("#m-pista")).toBeHidden();

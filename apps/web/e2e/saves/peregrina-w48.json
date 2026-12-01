@@ -81,8 +81,8 @@
     "status": "active",
     "difficulty": "normal",
     "goal": {
-      "courseId": "crossing",
-      "minPlace": 8
+      "courseId": "sprint",
+      "minPlace": 3
     },
     "injured": false,
     "races": [
@@ -108,7 +108,7 @@
         "turn": 48,
         "status": "ended",
         "endReason": "completed",
-        "place": 2,
+        "place": 1,
         "met": true
       }
     },

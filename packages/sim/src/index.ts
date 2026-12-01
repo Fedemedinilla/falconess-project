@@ -31,6 +31,7 @@ export {
   generateField,
   goalRaceSetup,
   MIRROR_RUNNER_ID,
+  mirrorOf,
   mirrorRivalInput,
   NAMED_RUNNER_PREFIX,
   namedRivalInput,
@@ -112,10 +113,12 @@ export {
   trainingGains,
 } from "./season/training.js";
 export {
+  canLearnForeignUnique,
   learnCap,
   maxDurability,
   rerollCost,
   rollQuirks,
+  skillCost,
   WorkshopError,
 } from "./season/workshop.js";
 export {

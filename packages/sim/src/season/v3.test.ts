@@ -1,5 +1,5 @@
 import { loadContent, loadSeasonContent } from "@falconess/content";
-import type { RunInput, SeasonState, TrainingKind } from "@falconess/schema";
+import type { RunInput, SeasonGoal, SeasonState, TrainingKind } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import {
   goalRaceSetup,
@@ -228,6 +228,33 @@ describe("the Copa's rival (ADR-0012)", () => {
     const expected = floor + Math.floor(((3100 - floor) * M.excessPm) / 1000);
     expect(Math.abs(total - expected)).toBeLessThanOrEqual(5);
   });
+
+  it("takes a goal's own floor and excess when the goal gives them (a gentler rival on Normal)", () => {
+    const s = startSeason(ctx, "copa-suave", START("cernicala"));
+    const strong = {
+      ...s,
+      stats: { agility: 900, stamina: 600, technique: 500, courage: 400, intelligence: 700 },
+    };
+    const final = seasonGoalsOf(ctx, strong).at(-1);
+    if (!final) throw new Error("no goals");
+    const gentle = { floorPm: 900, excessPm: 500 } as const;
+    const goal = { ...final, mirrorRival: gentle };
+    const race = goalRaceSetup(ctx, { ...strong, turn: final.turn }, goal);
+    const mirror = race.entries.find((e) => e.runnerId === MIRROR_RUNNER_ID);
+    expect(mirror).toBeDefined();
+    const input = mirrorRivalInput(ctx, playerEntryInput(strong), final.turn, "falke", gentle);
+    const F = RULESET_V3.field;
+    const floor = Math.floor(
+      (5 * (F.rivalBase + F.rivalPerTurn * final.turn) * gentle.floorPm) / 1000,
+    );
+    const total = Object.values(input.baseStats).reduce((n, v) => n + v, 0);
+    const expected = floor + Math.floor(((3100 - floor) * gentle.excessPm) / 1000);
+    expect(Math.abs(total - expected)).toBeLessThanOrEqual(5);
+    // the ruleset's own numbers (80 % of the excess) build a stronger one
+    const usual = mirrorRivalInput(ctx, playerEntryInput(strong), final.turn, "falke");
+    const usualTotal = Object.values(usual.baseStats).reduce((n, v) => n + v, 0);
+    expect(usualTotal).toBeGreaterThan(total);
+  });
 });
 
 describe("inheritance with luck (ADR-0013)", () => {
@@ -335,14 +362,29 @@ describe("inheritance with luck (ADR-0013)", () => {
   });
 });
 
-describe("ADR-0015: Milana and the field of specialists in Peregrina's Larga", () => {
+describe("ADR-0015: a named rival and a field of specialists (the mechanism; no season uses it)", () => {
   const ctx: SimContext = { ruleset: RULESET_V3, content: loadSeasonContent("v3") };
   const s0 = startSeason(ctx, "larga", START("peregrina"));
   const state = { ...s0, turn: 48 };
-  const larga = ctx.content.getFalconess("peregrina").seasonGoals.find((g) => g.turn === 48);
-  it("runs Milana by name, in her shares, position and letter; every other rival is a specialist", () => {
-    expect(larga?.namedRival?.id).toBe("milana");
-    if (!larga?.namedRival || !larga.field) return;
+  // Milana's Larga as it was before the farming season moved her to the story mode
+  const larga = {
+    turn: 48,
+    courseId: "crossing",
+    minPlace: 8,
+    grade: "g1",
+    fieldPm: 900,
+    field: { sharesPm: [250, 300, 150, 140, 160], distanceLetter: "A" },
+    namedRival: {
+      id: "milana",
+      floorPm: 1050,
+      excessPm: 800,
+      sharesPm: [250, 340, 130, 110, 170],
+      position: "stalk",
+      distanceLetter: "A",
+      skills: ["second-wind", "hill-lungs", "last-gasp"],
+    },
+  } as const satisfies SeasonGoal;
+  it("runs a named rival by name, in her shares, position and letter; every other rival is a specialist", () => {
     const { entries } = goalRaceSetup(ctx, state, larga);
     const milana = entries.find((e) => e.runnerId === "named-milana");
     expect(milana?.position).toBe("stalk");
@@ -357,10 +399,12 @@ describe("ADR-0015: Milana and the field of specialists in Peregrina's Larga", (
       plain.entries.map((e) => [e.laneIndex, e.frameId]),
     );
   });
-  it("leaves the other Falconess's goals without a named rival or a specialist field", () => {
-    for (const id of ["cernicala", "caracara"])
-      for (const g of ctx.content.getFalconess(id).seasonGoals)
+  it("is in no season's goals: the farming season's rival is the one built on the player", () => {
+    for (const id of ["peregrina", "cernicala", "caracara"]) {
+      const f = ctx.content.getFalconess(id);
+      for (const g of [...f.seasonGoals, ...(f.exigenteGoals ?? [])])
         expect([g.namedRival, g.field]).toEqual([undefined, undefined]);
+    }
   });
 });
 

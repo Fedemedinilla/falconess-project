@@ -2,7 +2,7 @@
 # the game (`pnpm --filter @falconess/web build`, files apart, so the music streams instead of
 # riding inside the page as in the single-file demo) and publishes it, so the latest Falconess is
 # always one link away:
-# https://fedemedinilla.github.io/falconess-project/
+# https://fedemedinilla.github.io/falconess-project/ (and the game-master build at …/gm/)
 #
 # One-time setup in the repository: Settings → Pages → Build and deployment → Source:
 # «GitHub Actions». The published page is public even if the repository is private.
@@ -35,10 +35,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @falconess/web build
+      # the game-master build (owner 2026-12-01): the same game with the panel that moves energy
+      # and makes black boxes to order, at /gm/ next to the demo
+      - run: pnpm --filter @falconess/web build:gm
       - name: Page folder
         run: |
           cp -r apps/web/dist site
+          cp -r apps/web/dist-gm site/gm
           echo "${GITHUB_SHA::7} · $(date -u +%Y-%m-%dT%H:%MZ)" > site/version.txt
+          cp site/version.txt site/gm/version.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

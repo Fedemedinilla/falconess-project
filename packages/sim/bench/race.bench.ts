@@ -86,8 +86,11 @@ function field(ruleset: Ruleset, courseId: string): RaceEntry[] {
   });
 }
 
-/** Budget of one 8-runner 3000 m race at p95, ms (docs/race-engine.md 22). */
-const BUDGET_MS = 5;
+/**
+ * Budget of one 8-runner 3000 m race at p95, ms (docs/race-engine.md 22): 5 on a quiet machine.
+ * CI's shared runners set `BENCH_BUDGET_MS` to a wider one (ADR-0023): their speed varies ×1.8.
+ */
+const BUDGET_MS = Number(process.env.BENCH_BUDGET_MS ?? "") || 5;
 
 /** p95 of the retained samples (tinybench reports p75 and p99 only); p99 if none were kept. */
 function p95(latency: { samples?: readonly number[] | undefined; p99: number }): number {

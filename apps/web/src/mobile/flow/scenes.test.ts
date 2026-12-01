@@ -131,6 +131,12 @@ describe("dueScenes: the scenes due now in a mode", () => {
     expect(due(raceWeek, "prerace")).toEqual(["x-before-1"]);
   });
 
+  it("never a scene kept for the story mode (`inSeason: false`, ADR-0019), in any mode", () => {
+    const kept = SCENES.map((sc) => (sc.id === "x-after-0" ? { ...sc, inSeason: false } : sc));
+    expect(due(raceWeek, "race", new Set(), kept)).toEqual([]);
+    expect(due(raceWeek, "menu", new Set(), kept)).toEqual(["x-turn-5", "x-turn-16"]);
+  });
+
   it("the race mode and the end play goal-after and end scenes, the menu also the weeks'", () => {
     expect(due(raceWeek, "race")).toEqual(["x-after-0"]);
     expect(due(raceWeek, "end")).toEqual(["x-after-0"]);
