@@ -1324,13 +1324,20 @@ async function lineOnScreen(page: Page): Promise<string> {
 
 /**
  * Reads a box scene on, one tap at a time (each more than a double click apart), until its last
- * line (`last`, its text key) stands whole: one more tap ends it. A tap on a line still typing
- * completes it, so the scene never ends here.
+ * line (`last`, its text key) stands whole: one more tap ends it. It taps only on a whole line
+ * (its ▼ up) that is not the last, so each tap reads on one line and the scene never ends here: a
+ * tap on a line still typing would complete it, but the typing can end between the read and the
+ * tap (a loaded machine runs the typing's interval late), and then a tap on the last line ended
+ * the scene.
  */
 async function toLastLine(page: Page, last: string): Promise<void> {
   const words = t(last).normalize("NFC").replace(/\s+/g, " ").trim();
   for (let i = 0; i < 60; i++) {
     await page.waitForTimeout(600);
+    // a line types itself whole: wait for its ▼ (none while the chapter's card is up)
+    await expect(page.locator("#m-capitulo [aria-live] > span[aria-hidden]")).toBeAttached({
+      timeout: 15_000,
+    });
     if ((await lineOnScreen(page)) === words) return;
     await page.click("#m-capitulo-seguir");
   }
