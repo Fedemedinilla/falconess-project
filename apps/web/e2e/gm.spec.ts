@@ -1,0 +1,47 @@
+import { expect, t, test } from "./fixtures";
+import { pastTitle } from "./mobile-helpers";
+
+/**
+ * The game-master build (`vite build --mode gm`, owner 2026-12-01): its panel on the select screen
+ * moves energy by hand and makes black boxes to order. Runs on dist-gm/ (project `gm`).
+ */
+test("energy gates a season, a bottle brings it back, and a box made to order can be a parent", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  await page.click("#m-gm summary");
+  await expect(page.locator("#m-gm-energia")).toHaveText(
+    t("ui.gm.energy", { points: 100, max: 100, bottles: 0 }),
+  );
+  // empty: no season starts, and the button says why
+  await page.click("#m-elegir-peregrina");
+  await page.click("#m-gm-vaciar");
+  await expect(page.locator("#m-empezar")).toBeDisabled();
+  await expect(page.locator("#m-empezar")).toHaveText(
+    t("ui.gm.energy.short", { cost: 30, points: 0 }),
+  );
+  // a bottle given and drunk: +30, enough for one season
+  await page.click("#m-gm-dar-botella");
+  await page.click("#m-gm-botella");
+  await expect(page.locator("#m-gm-energia")).toHaveText(
+    t("ui.gm.energy", { points: 30, max: 100, bottles: 0 }),
+  );
+  await expect(page.locator("#m-empezar")).toBeEnabled();
+  // a box made to order shows among the parents
+  await page.selectOption("#m-gm-caja-stat", "stamina");
+  await page.click('[data-skill="last-gasp"]');
+  await page.check("#m-gm-caja-unica");
+  await page.click("#m-gm-caja-crear");
+  await expect(page.locator("#m-gm-caja-hecha")).toBeVisible();
+  const box = page.locator('#m-herencia [data-box^="gm-"]');
+  await expect(box).toHaveCount(1);
+  await box.click();
+  await expect(box).toHaveAttribute("aria-pressed", "true");
+  // the season starts and spends the energy
+  await page.click("#m-empezar");
+  await expect(page.locator("#m-capitulo, #m-entrenar").first()).toBeVisible();
+  const stored = await page.evaluate(() => localStorage.getItem("falconess.juego.energia"));
+  expect(JSON.parse(stored ?? "{}").points).toBe(0);
+});
