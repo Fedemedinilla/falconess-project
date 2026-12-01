@@ -343,6 +343,9 @@ function useFrameSettled(mark: RefObject<HTMLElement | null>, check: boolean): b
     left === undefined || left === 0 ? undefined : left,
     () => setSettled(true),
     "replay",
+    // from the next frame: a timer due on the widening's last ms could still mount the replay in
+    // its last frame (seen once per full e2e run under load: one frame widening with the replay)
+    { fromFrame: true },
   );
   return settled || left === 0;
 }
