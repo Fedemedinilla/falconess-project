@@ -66,7 +66,10 @@ export function paySeason(
 }
 
 /** The silver feathers dismantling `box` gives: its grade's rate for each charge it has left. */
-export function dismantleValue(econ: AccountEconomy, box: BlackBox): number {
+export function dismantleValue(
+  econ: AccountEconomy,
+  box: Pick<BlackBox, "grade" | "charges">,
+): number {
   // a box from before charges (ADR-0020) counts as new: two charges
   return (econ.dismantlePerCharge[box.grade] ?? 0) * (box.charges ?? 2);
 }
