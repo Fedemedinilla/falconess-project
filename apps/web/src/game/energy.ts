@@ -1,4 +1,4 @@
-import { browserStore, type KeyValueStore, readKey, writeKey } from "./storage";
+import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "./storage";
 
 /**
  * Energy (docs/design/flujo-de-juego.md §4, temporada-de-farmeo.md §5), like Umamusume's TP: a
@@ -79,4 +79,17 @@ export function readEnergy(
 /** Keep `e` in this browser. True when stored. */
 export function writeEnergy(store: KeyValueStore | undefined, e: Energy): boolean {
   return writeKey(store, ENERGY_KEY, JSON.stringify(e));
+}
+
+/**
+ * The energy as if `ms` more had passed (the game-master build's clock): the points time gives
+ * back, up to the cap. Moves only the stored clock, never the page's.
+ */
+export function advanceClock(e: Energy, ms: number, now: number): Energy {
+  return energyNow({ ...e, at: e.at - Math.max(0, ms) }, now);
+}
+
+/** Forget this browser's energy: the next read is full again. */
+export function clearEnergy(store: KeyValueStore | undefined): void {
+  removeKey(store, ENERGY_KEY);
 }

@@ -1,6 +1,14 @@
 import type { BlackBox } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
-import { addBox, BOXES_KEY, MAX_BOXES, readBoxes } from "./boxes";
+import {
+  addBox,
+  BOXES_KEY,
+  clearBoxes,
+  MAX_BOXES,
+  readBoxes,
+  readPending,
+  removeBox,
+} from "./boxes";
 import type { KeyValueStore } from "./storage";
 
 function memory(): KeyValueStore & { data: Map<string, string> } {
@@ -38,6 +46,7 @@ describe("black boxes in this browser (ADR-0013)", () => {
     expect(readBoxes(store).map((b) => b.id)).toEqual(["b", "a"]);
     for (let i = 0; i < MAX_BOXES + 5; i++) addBox(box(`x${i}`), store);
     expect(readBoxes(store)).toHaveLength(MAX_BOXES);
+    expect(readPending(store)).toHaveLength(5);
   });
   it("drops what is not a box, and survives a broken store", () => {
     const store = memory();
@@ -46,5 +55,47 @@ describe("black boxes in this browser (ADR-0013)", () => {
     store.data.set(BOXES_KEY, "{not json");
     expect(readBoxes(store)).toEqual([]);
     expect(readBoxes(undefined)).toEqual([]);
+  });
+});
+
+describe("a full inventory asks, it never drops a box (ADR-0021 §5)", () => {
+  const full = (slots = 3) => {
+    const store = memory();
+    for (let i = 0; i < slots; i++) addBox(box(`k${i}`), store, slots);
+    return store;
+  };
+
+  it("lets the new box wait apart instead of dropping the oldest", () => {
+    const store = full();
+    addBox(box("new"), store, 3);
+    expect(readBoxes(store).map((b) => b.id)).toEqual(["k2", "k1", "k0"]);
+    expect(readPending(store).map((b) => b.id)).toEqual(["new"]);
+    addBox(box("new"), store, 3);
+    expect(readPending(store)).toHaveLength(1);
+  });
+
+  it("moves the waiting box in when one is taken out", () => {
+    const store = full();
+    addBox(box("new"), store, 3);
+    expect(removeBox("k1", store, 3)?.id).toBe("k1");
+    expect(readBoxes(store).map((b) => b.id)).toEqual(["new", "k2", "k0"]);
+    expect(readPending(store)).toEqual([]);
+  });
+
+  it("can break the new box itself", () => {
+    const store = full();
+    addBox(box("new"), store, 3);
+    expect(removeBox("new", store, 3)?.id).toBe("new");
+    expect(readBoxes(store)).toHaveLength(3);
+    expect(readPending(store)).toEqual([]);
+    expect(removeBox("nope", store, 3)).toBeUndefined();
+  });
+
+  it("clears the waiting boxes too", () => {
+    const store = full();
+    addBox(box("new"), store, 3);
+    clearBoxes(store);
+    expect(readBoxes(store)).toEqual([]);
+    expect(readPending(store)).toEqual([]);
   });
 });
