@@ -1,7 +1,19 @@
-import { fnv1a32 } from "@falconess/rng";
-import type { Aptitude, BlackBox, Grade, Position, RunInput } from "@falconess/schema";
+import { fnv1a32, Rng } from "@falconess/rng";
+import type {
+  Aptitude,
+  BlackBox,
+  BoxFactors,
+  Distance,
+  Grade,
+  Position,
+  RunInput,
+  StatName,
+} from "@falconess/schema";
+import { DISTANCES } from "@falconess/schema";
+import type { BoxLuckConstants } from "../rulesets/v1/constants.js";
 import { aptitudeRank, highestStat, statTotal } from "../stats.js";
 import type { Draft, SimContext } from "./context.js";
+import { statCap } from "./difficulty.js";
 import { rollBoxStat } from "./inheritance.js";
 import { boxDistanceFactor } from "./start.js";
 
@@ -71,6 +83,8 @@ export function createBlackBox(ctx: SimContext, d: Draft, inputs: readonly RunIn
     }
   }
   const grade = d.grade ?? gradeFor(ctx, d);
+  const luck = ctx.ruleset.season.inheritance?.luck;
+  if (luck !== undefined) return luckyBox(ctx, d, inputs, grade, { stat, stars }, luck);
   return {
     id: `${d.seed}:${stableInputsHash(inputs)}`,
     rulesetVersion: d.rulesetVersion,
@@ -97,5 +111,118 @@ export function createBlackBox(ctx: SimContext, d: Draft, inputs: readonly RunIn
     },
     seed: d.seed,
     inputsHash: stableInputsHash(inputs),
+  };
+}
+
+type Stars = 1 | 2 | 3;
+
+/**
+ * ADR-0020 (the farming season, docs/design/temporada-de-farmeo.md §4.3): a box with luck and merit
+ * in every factor. The stat factor is ADR-0013's draw, untouched; the rest draws from its own
+ * `Rng(`${seed}/box-luck/${inputsHash}`)`, so the same season always leaves the same box:
+ * - position: one of her best letters, drawn; its stars by the grade;
+ * - distance: one of her birth A distances, drawn (her best one when she has no A);
+ * - skills: each learned skill (not her unique one) stays by chance by its rarity, with stars by
+ *   the grade, at most three;
+ * - unique: her unique skill stays by chance from grade A;
+ * - ancestors: the start's parents with their own factors (a child's grandparents);
+ * - charges: `luck.charges`.
+ * No factor carries more stars than the season's cap allows (900: 2★).
+ */
+function luckyBox(
+  ctx: SimContext,
+  d: Draft,
+  inputs: readonly RunInput[],
+  grade: Grade,
+  stat: { stat: StatName; stars: Stars },
+  luck: BoxLuckConstants,
+): BlackBox {
+  const hash = stableInputsHash(inputs);
+  const rng = new Rng(`${d.seed}/box-luck/${hash}`);
+  const falconess = ctx.content.getFalconess(d.falconessId);
+  const cap = statCap(ctx.ruleset, d);
+  let maxStars = 3;
+  for (const [upTo, most] of luck.maxStarsByCap)
+    if (cap <= upTo) {
+      maxStars = most;
+      break;
+    }
+  const row = luck.starsByGrade[grade === "SS" || grade === "S" || grade === "A" ? grade : "low"];
+  const drawStars = (): Stars => Math.min(maxStars, rng.pickWeighted("training", row) + 1) as Stars;
+
+  // position: one of her best letters
+  const letters = BOX_TIE_ORDER.map((k) => [k, d.positionAptitude[k] as Aptitude] as const);
+  const best = Math.max(...letters.map(([, l]) => aptitudeRank(l)));
+  const top = letters.filter(([, l]) => aptitudeRank(l) === best);
+  const [key, letter] = top[rng.nextInt("training", top.length)] ?? letters[0] ?? ["lead", "B"];
+  const aptitude: BoxFactors["aptitude"] = { kind: "position", key, letter, stars: drawStars() };
+
+  // distance: one of her birth A distances
+  let distance: BoxFactors["distance"];
+  const birth = falconess.distanceAptitude;
+  if (d.distanceAptitude !== undefined && birth !== undefined) {
+    const as = DISTANCES.filter((k) => birth[k] === "A");
+    if (as.length === 0) distance = boxDistanceFactor(falconess);
+    else {
+      const k: Distance = as[rng.nextInt("training", as.length)] ?? as[0] ?? "sprint";
+      distance = { key: k, letter: birth[k] };
+    }
+  }
+
+  // skills: each by chance, by its rarity
+  const skills: string[] = [];
+  const skillStars: Stars[] = [];
+  for (const id of d.learnedSkills) {
+    const sk = ctx.content.getSkill(id);
+    if (sk.uniqueTo !== undefined) continue;
+    const keep = rng.chancePermille("training", luck.skillKeepPm[sk.rarity]);
+    const st = drawStars();
+    if (keep && skills.length < 3) {
+      skills.push(id);
+      skillStars.push(st);
+    }
+  }
+
+  // unique: from grade A, by chance
+  let unique: BoxFactors["unique"];
+  const own = falconess.uniqueSkills[0];
+  const uniquePm = grade === "A" || grade === "S" || grade === "SS" ? luck.uniqueKeepPm[grade] : 0;
+  if (own !== undefined && uniquePm !== undefined && uniquePm > 0) {
+    const keep = rng.chancePermille("training", uniquePm);
+    const st = drawStars();
+    if (keep) unique = { skill: own, stars: st };
+  }
+
+  const wins = new Map<string, number>();
+  for (const r of d.raceResults)
+    if (r.place === 1) wins.set(r.frameId, (wins.get(r.frameId) ?? 0) + 1);
+  let affinityFrame = d.equippedFrame;
+  let max = 0;
+  for (const [f, n] of wins)
+    if (n > max) {
+      max = n;
+      affinityFrame = f;
+    }
+
+  const start = inputs[0];
+  const parents = start?.kind === "start" ? start.parents : [];
+  return {
+    id: `${d.seed}:${hash}`,
+    rulesetVersion: d.rulesetVersion,
+    falconessId: d.falconessId,
+    grade,
+    factors: {
+      stat: { stat: stat.stat, stars: Math.min(maxStars, stat.stars) as Stars },
+      aptitude,
+      ...(distance === undefined ? {} : { distance }),
+      skills,
+      skillStars,
+      ...(unique === undefined ? {} : { unique }),
+      frameAffinity: ctx.content.getFrame(affinityFrame).manufacturer,
+    },
+    ancestors: parents.map((p) => ({ falconessId: p.falconessId, factors: p.factors })),
+    charges: luck.charges,
+    seed: d.seed,
+    inputsHash: hash,
   };
 }

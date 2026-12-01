@@ -821,6 +821,31 @@ export const SEASON: SeasonConstants = {
     ],
     inspirationTurns: [24, 40],
     inspirationChancePm: [650, 800, 900],
+    /**
+     * ADR-0020 (owner 2026-11-30, the farming season): every factor mixes luck and merit, as
+     * Umamusume's sparks (white ≈ 20 %, gold ≈ 40 %; stars 45/50/5 below SS, 20/70/10 from SS).
+     * Grandparents are worth half. A parent's skill is 10 % cheaper per star (BRIEF §8, «aprender
+     * con descuento»); another Falconess's unique skill, kept from grade A, can be learned.
+     */
+    luck: {
+      charges: 2,
+      skillKeepPm: { R: 200, SR: 400, SSR: 400 },
+      uniqueKeepPm: { A: 300, S: 500, SS: 800 },
+      starsByGrade: {
+        low: [700, 280, 20],
+        A: [450, 500, 50],
+        S: [300, 600, 100],
+        SS: [200, 700, 100],
+      },
+      maxStarsByCap: [
+        [900, 2],
+        [1200, 3],
+      ],
+      ancestorPm: 500,
+      skillDiscountPmPerStar: 100,
+      skillDiscountMaxPm: 500,
+      uniqueLearnCost: 200,
+    },
   },
   /**
    * Growth with trade-offs (owner 2026-11-10: «es muy fácil maxear todos los stats … estoy

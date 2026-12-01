@@ -19,6 +19,7 @@ import type {
   WorkshopVisitOp,
 } from "@falconess/schema";
 import {
+  canLearnForeignUnique,
   type FrameBuild,
   installPart,
   learnCap,
@@ -27,6 +28,7 @@ import {
   rerollCost,
   resolveFrameBuild,
   type SimContext,
+  skillCost,
 } from "@falconess/sim";
 import { withPosition } from "./position";
 
@@ -172,7 +174,7 @@ export function planReport(ctx: SimContext, state: SeasonState, plan: WorkshopPl
   );
   const scrapLeft = state.wallet.scrap - rerollCosts.reduce((a, b) => a + b, 0);
   const skillPointsLeft =
-    state.skillPoints - plan.learn.reduce((sum, id) => sum + ctx.content.getSkill(id).cost, 0);
+    state.skillPoints - plan.learn.reduce((sum, id) => sum + skillCost(ctx, state, id), 0);
   const cap = learnCap(ctx, planned);
   const learnedAfter = state.learnedSkills.length + plan.learn.length;
   const overCap = learnedAfter > cap;
@@ -213,11 +215,22 @@ function isActive(skill: Skill): skill is ActiveSkill {
  * Skills this Falconess can still learn in the workshop: actives, not unique to someone else,
  * not learned yet; cheapest first.
  */
+/**
+ * The skills she can learn now, each at the price she pays (`skillCost`: a box's discount comes
+ * off, ADR-0020), cheapest first. Another Falconess's unique skill is listed only when a box
+ * brought it.
+ */
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return [...ctx.content.skills.values()]
     .filter(isActive)
-    .filter((s) => s.uniqueTo === undefined || s.uniqueTo === state.falconessId)
+    .filter(
+      (s) =>
+        s.uniqueTo === undefined ||
+        s.uniqueTo === state.falconessId ||
+        canLearnForeignUnique(state, s.id),
+    )
     .filter((s) => !state.learnedSkills.includes(s.id))
+    .map((s) => ({ ...s, cost: skillCost(ctx, state, s.id) }))
     .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1));
 }
 
