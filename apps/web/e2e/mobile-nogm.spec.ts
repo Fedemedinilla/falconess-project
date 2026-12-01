@@ -1,0 +1,16 @@
+import { expect, test } from "./fixtures";
+import { pastTitle } from "./mobile-helpers";
+
+test("the demo has no game-master panel, and energy never stops a season", async ({ page }) => {
+  await page.goto("./");
+  await pastTitle(page);
+  await expect(page.locator("#m-gm")).toHaveCount(0);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "falconess.juego.energia",
+      JSON.stringify({ points: 0, at: Date.now(), bottles: 0 }),
+    ),
+  );
+  await page.click("#m-elegir-peregrina");
+  await expect(page.locator("#m-empezar")).toBeEnabled();
+});
