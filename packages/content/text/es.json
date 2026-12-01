@@ -1986,5 +1986,10 @@
   "ui.m.inv.new": "Nueva",
   "ui.m.inv.dismantle": "Desarmar (+{n} plumas)",
   "ui.m.inv.break": "Romper",
-  "ui.m.inv.blocked": "Primero elige qué caja sale"
+  "ui.m.inv.blocked": "Primero elige qué caja sale",
+  "ui.gm.clock": "Adelantar el reloj 1 hora",
+  "ui.gm.feathers.add": "+{n} plumas plateadas",
+  "ui.gm.feathers.take": "−{n} plumas plateadas",
+  "ui.gm.reset": "Borrar todo (cuenta, cajas y energía)",
+  "ui.gm.box.fill": "Llenar el inventario ({n} cajas)"
 }

@@ -45,3 +45,41 @@ test("energy gates a season, a bottle brings it back, and a box made to order ca
   const stored = await page.evaluate(() => localStorage.getItem("falconess.juego.energia"));
   expect(JSON.parse(stored ?? "{}").points).toBe(0);
 });
+
+test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  await page.click("#m-gm summary");
+  // silver feathers by hand, never below zero
+  await page.click("#m-gm-plumas-mas");
+  await expect(page.locator("#m-cuenta")).toHaveText(
+    t("ui.m.account", { feathers: 1000, bottles: 0 }),
+  );
+  await page.click("#m-gm-plumas-menos");
+  await page.click("#m-gm-plumas-menos");
+  await expect(page.locator("#m-cuenta")).toHaveText(
+    t("ui.m.account", { feathers: 0, bottles: 0 }),
+  );
+  // the clock: from empty, an hour gives back six points
+  await page.click("#m-gm-vaciar");
+  await page.click("#m-gm-reloj");
+  await expect(page.locator("#m-gm-energia")).toHaveText(
+    t("ui.gm.energy", { points: 6, max: 100, bottles: 0 }),
+  );
+  // fill the inventory, then one more box waits and the choice shows
+  await page.click("#m-gm-cajas-llenar");
+  await expect(page.locator("#m-herencia [data-box]")).toHaveCount(20);
+  await page.click("#m-gm-caja-crear");
+  await expect(page.locator("#m-inventario-lleno")).toBeVisible();
+  await page.click("#m-elegir-peregrina");
+  await expect(page.locator("#m-empezar")).toBeDisabled();
+  // everything back to a new account
+  await page.click("#m-gm-borrar-todo");
+  await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
+  await expect(page.locator("#m-herencia")).toHaveCount(0);
+  await expect(page.locator("#m-gm-energia")).toHaveText(
+    t("ui.gm.energy", { points: 100, max: 100, bottles: 0 }),
+  );
+  await expect(page.locator("#m-empezar")).toBeEnabled();
+});

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  advanceClock,
   BOTTLE_POINTS,
+  clearEnergy,
   drinkBottle,
   ENERGY_KEY,
   ENERGY_MAX,
@@ -64,5 +66,21 @@ describe("energy (flujo-de-juego §4, temporada-de-farmeo §5)", () => {
     expect(readEnergy(kv, 7)).toEqual({ points: 25, at: 7, bottles: 3 });
     kv.setItem(ENERGY_KEY, "{oops");
     expect(readEnergy(kv, 0).points).toBe(ENERGY_MAX);
+  });
+});
+
+describe("the game-master build's clock (ADR-0021)", () => {
+  it("advancing an hour gives back six points, never past the cap", () => {
+    const e = { points: 10, at: 0, bottles: 0 };
+    expect(advanceClock(e, 60 * 60 * 1000, 0).points).toBe(10 + (60 * 60 * 1000) / REGEN_MS);
+    expect(advanceClock(e, 100 * 60 * 60 * 1000, 0).points).toBe(ENERGY_MAX);
+    expect(advanceClock(e, -5, 0)).toEqual(e);
+  });
+
+  it("clearing it reads full again", () => {
+    const store = memory();
+    writeEnergy(store, { points: 0, at: 0, bottles: 3 });
+    clearEnergy(store);
+    expect(readEnergy(store, 0)).toEqual({ points: ENERGY_MAX, at: 0, bottles: 0 });
   });
 });
