@@ -74,6 +74,11 @@ export const StoryScene = z.strictObject({
   /** The chapter's label above the name («Prólogo», «Capítulo 1»). */
   kickerKey: TextKey,
   trigger: StoryTrigger,
+  /**
+   * ADR-0019: false keeps the scene for her story mode: the season never plays it (Peregrina's
+   * Larga against Milana left her farming season). Absent = true.
+   */
+  inSeason: z.boolean().optional(),
   lines: z.array(StoryLine).min(1),
 });
 export type StoryScene = z.infer<typeof StoryScene>;

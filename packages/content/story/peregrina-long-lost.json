@@ -11,6 +11,7 @@
     "goal": 4,
     "result": "placed"
   },
+  "inSeason": false,
   "lines": [
     {
       "speaker": "narrator",
