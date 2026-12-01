@@ -177,9 +177,22 @@ export const SeasonState = z.strictObject({
    * absent without parents or on a ruleset without inspirations (v1, v2).
    */
   inheritance: z
-    .array(z.strictObject({ stat: StatName, stars: z.number().int().min(1).max(3) }))
-    .max(2)
+    .array(
+      z.strictObject({
+        stat: StatName,
+        stars: z.number().int().min(1).max(3),
+        /** ADR-0020: a grandparent's factor, after the parents': half the chance and the gain. */
+        ancestor: z.literal(true).optional(),
+      }),
+    )
+    .max(6)
     .optional(),
+  /**
+   * ADR-0020: what the parents' and grandparents' boxes knock off a skill's price, ‰ per skill
+   * (absent without boxes that carry skills). A unique skill of another Falconess listed here can
+   * be learned in the workshop.
+   */
+  skillHints: z.record(Slug, z.number().int().min(0).max(1000)).optional(),
   stats: FalconessStats,
   positionAptitude: PositionAptitudes,
   /**

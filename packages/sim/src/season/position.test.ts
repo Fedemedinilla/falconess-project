@@ -136,12 +136,11 @@ describe("the letters live on the positions (ADR-0008)", () => {
   it("the black box carries a position's letter; a parent's letter raises that position", () => {
     const s = advanceSeason(ctx, atFirstGoal(ctx, "box"), { kind: "rest" });
     const box = BlackBox.parse(createBlackBox(ctx, s, [START]));
-    expect(box.factors.aptitude).toEqual({
-      kind: "position",
-      key: "closer",
-      letter: "A",
-      stars: 2,
-    });
+    // her best letter's position; ADR-0020: its stars come from the grade (at most 2 on Normal)
+    const { stars, ...letter } = box.factors.aptitude;
+    expect(letter).toEqual({ kind: "position", key: "closer", letter: "A" });
+    expect(stars).toBeGreaterThanOrEqual(1);
+    expect(stars).toBeLessThanOrEqual(2);
     expect(() =>
       BlackBox.parse({
         ...box,

@@ -23,6 +23,7 @@ import {
   resolveFrameBuild,
   type SimContext,
   seasonGoalsOf,
+  skillCost,
   statCap,
   trainingGain,
   trainingRisk,
@@ -76,7 +77,8 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
     const segment = skill.trigger.segment;
     if (segment !== undefined && !courses.some((c) => c.segments.some((s) => s.type === segment)))
       continue;
-    out.push(skill);
+    // at the price she pays: a box's discount comes off (ADR-0020)
+    out.push({ ...skill, cost: skillCost(ctx, state, skill.id) });
   }
   return out.sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }

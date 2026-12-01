@@ -1,4 +1,4 @@
-import type { Rng } from "@falconess/rng";
+import { Rng } from "@falconess/rng";
 import type {
   Aptitude,
   BlackBox,
@@ -63,6 +63,52 @@ function applyInheritance(ctx: SimContext, d: Draft, parents: readonly BlackBox[
           : {}),
       });
   });
+}
+
+/**
+ * ADR-0020: what the boxes' grandparents and skills give at the start. Each grandparent adds
+ * `ancestorPm` ‰ of a parent's stat gain and lifts her position letter with that share of a
+ * parent's chance, drawn from its own `Rng(`${seed}/ancestors`)` so no draw of the season moves;
+ * every skill or unique skill in a parent's box knocks `skillDiscountPmPerStar` ‰ per star off its
+ * price (a grandparent's, `ancestorPm` ‰ of that), up to `skillDiscountMaxPm`.
+ */
+function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[]): void {
+  const S = ctx.ruleset.season;
+  const luck = S.inheritance?.luck;
+  if (luck === undefined || parents.length === 0) return;
+  const rng = new Rng(`${d.seed}/ancestors`);
+  const hints: Record<string, number> = {};
+  const hint = (factors: BlackBox["factors"], pm: number) => {
+    factors.skills.forEach((id, i) => {
+      const stars = factors.skillStars?.[i] ?? 1;
+      hints[id] = (hints[id] ?? 0) + Math.floor((stars * luck.skillDiscountPmPerStar * pm) / 1000);
+    });
+    const u = factors.unique;
+    if (u !== undefined)
+      hints[u.skill] =
+        (hints[u.skill] ?? 0) + Math.floor((u.stars * luck.skillDiscountPmPerStar * pm) / 1000);
+  };
+  for (const p of parents) {
+    hint(p.factors, 1000);
+    for (const a of p.ancestors ?? []) {
+      hint(a.factors, luck.ancestorPm);
+      const { stat, stars } = a.factors.stat;
+      d.stats[stat] = Math.min(
+        statCap(ctx.ruleset, d),
+        d.stats[stat] + Math.floor((stars * S.statInheritPerStar * luck.ancestorPm) / 1000),
+      );
+      const apt = a.factors.aptitude;
+      const chance = Math.floor(
+        ((S.aptitudeInheritChance[apt.stars - 1] ?? 300) * luck.ancestorPm) / 1000,
+      );
+      if (rng.chancePermille("training", chance))
+        d.positionAptitude[apt.key] = upgradeAptitude(d.positionAptitude[apt.key] as Aptitude);
+    }
+  }
+  const out: Record<string, number> = {};
+  for (const [id, pm] of Object.entries(hints))
+    if (pm > 0) out[id] = Math.min(luck.skillDiscountMaxPm, pm);
+  if (Object.keys(out).length > 0) d.skillHints = out;
 }
 
 /** A distance a black box can lift: up to B, never to a specialist's A (owner 2026-11-09). */
@@ -173,9 +219,18 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     log: [],
   };
   applyInheritance(ctx, d, input.parents, rng);
-  // ADR-0013: the parents come back at the inspiration weeks (no draw here)
+  // ADR-0013: the parents come back at the inspiration weeks (no draw here); ADR-0020: their own
+  // parents after them, worth half
   if (ctx.ruleset.season.inheritance !== undefined && input.parents.length > 0)
-    d.inheritance = input.parents.map((p) => ({ ...p.factors.stat }));
+    d.inheritance = [
+      ...input.parents.map((p) => ({ ...p.factors.stat })),
+      ...(ctx.ruleset.season.inheritance.luck === undefined
+        ? []
+        : input.parents.flatMap((p) =>
+            (p.ancestors ?? []).map((a) => ({ ...a.factors.stat, ancestor: true as const })),
+          )),
+    ];
+  applyAncestors(ctx, d, input.parents);
   // v3: the distance letters (no draw: the training stream above is untouched)
   const dist = seasonDistanceAptitudes(ctx.ruleset, falconess, input.parents);
   if (dist !== undefined) {

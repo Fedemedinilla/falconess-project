@@ -44,18 +44,18 @@ en los ADR 0001–0018.
   - castellano e inglés.
 - ✅ **Demo pública** en GitHub Pages y demo del Modo Historia de Nina.
 
-## 2. La temporada de una principal como fábrica de cajas ✅ / 🟣
+## 2. La temporada de una principal como fábrica de cajas ✅ (falta #42 y los números)
 
 `docs/design/temporada-de-farmeo.md`, `docs/design/economia-roadmap.md` (fases E0–E1).
 
 - ✅ **Metas dentro de la especialidad,** la Nemesis (Gerifalte) en las tres temporadas y las escenas
   de la Larga al modo historia (ADR-0019, PR #27).
-- 🟣 **Cajas con suerte:** abuelas a la mitad, descuento de habilidades, única aprendible y 2 cargas
+- ✅ **Cajas con suerte:** abuelas a la mitad, descuento de habilidades, única aprendible y 2 cargas
   (ADR-0020, PR #34).
-- 🟣 **Versión game master** (`/gm/`) y la recomendación del rango 1200 (PR #34).
+- ✅ **Versión game master** (`/gm/`) y la recomendación del rango 1200 (PR #34).
 - 🟣 **Cuenta de plumas plateadas, desarmar, inventario lleno, botellas ganadas y GM completa**
-  (ADR-0021, PR #36).
-- 🟣 **Simulador de economía** (`pnpm econ:sim`), gacha pura con spark y duración de temporada
+  (ADR-0021: el contrato entró con el PR #37; la parte web está en el PR #42).
+- ✅ **Simulador de economía** (`pnpm econ:sim`), gacha pura con spark y duración de temporada
   medida (PR #37).
 - ⬜ 👤 **Aprobar y aplicar los primeros números** (`docs/design/economia-e0.md` §7): plumas ×0,08,
   spark 150, desarme ×0,05 y 1 botella comprada por día.
@@ -64,7 +64,7 @@ en los ADR 0001–0018.
 
 ## 3. La gacha y el roster ⬜ ← foco
 
-ADR-0022 (PR #39). Decidido:
+ADR-0022 (PR #39, mergeado). Decidido:
 - **SSR:** las tres de inicio más una destacada por banner. Sus copias dan cosméticos.
 - **SR:** 7, sin única. Sus copias suben su nivel, siempre por debajo de una SSR.
 - **La inicial a elección.**
@@ -165,7 +165,8 @@ Se trabaja en paralelo, sin cambiar el foco:
 
 ## Próximos pasos, en orden
 
-1. Mergear: #40, #34, #33, #35, #36, #37, #39 y #38 (traspaso), y después este roadmap.
+1. Mergear #42 (la parte web de ADR-0021) y este roadmap. #36 se cierra sin mergear: lo
+   reemplaza #42.
 2. 👤 Aprobar los números de `economia-e0.md` §7 y aplicarlos al contenido.
 3. 👤 El documento de las 7 SR (etapa 3, paso 1).
 4. El esquema y el plan del motor para ADR-0022 (etapa 3, pasos 2 y 3).

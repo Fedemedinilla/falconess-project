@@ -61,6 +61,11 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   gate on B8 (0 bytes) and on the harness, never a balance verdict. `--workers n`,
   `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
   `--record-invariance` rewrites the B8 references (lead + ADR).
+- `pnpm econ:sim`: the economy simulator of E0 (docs/design/economia-e0.md): five player profiles
+  play 84 days with the energy, the account's rules and the gacha; per season length (`--durations
+  10,20,30,40`) seasons and boxes, silver feathers earned and spent, days to the featured, Gini.
+  Flags measure proposals without editing content (`apps/cli/src/economy/econ-sim.ts:1`); writes
+  out/econ-sim.json.
 - `pnpm dev`: the web app (apps/web: the phone game and the tester view) on the Vite dev server.
   The phone game is `#juego` (`apps/web/src/app/App.tsx:67`).
 - `pnpm web:build`: apps/web to dist/ and the single-file tester page to dist-artifact/.
@@ -76,12 +81,14 @@ scripts above are checked by `tests/repo/commands.test.ts`.
 - `dev`: the Vite dev server (what `pnpm dev` runs).
 - `build`: the standard app to dist/ (`apps/web/vite.config.ts:18`).
 - `build:artifact`: the single-file page to dist-artifact/falconess-playtest.html.
+- `build:gm`: the game-master build to dist-gm/: the app with the panel that moves energy and makes
+  black boxes to order (`apps/web/src/gm/flag.ts`); published at …/gm/ next to the demo.
 - `build:demo`: `build:artifact`, then dist-demo/index.html, the same page with its own doctype,
   charset and viewport, to open as a file or from a static host (`apps/web/scripts/demo.mjs:1-4`).
 - `preview`: `vite preview` of dist/.
-- `test:e2e`: both builds, then the `app` and `artifact` Playwright projects (what `pnpm web:e2e`
-  runs; `apps/web/playwright.config.ts:59-66`). `E2E_PORT` moves the server, for parallel
-  worktrees (`playwright.config.ts:20-21`).
+- `test:e2e`: the three builds, then the `app`, `artifact` and `gm` Playwright projects (what
+  `pnpm web:e2e` runs). `gm` runs on dist-gm/ on `E2E_PORT` + 1. `E2E_PORT` moves the servers, for
+  parallel worktrees.
 - `test:e2e:dev`: the `app` project on the dev server, where React's warnings fail a test.
 - `test:e2e:shots`: `build`, then the screenshots for review (`shots` project, never in CI;
   `playwright.config.ts:13`).

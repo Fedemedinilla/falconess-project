@@ -33,3 +33,8 @@ export function addBox(box: BlackBox, store: KeyValueStore | undefined = browser
   if (boxes.some((b) => b.id === box.id)) return true;
   return writeKey(store, BOXES_KEY, JSON.stringify([box, ...boxes].slice(0, MAX_BOXES)));
 }
+
+/** Remove every kept box (the game-master build's «Borrar todas las cajas»). */
+export function clearBoxes(store: KeyValueStore | undefined = browserStore()): boolean {
+  return writeKey(store, BOXES_KEY, "[]");
+}
