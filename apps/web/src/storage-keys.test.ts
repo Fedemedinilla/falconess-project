@@ -37,6 +37,7 @@ describe("the browser's storage keys", () => {
         "falconess.juego.ajustes",
         "falconess.juego.cajas",
         "falconess.juego.chat",
+        "falconess.juego.energia",
         "falconess.juego.guia",
         "falconess.juego.herencia",
         "falconess.juego.historia",
