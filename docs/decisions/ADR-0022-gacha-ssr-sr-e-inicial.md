@@ -36,7 +36,9 @@ pay-to-win.
      - las demás SSR se reparten los otros 15 ‰ (5 ‰ cada una con tres).
    - SR 970 ‰, parejas entre las 7 (≈ 139 ‰ cada una).
    - No hay R: toda tirada da una Falconess.
-   - Spark: 150 tiradas por la destacada (`economia-e0.md` §7).
+   - Spark: cada tirada da un punto, con cualquiera de las dos monedas; con 150 puntos se canjea la
+     destacada de ese banner, sin azar (`economia-e0.md` §7). [A DECIDIR] Si los puntos que sobran
+     al terminar el banner se pierden, se pasan al siguiente o se cambian por otra cosa.
 3. **La inicial a elección.** Al crear la cuenta, una animación presenta las tres SSR de inicio como
    cartas, con:
    - sus fortalezas y sus stats;
@@ -50,19 +52,26 @@ pay-to-win.
      - cada nivel da algo para mostrar que te gusta: fondo de pantalla, fondo del menú, ícono de
        jugador o skin de la interfaz;
      - los umbrales son «a medir».
-   - **SR → niveles que suben sus stats y habilidades,** con tope por debajo de una SSR:
+   - **SR → niveles que suben sus stats y habilidades,** con tope por debajo de una SSR. Las SSR
+     no suben de nivel, así que una SR al máximo nunca supera a una SSR (al revés que las cartas de
+     soporte de Umamusume, donde una SR al máximo le gana a una SSR de nivel bajo). Las SR son para
+     mezclar y experimentar; las SSR son el objetivo:
      - 5 niveles; el nivel 5 da como mucho el 90 % del crecimiento de una SSR, sin única
        («a medir» con las barandas);
      - **suben con copias y también jugando:** cada temporada completa con esa SR cuenta como una
        copia;
      - como las SR son el 97 % de las tiradas, un gratis activo junta ≈ 4 copias de cada una por
        semana (≈ 31 tiradas de SR por semana con la economía recomendada). Pagar solo acelera.
-5. **Regla de herencia A: los dos padres tienen que ser de Falconess distintas.**
-   - Peregrina + Peregrina SR, sí; Peregrina + Peregrina, no.
-   - Así una SR sirve también a quien ya tiene su SSR: mezclar las dos cajas da la «súper
-     Peregrina» de sprint y milla.
-   - [A CONFIRMAR] Un padre puede ser de la misma Falconess que corre: la regla solo mira a los dos
-     padres entre sí.
+5. **Herencia: nada de parientes directos** (dueño, 2026-12-02):
+   - **los padres no pueden ser de la misma Falconess que corre:** una caja de Peregrina no es padre
+     de una temporada de Peregrina;
+   - **los dos padres tienen que ser de Falconess distintas entre sí** (regla A): Peregrina SR +
+     Cernícala sí, Cernícala + Cernícala no;
+   - **las abuelas pueden ser de cualquiera,** también de la que corre: una Peregrina puede ser
+     abuela de otra Peregrina. La gracia es que el jugador mezcle linajes.
+
+   Así una SR sirve también a quien ya tiene su SSR: una Peregrina corre con padres de Peregrina SR
+   y de otra Falconess, y suma la abuela de Peregrina que traiga cualquiera de esas cajas.
 
 ## Por qué no es pay-to-win
 
@@ -81,12 +90,15 @@ pay-to-win.
 2. **Simulación:** el nivel de una SR multiplica su crecimiento al empezar la temporada.
    - Es una regla nueva de temporada detrás de una constante cuyo valor viejo no cambia nada
      (lección del 2026-11: v1/v2 iguales, B8).
-   - La validación de la herencia rechaza dos padres de la misma Falconess.
+   - La validación de la herencia rechaza un padre de la misma Falconess que corre y dos padres de
+     la misma Falconess; las abuelas no se validan.
    - **Plan primero:** antes de tocar `packages/sim` presento el diff de constantes.
 3. **Barandas:** E1 hoy arma sus dos padres con la misma Falconess que corre
-   (`apps/cli/src/balance/jobs.ts:201`), y la regla A lo prohíbe. El arnés pasa a tomar el segundo
-   padre de otra Falconess, y E1 se vuelve a medir.
-4. **Contenido:**
+   (`apps/cli/src/balance/jobs.ts:201`), y la regla de §5 lo prohíbe. El arnés pasa a tomar los
+   padres de las otras dos Falconess, y E1 se vuelve a medir.
+4. **La pantalla de elección** ofrece como padres solo cajas de otras Falconess, y no deja elegir dos
+   de la misma (`apps/web/src/mobile/SelectScreen.tsx`).
+5. **Contenido:**
    - las 7 SR, con su documento de diseño aprobado por el dueño: nombres, roles, combinaciones de
      distancia y posición, escudería y línea de presentación;
    - las cartas de las tres iniciales;
@@ -94,17 +106,18 @@ pay-to-win.
 
    Todo texto de juego sigue `docs/design/biblia-escritura.md` y
    `docs/design/investigacion-personajes.md`.
-5. **Web:**
+6. **Web:**
    - la animación y las cartas de la inicial;
    - la pantalla de la gacha, con la pantalla de probabilidades antes de tirar;
    - la colección con los niveles;
    - solo se elige para correr una Falconess que el jugador tiene.
-6. **Modos de historia:** [A CONFIRMAR] el de cada SSR se abre al tenerla; el de Nina, para todos.
-7. **Simulador:** las tasas nuevas, las copias de SR y las semanas hasta el tope de una SR por
+7. **Modos de historia** (dueño, 2026-12-02): el de cada SSR se abre recién al tenerla; el de
+   Nina, para todos. Las SR no tienen modo historia: son una versión barata y más fácil de juntar
+   de las SSR.
+8. **Simulador:** las tasas nuevas, las copias de SR y las semanas hasta el tope de una SR por
    perfil.
 
 ## Preguntas abiertas
 
-- ¿El spark puede elegir también una de las SSR de inicio que falten, o solo la destacada?
-- ¿Las SR tienen modo historia propio? Mi propuesta: no. Su personalidad sale de su carta y de
-  aparecer en las historias de las SSR.
+- ¿El spark puede canjear también una de las SSR de inicio que falten, o solo la destacada?
+- ¿Qué pasa con los puntos de spark que sobran al terminar el banner?
