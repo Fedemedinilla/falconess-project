@@ -36,9 +36,15 @@ pay-to-win.
      - las demás SSR se reparten los otros 15 ‰ (5 ‰ cada una con tres).
    - SR 970 ‰, parejas entre las 7 (≈ 139 ‰ cada una).
    - No hay R: toda tirada da una Falconess.
-   - Spark: cada tirada da un punto, con cualquiera de las dos monedas; con 150 puntos se canjea la
-     destacada de ese banner, sin azar (`economia-e0.md` §7). [A DECIDIR] Si los puntos que sobran
-     al terminar el banner se pierden, se pasan al siguiente o se cambian por otra cosa.
+   - **Spark** (el pity hecho consumible): cada tirada da un punto, con cualquiera de las dos
+     monedas. Con 150 puntos se canjea **cualquier SSR del banner**, sin azar: la destacada o
+     cualquiera de las otras SSR del pozo (`economia-e0.md` §7). Como todas son parejas, quien
+     prefiere a Peregrina puede canjearla a ella y sumar una copia para sus cosméticos.
+   - **Puntos que sobran al terminar el banner:** se pierden y la mitad, redondeada hacia abajo, pasa
+     al banner siguiente. Al abrir el nuevo banner se avisa: «tus 140 puntos del banner anterior
+     ahora son 70». Así ahorrar sirve, pero no se acumula sin fin.
+   - [PROPUESTA] Los puntos topan en 150: con el spark lleno, las tiradas no suman hasta canjear.
+     Sin tope, alguien que no canjea arrastra la mitad de mucho (400 → 200).
 3. **La inicial a elección.** Al crear la cuenta, una animación presenta las tres SSR de inicio como
    cartas, con:
    - sus fortalezas y sus stats;
@@ -119,5 +125,6 @@ pay-to-win.
 
 ## Preguntas abiertas
 
-- ¿El spark puede canjear también una de las SSR de inicio que falten, o solo la destacada?
-- ¿Qué pasa con los puntos de spark que sobran al terminar el banner?
+- ¿Los puntos de spark topan en 150 (propuesta de §2)?
+- El simulador (`apps/cli/src/economy/`) tiene que pasar la mitad de los puntos de un banner al
+  siguiente y dejar canjear cualquier SSR antes de medir los números de esta decisión.
