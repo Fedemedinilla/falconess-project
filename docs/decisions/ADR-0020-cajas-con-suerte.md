@@ -63,4 +63,9 @@ y que las habilidades de una caja sirvan de algo.
 
 ## Medida
 
-[Se completa con `pnpm balance:barandas`.]
+`pnpm balance:barandas` (`--label cajas1`), bases v3a y v3b: **igual que sin este cambio**
+(ADR-0019, `metas2`). B1, B4, B5, B6, B8 y E1 pasan con los mismos números (E1 78,6-80,9 %, B4
+78,2-84,0 %); B2 y B3 frágiles; B7 falla como siempre (issue #14). Es lo esperado: B4 juega sin
+padres y E1 con cajas de solo su factor de stat, así que la suerte nueva de la caja, las abuelas y
+los descuentos no entran en esas medidas. Lo que mueven (cuánto vale farmear una caja buena) se mide
+cuando exista la temporada de una Falconess random, que es la que las usa para el PvP.

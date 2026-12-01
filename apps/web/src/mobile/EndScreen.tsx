@@ -1,4 +1,3 @@
-import type { BlackBox } from "@falconess/schema";
 import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import type { ActiveRun } from "../game/controller";
 import { useGame } from "../game/useGame";
@@ -9,6 +8,7 @@ import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
 import { runnerArt } from "./art";
+import { boxText } from "./boxText";
 import { Glyph } from "./Glyph";
 import s from "./Mobile.module.css";
 import { statCells } from "./model";
@@ -148,45 +148,4 @@ export function EndScreen({
       </div>
     </div>
   );
-}
-
-/**
- * «Caja negra: Agilidad ★★ · Remate A», then what a farming season's box adds (ADR-0020): its
- * distance, its skills and their stars, its unique skill and its parents («· Sprint A · 2
- * habilidades (★★ ★) · única: Golpe en picada ★ · +2 de sus padres»).
- */
-export function boxText(box: BlackBox): string {
-  const f = box.factors;
-  const parts = [
-    ui("ui.m.box.line", {
-      stat: gameText(`stat.${f.stat.stat}`),
-      stars: "★".repeat(f.stat.stars),
-      position: gameText(`position.${f.aptitude.key}`),
-      letter: f.aptitude.letter,
-    }),
-  ];
-  if (f.distance !== undefined && box.charges !== undefined)
-    parts.push(
-      ui("ui.m.box.more.distance", {
-        distance: ui(`ui.flight.distance.${f.distance.key}`),
-        letter: f.distance.letter,
-      }),
-    );
-  if (f.skills.length > 0 && f.skillStars !== undefined)
-    parts.push(
-      ui("ui.m.box.more.skills", {
-        n: f.skills.length,
-        stars: f.skillStars.map((n) => "★".repeat(n)).join(" "),
-      }),
-    );
-  if (f.unique !== undefined)
-    parts.push(
-      ui("ui.m.box.more.unique", {
-        skill: gameText(`skill.${f.unique.skill}`),
-        stars: "★".repeat(f.unique.stars),
-      }),
-    );
-  if (box.ancestors !== undefined && box.ancestors.length > 0)
-    parts.push(ui("ui.m.box.more.ancestors", { n: box.ancestors.length }));
-  return parts.join(" · ");
 }

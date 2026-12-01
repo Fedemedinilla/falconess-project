@@ -1,6 +1,6 @@
 import type { BlackBox } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
-import { boxText } from "./EndScreen";
+import { boxText } from "./boxText";
 
 const old: BlackBox = {
   id: "b",
