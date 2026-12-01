@@ -19,6 +19,8 @@ import { chromium, defineConfig, devices } from "@playwright/test";
 
 /** `E2E_PORT` moves the server, so parallel worktrees can each run their own e2e. */
 const PORT = Number(process.env.E2E_PORT ?? 4317);
+/** The game-master build's server (project `gm`): the next port. */
+const GM_URL = `http://127.0.0.1:${PORT + 1}/`;
 const dev = process.env.E2E_DEV === "1";
 const shots = process.env.E2E_SHOTS === "1";
 
@@ -63,14 +65,28 @@ export default defineConfig({
         /(season|run|free-race|explain|advice|week|vigor|ruleset|position|mobile(-[a-z]+)?)\.spec\.ts$/,
     },
     { name: "artifact", testMatch: /artifact\.spec\.ts$/ },
+    // the game-master build (dist-gm/, `vite build --mode gm`) on the next port
+    ...(dev ? [] : [{ name: "gm", testMatch: /(^|\/)gm\.spec\.ts$/, use: { baseURL: GM_URL } }]),
     ...(shots ? [{ name: "shots", testMatch: /shots\.spec\.ts$/ }] : []),
   ],
-  webServer: {
-    command: dev
-      ? `vite --port ${PORT} --strictPort --host 127.0.0.1`
-      : `vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
-    url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: dev
+        ? `vite --port ${PORT} --strictPort --host 127.0.0.1`
+        : `vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
+      url: `http://127.0.0.1:${PORT}/`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    ...(dev
+      ? []
+      : [
+          {
+            command: `vite preview --outDir dist-gm --port ${PORT + 1} --strictPort --host 127.0.0.1`,
+            url: GM_URL,
+            reuseExistingServer: false,
+            timeout: 60_000,
+          },
+        ]),
+  ],
 });
