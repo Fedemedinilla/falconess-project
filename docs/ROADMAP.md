@@ -560,7 +560,8 @@ El hito de decisión (D37) no forma parte de "terminado": es lo que se hace con 
   temporadas, sin entrenar (como la historia principal de Umamusume). Sale de las escenas marcadas
   como canon (`docs/design/canon.md`).
 
-1. Pantalla de gacha sobre `rollGacha` y moneda ganada.
+1. Pantalla de gacha sobre `rollGacha` y moneda ganada. La economía entera (monedas, gacha, tienda,
+   mercado de cajas) tiene su propio plan: `docs/design/economia-roadmap.md`.
 2. Falconess 4–6, con biblias de voz y evaluación para cada una. Biomas solo si hacen falta
    (ADR-0007).
 3. Supabase: saves, firma de `Build`, ligas asíncronas, clase Chatarra (brief §10).
