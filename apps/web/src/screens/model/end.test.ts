@@ -1,5 +1,11 @@
 import type { RunInput, SeasonState } from "@falconess/schema";
-import { advanceSeason, blackBoxFor, RULESET_V1, startSeason } from "@falconess/sim";
+import {
+  advanceSeason,
+  blackBoxFor,
+  RULESET_V1,
+  seasonFeathers,
+  startSeason,
+} from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent } from "../../content/load";
 import { seasonSummary } from "./end";
@@ -45,7 +51,7 @@ describe("season summary", () => {
     ]);
     const step = summary.ladder.find((r) => r.grade === summary.grade);
     expect(summary.score).toBeGreaterThanOrEqual(step?.min ?? Number.POSITIVE_INFINITY);
-    expect(summary.feathers).toBe(ctx.content.economy?.feathersByGrade[summary.grade]);
+    expect(summary.feathers).toBe(seasonFeathers(ctx, summary.grade));
     expect(summary.startStats).toEqual(ctx.content.getFalconess("cernicala").baseStats);
     expect(summary.blackBox).toEqual(blackBoxFor(ctx, s, inputs));
     if (s.endReason === "goal-failed") {

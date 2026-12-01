@@ -4,7 +4,13 @@
  * (`blackBoxFor`) and the stats the season started with (`startSeason` of the run's first input).
  */
 import type { BlackBox, FalconessStats, Grade, RunInput, SeasonState } from "@falconess/schema";
-import { blackBoxFor, type SimContext, seasonScore, startSeason } from "@falconess/sim";
+import {
+  blackBoxFor,
+  type SimContext,
+  seasonFeathers,
+  seasonScore,
+  startSeason,
+} from "@falconess/sim";
 import { goalStatuses } from "./season";
 
 export type GradeStep = { readonly grade: Grade; readonly min: number };
@@ -41,7 +47,7 @@ export function seasonSummary(
     score: seasonScore(ctx, state),
     ladder: [...S.gradeThresholds].map(([g, min]) => ({ grade: g, min })).reverse(),
     cap: endReason === "goal-failed" ? S.gradeCapOnGoalFailure : undefined,
-    feathers: ctx.content.economy?.feathersByGrade[grade] ?? 0,
+    feathers: seasonFeathers(ctx, grade),
     endReason,
     failedTurn: failed?.goal.turn,
     startStats: startSeason(ctx, seed, first).stats,

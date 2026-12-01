@@ -246,3 +246,7 @@ Las cuatro filas usan las mismas banderas que la recomendación y cambian solo l
 
 Los números se aplican a `packages/content/gacha.json` con la aprobación del dueño, en un PR aparte.
 Los valores de hoy (×1) dan la destacada el día 1 o 2 y s/f 0,36.
+
+**Aplicado el 2026-12-02** (ADR-0021, «Números aplicados»). Desde entonces `pnpm econ:sim` lee
+la tabla de v3 (`feathersByRuleset.v3`), y `--feathers-scale` escala esa tabla, no la vieja: las
+corridas de §3 a §7 se hicieron sobre la escala vieja (B 1200).

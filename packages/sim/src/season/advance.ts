@@ -2,6 +2,7 @@ import type { Rng } from "@falconess/rng";
 import type { RaceLog, RunInput, SeasonState } from "@falconess/schema";
 import { changeFatigue, type Draft, draft, note, rngForInput, type SimContext } from "./context.js";
 import { resolveEvent, rollEvent } from "./events.js";
+import { seasonFeathers } from "./feathers.js";
 import { goalForTurn, inputPosition, runGoalRace } from "./goals.js";
 import { gradeFor } from "./grade.js";
 import { rollCrewPresence } from "./hangar.js";
@@ -27,7 +28,7 @@ function endSeason(ctx: SimContext, d: Draft, reason: "completed" | "goal-failed
   d.status = "ended";
   d.endReason = reason;
   d.grade = gradeFor(ctx, d);
-  const reward = ctx.content.economy?.feathersByGrade[d.grade] ?? 0;
+  const reward = seasonFeathers(ctx, d.grade);
   d.wallet.feathers += reward;
   note(d, reason === "goal-failed" ? "log.goal.failed" : "log.season.end");
 }

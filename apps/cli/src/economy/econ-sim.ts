@@ -7,7 +7,7 @@
  * and the correlation of bought bottles with boxes. Writes `out/econ-sim.json`.
  *
  * Proposals are measured with flags, never by editing the content: `--pull-cost n`, `--pity n`,
- * `--feathers-scale pm` (×pm/1000 on `feathersByGrade`), `--dismantle-scale pm`,
+ * `--feathers-scale pm` (×pm/1000 on v3's feathers, `feathersByRuleset.v3`), `--dismantle-scale pm`,
  * `--featured-share pm` (default 500), `--featured id` (default peregrina), `--pool id`,
  * `--bought-bottles n` (daily cap, default 2), `--banner-days n` (default 42), `--out file`.
  */
@@ -48,10 +48,10 @@ export function paramsFrom(args: Record<string, string | true>, seasonMinutes: n
   const economy: Economy & { account: AccountEconomy } = {
     ...base,
     pullCost: num(args, "pull-cost", base.pullCost),
-    feathersByGrade: scale(base.feathersByGrade, num(args, "feathers-scale", 1000)) as Record<
-      Grade,
-      number
-    >,
+    feathersByGrade: scale(
+      base.feathersByRuleset?.v3 ?? base.feathersByGrade,
+      num(args, "feathers-scale", 1000),
+    ) as Record<Grade, number>,
     account,
   };
   const poolId = argString(args, "pool", "falconess-standard");
