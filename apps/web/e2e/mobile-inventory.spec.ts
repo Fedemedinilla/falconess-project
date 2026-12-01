@@ -1,0 +1,110 @@
+import { expect, t, test } from "./fixtures";
+import { continueRun, pastTitle, seedRun } from "./mobile-helpers";
+
+/** A valid v3 box (ADR-0020's shape), grade B with two charges. */
+const box = (id: string) => ({
+  id,
+  rulesetVersion: "v3",
+  falconessId: "peregrina",
+  grade: "B",
+  factors: {
+    stat: { stat: "agility", stars: 2 },
+    aptitude: { kind: "position", key: "closer", letter: "A", stars: 2 },
+    skills: [],
+    frameAffinity: "koryu",
+  },
+  seed: id,
+  inputsHash: "h",
+  charges: 2,
+});
+
+test("a full inventory asks which box goes before the next season (ADR-0021 §5)", async ({
+  page,
+}) => {
+  const kept = Array.from({ length: 20 }, (_, i) => box(`kept-${i}`));
+  await page.addInitScript(
+    ({ k, p }) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("falconess.juego.cajas", k);
+      localStorage.setItem("falconess.juego.cajas-nuevas", p);
+      localStorage.setItem(
+        "falconess.juego.cuenta",
+        JSON.stringify({ v: 1, feathers: 100, credited: [], firstGrade: [] }),
+      );
+    },
+    { k: JSON.stringify(kept), p: JSON.stringify([box("new-one")]) },
+  );
+  await page.goto("./");
+  await pastTitle(page);
+  await page.click("#m-elegir-peregrina");
+
+  const full = page.locator("#m-inventario-lleno");
+  await expect(full).toContainText(t("ui.m.inv.full.sub", { n: 20, max: 20 }));
+  await expect(page.locator("#m-herencia")).toHaveCount(0);
+  await expect(page.locator("#m-empezar")).toBeDisabled();
+  await expect(page.locator("#m-empezar")).toHaveText(t("ui.m.inv.blocked"));
+  await expect(full.locator('[data-new="true"]')).toHaveCount(1);
+
+  // dismantling a kept B box with two charges pays 2 × 150 and lets the new box in
+  await full.locator('[data-box="kept-3"] [data-action="dismantle"]').click();
+  await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
+  await expect(page.locator("#m-cuenta")).toContainText("400");
+  await expect(page.locator('#m-herencia [data-box="new-one"]')).toHaveCount(1);
+  await expect(page.locator('#m-herencia [data-box="kept-3"]')).toHaveCount(0);
+  await expect(page.locator("#m-empezar")).toBeEnabled();
+
+  // and it holds after a reload
+  await page.reload();
+  await pastTitle(page);
+  await expect(page.locator("#m-cuenta")).toContainText("400");
+  await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
+});
+
+test("breaking the new box keeps the twenty and pays nothing", async ({ page }) => {
+  const kept = Array.from({ length: 20 }, (_, i) => box(`kept-${i}`));
+  await page.addInitScript(
+    ({ k, p }) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("falconess.juego.cajas", k);
+      localStorage.setItem("falconess.juego.cajas-nuevas", p);
+    },
+    { k: JSON.stringify(kept), p: JSON.stringify([box("new-one")]) },
+  );
+  await page.goto("./");
+  await pastTitle(page);
+  await page.locator('[data-box="new-one"] [data-action="break"]').click();
+  await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
+  await expect(page.locator("#m-cuenta")).toContainText(
+    t("ui.m.account", { feathers: 0, bottles: 0 }),
+  );
+  await expect(page.locator('#m-herencia [data-box="new-one"]')).toHaveCount(0);
+  await expect(page.locator("#m-herencia [data-box]")).toHaveCount(20);
+});
+
+test("a finished season pays its feathers and the day's bottle to the account, once", async ({
+  page,
+}) => {
+  await seedRun(page, "peregrina-ended");
+  await page.goto("./");
+  await continueRun(page);
+  await expect(page.locator("#m-fin")).toBeVisible();
+  const read = () =>
+    page.evaluate(() => ({
+      account: JSON.parse(localStorage.getItem("falconess.juego.cuenta") ?? "null"),
+      energy: JSON.parse(localStorage.getItem("falconess.juego.energia") ?? "null"),
+    }));
+  await expect.poll(async () => (await read()).account?.credited.length).toBe(1);
+  const first = await read();
+  expect(first.account.feathers).toBeGreaterThan(0);
+  expect(first.energy.bottles).toBe(1);
+  // the same season loaded again pays nothing more
+  await page.reload();
+  await continueRun(page);
+  await expect(page.locator("#m-fin")).toBeVisible();
+  await page.waitForTimeout(300);
+  const again = await read();
+  expect(again.account).toEqual(first.account);
+  expect(again.energy.bottles).toBe(1);
+});
