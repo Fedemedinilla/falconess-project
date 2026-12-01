@@ -2209,7 +2209,7 @@ tank (forced `jumpFail`). Optional (ROADMAP D14): hash of the 12 logs under Node
 ### 24.4 Benchmark
 
 Section 22, plus a CI smoke of 1000 mixed races < 6 s (`--runs 1000`) and the 10 000-race batch
-< 60 s: the `pr` profile of 25.2.1, whose per-scenario counts add up to `--runs`. The `full`
+< 60 s (on a quiet machine; CI's shared runners gate at twice that, 10 ms and 12 s, ADR-0023): the `pr` profile of 25.2.1, whose per-scenario counts add up to `--runs`. The `full`
 profile (S3, S5 and S8 at their full sample sizes, ≈ 270 000 races) runs nightly with its own
 budget of 20 min and is not part of this gate.
 

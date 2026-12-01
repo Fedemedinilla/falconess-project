@@ -6,9 +6,9 @@
 #   validation.
 # - bench: `pnpm bench` in its own job, so timing noise never hides the verify results. The bench
 #   writes the ms per race to the job summary and fails only on its own gate: the canyon
-#   p95 over 5 ms (packages/sim/bench/race.bench.ts).
+#   p95 over 10 ms here (5 ms on a quiet machine; ADR-0023: GitHub's shared runners vary ×1.8).
 # - batch-smoke: the CI smoke of docs/race-engine.md 24.4, 1000 mixed races of the real batch in
-#   under 6 s (`--max-wall-ms 6000`; it also fails on any DNF). It times the harness the bench
+#   under 12 s here (`--max-wall-ms 12000`, 6 s on a quiet machine, ADR-0023; it also fails on any DNF). It times the harness the bench
 #   does not: workers, cached geometry and arena, the seasons of S7.
 # - e2e: the tester page in Chromium (apps/web/e2e, `pnpm --filter @falconess/web test:e2e`): three
 #   seasons played by clicks with their T12 replays, copy and load, the free race, and the
@@ -73,8 +73,11 @@ jobs:
       # bench), and the timing gates read differently on each (PR #15: the AMD EPYC 7763 is the slow one)
       - name: Runner CPU
         run: echo "Runner CPU · $(lscpu | sed -n 's/^Model name:[[:space:]]*//p') · $(nproc) CPU" | tee -a "$GITHUB_STEP_SUMMARY"
-      # writes its table to $GITHUB_STEP_SUMMARY before checking the p95 gate
+      # writes its table to $GITHUB_STEP_SUMMARY before checking the p95 gate; on GitHub's shared
+      # runners the gate is 10 ms, not the spec's 5 (ADR-0023)
       - run: pnpm bench
+        env:
+          BENCH_BUDGET_MS: "10"
 
   batch-smoke:
     runs-on: ubuntu-latest
@@ -91,7 +94,7 @@ jobs:
       # bench), and the timing gates read differently on each (PR #15: the AMD EPYC 7763 is the slow one)
       - name: Runner CPU
         run: echo "Runner CPU · $(lscpu | sed -n 's/^Model name:[[:space:]]*//p') · $(nproc) CPU" | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: pnpm sim:batch -- --runs 1000 --report out/smoke.json --max-wall-ms 6000
+      - run: pnpm sim:batch -- --runs 1000 --report out/smoke.json --max-wall-ms 12000
 
   barandas-quick:
     runs-on: ubuntu-latest
