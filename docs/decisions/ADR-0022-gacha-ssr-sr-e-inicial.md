@@ -43,8 +43,8 @@ pay-to-win.
    - **Puntos que sobran al terminar el banner:** se pierden y la mitad, redondeada hacia abajo, pasa
      al banner siguiente. Al abrir el nuevo banner se avisa: «tus 140 puntos del banner anterior
      ahora son 70». Así ahorrar sirve, pero no se acumula sin fin.
-   - [PROPUESTA] Los puntos topan en 150: con el spark lleno, las tiradas no suman hasta canjear.
-     Sin tope, alguien que no canjea arrastra la mitad de mucho (400 → 200).
+   - **Los puntos topan en 150** (dueño, 2026-12-02): con el spark lleno, las tiradas no suman hasta
+     canjear. Así lo más que pasa al banner siguiente es 75.
 3. **La inicial a elección.** Al crear la cuenta, una animación presenta las tres SSR de inicio como
    cartas, con:
    - sus fortalezas y sus stats;
@@ -125,6 +125,5 @@ pay-to-win.
 
 ## Preguntas abiertas
 
-- ¿Los puntos de spark topan en 150 (propuesta de §2)?
 - El simulador (`apps/cli/src/economy/`) tiene que pasar la mitad de los puntos de un banner al
   siguiente y dejar canjear cualquier SSR antes de medir los números de esta decisión.
