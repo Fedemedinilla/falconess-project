@@ -6,7 +6,7 @@ import {
 } from "@falconess/schema";
 import { NEW_ACCOUNT, paySeason } from "@falconess/sim";
 import { readEnergy, writeEnergy } from "./energy";
-import { browserStore, type KeyValueStore, readKey, writeKey } from "./storage";
+import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "./storage";
 
 /**
  * The player's account in this browser (ADR-0021): the silver feathers and what was paid. Kept
@@ -79,4 +79,9 @@ export function addFeathers(
   const next = { ...a, feathers: Math.max(0, a.feathers + n) };
   writeAccount(store, next);
   return next;
+}
+
+/** Forget this browser's account (the game-master build's «Borrar todo»). */
+export function clearAccount(store: KeyValueStore | undefined = browserStore()): void {
+  removeKey(store, ACCOUNT_KEY);
 }

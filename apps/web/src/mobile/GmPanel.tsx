@@ -2,9 +2,12 @@ import type { Grade, StatName } from "@falconess/schema";
 import { Grade as GradeEnum, STAT_NAMES } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
 import { useState } from "react";
-import { addBox, clearBoxes } from "../game/boxes";
+import { addFeathers, clearAccount } from "../game/account";
+import { addBox, clearBoxes, MAX_BOXES, readBoxes } from "../game/boxes";
 import {
+  advanceClock,
   BOTTLE_POINTS,
+  clearEnergy,
   drinkBottle,
   ENERGY_MAX,
   type Energy,
@@ -19,10 +22,15 @@ import s from "./Mobile.module.css";
 
 type Stars = 1 | 2 | 3;
 
+const HOUR = 60 * 60 * 1000;
+const FEATHERS_STEP = 1000;
+
 /**
  * The game-master panel (owner 2026-12-01), only in the game-master build (`gm/flag.ts`): energy
- * and its bottles by hand, and black boxes made to order, to test items and inheritance without
- * playing for them. `onBoxes` tells the select screen to read its boxes again.
+ * and its bottles by hand, the account's silver feathers, a clock to move forward, and black boxes
+ * made to order (one, or enough to fill the inventory), to test items and inheritance without
+ * playing for them (ADR-0021). `onBoxes` tells the select screen to read its boxes and account
+ * again.
  */
 export function GmPanel({
   ctx,
@@ -54,6 +62,19 @@ export function GmPanel({
     onEnergy(e);
   };
   const now = () => Date.now();
+  const slots = ctx.content.economy?.account?.boxSlots ?? MAX_BOXES;
+  const order = (tag: string) =>
+    gmBox(ctx, {
+      falconessId,
+      grade,
+      stat,
+      stars,
+      skills: picked.map((id) => ({ id, stars })),
+      unique,
+      grandparents,
+      charges,
+      tag,
+    });
   const toggleSkill = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 3 ? [...p, id] : p));
 
@@ -106,6 +127,53 @@ export function GmPanel({
           onClick={() => set({ ...readEnergy(browserStore(), now()), points: 0, at: now() })}
         >
           {ui("ui.gm.energy.empty")}
+        </button>
+        <button
+          type="button"
+          className={s.diffB}
+          id="m-gm-reloj"
+          onClick={() => set(advanceClock(readEnergy(browserStore(), now()), HOUR, now()))}
+        >
+          {ui("ui.gm.clock")}
+        </button>
+      </div>
+      <div className={s.diff}>
+        <button
+          type="button"
+          className={s.diffB}
+          id="m-gm-plumas-mas"
+          onClick={() => {
+            addFeathers(FEATHERS_STEP);
+            onBoxes();
+          }}
+        >
+          {ui("ui.gm.feathers.add", { n: FEATHERS_STEP })}
+        </button>
+        <button
+          type="button"
+          className={s.diffB}
+          id="m-gm-plumas-menos"
+          onClick={() => {
+            addFeathers(-FEATHERS_STEP);
+            onBoxes();
+          }}
+        >
+          {ui("ui.gm.feathers.take", { n: FEATHERS_STEP })}
+        </button>
+        <button
+          type="button"
+          className={s.diffB}
+          id="m-gm-borrar-todo"
+          onClick={() => {
+            clearAccount();
+            clearBoxes();
+            clearEnergy(browserStore());
+            onEnergy(readEnergy(browserStore(), now()));
+            setMade(undefined);
+            onBoxes();
+          }}
+        >
+          {ui("ui.gm.reset")}
         </button>
       </div>
 
@@ -228,18 +296,8 @@ export function GmPanel({
           className={s.diffB}
           id="m-gm-caja-crear"
           onClick={() => {
-            const box = gmBox(ctx, {
-              falconessId,
-              grade,
-              stat,
-              stars,
-              skills: picked.map((id) => ({ id, stars })),
-              unique,
-              grandparents,
-              charges,
-              tag: String(Date.now()),
-            });
-            addBox(box);
+            const box = order(String(Date.now()));
+            addBox(box, undefined, slots);
             setMade(boxText(box));
             onBoxes();
           }}
@@ -251,6 +309,20 @@ export function GmPanel({
             {ui("ui.gm.box.made", { line: made })}
           </p>
         )}
+        <button
+          type="button"
+          className={s.diffB}
+          id="m-gm-cajas-llenar"
+          onClick={() => {
+            const base = Date.now();
+            const missing = slots - readBoxes().length;
+            for (let i = 0; i < missing; i++) addBox(order(`${base}-${i}`), undefined, slots);
+            setMade(undefined);
+            onBoxes();
+          }}
+        >
+          {ui("ui.gm.box.fill", { n: slots })}
+        </button>
         <button
           type="button"
           className={s.diffB}

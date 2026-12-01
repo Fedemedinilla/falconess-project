@@ -1986,5 +1986,10 @@
   "ui.m.inv.new": "New",
   "ui.m.inv.dismantle": "Dismantle (+{n} feathers)",
   "ui.m.inv.break": "Break",
-  "ui.m.inv.blocked": "First choose which box goes"
+  "ui.m.inv.blocked": "First choose which box goes",
+  "ui.gm.clock": "Move the clock 1 hour forward",
+  "ui.gm.feathers.add": "+{n} silver feathers",
+  "ui.gm.feathers.take": "−{n} silver feathers",
+  "ui.gm.reset": "Clear everything (account, boxes and energy)",
+  "ui.gm.box.fill": "Fill the inventory ({n} boxes)"
 }
