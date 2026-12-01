@@ -158,3 +158,6 @@ Detalle de cada comando: docs/commands.md.
 - (2026-11-30) En un e2e de movimiento, `holdNewAnimations` antes del toque: `freezeAt` rebobina todas las animaciones, también las viejas a medio camino, y un fundido corto puede terminar antes de que se lo lea.
 - (2026-11-30) Un paso del flujo espera con `useFlowTimer`, nunca con `finished` ni `transitionend` (`no-animationend.test.ts`): para esperar una transición, leer lo que le falta y esperar ese tiempo.
 - (2026-11-30) Biome también formatea Markdown: una tabla nueva en `docs/` se alinea con `biome format --write <archivo>` (uno solo, nunca la carpeta).
+- (2026-12-01) Una falla de la «lista de inestables» se corre sola antes de descartarla: mobile-season:292 fallaba por una regla que cambió, y mobile-speed:42 y :70 por huecos reales de `LateReplay`.
+- (2026-12-01) Para esperar el final de una transición CSS con un timer: medir en `useLayoutEffect` (un `useEffect` cuesta un render más), contar una transición pendiente (`currentTime` null) como entera y, al vencer, volver a mirar antes de seguir.
+- (2026-12-01) Una palanca de balance se mide sola con un script que reemplaza solo esa meta en memoria (`content` con `getFalconess` envuelto) y la misma política, semillas y cajas del arnés: en un Sprint, el `fieldPm` no frena a Peregrina; la Nemesis sí.
