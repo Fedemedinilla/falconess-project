@@ -228,18 +228,78 @@ Cadena teórica: compra de doradas → conversión → plateadas → cajas fuert
 
 ## 3. Tabla comparativa de mercados
 
-| Juego         | Moneda            | Tipo                                    | Comisiones                                         | Antiabuso                                              | Relación con la premium             | Resultado y lección                               |
-| ------------- | ----------------- | --------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ | ----------------------------------- | ------------------------------------------------- |
-| Diablo III    | Oro y dinero real | Subasta                                 | [SIN DATOS verificados]                            | —                                                      | Dinero real directo                 | Cerrada el 18-03-2014; socavaba el bucle de botín |
-| EVE Online    | ISK               | Órdenes regionales                      | Impuesto de venta + comisión de bróker (variables) | Habilidades y regiones                                 | PLEX comerciable                    | Sink grande; tasas ajustadas varias veces         |
-| WoW           | Oro               | Casa de subastas                        | [SIN DATOS verificados]                            | —                                                      | Token USD 20 ↔ oro                  | Inflación visible (30k → ~314k de oro)            |
-| Guild Wars 2  | Oro               | Órdenes globales                        | 5 % + 10 %                                         | Validación de cuentas nuevas [COMUNIDAD]               | Gemas ↔ oro                         | Fricción de relistado útil                        |
-| Path of Exile | Orbes (trueque)   | Sitio de comercio + trato manual        | —                                                  | Fricción deliberada                                    | No transferible                     | Más grind; críticas por toxicidad                 |
-| Albion Online | Plata             | Órdenes locales                         | 2,5 % + 8 % (4 % Premium)                          | Mercados locales                                       | Oro ↔ plata                         | Premium reduce el impuesto                        |
-| Black Desert  | Plata             | Mercado central con bandas y preórdenes | 35 % (84,5 % con VP)                               | Bandas de precio, sorteo                               | Ítems de Pearl Shop vendibles       | Estable pero percibido como pay-to-win            |
-| RuneScape     | Monedas           | Grand Exchange                          | 2 % (tope 5 M en OSRS)                             | Límites de compra cada 4 h; requisitos para F2P nuevas | Bonos                               | Item sink financiado con el impuesto              |
-| Warframe      | Platinum          | Intercambio directo                     | Créditos según rareza                              | MR2 + 2FA; intercambios diarios = MR                   | La premium es la moneda de comercio | Funciona con límites duros                        |
-| Lost Ark      | Oro               | Casa de subastas                        | [SIN DATOS verificados]                            | Estatus «Trusted»                                      | Cristales → oro                     | Bots masivos; millones de baneos                  |
+Por juego: moneda, tipo, comisiones, antiabuso, relación con la premium, resultado y lección.
+
+- **Diablo III:**
+  - moneda: Oro y dinero real;
+  - tipo: Subasta;
+  - comisiones: [SIN DATOS verificados];
+  - antiabuso: —;
+  - relación con la premium: Dinero real directo;
+  - resultado y lección: Cerrada el 18-03-2014; socavaba el bucle de botín.
+- **EVE Online:**
+  - moneda: ISK;
+  - tipo: Órdenes regionales;
+  - comisiones: Impuesto de venta + comisión de bróker (variables);
+  - antiabuso: Habilidades y regiones;
+  - relación con la premium: PLEX comerciable;
+  - resultado y lección: Sink grande; tasas ajustadas varias veces.
+- **WoW:**
+  - moneda: Oro;
+  - tipo: Casa de subastas;
+  - comisiones: [SIN DATOS verificados];
+  - antiabuso: —;
+  - relación con la premium: Token USD 20 / oro;
+  - resultado y lección: Inflación visible (30k a ~314k de oro).
+- **Guild Wars 2:**
+  - moneda: Oro;
+  - tipo: Órdenes globales;
+  - comisiones: 5 % + 10 %;
+  - antiabuso: Validación de cuentas nuevas [COMUNIDAD];
+  - relación con la premium: Gemas / oro;
+  - resultado y lección: Fricción de relistado útil.
+- **Path of Exile:**
+  - moneda: Orbes (trueque);
+  - tipo: Sitio de comercio + trato manual;
+  - comisiones: —;
+  - antiabuso: Fricción deliberada;
+  - relación con la premium: No transferible;
+  - resultado y lección: Más grind; críticas por toxicidad.
+- **Albion Online:**
+  - moneda: Plata;
+  - tipo: Órdenes locales;
+  - comisiones: 2,5 % + 8 % (4 % Premium);
+  - antiabuso: Mercados locales;
+  - relación con la premium: Oro / plata;
+  - resultado y lección: Premium reduce el impuesto.
+- **Black Desert:**
+  - moneda: Plata;
+  - tipo: Mercado central con bandas y preórdenes;
+  - comisiones: 35 % (84,5 % con VP);
+  - antiabuso: Bandas de precio, sorteo;
+  - relación con la premium: Ítems de Pearl Shop vendibles;
+  - resultado y lección: Estable pero percibido como pay-to-win.
+- **RuneScape:**
+  - moneda: Monedas;
+  - tipo: Grand Exchange;
+  - comisiones: 2 % (tope 5 M en OSRS);
+  - antiabuso: Límites de compra cada 4 h; requisitos para F2P nuevas;
+  - relación con la premium: Bonos;
+  - resultado y lección: Item sink financiado con el impuesto.
+- **Warframe:**
+  - moneda: Platinum;
+  - tipo: Intercambio directo;
+  - comisiones: Créditos según rareza;
+  - antiabuso: MR2 + 2FA; intercambios diarios = MR;
+  - relación con la premium: La premium es la moneda de comercio;
+  - resultado y lección: Funciona con límites duros.
+- **Lost Ark:**
+  - moneda: Oro;
+  - tipo: Casa de subastas;
+  - comisiones: [SIN DATOS verificados];
+  - antiabuso: Estatus «Trusted»;
+  - relación con la premium: Cristales a oro;
+  - resultado y lección: Bots masivos; millones de baneos.
 
 ---
 
