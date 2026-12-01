@@ -1,6 +1,9 @@
-import type { Difficulty } from "@falconess/schema";
+import type { BlackBox, Difficulty } from "@falconess/schema";
+import type { SimContext } from "@falconess/sim";
+import { dismantleValue } from "@falconess/sim";
 import { useState } from "react";
-import { readBoxes } from "../game/boxes";
+import { addFeathers, readAccount } from "../game/account";
+import { MAX_BOXES, readBoxes, readPending, removeBox } from "../game/boxes";
 import { readEnergy, SEASON_COST, spendForSeason, writeEnergy } from "../game/energy";
 import { randomSeed } from "../game/seed";
 import { browserStore } from "../game/storage";
@@ -37,6 +40,23 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   // ADR-0013: this browser's v3 boxes, up to two chosen as parents
   const readMine = () => readBoxes().filter((b) => b.rulesetVersion === ctx.ruleset.version);
   const [boxes, setBoxes] = useState(readMine);
+  // ADR-0021: the account's silver feathers, and the new boxes waiting for a free slot
+  const econ = content.economy?.account;
+  const slots = econ?.boxSlots ?? MAX_BOXES;
+  const [account, setAccount] = useState(() => readAccount());
+  const [pending, setPending] = useState(() => readPending());
+  const full = pending.length > 0;
+  const refreshBoxes = () => {
+    setBoxes(readMine());
+    setPending(readPending());
+    setAccount(readAccount());
+    setParents([]);
+  };
+  const takeOut = (id: string, dismantle: boolean) => {
+    const gone = removeBox(id, undefined, slots);
+    if (gone && dismantle && econ) addFeathers(dismantleValue(econ, gone));
+    refreshBoxes();
+  };
   // the game-master build (owner 2026-12-01): energy gates a season, and its panel makes boxes
   const [energy, setEnergy] = useState(() => readEnergy(browserStore(), Date.now()));
   const short = GM && energy.points < SEASON_COST;
@@ -53,7 +73,7 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   })();
 
   const start = () => {
-    if (!picked) return;
+    if (!picked || full) return;
     if (GM) {
       const spent = spendForSeason(readEnergy(browserStore(), Date.now()), Date.now());
       if (!spent) return;
@@ -146,7 +166,21 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             )}
           />
         )}
-        {boxes.length > 0 && (
+        {econ && (
+          <p className={s.heirS} id="m-cuenta">
+            {ui("ui.m.account", { feathers: account.feathers, bottles: energy.bottles })}
+          </p>
+        )}
+        {full && (
+          <InventoryFull
+            ctx={ctx}
+            boxes={boxes}
+            pending={pending}
+            slots={slots}
+            onTakeOut={takeOut}
+          />
+        )}
+        {boxes.length > 0 && !full && (
           <fieldset className={s.heir} id="m-herencia" aria-label={ui("ui.m.box.title")}>
             <p className={s.heirT}>
               <b>{ui("ui.m.box.title")}</b> {ui("ui.m.box.sub", { n: parents.length })}
@@ -173,17 +207,7 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             })}
           </fieldset>
         )}
-        {GM && (
-          <GmPanel
-            ctx={ctx}
-            energy={energy}
-            onEnergy={setEnergy}
-            onBoxes={() => {
-              setBoxes(readMine());
-              setParents([]);
-            }}
-          />
-        )}
+        {GM && <GmPanel ctx={ctx} energy={energy} onEnergy={setEnergy} onBoxes={refreshBoxes} />}
         <p className={s.aitag}>{ui("ui.m.aiArt")}</p>
         {saved && savedName && (
           <button
@@ -223,18 +247,80 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
           type="button"
           className={cx(s.btn, s.btnMain)}
           id="m-empezar"
-          disabled={!picked || short}
+          disabled={!picked || short || full}
           onClick={start}
         >
-          {short
-            ? ui("ui.gm.energy.short", { cost: SEASON_COST, points: energy.points })
-            : picked
-              ? ui("ui.m.pick.start", { name: gameText(content.getFalconess(picked).textKey) })
-              : ui("ui.m.pick.none")}
+          {full
+            ? ui("ui.m.inv.blocked")
+            : short
+              ? ui("ui.gm.energy.short", { cost: SEASON_COST, points: energy.points })
+              : picked
+                ? ui("ui.m.pick.start", { name: gameText(content.getFalconess(picked).textKey) })
+                : ui("ui.m.pick.none")}
         </button>
       </div>
       <ErrorNotice error={snap.error} onClose={() => game.clearError()} />
     </div>
+  );
+}
+
+/**
+ * The full inventory (ADR-0021 §5): the new box waits until the player dismantles or breaks a box,
+ * one kept or the new one. Dismantling pays silver feathers by grade and charges left.
+ */
+function InventoryFull({
+  ctx,
+  boxes,
+  pending,
+  slots,
+  onTakeOut,
+}: {
+  ctx: SimContext;
+  boxes: readonly BlackBox[];
+  pending: readonly BlackBox[];
+  slots: number;
+  onTakeOut: (id: string, dismantle: boolean) => void;
+}) {
+  const econ = ctx.content.economy?.account;
+  const row = (b: BlackBox, isNew: boolean) => {
+    const f = ctx.content.falconess.get(b.falconessId);
+    const value = econ ? dismantleValue(econ, b) : 0;
+    return (
+      <div key={b.id} className={s.heirB} data-box={b.id} data-new={isNew || undefined}>
+        <span className={s.heirN}>
+          {isNew && `${ui("ui.m.inv.new")} · `}
+          {f ? gameText(f.textKey) : b.falconessId} · {b.grade}
+        </span>
+        <span className={s.heirS}>{boxText(b)}</span>
+        <span className={s.diff}>
+          <button
+            type="button"
+            className={s.diffB}
+            data-action="dismantle"
+            onClick={() => onTakeOut(b.id, true)}
+          >
+            {ui("ui.m.inv.dismantle", { n: value })}
+          </button>
+          <button
+            type="button"
+            className={s.diffB}
+            data-action="break"
+            onClick={() => onTakeOut(b.id, false)}
+          >
+            {ui("ui.m.inv.break")}
+          </button>
+        </span>
+      </div>
+    );
+  };
+  return (
+    <fieldset className={s.heir} id="m-inventario-lleno" aria-label={ui("ui.m.inv.full")}>
+      <p className={s.heirT}>
+        <b>{ui("ui.m.inv.full")}</b> {ui("ui.m.inv.full.sub", { n: boxes.length, max: slots })}
+      </p>
+      {pending.map((b) => row(b, true))}
+      {boxes.map((b) => row(b, false))}
+    </fieldset>
   );
 }
 

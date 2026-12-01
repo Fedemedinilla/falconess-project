@@ -1979,5 +1979,12 @@
   "ui.gm.box.charges": "Cargas",
   "ui.gm.box.create": "Crear caja",
   "ui.gm.box.made": "Caja creada: {line}",
-  "ui.gm.box.clear": "Borrar todas las cajas"
+  "ui.gm.box.clear": "Borrar todas las cajas",
+  "ui.m.account": "Plumas plateadas: {feathers} · Botellas de energía: {bottles}",
+  "ui.m.inv.full": "Inventario lleno",
+  "ui.m.inv.full.sub": "Tienes {n} de {max} cajas. Para guardar la nueva, desarma o rompe una caja guardada, o rompe la nueva.",
+  "ui.m.inv.new": "Nueva",
+  "ui.m.inv.dismantle": "Desarmar (+{n} plumas)",
+  "ui.m.inv.break": "Romper",
+  "ui.m.inv.blocked": "Primero elige qué caja sale"
 }

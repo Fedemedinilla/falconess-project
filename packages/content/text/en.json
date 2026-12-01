@@ -1979,5 +1979,12 @@
   "ui.gm.box.charges": "Charges",
   "ui.gm.box.create": "Make box",
   "ui.gm.box.made": "Box made: {line}",
-  "ui.gm.box.clear": "Delete every box"
+  "ui.gm.box.clear": "Delete every box",
+  "ui.m.account": "Silver feathers: {feathers} · Energy bottles: {bottles}",
+  "ui.m.inv.full": "Inventory full",
+  "ui.m.inv.full.sub": "You have {n} of {max} boxes. To keep the new one, dismantle or break a kept box, or break the new one.",
+  "ui.m.inv.new": "New",
+  "ui.m.inv.dismantle": "Dismantle (+{n} feathers)",
+  "ui.m.inv.break": "Break",
+  "ui.m.inv.blocked": "First choose which box goes"
 }
