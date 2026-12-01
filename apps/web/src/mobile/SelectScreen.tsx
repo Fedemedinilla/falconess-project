@@ -7,6 +7,7 @@ import { browserStore } from "../game/storage";
 import { useGame } from "../game/useGame";
 import { GM } from "../gm/flag";
 import { defaultHangar } from "../screens/model/new-season";
+import { type RankRecommendation, rankRecommendation } from "../screens/model/rank";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { runnerArt } from "./art";
@@ -137,6 +138,14 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             ))}
           </fieldset>
         )}
+        {hasExigente && difficulty === "exigente" && picked && (
+          <RankAdvice
+            rec={rankRecommendation(
+              picked,
+              boxes.filter((b) => parents.includes(b.id)),
+            )}
+          />
+        )}
         {boxes.length > 0 && (
           <fieldset className={s.heir} id="m-herencia" aria-label={ui("ui.m.box.title")}>
             <p className={s.heirT}>
@@ -226,5 +235,19 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
       </div>
       <ErrorNotice error={snap.error} onClose={() => game.clearError()} />
     </div>
+  );
+}
+
+/**
+ * The rank-1200 season's advice (temporada-de-farmeo §3): never a lock, the power it asks for and
+ * what the chosen parents bring.
+ */
+function RankAdvice({ rec }: { rec: RankRecommendation }) {
+  const have =
+    rec.have.length === 0 ? ui("ui.m.rank.none") : rec.have.map((n) => "★".repeat(n)).join(" + ");
+  return (
+    <p className={s.heirS} id="m-rango-recomendado" data-met={rec.met}>
+      {ui("ui.m.rank.recommend", { stars: "★".repeat(rec.stars) })} {ui("ui.m.rank.have", { have })}
+    </p>
   );
 }
