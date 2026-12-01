@@ -13,6 +13,10 @@ export const GachaPool = z
     kind: z.enum(["falconess", "frames"]),
     /** Per-mille rates by rarity; must sum to 1000. */
     rates: z.record(Rarity, z.number().int().min(0).max(1000)),
+    /**
+     * The hard spark's price in spark points (one per pull): that many points buy a featured item
+     * (`sparkExchange` in packages/sim, E2). Not a counter that raises the rates (no soft pity).
+     */
     pity: z.number().int().min(10).max(200),
     /** Number of frames the player may mark for the guaranteed SSR (frames pool only). */
     selectorSize: z.number().int().min(0).max(4).default(0),
