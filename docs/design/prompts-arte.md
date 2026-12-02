@@ -1,8 +1,8 @@
-# Prompts del arte de personajes (sistema v7.2)
+# Prompts del arte de personajes (sistema v7.3)
 
 Sistema para generar con Gemini el arte de splash de las Falconess, todas con el mismo estilo.
 Reemplaza a `docs/design/prompts-arte-provisional.md`. Lo definió el dueño en ocho tandas de prueba
-(2026-12-02) y responde al pilar 1 de `docs/BRIEF.md` (ADR-0024).
+(2026-12-02; v7.3 suma la altura y las palabras clave) y responde al pilar 1 de `docs/BRIEF.md` (ADR-0024).
 
 [A CONFIRMAR] Sigue siendo arte hecho con IA. Si se publica, se usa en marketing o se reemplaza antes
 de lanzar lo decide el dueño, como decía el documento anterior.
@@ -57,6 +57,23 @@ Reglas:
 | Cernícala | calma, analítica, independiente, intelectual, reservada    | calm, analytical, independent, intellectual, reserved |
 | Caracara  | compinche, aventurera, extrovertida, despreocupada, tomboy | friendly, adventurous, outgoing, carefree, tomboyish  |
 
+## Altura
+
+La altura es un rasgo visual: separa siluetas en una tarjeta chica y en una escena con varias.
+- **De dónde sale:** del tamaño del ave y del rol. Las aves grandes y las fondistas son más altas; las
+  aves chicas y las velocistas, más bajas o livianas.
+- **Rango:** de 154 a 182 cm, de 7 a 8,5 cabezas.
+- **El techo del pilar vale para la altura:** una Falconess baja tiene proporciones y cara de adulta,
+  nunca aniñadas (ADR-0024). Por eso la ficha de una baja dice «fully adult proportions».
+- **Gemini no mide centímetros en una imagen sola,** así que la ficha da tres pistas juntas: los
+  centímetros, las cabezas y una palabra relativa (petite, average, tall).
+
+| Falconess | Altura | Cabezas | Cómo se ve          |
+| --------- | ------ | ------- | ------------------- |
+| Peregrina | 168 cm | 7,5     | media alta, liviana |
+| Cernícala | 162 cm | 7,5     | media, fina         |
+| Caracara  | 176 cm | 8       | alta y sólida       |
+
 ## Bloque A (fijo)
 
 ```text
@@ -74,10 +91,12 @@ and no nose volume; a small mouth drawn with a simple line, with no defined lips
 smooth face with almost no shading, a gently tapered jaw and a small chin; light blush on the cheeks. No
 realistic facial anatomy, no makeup look.
 
-BODY AND AGE. She is clearly an adult woman in her mid-twenties, with a mature anime face (not childlike) and
-tall proportions, about eight heads tall, always feminine and graceful. Her body type and bust size come
-from her racing role and are given in her character sheet; follow them exactly. Racers differ from each
-other in build, shoulders, hips and bust: never give every character the same figure.
+BODY AND AGE. She is clearly an adult woman in her mid-twenties, with a mature anime face (not childlike),
+always feminine and graceful. Her height and head-to-body ratio (between 7 and 8.5 heads tall) are given in
+her character sheet and must show: a petite racer is short with fully adult proportions, a tall racer has
+long limbs. Her body type and bust size come from her racing role and are also given in her sheet; follow
+them exactly. Racers differ from each other in height, build, shoulders, hips and bust: never give every
+character the same figure.
 
 OUTFIT RULES. Her base layer is a full-length racing bodysuit made of matte satin technical fabric with
 visible seams, stitched panels, light padding on the shoulders and the sides, and small zips; it fits her
@@ -129,6 +148,7 @@ Todos los campos, en este orden. Los colores del traje salen de la paleta de su 
 CHARACTER: <NAME>, a <bird species> racer. <Three or four personality words>; <racing role>.
 Personality keywords: <five English adjectives from her sheet>; they show in her expression, posture
 and body language.
+Height: <cm>, about <7 to 8.5> heads tall: <short, average or tall, and how it reads>.
 Build: <body type and bust size, from her racing role>.
 Neckline: <how far the zip is open, from her personality; never past the middle of the sternum>.
 Hair: <length, cut, color and the bird's pattern>.
@@ -153,6 +173,7 @@ Expression: <one expression>; she looks at the viewer.
 CHARACTER: PEREGRINA, a peregrine-falcon racer. Bold, competitive and charming; the fastest sprinter.
 Personality keywords: confident, competitive, cocky, charismatic, impulsive; they show in her expression,
 posture and body language.
+Height: 168 cm, about 7.5 heads tall: average-tall, light and long-limbed.
 Build: a lean, aerodynamic sprinter's build: a light, streamlined frame, a small bust, narrow hips, a flat
 toned stomach and long, slender, powerful legs; built for speed, like a falcon in a dive.
 Neckline: the zip is closed up to just below the collarbone and the high collar stands open around her
@@ -188,6 +209,7 @@ Expression: a bold, cocky grin with one eyebrow raised; she looks at the viewer.
 CHARACTER: CERNICALA, a kestrel racer. Kind, clever, calm and careful; the team's strategist.
 Personality keywords: calm, analytical, independent, intellectual, reserved; they show in her expression,
 posture and body language.
+Height: 162 cm, about 7.5 heads tall: average height, slim and elegant.
 Build: slender and graceful, an elegant long-legged silhouette, narrow shoulders, a slim waist and a
 moderate bust.
 Neckline: neat and closed: the zip is fully closed up to her throat and the high white collar is buttoned;
@@ -222,6 +244,7 @@ CHARACTER: CARACARA, a crested-caracara racer. Adventurous, warm, friendly and c
 fighter.
 Personality keywords: friendly, adventurous, outgoing, carefree, tomboyish; they show in her expression,
 posture and body language.
+Height: 176 cm, about 8 heads tall: tall and solid, she stands above most racers.
 Build: a strong endurance runner's build, the sturdiest of the three: visibly broader shoulders, toned arms,
 a strong core, wide hips, powerful legs and a full bust; the curviest figure of the three, still feminine
 and graceful.
