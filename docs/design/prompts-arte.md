@@ -1,6 +1,6 @@
 # Prompts del arte de personajes (sistema v7.5)
 
-Sistema para generar con Gemini el arte de splash de las Falconess, todas con el mismo estilo.
+Sistema para generar con Gemini el arte de splash de las Falconess, todas con el mismo estilo (las alas, en `docs/design/alas-y-arte.md`).
 Reemplaza a `docs/design/prompts-arte-provisional.md`. Lo definió el dueño en ocho tandas de prueba
 (2026-12-02; v7.3 suma la altura y las palabras clave; v7.4, la forma de los ojos y el lenguaje corporal) y responde al pilar 1 de `docs/BRIEF.md` (ADR-0024).
 
@@ -209,7 +209,7 @@ and the outer legs; dark grey (#3A3F44) knee pads; a dark grey racing belt with 
 Outer layer: a cropped red racing jacket with grey ribbed cuffs and a high collar, worn open and slipping
 off her left shoulder, leaving that shoulder bare.
 Signature pieces: two long pointed red coat tails hanging from the back of the jacket's waist like a
-falcon's tail feathers, swaying behind her legs; a single angular dark grey armored guard on her right
+falcon's tail, swaying behind her legs; a single angular dark grey armored guard on her right
 shoulder; a small gold hairpin shaped like a falcon's talon above the cream streak.
 Gloves and boots: red fingerless gloves with dark grey knuckle plates; red racing boots with dark grey armor
 plates.
@@ -238,7 +238,7 @@ moderate bust.
 Neckline: neat and closed: the zip is fully closed up to her throat and the high white collar is buttoned;
 no collarbones and no cleavage show.
 Hair: shoulder-length straight hair in a warm chestnut-rufous color, with a soft side-swept fringe, tucked
-behind one ear; a few small dark speckles appear only on the hair strands, like a kestrel's feathers, never
+behind one ear; a few small dark speckles appear only on the hair strands, like a kestrel's speckled markings, never
 on her skin.
 Eyes: both eyes deep teal (#1FA4A8) with bright cyan highlights, never brown.
 Face markings: two thin dark vertical stripes on each cheek, one under the eye and one in front of the ear,
@@ -282,13 +282,13 @@ Face markings: a soft orange-red (#E0552B) blush-like mark on the upper cheeks j
 caracara's bare facial skin; it does not cross the nose and is not a mask or a visor.
 Skin: sun-kissed, warm golden-tan skin tone.
 Bodysuit: olive green (#7A8C3C) with rust-orange (#C0612B) side panels and three thin cream barred stripes
-across the upper chest like a caracara's breast feathers.
+across the upper chest like the barred chest of a caracara.
 Outer layer: a short cropped rust-brown leather bomber jacket with a cream fleece collar, worn open; a cream
 scarf around her neck, its ends fluttering in the wind.
 Signature pieces: a wide brown leather utility belt slung on her hips with pouches, a small wrench and a
 canteen; her left forearm wrapped in cream grip tape from the wrist to the elbow; at the base of her
-ponytail, a small hard dark-bronze metal hair clip cast in the shape of a feather, flat and shiny like
-jewelry (there are no real feathers anywhere on her).
+ponytail, a small hard dark-bronze metal hair clip shaped like a slim pointed blade, flat and shiny like
+jewelry.
 Gloves and boots: brown leather fingerless gloves; laced olive rally boots with rust-orange armor plates.
 Wings: broad, sturdy plates made of riveted metal panels with a few neat welded repair patches, olive green
 with rust-orange edges; warm orange (#E67E22) seam lights.
@@ -304,7 +304,7 @@ Expression: a big, open, adventurous grin full of energy; she looks at the viewe
 2. **Línea y color:** línea fina y pareja, sin contorno grueso. Colores vivos, sin bruma.
 3. **Traje:** entero y mate, con las piernas cubiertas, cinturón sobre el panel frontal y el escote que
    dice su ficha.
-4. **Alas:** 4 placas por ala, simétricas, sin plumas, con la forma de su escuela.
+4. **Alas:** van aparte; su lista de control está en `docs/design/alas-y-arte.md` (sección 10.5).
 5. **Ficha:** las prendas propias, el objeto y la pose. Si falla uno solo, se corrige editando.
 6. **Fondo:** sin gente, sin texto ni números. Los dos pies se ven completos.
 
@@ -359,6 +359,8 @@ encuadre en `art.ts`.
   un nudo de marinera perfecto).
 
 ### Alas
+
+**Reemplazado** por `docs/design/alas-y-arte.md` (2026-12-02): las alas tienen su propio documento.
 
 - Solo las alas, sin cuerpo: un centro de montaje en el medio de la imagen, a 40 % de arriba.
 - Dos alas simétricas, a medio abrir, vistas de frente, con cuatro placas cada una y una luz en
