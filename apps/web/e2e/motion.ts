@@ -263,15 +263,32 @@ export async function settleUpdates(page: Page): Promise<void> {
  * Holds the fake clock still (a little ahead of now): timers run only as the test moves it on.
  * The clock flows while the call travels (a slow dev build can take longer than the lead): aim
  * again if it got there first.
+ *
+ * `pauseAt` can leave one tick of the clock's real-time sync armed (Playwright 1.63: a page timer
+ * that sets a timer while that tick starts replaces it, and the old tick then drops the new one
+ * without cancelling it). That stray tick fires up to 100 ms (its cap) after the pause and runs
+ * every timer due at the paused instant: a 0 ms timer the next click arms (an effect's sound, a
+ * tap) would fire with the clock «held». So the hold waits for it on the page's real timers,
+ * which fire in deadline order, and lets its loop (one real 0 ms hop per due timer) drain.
  */
 export async function holdClock(page: Page): Promise<void> {
   for (let tries = 0; ; tries++)
     try {
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
-      return;
+      break;
     } catch (error) {
       if (tries >= 4 || !String(error).includes("past")) throw error;
     }
+  await page.evaluate(async () => {
+    const clock: unknown = Reflect.get(window, "__pwClock");
+    const builtins: unknown = clock instanceof Object ? Reflect.get(clock, "builtins") : undefined;
+    const real: unknown =
+      builtins instanceof Object ? Reflect.get(builtins, "setTimeout") : undefined;
+    if (typeof real !== "function") throw new Error("no real setTimeout beside the fake clock");
+    const after = (ms: number) => new Promise<void>((done) => real(done, ms));
+    await after(101);
+    for (let i = 0; i < 5; i++) await after(0);
+  });
 }
 
 /**
