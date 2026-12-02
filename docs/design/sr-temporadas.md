@@ -102,3 +102,49 @@ temporada que su SSR».
 - **Las otras cuatro SR** (Alcotana, Azora, Eleonora y Mixta). Corren posiciones que ninguna SSR
   tiene, así que su temporada se elige por distancia (Sprint y Milla, Media o Larga), con el mismo
   método.
+
+## 8. Ronda 5: la Nemesis como palanca (2026-12-02)
+
+El dueño propuso balancear las SR con la dificultad de la Nemesis. Lo que ya se midió:
+- **Una «Peregrina» rival con nombre (ADR-0015)** en la final de Lanaria la hizo **más fácil**
+  (98 %). La Nemesis copia la build que la jugadora entrenó; un perfil fijo de SSR rinde menos, y
+  el motor no deja que una rival use la habilidad única de otra.
+- **La Nemesis al 100 % del excedente** (en vez del 90 % de Peregrina o el 80 % del ruleset) sí
+  separa a las SR.
+
+**Aplicado:** la final de Exigente de cada SR lleva `mirrorRival: { floorPm: 950, excessPm: 1000 }`.
+- **Normal:** probé 700 ‰ en la final y movió 0 a 1 punto (la nota de Normal depende del puntaje de
+  la temporada más que de la final), así que queda en 500 ‰, como su SSR.
+- **Test:** `calendar.test.ts` exige que la temporada de una SR tenga las mismas carreras que su SSR y
+  una Nemesis igual o más fuerte.
+
+|          | Normal ≥ B (v3a / v3b) | Exigente completa | Exigente vs su SSR |
+| -------- | ---------------------- | ----------------- | ------------------ |
+| Lanaria  | 61,1 / 64,4 %          | 60,8 / 56,8 %     | −20 / −23          |
+| Primilla | 74,3 / 74,6 %          | 54,0 / 50,1 %     | −26 / −29          |
+| Chimanga | 66,4 / 65,4 %          | 50,1 / 48,9 %     | −30 / −30          |
+
+(Las columnas de Normal son de la corrida con 700 ‰; con 500 ‰ son las de §4, a 0-1 punto.)
+
+### Qué deja una temporada: SR contra SSR, Exigente (las dos bases juntas, 2000 temporadas)
+
+|           | Agi  | Res | Téc | Cor | Int | Total | Nota S o más | Estrellas de la caja | Stat 3★ | Con única |
+| --------- | ---- | --- | --- | --- | --- | ----- | ------------ | -------------------- | ------- | --------- |
+| Lanaria   | 991  | 461 | 549 | 374 | 685 | 3061  | 57 %         | 5,26                 | 13 %    | 0 %       |
+| Peregrina | 1037 | 480 | 572 | 393 | 701 | 3183  | 80 %         | 6,44                 | 18 %    | 60 %      |
+| Primilla  | 841  | 529 | 463 | 306 | 745 | 2885  | 49 %         | 4,92                 | 1 %     | 0 %       |
+| Cernícala | 858  | 539 | 493 | 313 | 850 | 3053  | 79 %         | 6,08                 | 3 %     | 57 %      |
+| Chimanga  | 824  | 626 | 458 | 305 | 765 | 2979  | 48 %         | 4,88                 | 1 %     | 0 %       |
+| Caracara  | 827  | 667 | 466 | 331 | 772 | 3062  | 79 %         | 6,04                 | 0 %     | 59 %      |
+
+Lectura:
+- **Stats:** una SR termina con un 3 a 6 % menos de total que su SSR (−83 a −168 puntos), y su stat
+  principal un poco más abajo (Agilidad 991 contra 1037; Inteligencia 745 contra 850).
+- **Nota:** saca S o más en la mitad de las temporadas; su SSR, en cuatro de cada cinco.
+- **Caja:** unas 1,1 estrellas menos de media, sobre todo porque nunca trae única. La SSR la trae
+  en casi el 60 % de sus cajas de Exigente. El factor de stat de 3★ también es más raro.
+- **En Normal**, la misma forma: total −170 a −210, caja 4,0-4,3 estrellas contra 4,5-4,6, única 0 %
+  contra ≈ 19 %.
+
+Conclusión: la caja de una SR sirve para mezclar (stat, posición, distancia, habilidades), pero la
+caja buena, con única y más estrellas, sale de una SSR.

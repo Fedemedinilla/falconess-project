@@ -80,10 +80,17 @@ async function one(): Promise<void> {
       const j = jobs[next++];
       if (!j) break;
       const r = await new Promise<JobResult>((resolve, reject) => {
-        w.once("message", (m: { ok: boolean; result?: JobResult; error?: string }) =>
-          m.ok && m.result ? resolve(m.result) : reject(new Error(m.error ?? "no result")),
-        );
-        w.once("error", reject);
+        const onErr = (e: Error) => {
+          w.off("message", onMsg);
+          reject(e);
+        };
+        const onMsg = (m: { ok: boolean; result?: JobResult; error?: string }) => {
+          w.off("error", onErr);
+          if (m.ok && m.result) resolve(m.result);
+          else reject(new Error(m.error ?? "no result"));
+        };
+        w.once("message", onMsg);
+        w.once("error", onErr);
         w.postMessage(j);
       });
       const acc = sums[j.group] ?? {};
@@ -117,3 +124,58 @@ for (const f of who)
       `${f.padEnd(12)} ${b.padEnd(6)} ${pct(m.bOrBetter ?? 0, m.runs ?? 0).padEnd(28)} ${pct(e.completed ?? 0, e.runs ?? 0)}`,
     );
   }
+
+// ---- what a season leaves: final stats, grades and the black box (docs/design/sr-temporadas.md) ----
+const STATS = ["agility", "stamina", "technique", "courage", "intelligence"] as const;
+const SHORT: Record<(typeof STATS)[number], string> = {
+  agility: "Agi",
+  stamina: "Res",
+  technique: "Téc",
+  courage: "Cor",
+  intelligence: "Int",
+};
+const both = (kind: "m7" | "e1", f: string) => {
+  const out: Record<string, number> = {};
+  for (const b of BASES)
+    for (const [k, v] of Object.entries(sums[`${kind}/${f}/${b}`] ?? {}))
+      out[k] = (out[k] ?? 0) + v;
+  return out;
+};
+const mean = (a: Record<string, number>, k: string, n: string) =>
+  (a[k] ?? 0) / Math.max(1, a[n] ?? 0);
+for (const [kind, title] of [
+  ["m7", "Normal"],
+  ["e1", "Exigente"],
+] as const) {
+  console.log(`\n${title}: stats finales (media), nota y caja negra (las dos bases juntas)`);
+  console.log(
+    `Falconess    ${STATS.map((st) => SHORT[st].padStart(5)).join("")}  Total  S+%  A%   B%   ≤C%   ★caja  stat3★%  única%  habil.`,
+  );
+  for (const f of who) {
+    const a = both(kind, f);
+    const n = a.runs ?? 0;
+    const st = STATS.map((x) => mean(a, `stat:${x}`, "runs"));
+    const g = (gs: string[]) =>
+      (100 * gs.reduce((p, x) => p + (a[`grade:${x}`] ?? 0), 0)) / Math.max(1, n);
+    console.log(
+      `${f.padEnd(12)} ${st.map((x) => x.toFixed(0).padStart(5)).join("")}  ${st
+        .reduce((p, x) => p + x, 0)
+        .toFixed(0)
+        .padStart(
+          5,
+        )}  ${g(["S", "SS"]).toFixed(0).padStart(3)}  ${g(["A"]).toFixed(0).padStart(3)}  ${g(["B"])
+        .toFixed(0)
+        .padStart(3)}  ${g(["C", "D", "E", "F", "G"]).toFixed(0).padStart(4)}   ${mean(
+        a,
+        "box:stars",
+        "box:n",
+      )
+        .toFixed(2)
+        .padStart(5)}  ${(100 * mean(a, "box:stat3", "box:n")).toFixed(0).padStart(6)}  ${(
+        100 * mean(a, "box:unique", "box:n")
+      )
+        .toFixed(0)
+        .padStart(6)}  ${mean(a, "box:skills", "box:n").toFixed(2).padStart(5)}`,
+    );
+  }
+}
