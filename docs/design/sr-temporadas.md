@@ -148,3 +148,39 @@ Lectura:
 
 Conclusión: la caja de una SR sirve para mezclar (stat, posición, distancia, habilidades), pero la
 caja buena, con única y más estrellas, sale de una SSR.
+
+## 9. Ronda 6: más distancia y las siete (2026-12-02)
+
+El dueño pidió más diferencia de stats y las cuatro que faltaban. Todas las SR pasan a suma de base 420
+y crecimiento 0 (las SSR: 470, con +0,2 y +0,1). Cada una copia la temporada de una SSR con las mismas
+familias de distancia, y la final de Exigente lleva la Nemesis al 100 %.
+
+| SR       | Base (Agi, Res, Téc, Cor, Int) | Posición A | Distancia A    | Temporada de |
+| -------- | ------------------------------ | ---------- | -------------- | ------------ |
+| Lanaria  | 98, 72, 86, 89, 75             | Remate     | Sprint         | Peregrina    |
+| Alcotana | 105, 70, 80, 100, 65           | Punta      | Sprint y Milla | Peregrina    |
+| Primilla | 77, 86, 90, 67, 100            | Acecho     | Media          | Cernícala    |
+| Azora    | 88, 92, 78, 92, 70             | Remate     | Media          | Cernícala    |
+| Mixta    | 80, 90, 95, 65, 90             | Pelotón    | Milla y Media  | Cernícala    |
+| Chimanga | 72, 103, 80, 93, 72            | Pelotón    | Larga          | Caracara     |
+| Eleonora | 80, 105, 75, 65, 95            | Punta      | Larga          | Caracara     |
+
+Con las tres SSR, cada posición y cada distancia tiene al menos una A; la Punta solo la cubren SR.
+
+`pnpm balance:sr` (1000 temporadas por base):
+
+|           | Normal ≥ B (v3a / v3b) | Exigente completa | Total Normal | Total Exigente | ★ caja Exigente |
+| --------- | ---------------------- | ----------------- | ------------ | -------------- | --------------- |
+| Lanaria   | 47,4 / 45,4 %          | 60,0 / 56,2 %     | 2378         | 2947           | 5,12            |
+| Alcotana  | 62,6 / 61,4 %          | 58,5 / 55,5 %     | 2597         | 2979           | 5,13            |
+| Primilla  | 71,1 / 70,0 %          | 53,5 / 49,4 %     | 2690         | 2830           | 4,92            |
+| Azora     | 59,9 / 60,1 %          | 45,2 / 44,0 %     | 2622         | 2826           | 4,73            |
+| Mixta     | 68,7 / 68,8 %          | 53,2 / 51,0 %     | 2642         | 2835           | 4,83            |
+| Chimanga  | 53,0 / 53,7 %          | 42,3 / 39,5 %     | 2540         | 2856           | 4,65            |
+| Eleonora  | 43,7 / 44,4 %          | 37,2 / 36,8 %     | 2439         | 2813           | 4,64            |
+| Peregrina | 81,3 / 79,5 %          | 80,9 / 80,2 %     | 2831         | 3183           | 6,44            |
+| Cernícala | 84,0 / 82,2 %          | 80,3 / 79,2 %     | 2953         | 3053           | 6,08            |
+| Caracara  | 79,9 / 78,2 %          | 80,1 / 78,6 %     | 2938         | 3062           | 6,04            |
+- La diferencia de total con su SSR en Exigente pasa de 83-168 a 206-236 en las tres primeras.
+- Lanaria, Chimanga y Eleonora quedan bajo el 60 % de Normal que §6 proponía como piso: el dueño
+  decide si el piso sigue.
