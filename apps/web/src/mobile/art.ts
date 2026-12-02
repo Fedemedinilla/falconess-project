@@ -46,12 +46,17 @@ export type RunnerArt = {
 };
 
 const ART: Readonly<Record<string, RunnerArt>> = {
+  /**
+   * Provisional (owner 2026-12-02): her Shiden Kaminari wings, folded and repainted slate, are
+   * pasted behind the splash until the wings become a layer of the equipped frame
+   * (docs/design/alas-y-arte.md, sections 11 and 13).
+   */
   peregrina: {
     splash: peregrinaSplash,
     chibi: peregrinaChibi,
-    ar: 0.472,
+    ar: 0.551,
     fy: 0.12,
-    cx: 0.52,
+    cx: 0.534,
     training: {
       "train:agility": { src: peregrinaTrainAgility, w: 720, h: 1290, fx: 0.63, fy: 0.23 },
       "train:stamina": { src: peregrinaTrainStamina, w: 720, h: 1290, fx: 0.5, fy: 0.4 },
