@@ -1991,5 +1991,8 @@
   "ui.gm.feathers.add": "+{n} plumas plateadas",
   "ui.gm.feathers.take": "−{n} plumas plateadas",
   "ui.gm.reset": "Borrar todo (cuenta, cajas y energía)",
-  "ui.gm.box.fill": "Llenar el inventario ({n} cajas)"
+  "ui.gm.box.fill": "Llenar el inventario ({n} cajas)",
+  "ui.m.box.clear": "Borrar todas las cajas",
+  "ui.m.box.clear.confirm": "¿Borrar las {n} cajas? No se puede deshacer. Toca otra vez para confirmar.",
+  "ui.m.box.clear.cancel": "Cancelar"
 }
