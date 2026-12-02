@@ -17,8 +17,8 @@ transversal (§11).
 - ⬜ pendiente
 - 👤 necesita una decisión o una aprobación del dueño
 
-**Foco actual: etapa 3, la gacha y el roster.** La etapa 2 queda cerrada al mergear sus PR y aplicar
-los números.
+**Foco actual: etapa 3, la gacha y el roster.** La etapa 2 está cerrada; solo queda medir con una
+persona cuánto dura una temporada repetida.
 
 ## El juego en una línea
 
@@ -44,7 +44,7 @@ en los ADR 0001–0018.
   - castellano e inglés.
 - ✅ **Demo pública** en GitHub Pages y demo del Modo Historia de Nina.
 
-## 2. La temporada de una principal como fábrica de cajas ✅ (falta #42 y los números)
+## 2. La temporada de una principal como fábrica de cajas ✅
 
 `docs/design/temporada-de-farmeo.md`, `docs/design/economia-roadmap.md` (fases E0–E1).
 
@@ -53,12 +53,12 @@ en los ADR 0001–0018.
 - ✅ **Cajas con suerte:** abuelas a la mitad, descuento de habilidades, única aprendible y 2 cargas
   (ADR-0020, PR #34).
 - ✅ **Versión game master** (`/gm/`) y la recomendación del rango 1200 (PR #34).
-- 🟣 **Cuenta de plumas plateadas, desarmar, inventario lleno, botellas ganadas y GM completa**
-  (ADR-0021: el contrato entró con el PR #37; la parte web está en el PR #42).
+- ✅ **Cuenta de plumas plateadas, desarmar, inventario lleno, botellas ganadas y GM completa**
+  (ADR-0021, PR #37 y #42).
 - ✅ **Simulador de economía** (`pnpm econ:sim`), gacha pura con spark y duración de temporada
   medida (PR #37).
-- ⬜ 👤 **Aprobar y aplicar los primeros números** (`docs/design/economia-e0.md` §7): plumas ×0,08,
-  spark 150, desarme ×0,05 y 1 botella comprada por día.
+- ✅ **Los primeros números** (`docs/design/economia-e0.md` §7, PR #43): plumas ×0,08 con tabla propia
+  de v3, desarme ×0,05 y spark 150. El tope de 1 botella comprada por día espera a la tienda (etapa 8).
 - ⬜ 👤 **Medir con una persona** cuánto dura una temporada repetida. Hoy solo hay un piso de máquina
   y un modelo.
 
@@ -165,9 +165,8 @@ Se trabaja en paralelo, sin cambiar el foco:
 
 ## Próximos pasos, en orden
 
-1. Mergear #42 (la parte web de ADR-0021) y este roadmap. #36 se cierra sin mergear: lo
-   reemplaza #42.
-2. 👤 Aprobar los números de `economia-e0.md` §7 y aplicarlos al contenido.
-3. 👤 El documento de las 7 SR (etapa 3, paso 1).
-4. El esquema y el plan del motor para ADR-0022 (etapa 3, pasos 2 y 3).
-5. La inicial, la gacha y la colección (etapa 3, pasos 4 a 8).
+1. 👤 El documento de las 7 SR (etapa 3, paso 1).
+2. El esquema y el plan del motor para ADR-0022 (etapa 3, pasos 2 y 3).
+3. La inicial, la gacha y la colección (etapa 3, pasos 4 a 8).
+4. 👤 Medir cuánto dura una temporada repetida (etapa 2).
+5. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
