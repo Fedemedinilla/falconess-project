@@ -371,3 +371,14 @@ encuadre en `art.ts`.
 Las tres salieron bien al primer intento. El splash vino en un verde más oscuro que el pedido
 (#1F9A48 en vez de #00FF00) y la chibi con un borde blanco de sticker: el recorte se ajusta al verde
 del borde de cada imagen y el borde blanco queda, como en las otras chibi.
+
+### Las tres SSR en v7.5 (2026-12-02)
+
+- Splash y chibi de Peregrina, Cernícala y Caracara, sin alas: el dueño decidió diseñar las alas
+  aparte, con más espectáculo, después de una investigación propia (las alas son el mayor atractivo
+  del juego).
+- Caracara salió sobre verde aunque su traje es oliva: `recorte.py key … --borde 4` solo transparenta
+  lo que está a 4 px del fondo, y el oliva del interior queda entero. Para una próxima con verde en el
+  traje, mejor pedir fondo magenta (#FF00FF).
+- Pendiente de edición: la mano y el casco de Peregrina en el splash; las plumas reales en la coleta
+  de Caracara (la ficha pide un broche de metal).
