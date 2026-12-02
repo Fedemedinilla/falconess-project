@@ -183,12 +183,22 @@ Cantidad de propulsores: 1 grande, 2 medianos o 3 chicos. Siempre hay al menos u
 
 - **Una estela por chorro.** Un propulsor deja una cinta, dos dejan dos líneas paralelas y tres
   dejan tres hilos trenzados. La cuenta del ala se ve en el aire.
-- **El color es del fabricante,** con la textura de 4.1.
+- **El color es de la Falconess (dueño, 2026-12-02).** Una SR lleva los colores de la escudería
+  que representa, como hoy en la carrera (`apps/web/src/mobile/RunView.tsx:709-716`). Una SSR
+  tiene colores propios (tabla de abajo). Cambiar de bastidor no cambia el color.
+- **La forma de la estela es del bastidor:** la cantidad de chorros y la textura de su fabricante
+  (4.1). Peregrina con Hayate deja dos líneas paralelas, pero con sus colores.
 - **Regla:** dos bastidores del mismo fabricante no repiten la combinación «cantidad de chorros +
   textura». La firma suma un acento propio (4.4).
-- **[PROPUESTA] La estela toma el color del bastidor, no el de la escudería.** Hoy la carrera usa
-  los colores de la escudería (sección 1). Como el ala de cabecera de cada una es de su escudería,
-  casi siempre coinciden. Lo cambiaría recién cuando la carrera dibuje alas.
+
+| SSR       | Color principal                               | Acento                                    | Por qué                                                |
+| --------- | --------------------------------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| Peregrina | ámbar anaranjado #E8892B (sus ojos)           | rayo crema claro #F6E7B8 (su mecha rubia) | se separa del rojo de Kōryū, que es el de Lanaria      |
+| Cernícala | verde azulado #1FA4A8 (sus ojos)              | rufo #B8612E (su pelo)                    | se separa del cian de Altair, que es el de Primilla    |
+| Caracara  | rojo anaranjado #E0552B (la marca de su cara) | ámbar dorado #D9922B (sus ojos)           | se separa del pardo de Boneyard, que es el de Chimanga |
+
+Los colores propios de las SSR necesitan un dato nuevo (de la Falconess, no del fabricante): es un
+cambio de esquema, con su plan antes (CLAUDE.md, flujo de trabajo, punto 1).
 
 ## 8. Fichas de los bastidores
 
@@ -214,14 +224,16 @@ lleva a su posición preferida (la misma regla de `start.ts:172-175`).
 | **Erzherzog**                   | Steinhaus · SSR · Turbina   | trapecios gruesos; 4 placas numeradas                                                                 | 2 turbinas grandes gemelas, compresor visible | 2 llamas blanco azuladas                               | segunda capa: escudos laterales que bajan en el impulso                                                                                                                          |
 | **Falke**                       | Steinhaus · SR · Rampa      | alas rectas largas Bauhaus; 3 placas gruesas, canto plateado                                          | 3 turbinas chicas con postcombustión          | 3 llamas blanco azuladas finas                         | números de serie grandes en las placas                                                                                                                                           |
 
-### 8.2 [PROPUESTA] Cuatro bastidores SR nuevos
+La columna «Estela» da la forma; el color es de quien lo lleva (sección 7).
+
+### 8.2 Cuatro bastidores SR nuevos (aprobados por el dueño, 2026-12-02)
 
 Cuatro SR no tienen en su escudería un bastidor con su gesto. Les faltan Kōryū con Lanza (Lanaria),
 Steinhaus con Lanza (Azora), Lumière con Rampa (Eleonora) y Lumière con Turbina (Mixta). Propongo
 llenar esos huecos con cuatro bastidores SR, diseñados con las ideas del informe para cada una.
 
 Agregarlos es contenido de gacha: hay que crear los archivos de bastidor y textos, y medir el pool.
-Se hace en una tarea aparte, con aprobación.
+Se hace en una tarea aparte.
 
 | Bastidor         | Fabricante · gesto | Silueta y piezas                                                                                   | Propulsión                                              | Estela                                      | Para                                                                                                                                  |
 | ---------------- | ------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -232,18 +244,18 @@ Se hace en una tarea aparte, con aprobación.
 
 ### 8.3 El ala de cabecera de cada Falconess
 
-| Falconess | Posición preferida | Ala de cabecera          | Fondo   | Nota                                                      |
-| --------- | ------------------ | ------------------------ | ------- | --------------------------------------------------------- |
-| Peregrina | Remate             | Shiden Kaminari          | verde   |                                                           |
-| Lanaria   | Remate             | Ōgi [PROPUESTA]          | verde   | sin ella: Shiden, que es SSR                              |
-| Cernícala | Acecho             | Nimbus Vigil             | magenta |                                                           |
-| Primilla  | Acecho             | Nimbus                   | magenta | la versión cruda de la de Cernícala                       |
-| Caracara  | Pelotón            | Mule Carancho            | magenta |                                                           |
-| Chimanga  | Pelotón            | Mule                     | magenta | la versión cruda de la de Caracara; va con una chatarrera |
-| Alcotana  | Punta              | Falke                    | magenta |                                                           |
-| Azora     | Remate             | Schild [PROPUESTA]       | magenta | sin ella: Erzherzog                                       |
-| Eleonora  | Punta              | Belle Époque [PROPUESTA] | verde   | sin ella: Étoile                                          |
-| Mixta     | Pelotón            | Refuge [PROPUESTA]       | verde   | sin ella: Sylphe                                          |
+| Falconess | Posición preferida | Ala de cabecera | Fondo   | Nota                                                      |
+| --------- | ------------------ | --------------- | ------- | --------------------------------------------------------- |
+| Peregrina | Remate             | Shiden Kaminari | verde   |                                                           |
+| Lanaria   | Remate             | Ōgi             | verde   | sin ella: Shiden, que es SSR                              |
+| Cernícala | Acecho             | Nimbus Vigil    | magenta |                                                           |
+| Primilla  | Acecho             | Nimbus          | magenta | la versión cruda de la de Cernícala                       |
+| Caracara  | Pelotón            | Mule Carancho   | magenta |                                                           |
+| Chimanga  | Pelotón            | Mule            | magenta | la versión cruda de la de Caracara; va con una chatarrera |
+| Alcotana  | Punta              | Falke           | magenta |                                                           |
+| Azora     | Remate             | Schild          | magenta | sin ella: Erzherzog                                       |
+| Eleonora  | Punta              | Belle Époque    | verde   | sin ella: Étoile                                          |
+| Mixta     | Pelotón            | Refuge          | verde   | sin ella: Sylphe                                          |
 
 **Comprobación rápida:** ninguna de las diez repite silueta y cantidad de chorros con otra.
 
@@ -272,7 +284,8 @@ Se hace en una tarea aparte, con aprobación.
 
 ### 10.1 Dos imágenes por bastidor
 
-1. **Abierta, en crucero**, formato 2:1, para gacha, taller, ficha y carrera.
+1. **Abierta, en crucero**, formato 16:9 (o 2:1 si Gemini lo ofrece [SIN VERIFICAR]), para gacha,
+   taller, ficha y carrera.
 2. **Plegada**, formato 1:1, para pegar detrás del splash en el menú.
 
 Las dos tienen el mismo centro de montaje. Gemini no centra con precisión [SIN VERIFICAR]: el centro
@@ -341,7 +354,163 @@ on a perfectly flat, uniform, solid [GREEN #00FF00 / MAGENTA #FF00FF] background
 5. El fondo es plano y del color pedido.
 6. Pasa la prueba de miniatura contra las otras alas de su fabricante.
 
-## 11. [PROPUESTA] Cómo entra al juego
+### 10.6 Prompts de las alas de las tres SSR (2026-12-02)
+
+Seis imágenes: abierta y plegada de Shiden Kaminari, Nimbus Vigil y Mule Carancho. Cada prompt va
+solo, sin imagen de referencia, en un chat nuevo. El colchón de abajo (`BASE`) es igual en los seis:
+se pega al final de cada uno.
+
+```text
+BASE (paste at the end of every wing prompt):
+The numbers are only for counting: do not draw any digits, letters, logos or text anywhere.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+No person, no body, no head, no arms, no straps across a chest: only the wing pack and its harness
+mount. No feathers of any kind: every surface is rigid metal or composite, or a taut membrane where
+stated. Perfectly mirror-symmetrical: the left half is an exact mirror of the right half.
+The background is a perfectly flat, uniform, solid [BACKGROUND] everywhere, with no gradient, no
+texture, no floor, no horizon, no shadow, no particles and no bokeh; that color appears nowhere on
+the wing pack.
+```
+
+**Shiden Kaminari · Peregrina · abierta** (16:9, o 2:1 si Gemini lo ofrece; fondo verde)
+
+```text
+A mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
+mirror-symmetrical left and right along a vertical center axis. The wings are fully spread in cruise
+and fill about 90 % of the image width.
+Mount: a flat rounded dark grey back plate, about one eighth of the full span wide, centered at 50 %
+across and 45 % down, with one thick visible pivot arm on each side where each wing joins it.
+Propulsion: ONE large central rocket thruster behind the plate. Its round air intake rises above the
+top of the plate (above shoulder height), and its nozzle sits below the plate (below waist height):
+a cone of overlapping petal-shaped metal flaps, slightly open, with a faint amber-orange glow inside.
+Each wing has exactly 7 rigid, long, narrow blade panels, numbered 1 to 7 from top to bottom. Blade 1
+is the longest and each blade below is a little shorter, so together they form a sharp crescent swept
+far back like a scimitar, the sharpest wing in the game, like a peregrine falcon's long pointed wing.
+Each blade is joined to the next at the root by a visible hinge, so the blades could fan closed.
+Second layer, closed: 2 small triangular canard fins on each side at the wing root, folded flat
+against the first blade.
+Design language: a Japanese racing team; sharp triangles, long thin blades, clean lines; a bright
+yellow leading edge along the top edge of every blade, and a small yellow zigzag lightning mark near
+each blade tip.
+Colors: racing red (#C0392B) blades, yellow (#F1C40F) leading edges and lightning marks, dark grey
+(#3A3F44) hinges, pivot arms and plate; amber-orange (#E8892B) thruster glow.
+[BASE, with BACKGROUND = chroma-key green (#00FF00)]
+```
+
+**Shiden Kaminari · Peregrina · plegada** (1:1; fondo verde)
+
+```text
+The same mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
+mirror-symmetrical, now FOLDED for walking on the ground.
+Mount: the flat rounded dark grey back plate, centered at 50 % across and 35 % down, with one pivot
+arm on each side.
+Folded shape: on each side the 7 red blades are stacked tightly on top of one another and swept down
+and back into a compact delta that hugs the back; the folded pack is no wider than about 1.3 times a
+woman's shoulder width and nothing rises above the top of the plate except the rocket's round
+intake. The yellow leading edges show as thin stripes along the stack; the 2 canard fins lie flat at
+the root.
+Propulsion: the one central rocket, its round intake above the plate and its petal-shaped nozzle
+closed below it, with only a tiny warm glow.
+Colors: racing red (#C0392B), yellow (#F1C40F) edges, dark grey (#3A3F44) hinges and plate.
+[BASE, with BACKGROUND = chroma-key green (#00FF00)]
+```
+
+**Nimbus Vigil · Cernícala · abierta** (16:9, o 2:1; fondo magenta)
+
+```text
+A mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
+mirror-symmetrical left and right along a vertical center axis. The wings are spread straight out
+like a sailplane's, with a slight upward angle, and fill about 90 % of the image width.
+Mount: a flat rounded deep navy back plate with white edges, about one eighth of the full span wide,
+centered at 50 % across and 45 % down, with one visible pivot arm on each side.
+Propulsion: TWO ion thrusters, one on each side of the plate. Each has a thin glowing ring intake
+that rises above the top of the plate (above shoulder height), and a flat rectangular nozzle below
+the plate (beside the hips) on a swivel joint, turned to point straight down; a cold, smokeless teal
+glow.
+Each wing has exactly 3 long, slender, straight panels, numbered 1 to 3 from top to bottom, panel 1
+the longest. Each panel is a thin navy frame holding a taut translucent navy membrane, with thin cyan
+light lines along it and a white trailing-edge flap. The panels join at the root with visible hinges,
+and each wing has a visible fold hinge halfway along its length. At each wingtip, a small round lens.
+Second layer, closed: below the plate, a tail fan of 4 narrow slats, folded together into one slat
+pointing straight down.
+Design language: precise aerospace engineering; long glider lines, minimal movement, calm and exact;
+no gears, no cables.
+Colors: deep navy (#1B2A49) frames, translucent navy membranes, white (#E8EEF2) edges, cyan (#2EC4F1)
+light lines, teal (#1FA4A8) thruster glow and lenses.
+[BASE, with BACKGROUND = magenta (#FF00FF)]
+```
+
+**Nimbus Vigil · Cernícala · plegada** (1:1; fondo magenta)
+
+```text
+The same mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
+mirror-symmetrical, now FOLDED for walking on the ground.
+Mount: the flat rounded deep navy back plate, centered at 50 % across and 35 % down, with one pivot
+arm on each side.
+Folded shape: each wing is folded in half at its middle hinge, the outer half folded down behind the
+inner half, and the folded wing stands upright along the side of the back like a narrow closed
+panel; the folded pack is no wider than about 1.3 times a woman's shoulder width and its top is level
+with the top of the plate. The 3 panels and their cyan lines show as a slim stack. The tail fan is
+closed into one slat pointing down.
+Propulsion: the two ion thrusters, ring intakes above the plate and flat nozzles below it pointing
+down, with only a faint teal glow.
+Colors: deep navy (#1B2A49), translucent navy membranes, white (#E8EEF2) edges, cyan (#2EC4F1) lines.
+[BASE, with BACKGROUND = magenta (#FF00FF)]
+```
+
+**Mule Carancho · Caracara · abierta** (16:9, o 2:1; fondo magenta)
+
+```text
+A mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
+mirror-symmetrical left and right along a vertical center axis. The wings are spread wide and fill
+about 85 % of the image width; they are broad and rectangular, like a rally car's rear wing or a pair
+of open barn doors.
+Mount: a thick riveted olive back plate, about one seventh of the full span wide, centered at 50 %
+across and 45 % down, with one heavy visible pivot arm on each side.
+Propulsion: ONE large ducted-fan turbine behind the plate, inside a round shroud with a protective
+metal cage of bars over its front; the top of the shroud rises above the top of the plate (above
+shoulder height) and its exhaust pipe sits below the plate (below waist height), with a warm orange
+glow inside.
+Each wing has exactly 4 big, wide, rectangular metal plates, numbered 1 to 4 from top to bottom,
+plate 1 the longest; each plate is a different worn tone of olive green or rust, with brass rivets,
+and they join at the root with visible hinges. The outer end of each wing is split into four short,
+rigid, square-ended metal fingers. On each wing, 1 extra spare plate is strapped across the plates
+with two canvas straps and buckles.
+Second layer, closed: a tubular roll bar that arches above the mount like a crest, with 2 small flat
+spoilers folded down against it.
+Design language: a scrapyard rally workshop; rugged, patched and reliable; scratched paint, a few
+neat welded repair seams; no gears, no loose cables.
+Colors: olive green (#7A8C3C and #6B7B3A), rust orange (#C0612B), dark brown (#8B4513) straps and
+pivot arms, brass rivets, warm orange (#E67E22) turbine glow.
+[BASE, with BACKGROUND = magenta (#FF00FF)]
+```
+
+**Mule Carancho · Caracara · plegada** (1:1; fondo magenta)
+
+```text
+The same mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
+mirror-symmetrical, now FOLDED for walking on the ground.
+Mount: the thick riveted olive back plate, centered at 50 % across and 35 % down, with one heavy
+pivot arm on each side.
+Folded shape: each wing swings back and down beside the body like a closed barn door: the 4 plates
+stacked flat and hanging almost straight down from the pivot arm, the metal fingers at the bottom,
+the strapped spare plate on the outside. The folded pack is no wider than about 1.3 times a woman's
+shoulder width. The roll bar crest arches above the plate, spoilers folded.
+Propulsion: the big caged turbine stays fully visible: the top of its shroud above the plate and
+its exhaust below it, with only a faint warm glow.
+Colors: olive green (#7A8C3C and #6B7B3A), rust orange (#C0612B), dark brown (#8B4513), brass rivets.
+[BASE, with BACKGROUND = magenta (#FF00FF)]
+```
+
+Correcciones típicas (una por edición, terminando con «Keep everything else exactly the same»):
+
+- «The left wing has 6 blades; make it exactly 7, like the right wing.»
+- «Remove the digits drawn on the panels.»
+- «Make the thruster intake rise clearly above the top of the back plate.»
+- «Mirror the right half onto the left half.» (si no sale, se espeja al editar)
+
+## 11. Cómo entra al juego (aprobado por el dueño, 2026-12-02)
 
 **Lo que se ve es lo que se equipa.** Las alas pasan a ser una capa aparte: el splash muestra el
 bastidor equipado, y por eso el arte de alas es modular y barato (pilar 1).
@@ -386,14 +555,15 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
   Este documento la adapta a los bastidores del juego.
 - **2026-12-02.** Se sacó la palabra «feather» de las fichas de Peregrina, Cernícala y Caracara
   (sección 10.3).
+- **2026-12-02 (dueño).** Decidido:
+  - el splash muestra el ala del bastidor equipado, como capa aparte (sección 11);
+  - se crean los cuatro bastidores SR nuevos (8.2);
+  - en el menú, el ala va plegada;
+  - el color de la estela es de la Falconess: escudería para las SR, colores propios para las SSR
+    (sección 7);
+  - quedan los nombres Shiden y Hayate.
+- **2026-12-02.** Prompts de las alas de las tres SSR (10.6).
 
 ## 14. Decisiones pendientes del dueño
 
-1. **¿El ala es del bastidor equipado (capas, sección 11) o fija de cada Falconess?** Recomiendo la
-   del bastidor.
-2. **Los cuatro bastidores SR nuevos** (8.2): ¿se crean, o esas SR usan un bastidor existente como
-   cabecera?
-3. **En el menú, ¿ala plegada?** Es lo que recomiendo; la abierta no entra en el splash.
-4. **La estela,** ¿del bastidor o de la escudería (sección 7)?
-5. **Los nombres de modelo:** quedan los del juego. «Shiden» y «Hayate» son también nombres de
-   aviones reales de la Segunda Guerra; ¿se mantienen?
+Ninguna por ahora: las cinco del 2026-12-02 están en la bitácora.
