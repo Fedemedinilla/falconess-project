@@ -2003,5 +2003,17 @@
   "speaker.primilla": "Primilla",
   "falconess.chimanga": "Chimanga",
   "ui.m.pick.line.chimanga": "Sarcástica. Va en el pelotón y gasta poco.",
-  "speaker.chimanga": "Chimanga"
+  "speaker.chimanga": "Chimanga",
+  "falconess.alcotana": "Alcotana",
+  "ui.m.pick.line.alcotana": "Impaciente y directa. Sale primera y no espera a nadie.",
+  "speaker.alcotana": "Alcotana",
+  "falconess.azora": "Azora",
+  "ui.m.pick.line.azora": "Callada y paciente. Espera atrás y remata al final.",
+  "speaker.azora": "Azora",
+  "falconess.eleonora": "Eleonora",
+  "ui.m.pick.line.eleonora": "Elegante y orgullosa. Marca el ritmo desde adelante en las largas.",
+  "speaker.eleonora": "Eleonora",
+  "falconess.mixta": "Mixta",
+  "ui.m.pick.line.mixta": "Madura y protectora. Ordena el pelotón desde adentro.",
+  "speaker.mixta": "Mixta"
 }

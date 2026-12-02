@@ -216,6 +216,125 @@
           "excessPm": 500
         }
       }
+    ],
+    "alcotana": [
+      {
+        "turn": 10,
+        "courseId": "sprint",
+        "minPlace": 1,
+        "grade": "g3",
+        "fieldPm": 700
+      },
+      {
+        "turn": 20,
+        "courseId": "overlook",
+        "minPlace": 1,
+        "grade": "g3",
+        "fieldPm": 700
+      },
+      {
+        "turn": 30,
+        "courseId": "sprint",
+        "minPlace": 1,
+        "grade": "g2",
+        "fieldPm": 850
+      },
+      {
+        "turn": 40,
+        "courseId": "overlook",
+        "minPlace": 1,
+        "grade": "g2",
+        "fieldPm": 850
+      },
+      {
+        "turn": 48,
+        "courseId": "sprint",
+        "minPlace": 3,
+        "grade": "g1",
+        "fieldPm": 900,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
+        }
+      }
+    ],
+    "azora": [
+      {
+        "turn": 12,
+        "courseId": "overlook",
+        "minPlace": 6
+      },
+      {
+        "turn": 24,
+        "courseId": "breakaway",
+        "minPlace": 6
+      },
+      {
+        "turn": 36,
+        "courseId": "circuit",
+        "minPlace": 6
+      },
+      {
+        "turn": 46,
+        "courseId": "ridge",
+        "minPlace": 4,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
+        }
+      }
+    ],
+    "eleonora": [
+      {
+        "turn": 12,
+        "courseId": "breakaway",
+        "minPlace": 5
+      },
+      {
+        "turn": 24,
+        "courseId": "open-sky",
+        "minPlace": 6
+      },
+      {
+        "turn": 36,
+        "courseId": "canyon",
+        "minPlace": 5
+      },
+      {
+        "turn": 46,
+        "courseId": "open-sky",
+        "minPlace": 3,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
+        }
+      }
+    ],
+    "mixta": [
+      {
+        "turn": 12,
+        "courseId": "overlook",
+        "minPlace": 6
+      },
+      {
+        "turn": 24,
+        "courseId": "breakaway",
+        "minPlace": 6
+      },
+      {
+        "turn": 36,
+        "courseId": "circuit",
+        "minPlace": 6
+      },
+      {
+        "turn": 46,
+        "courseId": "ridge",
+        "minPlace": 4,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 500
+        }
+      }
     ]
   },
   "exigenteGoals": {
@@ -459,6 +578,171 @@
           "excessPm": 1000
         },
         "fieldPm": 1100
+      }
+    ],
+    "alcotana": [
+      {
+        "turn": 10,
+        "courseId": "sprint",
+        "minPlace": 1,
+        "grade": "g2",
+        "fieldPm": 850
+      },
+      {
+        "turn": 20,
+        "courseId": "overlook",
+        "minPlace": 1,
+        "grade": "g2",
+        "fieldPm": 850
+      },
+      {
+        "turn": 30,
+        "courseId": "sprint",
+        "minPlace": 1,
+        "grade": "g2",
+        "fieldPm": 850
+      },
+      {
+        "turn": 40,
+        "courseId": "overlook",
+        "minPlace": 1,
+        "grade": "g2",
+        "fieldPm": 850
+      },
+      {
+        "turn": 48,
+        "courseId": "sprint",
+        "minPlace": 1,
+        "cup": "final",
+        "grade": "g1",
+        "fieldPm": 900,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 1000
+        }
+      }
+    ],
+    "azora": [
+      {
+        "turn": 12,
+        "courseId": "overlook",
+        "minPlace": 5
+      },
+      {
+        "turn": 24,
+        "courseId": "steps",
+        "minPlace": 4
+      },
+      {
+        "turn": 36,
+        "courseId": "circuit",
+        "minPlace": 3
+      },
+      {
+        "turn": 44,
+        "courseId": "overlook",
+        "minPlace": 4,
+        "cup": "qualifier"
+      },
+      {
+        "turn": 46,
+        "courseId": "circuit",
+        "minPlace": 3,
+        "cup": "semifinal",
+        "mirrorRival": true
+      },
+      {
+        "turn": 48,
+        "courseId": "ridge",
+        "minPlace": 1,
+        "cup": "final",
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 1000
+        },
+        "fieldPm": 1050
+      }
+    ],
+    "eleonora": [
+      {
+        "turn": 12,
+        "courseId": "open-sky",
+        "minPlace": 5
+      },
+      {
+        "turn": 24,
+        "courseId": "canyon",
+        "minPlace": 4
+      },
+      {
+        "turn": 36,
+        "courseId": "crossing",
+        "minPlace": 3
+      },
+      {
+        "turn": 44,
+        "courseId": "open-sky",
+        "minPlace": 4,
+        "cup": "qualifier"
+      },
+      {
+        "turn": 46,
+        "courseId": "crossing",
+        "minPlace": 3,
+        "cup": "semifinal",
+        "mirrorRival": true
+      },
+      {
+        "turn": 48,
+        "courseId": "canyon",
+        "minPlace": 1,
+        "cup": "final",
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 1000
+        },
+        "fieldPm": 1100
+      }
+    ],
+    "mixta": [
+      {
+        "turn": 12,
+        "courseId": "overlook",
+        "minPlace": 5
+      },
+      {
+        "turn": 24,
+        "courseId": "steps",
+        "minPlace": 4
+      },
+      {
+        "turn": 36,
+        "courseId": "circuit",
+        "minPlace": 3
+      },
+      {
+        "turn": 44,
+        "courseId": "overlook",
+        "minPlace": 4,
+        "cup": "qualifier"
+      },
+      {
+        "turn": 46,
+        "courseId": "circuit",
+        "minPlace": 3,
+        "cup": "semifinal",
+        "mirrorRival": true
+      },
+      {
+        "turn": 48,
+        "courseId": "ridge",
+        "minPlace": 1,
+        "cup": "final",
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 1000
+        },
+        "fieldPm": 1050
       }
     ]
   },

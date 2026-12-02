@@ -2003,5 +2003,17 @@
   "speaker.primilla": "Primilla",
   "falconess.chimanga": "Chimanga",
   "ui.m.pick.line.chimanga": "Sarcastic. Rides the pack and saves energy.",
-  "speaker.chimanga": "Chimanga"
+  "speaker.chimanga": "Chimanga",
+  "falconess.alcotana": "Alcotana",
+  "ui.m.pick.line.alcotana": "Impatient and blunt. Takes the lead and waits for no one.",
+  "speaker.alcotana": "Alcotana",
+  "falconess.azora": "Azora",
+  "ui.m.pick.line.azora": "Quiet and patient. Waits at the back and strikes at the end.",
+  "speaker.azora": "Azora",
+  "falconess.eleonora": "Eleonora",
+  "ui.m.pick.line.eleonora": "Elegant and proud. Sets the pace from the front in long races.",
+  "speaker.eleonora": "Eleonora",
+  "falconess.mixta": "Mixta",
+  "ui.m.pick.line.mixta": "Mature and protective. Keeps the pack in order from inside it.",
+  "speaker.mixta": "Mixta"
 }

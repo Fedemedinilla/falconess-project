@@ -1,0 +1,58 @@
+{
+  "id": "eleonora",
+  "species": "Falco eleonorae",
+  "baseStats": {
+    "agility": 80,
+    "stamina": 105,
+    "technique": 75,
+    "courage": 65,
+    "intelligence": 95
+  },
+  "growth": {
+    "agility": 0,
+    "stamina": 0,
+    "technique": 0,
+    "courage": 0,
+    "intelligence": 0
+  },
+  "positionAptitude": {
+    "lead": "A",
+    "pack": "C",
+    "stalk": "C",
+    "closer": "D"
+  },
+  "preferredPosition": "lead",
+  "uniqueSkills": [],
+  "distanceAptitude": {
+    "sprint": "D",
+    "mile": "C",
+    "medium": "B",
+    "long": "A"
+  },
+  "sponsor": "lumiere",
+  "seasonGoals": [
+    {
+      "turn": 12,
+      "courseId": "ridge",
+      "minPlace": 7
+    },
+    {
+      "turn": 24,
+      "courseId": "sprint",
+      "minPlace": 6
+    },
+    {
+      "turn": 36,
+      "courseId": "canyon",
+      "minPlace": 5
+    },
+    {
+      "turn": 46,
+      "courseId": "ridge",
+      "minPlace": 3
+    }
+  ],
+  "version": 1,
+  "textKey": "falconess.eleonora",
+  "rarity": "SR"
+}

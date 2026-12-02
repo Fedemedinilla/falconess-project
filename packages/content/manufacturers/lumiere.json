@@ -14,7 +14,7 @@
   "weak": {
     "segments": ["jump"]
   },
-  "sponsors": [],
+  "sponsors": ["eleonora", "mixta"],
   "inGacha": true,
   "version": 1,
   "textKey": "mfr.lumiere"

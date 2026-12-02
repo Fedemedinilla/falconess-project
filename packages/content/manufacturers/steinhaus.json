@@ -14,7 +14,7 @@
   "weak": {
     "everywhere": true
   },
-  "sponsors": [],
+  "sponsors": ["alcotana", "azora"],
   "inGacha": true,
   "version": 1,
   "textKey": "mfr.steinhaus"

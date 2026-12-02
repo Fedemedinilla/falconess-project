@@ -10,7 +10,15 @@ const SR = [...idx.falconess.values()].filter((f) => f.rarity === "SR");
 describe("MVP content", () => {
   it("has the MVP roster", () => {
     expect(SSR.map((f) => f.id).sort()).toEqual(["caracara", "cernicala", "peregrina"]);
-    expect(SR.map((f) => f.id).sort()).toEqual(["chimanga", "lanaria", "primilla"]);
+    expect(SR.map((f) => f.id).sort()).toEqual([
+      "alcotana",
+      "azora",
+      "chimanga",
+      "eleonora",
+      "lanaria",
+      "mixta",
+      "primilla",
+    ]);
     expect(idx.manufacturers.size).toBe(5);
     expect(idx.frames.size).toBe(13);
     expect(idx.parts.size).toBe(8);

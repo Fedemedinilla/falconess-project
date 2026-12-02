@@ -1,5 +1,5 @@
 /**
- * `pnpm balance:sr [-- --falconess lanaria,primilla,chimanga --seasons 1000 --workers 4 --no-mirror]`: measures
+ * `pnpm balance:sr [-- --falconess lanaria,azora --seasons 1000 --workers 4 --no-mirror]`: measures
  * SR Falconess (ADR-0022) with the guardrails' own jobs, seeds and reference player, beside the SSR
  * each one mirrors: the share of Normal seasons graded B or better (B4's metric 7) and the share of
  * Exigente seasons completed at the owner's level (E1). Report only: SR are not in the gates of
@@ -19,11 +19,19 @@ import type { BalanceJob, JobResult } from "./jobs.js";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SPEC = JSON.parse(readFileSync(join(HERE, "barandas.json"), "utf8")) as BarandasSpec;
 const args = parseArgs(process.argv.slice(2));
-const SR = argString(args, "falconess", "lanaria,primilla,chimanga").split(",");
+const SR = argString(
+  args,
+  "falconess",
+  "lanaria,primilla,chimanga,alcotana,azora,eleonora,mixta",
+).split(",");
 const MIRROR: Record<string, string> = {
   lanaria: "peregrina",
   primilla: "cernicala",
   chimanga: "caracara",
+  alcotana: "peregrina",
+  azora: "cernicala",
+  eleonora: "caracara",
+  mixta: "cernicala",
 };
 const SEASONS = Number(argString(args, "seasons", "1000"));
 const SHARD = 125;

@@ -6,7 +6,7 @@ test("the demo has no game-master panel, and energy never stops a season", async
   await pastTitle(page);
   await expect(page.locator("#m-gm")).toHaveCount(0);
   // ADR-0022: the SR come from the gacha; the demo offers only the three SSR until it exists
-  for (const sr of ["lanaria", "primilla", "chimanga"])
+  for (const sr of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
     await expect(page.locator(`#m-elegir-${sr}`)).toHaveCount(0);
   await page.evaluate(() =>
     localStorage.setItem(

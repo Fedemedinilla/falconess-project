@@ -90,7 +90,7 @@ test("the game-master build offers the SR, and an SR's season starts (sr-tempora
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await pastTitle(page);
-  for (const sr of ["lanaria", "primilla", "chimanga"])
+  for (const sr of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
     await expect(page.locator(`#m-elegir-${sr}`)).toBeVisible();
   await page.click("#m-elegir-chimanga");
   await page.click("#m-empezar");
