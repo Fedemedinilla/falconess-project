@@ -3,7 +3,7 @@
 - **Estado:** propuesta para el dueño (2026-12-02). Nombres, roles, letras y fichas, todo a corregir.
 - **Base:**
   - ADR-0022 (gacha, SSR y SR);
-  - `docs/design/prompts-arte.md` (sistema de arte v7.2, PR #45);
+  - `docs/design/prompts-arte.md` (sistema de arte v7.3, PR #45);
   - `docs/world.md`;
   - `docs/design/biblia-escritura.md` y `docs/design/investigacion-personajes.md`, leídas enteras
     antes de escribir.
@@ -116,13 +116,27 @@ renombran todas juntas, SSR incluidas.
 | Eleonora | elegante, refinada, segura, orgullosa, humilde en secreto       | elegant, refined, self-assured, proud, secretly humble              |
 | Mixta    | madura, protectora, confiable, cálida, terca                    | mature, protective, dependable, warm, stubborn                      |
 
+**Altura** (dueño, 2026-12-02): sale del tamaño del ave y del rol, de 154 a 182 cm. Las bajas tienen
+proporciones y cara de adulta (ADR-0024). La regla está en `docs/design/prompts-arte.md`, «Altura»,
+con las tres SSR (Peregrina 168, Cernícala 162 y Caracara 176).
+
+| SR       | Altura | Cabezas | Por qué                                                |
+| -------- | ------ | ------- | ------------------------------------------------------ |
+| Primilla | 154 cm | 7       | la más baja: el primilla es el cernícalo más chico     |
+| Alcotana | 158 cm | 7       | velocista liviana; el alcotán es un halcón chico       |
+| Chimanga | 160 cm | 7       | compacta y fibrosa, como el chimango                   |
+| Lanaria  | 170 cm | 7,5     | un poco más alta que Peregrina; la postura la agranda  |
+| Mixta    | 174 cm | 8       | alta y firme, la hermana mayor                         |
+| Eleonora | 178 cm | 8,5     | muy alta y de piernas larguísimas, silueta de pasarela |
+| Azora    | 182 cm | 8,5     | la más alta: el azor es la rapaz más grande del roster |
+
 Formato de cada una:
 - **Palabras clave:** los cinco adjetivos para el jugador.
 - **Brief:** quién es en una línea, su deseo, su grieta y de qué ave sale.
 - **En pista:** cómo el carácter decide su forma de correr.
 - **Frente a su SSR o al elenco:** qué la hace distinta.
 - **Cuerpo y escote:** por qué, según la regla de ADR-0024.
-- **Ficha:** para Gemini, con el bloque A v7.2 de `docs/design/prompts-arte.md`.
+- **Ficha:** para Gemini, con el bloque A v7.3 de `docs/design/prompts-arte.md`.
 
 ### 3.1 Lanaria · halcón lanario · Kōryū · Remate · Sprint
 
@@ -146,6 +160,7 @@ CHARACTER: LANARIA, a lanner-falcon racer. Formal, meticulous, composed and secr
 sprinter who strikes from behind.
 Personality keywords: formal, perfectionist, polite, rigid, superstitious; they show in her expression,
 posture and body language.
+Height: 170 cm, about 7.5 heads tall: slightly tall, with an upright posture that makes her look taller.
 Build: a lean sprinter's build: light and streamlined, a small bust, narrow hips and long slender legs;
 upright, perfect posture.
 Neckline: neat and formal: the zip is fully closed up to her throat and the high collar is fastened; no
@@ -195,6 +210,8 @@ CHARACTER: PRIMILLA, a lesser-kestrel racer. Chatty, sociable, quick-witted and 
 racer who reads the pack.
 Personality keywords: chatty, sociable, energetic, loyal, nervous; they show in her expression, posture
 and body language.
+Height: 154 cm, about 7 heads tall: petite, the shortest racer, with fully adult proportions and a mature
+face, never childlike.
 Build: compact and athletic, a little shorter than most racers, a moderate bust, a slim waist and quick,
 springy legs.
 Neckline: casual: the zip is open just to the collarbone, her collarbones showing, with no cleavage.
@@ -242,6 +259,7 @@ CHARACTER: CHIMANGA, a chimango-caracara racer. Sarcastic, street-smart, resourc
 a long-distance racer who rides the pack.
 Personality keywords: sarcastic, mischievous, distrustful, resourceful, secretly generous; they show in
 her expression, posture and body language.
+Height: 160 cm, about 7 heads tall: short and compact, wiry rather than small.
 Build: wiry and tough: lean muscle, defined arms and strong legs, a moderate bust, smaller and less curvy
 than a full endurance build.
 Neckline: careless: the zip is open a little below the collarbone, showing a small, modest hint of
@@ -289,6 +307,7 @@ CHARACTER: ALCOTANA, a Eurasian-hobby racer. Impatient, blunt, restless and fear
 sprinter.
 Personality keywords: impatient, reckless, blunt, restless, tomboyish; they show in her expression,
 posture and body language.
+Height: 158 cm, about 7 heads tall: short and light, all legs and energy, with adult proportions.
 Build: a light, wiry sprinter's build: narrow shoulders, a small bust, a flat stomach and long, quick legs;
 always looks ready to bolt.
 Neckline: sporty: the zip is open just to the collarbone, with no cleavage.
@@ -336,6 +355,7 @@ CHARACTER: AZORA, a northern-goshawk racer. Quiet, literal, patient and gentle b
 a mid-distance closer.
 Personality keywords: shy, quiet, literal, patient, intimidating-looking; they show in her expression,
 posture and body language.
+Height: 182 cm, about 8.5 heads tall: the tallest racer, broad-shouldered; she towers over the others.
 Build: tall and athletic, with strong shoulders, powerful thighs and calves built for a late burst, and a
 moderate bust.
 Neckline: reserved: the zip is fully closed up to her throat and a high collar covers her neck; no
@@ -384,6 +404,7 @@ CHARACTER: ELEONORA, an Eleonora's-falcon racer. Elegant, poised, self-made and 
 front-running distance racer.
 Personality keywords: elegant, refined, self-assured, proud, secretly humble; they show in her expression,
 posture and body language.
+Height: 178 cm, about 8.5 heads tall: very tall, with very long legs and a model's silhouette.
 Build: tall and long-legged with a refined, elegant posture, a slim waist and a moderately full bust; an
 endurance runner's long, toned legs.
 Neckline: elegant and confident: the zip forms a modest V open to the upper chest, showing a little
@@ -429,6 +450,7 @@ CHARACTER: MIXTA, a Harris's-hawk racer. Warm, dependable, protective and stubbo
 pack racer who organizes the field.
 Personality keywords: mature, protective, dependable, warm, stubborn; they show in her expression, posture
 and body language.
+Height: 174 cm, about 8 heads tall: tall and grounded, a solid, reassuring presence.
 Build: athletic and mature: strong shoulders, a defined waist, wide hips, strong legs and a full bust; a
 confident, grounded frame.
 Neckline: relaxed and warm: the zip is open down to the middle of her sternum, showing a visible but
@@ -459,7 +481,7 @@ Expression: a warm, reassuring, big-sister smile; she looks at the viewer.
 2. **Roles y letras:** las tres espejo y las cuatro nuevas. ¿Cubren lo que querés para mezclar?
 3. **Personalidades:** cada una tiene una sola grieta. ¿Alguna se cruza con algo del canon que yo no
    conozca?
-4. **Arte:** generar cada ficha con el bloque A v7.2 y corregir con la edición
+4. **Arte:** generar cada ficha con el bloque A v7.3 y corregir con la edición
    (`prompts-arte.md`, «Método»).
 5. Si se aprueban, cada una pasa a su borrador en `docs/design/historia/personajes/<id>.md` con su
    ficha de voz (biblia, «Plantilla de ficha de voz»), y al contenido con su ADR y sus barandas
