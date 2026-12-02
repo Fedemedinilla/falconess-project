@@ -27,11 +27,14 @@
   background: transparent;
   cursor: pointer;
 }
+/* with many boxes (a parent's own parents, ADR-0020) her art gives up height first, then the list
+   scrolls inside the card: «Continuar» always shows (owner 2026-12-02) */
 .stage {
   position: relative;
   width: 220px;
   height: 260px;
-  flex: none;
+  flex: 0 1 260px;
+  min-height: 96px;
 }
 .rays {
   position: absolute;
@@ -67,6 +70,10 @@
   animation: spark 1.2s ease-out calc(1.2s + var(--i) * 0.04s) both;
 }
 .card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
   width: min(100%, 360px);
   padding: 16px;
   border-radius: 18px;
@@ -101,6 +108,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.list > li {
+  flex-shrink: 0;
 }
 .row {
   display: flex;
@@ -133,6 +146,7 @@
   color: #1e7b46;
 }
 .go {
+  flex: none;
   display: block;
   width: 100%;
   min-height: 48px;

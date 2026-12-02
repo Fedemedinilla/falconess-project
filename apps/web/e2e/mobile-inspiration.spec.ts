@@ -1,0 +1,33 @@
+import { expect } from "@playwright/test";
+import { continueRun, seedRun, test } from "./mobile-helpers";
+
+/**
+ * The inheritance card with grandparents (owner 2026-12-02, Eleonora's fourth season): two boxes
+ * that each had parents give six rows at an inspiration week (ADR-0020, the parents, then their
+ * own parents in order). On a phone with the browser's bars the card ran past the screen and
+ * «Continuar» could not be reached, and the grandparents' rows read «Caja de ?».
+ */
+test.use({ hasTouch: true });
+
+test("an inspiration from six boxes fits a short phone and names the grandparents", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await seedRun(page, "eleonora-w39-insp");
+  await page.goto("./");
+  await continueRun(page);
+  await page.click("#m-descansar");
+  await page.click("#m-efectos");
+  const card = page.locator("#m-inspiracion");
+  await expect(card).toHaveAttribute("data-kind", "inspiration");
+  const rows = card.locator("li[data-parent]");
+  await expect(rows).toHaveCount(6);
+  // the parents, then each one's own parents: Eleonora ×5 and Peregrina, never «?»
+  await expect(rows.nth(5)).toContainText("Peregrina");
+  for (let i = 0; i < 6; i++) await expect(rows.nth(i)).not.toContainText("?");
+  const go = page.locator("#m-inspiracion-seguir");
+  await expect(go).toBeEnabled();
+  await expect(go).toBeInViewport({ ratio: 1 });
+  await go.click();
+  await expect(card).toHaveCount(0);
+});

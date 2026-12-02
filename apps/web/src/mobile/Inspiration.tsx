@@ -36,6 +36,11 @@ export function InspirationOverlay({
 }) {
   const art = runnerArt(falconessId);
   const lid = useLid();
+  // a record's `parent` counts the parents, then each one's own parents in order (ADR-0020)
+  const boxes = [
+    ...parents.map((p) => p.falconessId),
+    ...parents.flatMap((p) => (p.ancestors ?? []).map((a) => a.falconessId)),
+  ];
   const [revealed, setRevealed] = useState<Revealed | undefined>(() =>
     reducedMotion() ? "time" : undefined,
   );
@@ -85,8 +90,8 @@ export function InspirationOverlay({
         </p>
         <ul className={s.list}>
           {scene.records.map((r) => {
-            const box = parents[r.parent];
-            const f = box && gameText(`falconess.${box.falconessId}`);
+            const id = boxes[r.parent];
+            const f = id && gameText(`falconess.${id}`);
             return (
               <li
                 key={r.parent}
