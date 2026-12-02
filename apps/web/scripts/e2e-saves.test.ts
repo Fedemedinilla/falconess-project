@@ -177,6 +177,35 @@ const PARENTS: readonly BlackBox[] = [
   parent("caja-tecnica", "technique"),
 ];
 
+/**
+ * Eleonora's boxes with their own parents (ADR-0020), as in the owner's fourth season
+ * (2026-12-02): six boxes take part in an inspiration week, the parents and then each one's own
+ * parents, the last a Peregrina.
+ */
+function eleonoraBox(id: string, ancestors: readonly string[]): BlackBox {
+  const factors: BlackBox["factors"] = {
+    stat: { stat: "agility", stars: 2 },
+    aptitude: { kind: "position", key: "lead", letter: "A", stars: 2 },
+    skills: [],
+    frameAffinity: "lumiere",
+  };
+  return {
+    id,
+    rulesetVersion: CURRENT_RULESET.version,
+    falconessId: "eleonora",
+    grade: "A",
+    factors,
+    ancestors: ancestors.map((falconessId) => ({ falconessId, factors })),
+    seed: id,
+    inputsHash: "0",
+  };
+}
+
+const ELEONORA_PARENTS: readonly BlackBox[] = [
+  eleonoraBox("caja-eleonora-1", ["eleonora", "eleonora"]),
+  eleonoraBox("caja-eleonora-2", ["eleonora", "peregrina"]),
+];
+
 const atWeek = (turn: number) => (s: SeasonState) => s.turn === turn;
 const REST: WeekInput = { kind: "rest" };
 const TECHNIQUE: WeekInput = { kind: "train:technique" };
@@ -223,6 +252,18 @@ const RECIPES: Readonly<Record<string, Recipe>> = {
     until: atWeek(39),
     next: [REST],
     wants: (e) => e.goal === undefined && e.next.rest?.inspired === 2,
+  },
+  /**
+   * Week 39 with Eleonora's two boxes that had parents: six boxes take part as week 40 begins, and
+   * the inheritance card must still fit a short phone (owner 2026-12-02).
+   */
+  "eleonora-w39-insp": {
+    falconessId: "eleonora",
+    difficulty: "normal",
+    parents: ELEONORA_PARENTS,
+    until: atWeek(39),
+    next: [REST],
+    wants: (e) => e.goal === undefined && (e.next.rest?.inspired ?? 0) > 0,
   },
   /** The finale's week (the Larga): its race ends the season. */
   "peregrina-w48": {
