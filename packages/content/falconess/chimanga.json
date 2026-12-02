@@ -2,15 +2,15 @@
   "id": "chimanga",
   "species": "Milvago chimango",
   "baseStats": {
-    "agility": 77,
-    "stamina": 110,
-    "technique": 86,
-    "courage": 100,
-    "intelligence": 77
+    "agility": 72,
+    "stamina": 103,
+    "technique": 80,
+    "courage": 93,
+    "intelligence": 72
   },
   "growth": {
     "agility": 0,
-    "stamina": 0.1,
+    "stamina": 0,
     "technique": 0,
     "courage": 0,
     "intelligence": 0

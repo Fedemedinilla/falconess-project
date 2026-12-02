@@ -2,11 +2,11 @@
   "id": "primilla",
   "species": "Falco naumanni",
   "baseStats": {
-    "agility": 82,
-    "stamina": 92,
-    "technique": 96,
-    "courage": 72,
-    "intelligence": 108
+    "agility": 77,
+    "stamina": 86,
+    "technique": 90,
+    "courage": 67,
+    "intelligence": 100
   },
   "growth": {
     "agility": 0,

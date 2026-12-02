@@ -2,14 +2,14 @@
   "id": "lanaria",
   "species": "Falco biarmicus",
   "baseStats": {
-    "agility": 105,
-    "stamina": 78,
-    "technique": 92,
-    "courage": 95,
-    "intelligence": 80
+    "agility": 98,
+    "stamina": 72,
+    "technique": 86,
+    "courage": 89,
+    "intelligence": 75
   },
   "growth": {
-    "agility": 0.1,
+    "agility": 0,
     "stamina": 0,
     "technique": 0,
     "courage": 0,
