@@ -10,7 +10,7 @@ Falconess es un simulador de crianza (raising sim) estilo Umamusume: el jugador 
 
 **Cuatro pilares que todo cambio debe respetar:**
 
-1. Waifu-factible: elenco de seis Falconess adultas basadas en especies reales de rapaces; el arte de personajes es escaso y caro, el arte de alas es modular y barato.
+1. Atractivas, adultas y nunca sexualizadas (ADR-0024): elenco de Falconess adultas de 20 a 30 años basadas en especies reales de rapaces, con diseño atractivo y un fanservice leve que sale de la ropa deportiva; cada una con su cuerpo y su escote según su rol y su personalidad, bajo un techo común. Nunca desnudez, lencería, poses insinuantes, encuadres al busto o la cadera, ni rasgos que las hagan parecer menores. El arte de personajes es escaso y caro; el arte de alas es modular y barato.
 2. Gacha sin pay-to-win: dos pools (personajes y bastidores), piezas sueltas nunca en gacha, bastidor genérico al 85–90 % del firma, ligas con clase de equipo igualado.
 3. Simulación con builds únicas: 5 stats de Falconess, 4 stats de alas, 1 regla por fabricante, 3 presupuestos en carrera (resistencia física, energía, calor) más durabilidad.
 4. Gameplay de menús y carrera visible no interactiva: el jugador decide en paneles; la carrera es un log reproducido por Phaser.

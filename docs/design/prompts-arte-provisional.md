@@ -1,5 +1,8 @@
 # Prompts del arte provisional (IA)
 
+> **Reemplazado** el 2026-12-02 por `docs/design/prompts-arte.md` (sistema v7.2, ADR-0024). Queda como
+> historia.
+
 Arte provisional para dar forma a las tres corredoras del MVP (T15). No se publica ni se usa en
 marketing, no se entrega a ilustradores como referencia y se reemplaza antes de lanzar. Base
 elegida por el dueño: la Peregrina con el casco bajo el brazo («la más simpática e imponente»).
