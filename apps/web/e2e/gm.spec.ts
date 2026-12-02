@@ -83,3 +83,16 @@ test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", asy
   );
   await expect(page.locator("#m-empezar")).toBeEnabled();
 });
+
+test("the game-master build offers the SR, and an SR's season starts (sr-temporadas.md)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  for (const sr of ["lanaria", "primilla", "chimanga"])
+    await expect(page.locator(`#m-elegir-${sr}`)).toBeVisible();
+  await page.click("#m-elegir-chimanga");
+  await page.click("#m-empezar");
+  await expect(page.locator("#m-entrenar").first()).toBeVisible();
+});
