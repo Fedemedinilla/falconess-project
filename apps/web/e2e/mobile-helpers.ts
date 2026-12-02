@@ -370,11 +370,17 @@ export async function raceWeekNow(page: Page): Promise<boolean> {
 /**
  * The planning card of a race week (D3): the track drawer's card is its door now (owner
  * 2026-11-18, where the race bar was). The drawer opens by itself on a race week, so this only
- * taps the tab when something closed it.
+ * taps the tab when something closed it. The menu mounts with the drawer closed and the flow opens
+ * it a commit later (an effect, 10-30 ms; more on a loaded machine): a «closed» read in between
+ * and a tap that lands after that opening would shut it again (the tab toggles). So the tab is
+ * tapped until the drawer stands open; the flow opens it only once a week, so this settles.
  */
 export async function openPlan(page: Page): Promise<void> {
   const tab = page.locator("#m-pista-tab");
-  if ((await tab.getAttribute("aria-expanded")) !== "true") await tab.click();
+  await expect(async () => {
+    if ((await tab.getAttribute("aria-expanded")) !== "true") await tab.click();
+    await expect(tab).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await page.click("#m-pista");
   await expect(page.locator("#m-precarrera")).toBeVisible();
 }
