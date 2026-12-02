@@ -604,6 +604,17 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
 - **2026-12-02 (dueño).** La v1 de las tres alas salió con muchas varillas angostas separadas, y en
   negro se leía como erizo, libélula o peine. Nueva regla: un ala de una pieza (sección 2, punto
   11), y prompts v2 en 10.6.
+- **2026-12-02.** Shiden Kaminari v2 (abierta y plegada), montada detrás del splash de Peregrina
+  (prueba, sin entrar al juego). Ya se lee como ave o avión, no como insecto. Quedan cuatro
+  problemas:
+  - **Rojo sobre rojo:** el ala se funde con el traje. Repintada a gris pizarra (el dorso del
+    halcón peregrino y el color de su pelo) se separa del cuerpo, y el amarillo del borde resalta.
+  - **Cuernos arriba de la raíz:** las dos puntas que suben a los lados de la cara se leen como
+    alas de demonio.
+  - **Tres puntas como garras:** la punta del ala se lee como la de un murciélago. El halcón tiene
+    una sola punta afilada; los dedos son de las rapaces de ala ancha (carancho).
+  - **El propulsor central queda tapado** por el cuerpo en el splash. Las tomas tienen que asomar
+    sobre los hombros.
 
 ## 14. Decisiones pendientes del dueño
 
