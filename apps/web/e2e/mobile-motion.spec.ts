@@ -72,6 +72,30 @@ function middleHit(page: Page): Promise<string> {
   });
 }
 
+test("a held clock runs no timer by itself: a 0 ms timer armed after the hold waits for the test (the helper the timing tests stand on)", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await startMobile(page);
+  await expect(page.locator("[data-layer-phase]")).toHaveCount(0);
+  await holdClock(page);
+  // armed at the held instant, as a tap's or an effect's 0 ms timer is; then longer than the
+  // clock's real-time tick (100 ms) on the page's real timers, the game's own frames going on
+  await page.evaluate(async () => {
+    Reflect.set(window, "__fired", false);
+    setTimeout(() => Reflect.set(window, "__fired", true), 0);
+    const clock: unknown = Reflect.get(window, "__pwClock");
+    const builtins: unknown = clock instanceof Object ? Reflect.get(clock, "builtins") : undefined;
+    const real: unknown =
+      builtins instanceof Object ? Reflect.get(builtins, "setTimeout") : undefined;
+    if (typeof real !== "function") throw new Error("no real setTimeout beside the fake clock");
+    await new Promise((done) => real(done, 250));
+  });
+  expect(await page.evaluate(() => Reflect.get(window, "__fired"))).toBe(false);
+  await page.clock.runFor(0);
+  expect(await page.evaluate(() => Reflect.get(window, "__fired"))).toBe(true);
+});
+
 /** The cues of the week's effects' own stamps (a leaving copy plays none). */
 const STAMP_CUES = new Set(["success", "fail", "boost"]);
 
