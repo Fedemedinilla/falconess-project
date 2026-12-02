@@ -120,3 +120,40 @@ test("a finished season pays its feathers and the day's bottle to the account, o
   expect(again.account).toEqual(first.account);
   expect(again.energy.bottles).toBe(1);
 });
+
+test("«Borrar todas las cajas» asks first, and a double tap never deletes (owner 2026-12-02)", async ({
+  page,
+}) => {
+  const kept = Array.from({ length: 20 }, (_, i) => box(`kept-${i}`));
+  await page.addInitScript(
+    ({ k, p }) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("falconess.juego.cajas", k);
+      localStorage.setItem("falconess.juego.cajas-nuevas", p);
+    },
+    { k: JSON.stringify(kept), p: JSON.stringify([box("new-one")]) },
+  );
+  await page.goto("./");
+  await pastTitle(page);
+  const clear = page.locator("#m-cajas-borrar");
+  // a double tap only asks
+  await clear.dblclick();
+  await expect(clear).toHaveText(t("ui.m.box.clear.confirm", { n: 21 }));
+  await expect(page.locator("#m-inventario-lleno")).toBeVisible();
+  // «Cancelar» keeps everything
+  await page.click("#m-cajas-borrar-no");
+  await expect(clear).toHaveText(t("ui.m.box.clear"));
+  await expect(page.locator("#m-inventario-lleno")).toBeVisible();
+  // two separate taps clear the kept and the waiting boxes
+  await clear.click();
+  await clear.click();
+  await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
+  await expect(page.locator("#m-herencia")).toHaveCount(0);
+  await expect(page.locator("#m-cajas-borrar")).toHaveCount(0);
+  const stored = await page.evaluate(() => ({
+    kept: localStorage.getItem("falconess.juego.cajas"),
+    waiting: localStorage.getItem("falconess.juego.cajas-nuevas"),
+  }));
+  expect(stored).toEqual({ kept: "[]", waiting: null });
+});

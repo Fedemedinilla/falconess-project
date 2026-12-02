@@ -3,7 +3,7 @@ import type { SimContext } from "@falconess/sim";
 import { dismantleValue } from "@falconess/sim";
 import { useState } from "react";
 import { addFeathers, readAccount } from "../game/account";
-import { MAX_BOXES, readBoxes, readPending, removeBox } from "../game/boxes";
+import { clearBoxes, MAX_BOXES, readBoxes, readPending, removeBox } from "../game/boxes";
 import { readEnergy, SEASON_COST, spendForSeason, writeEnergy } from "../game/energy";
 import { randomSeed } from "../game/seed";
 import { browserStore } from "../game/storage";
@@ -13,6 +13,7 @@ import { defaultHangar } from "../screens/model/new-season";
 import { type RankRecommendation, rankRecommendation } from "../screens/model/rank";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
+import { isRepeatTap } from "../ui/tap";
 import { runnerArt } from "./art";
 import { boxText } from "./boxText";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
@@ -207,6 +208,15 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             })}
           </fieldset>
         )}
+        {boxes.length + pending.length > 0 && (
+          <ClearBoxes
+            count={boxes.length + pending.length}
+            onClear={() => {
+              clearBoxes();
+              refreshBoxes();
+            }}
+          />
+        )}
         {GM && <GmPanel ctx={ctx} energy={energy} onEnergy={setEnergy} onBoxes={refreshBoxes} />}
         <p className={s.aitag}>{ui("ui.m.aiArt")}</p>
         {saved && savedName && (
@@ -261,6 +271,46 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
       </div>
       <ErrorNotice error={snap.error} onClose={() => game.clearError()} />
     </div>
+  );
+}
+
+/**
+ * «Borrar todas las cajas» (owner 2026-12-02): a full inventory hides everything else, so the player
+ * can clear it in one go, kept and waiting boxes alike, paying nothing (it is breaking, not
+ * dismantling). Two separate taps: the first asks, the second clears; the second click of a double
+ * tap is ignored (`isRepeatTap`), so one gesture never deletes.
+ */
+function ClearBoxes({ count, onClear }: { count: number; onClear: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <p className={s.heirS} id="m-cajas-borrar-todas" data-asking={asking || undefined}>
+      <button
+        type="button"
+        className={s.linkBtn}
+        id="m-cajas-borrar"
+        onClick={(e) => {
+          if (isRepeatTap(e)) return;
+          if (!asking) {
+            setAsking(true);
+            return;
+          }
+          setAsking(false);
+          onClear();
+        }}
+      >
+        {asking ? ui("ui.m.box.clear.confirm", { n: count }) : ui("ui.m.box.clear")}
+      </button>
+      {asking && (
+        <button
+          type="button"
+          className={s.linkBtn}
+          id="m-cajas-borrar-no"
+          onClick={() => setAsking(false)}
+        >
+          {ui("ui.m.box.clear.cancel")}
+        </button>
+      )}
+    </p>
   );
 }
 

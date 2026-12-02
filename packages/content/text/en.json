@@ -1991,5 +1991,8 @@
   "ui.gm.feathers.add": "+{n} silver feathers",
   "ui.gm.feathers.take": "−{n} silver feathers",
   "ui.gm.reset": "Clear everything (account, boxes and energy)",
-  "ui.gm.box.fill": "Fill the inventory ({n} boxes)"
+  "ui.gm.box.fill": "Fill the inventory ({n} boxes)",
+  "ui.m.box.clear": "Delete all boxes",
+  "ui.m.box.clear.confirm": "Delete all {n} boxes? This can't be undone. Tap again to confirm.",
+  "ui.m.box.clear.cancel": "Cancel"
 }
