@@ -1,8 +1,8 @@
-# Prompts del arte de personajes (sistema v7.3)
+# Prompts del arte de personajes (sistema v7.4)
 
 Sistema para generar con Gemini el arte de splash de las Falconess, todas con el mismo estilo.
 Reemplaza a `docs/design/prompts-arte-provisional.md`. Lo definió el dueño en ocho tandas de prueba
-(2026-12-02; v7.3 suma la altura y las palabras clave) y responde al pilar 1 de `docs/BRIEF.md` (ADR-0024).
+(2026-12-02; v7.3 suma la altura y las palabras clave; v7.4, la forma de los ojos y el lenguaje corporal) y responde al pilar 1 de `docs/BRIEF.md` (ADR-0024).
 
 [A CONFIRMAR] Sigue siendo arte hecho con IA. Si se publica, se usa en marketing o se reemplaza antes
 de lanzar lo decide el dueño, como decía el documento anterior.
@@ -57,6 +57,20 @@ Reglas:
 | Cernícala | calma, analítica, independiente, intelectual, reservada    | calm, analytical, independent, intellectual, reserved |
 | Caracara  | compinche, aventurera, extrovertida, despreocupada, tomboy | friendly, adventurous, outgoing, carefree, tomboyish  |
 
+## Ojos y lenguaje corporal
+
+Los adjetivos solos no alcanzan: Gemini dibuja distinto lo que se ve. Por eso cada ficha traduce la
+personalidad en dos líneas.
+- **Eye shape:** la forma de los ojos es el rasgo de personalidad más fuerte del anime.
+  - Tsurime: rasgados y hacia arriba; leen como seguros, fieros o fríos.
+  - Tareme: caídos y suaves; leen como cálidos o tranquilos.
+  - Redondos: leen como abiertos y alegres.
+  - Almendrados: leen como serenos o elegantes.
+- **Body language:** postura, hombros, cabeza, manos y energía. Es lo que hace que dos corredoras con
+  la misma pose no se vean iguales.
+
+Ninguna comparte la misma combinación de ojos y lenguaje corporal.
+
 ## Altura
 
 La altura es un rasgo visual: separa siluetas en una tarjeta chica y en una escena con varias.
@@ -89,7 +103,8 @@ prominent part of the face, with layered glossy irises, two bright catchlights a
 thin, simple eyebrows; a very small nose drawn as a tiny shadow or a single short stroke, with no nostrils
 and no nose volume; a small mouth drawn with a simple line, with no defined lips and no lipstick; a soft,
 smooth face with almost no shading, a gently tapered jaw and a small chin; light blush on the cheeks. No
-realistic facial anatomy, no makeup look.
+realistic facial anatomy, no makeup look. Her eye shape and the look in them are given in her
+character sheet and must differ from other racers.
 
 BODY AND AGE. She is clearly an adult woman in her mid-twenties, with a mature anime face (not childlike),
 always feminine and graceful. Her height and head-to-body ratio (between 7 and 8.5 heads tall) are given in
@@ -148,6 +163,8 @@ Todos los campos, en este orden. Los colores del traje salen de la paleta de su 
 CHARACTER: <NAME>, a <bird species> racer. <Three or four personality words>; <racing role>.
 Personality keywords: <five English adjectives from her sheet>; they show in her expression, posture
 and body language.
+Eye shape: <tsurime (sharp, upturned), tareme (soft, drooping), round or almond, and the look in them>.
+Body language: <posture, shoulders, head, hands and energy that show her personality>.
 Height: <cm>, about <7 to 8.5> heads tall: <short, average or tall, and how it reads>.
 Build: <body type and bust size, from her racing role>.
 Neckline: <how far the zip is open, from her personality; never past the middle of the sternum>.
@@ -173,6 +190,9 @@ Expression: <one expression>; she looks at the viewer.
 CHARACTER: PEREGRINA, a peregrine-falcon racer. Bold, competitive and charming; the fastest sprinter.
 Personality keywords: confident, competitive, cocky, charismatic, impulsive; they show in her expression,
 posture and body language.
+Eye shape: sharp, slightly upturned eyes (tsurime) with a confident, teasing glint.
+Body language: chest out and chin up, loose confident shoulders, a cocky lean on one hip; she owns the
+space around her.
 Height: 168 cm, about 7.5 heads tall: average-tall, light and long-limbed.
 Build: a lean, aerodynamic sprinter's build: a light, streamlined frame, a small bust, narrow hips, a flat
 toned stomach and long, slender, powerful legs; built for speed, like a falcon in a dive.
@@ -209,6 +229,9 @@ Expression: a bold, cocky grin with one eyebrow raised; she looks at the viewer.
 CHARACTER: CERNICALA, a kestrel racer. Kind, clever, calm and careful; the team's strategist.
 Personality keywords: calm, analytical, independent, intellectual, reserved; they show in her expression,
 posture and body language.
+Eye shape: calm, softly rounded almond eyes with a steady, observant gaze.
+Body language: composed and still, shoulders relaxed, head slightly tilted as if analyzing; every movement
+small and deliberate.
 Height: 162 cm, about 7.5 heads tall: average height, slim and elegant.
 Build: slender and graceful, an elegant long-legged silhouette, narrow shoulders, a slim waist and a
 moderate bust.
@@ -244,6 +267,8 @@ CHARACTER: CARACARA, a crested-caracara racer. Adventurous, warm, friendly and c
 fighter.
 Personality keywords: friendly, adventurous, outgoing, carefree, tomboyish; they show in her expression,
 posture and body language.
+Eye shape: big, round, bright eyes, wide open with excitement.
+Body language: open and energetic, big relaxed gestures, a swinging stride; she looks ready for anything.
 Height: 176 cm, about 8 heads tall: tall and solid, she stands above most racers.
 Build: a strong endurance runner's build, the sturdiest of the three: visibly broader shoulders, toned arms,
 a strong core, wide hips, powerful legs and a full bust; the curviest figure of the three, still feminine

@@ -3,7 +3,7 @@
 - **Estado:** propuesta para el dueño (2026-12-02). Nombres, roles, letras y fichas, todo a corregir.
 - **Base:**
   - ADR-0022 (gacha, SSR y SR);
-  - `docs/design/prompts-arte.md` (sistema de arte v7.3, PR #45);
+  - `docs/design/prompts-arte.md` (sistema de arte v7.4, PR #45);
   - `docs/world.md`;
   - `docs/design/biblia-escritura.md` y `docs/design/investigacion-personajes.md`, leídas enteras
     antes de escribir.
@@ -130,13 +130,17 @@ con las tres SSR (Peregrina 168, Cernícala 162 y Caracara 176).
 | Eleonora | 178 cm | 8,5     | muy alta y de piernas larguísimas, silueta de pasarela |
 | Azora    | 182 cm | 8,5     | la más alta: el azor es la rapaz más grande del roster |
 
+**Ojos y lenguaje corporal** (2026-12-02): cada ficha suma _Eye shape_ y _Body language_, la
+personalidad traducida a lo que Gemini dibuja (`docs/design/prompts-arte.md`, «Ojos y lenguaje
+corporal»).
+
 Formato de cada una:
 - **Palabras clave:** los cinco adjetivos para el jugador.
 - **Brief:** quién es en una línea, su deseo, su grieta y de qué ave sale.
 - **En pista:** cómo el carácter decide su forma de correr.
 - **Frente a su SSR o al elenco:** qué la hace distinta.
 - **Cuerpo y escote:** por qué, según la regla de ADR-0024.
-- **Ficha:** para Gemini, con el bloque A v7.3 de `docs/design/prompts-arte.md`.
+- **Ficha:** para Gemini, con el bloque A v7.4 de `docs/design/prompts-arte.md`.
 
 ### 3.1 Lanaria · halcón lanario · Kōryū · Remate · Sprint
 
@@ -160,6 +164,9 @@ CHARACTER: LANARIA, a lanner-falcon racer. Formal, meticulous, composed and secr
 sprinter who strikes from behind.
 Personality keywords: formal, perfectionist, polite, rigid, superstitious; they show in her expression,
 posture and body language.
+Eye shape: neat, almond-shaped, slightly upturned eyes with a polite, controlled gaze.
+Body language: upright and stiff, squared shoulders, chin level, elbows close to her body, hands neat;
+nothing about her is casual or relaxed.
 Height: 170 cm, about 7.5 heads tall: slightly tall, with an upright posture that makes her look taller.
 Build: a lean sprinter's build: light and streamlined, a small bust, narrow hips and long slender legs;
 upright, perfect posture.
@@ -210,6 +217,9 @@ CHARACTER: PRIMILLA, a lesser-kestrel racer. Chatty, sociable, quick-witted and 
 racer who reads the pack.
 Personality keywords: chatty, sociable, energetic, loyal, nervous; they show in her expression, posture
 and body language.
+Eye shape: big, round, sparkling eyes that look lively and curious.
+Body language: bouncy and open, leaning toward people, wide gestures, mouth caught mid-word; she is never
+still.
 Height: 154 cm, about 7 heads tall: petite, the shortest racer, with fully adult proportions and a mature
 face, never childlike.
 Build: compact and athletic, a little shorter than most racers, a moderate bust, a slim waist and quick,
@@ -259,6 +269,9 @@ CHARACTER: CHIMANGA, a chimango-caracara racer. Sarcastic, street-smart, resourc
 a long-distance racer who rides the pack.
 Personality keywords: sarcastic, mischievous, distrustful, resourceful, secretly generous; they show in
 her expression, posture and body language.
+Eye shape: narrow, half-lidded, upturned eyes with a skeptical, sizing-you-up look.
+Body language: slouched and lazy, weight dropped on one hip, one eyebrow cocked, arms loose; she looks
+unimpressed on purpose.
 Height: 160 cm, about 7 heads tall: short and compact, wiry rather than small.
 Build: wiry and tough: lean muscle, defined arms and strong legs, a moderate bust, smaller and less curvy
 than a full endurance build.
@@ -307,6 +320,9 @@ CHARACTER: ALCOTANA, a Eurasian-hobby racer. Impatient, blunt, restless and fear
 sprinter.
 Personality keywords: impatient, reckless, blunt, restless, tomboyish; they show in her expression,
 posture and body language.
+Eye shape: sharp, narrow, upturned eyes (tsurime) with a fierce, impatient focus.
+Body language: coiled and restless, leaning forward on the balls of her feet as if about to bolt, tense
+shoulders; all forward motion.
 Height: 158 cm, about 7 heads tall: short and light, all legs and energy, with adult proportions.
 Build: a light, wiry sprinter's build: narrow shoulders, a small bust, a flat stomach and long, quick legs;
 always looks ready to bolt.
@@ -355,6 +371,9 @@ CHARACTER: AZORA, a northern-goshawk racer. Quiet, literal, patient and gentle b
 a mid-distance closer.
 Personality keywords: shy, quiet, literal, patient, intimidating-looking; they show in her expression,
 posture and body language.
+Eye shape: sharp, upturned eyes that look intimidating, softened by gentle, slightly lowered lids.
+Body language: tall but withdrawn, shoulders curved slightly inward, head a little lowered, looking up
+from under her fringe, hands close to her chest; she takes up less space than her height.
 Height: 182 cm, about 8.5 heads tall: the tallest racer, broad-shouldered; she towers over the others.
 Build: tall and athletic, with strong shoulders, powerful thighs and calves built for a late burst, and a
 moderate bust.
@@ -404,6 +423,9 @@ CHARACTER: ELEONORA, an Eleonora's-falcon racer. Elegant, poised, self-made and 
 front-running distance racer.
 Personality keywords: elegant, refined, self-assured, proud, secretly humble; they show in her expression,
 posture and body language.
+Eye shape: long, elegant almond eyes with long lashes and calm, half-lidded poise.
+Body language: poised like a fashion model, long neck, chin slightly raised, relaxed open shoulders, soft
+graceful wrists; serene and self-assured.
 Height: 178 cm, about 8.5 heads tall: very tall, with very long legs and a model's silhouette.
 Build: tall and long-legged with a refined, elegant posture, a slim waist and a moderately full bust; an
 endurance runner's long, toned legs.
@@ -450,6 +472,9 @@ CHARACTER: MIXTA, a Harris's-hawk racer. Warm, dependable, protective and stubbo
 pack racer who organizes the field.
 Personality keywords: mature, protective, dependable, warm, stubborn; they show in her expression, posture
 and body language.
+Eye shape: soft, gently drooping eyes (tareme) with a warm, kind gaze.
+Body language: grounded and open, a stable stance, shoulders relaxed and slightly forward as if leaning in
+to help, an open hand; a protective, caring presence.
 Height: 174 cm, about 8 heads tall: tall and grounded, a solid, reassuring presence.
 Build: athletic and mature: strong shoulders, a defined waist, wide hips, strong legs and a full bust; a
 confident, grounded frame.
@@ -481,7 +506,7 @@ Expression: a warm, reassuring, big-sister smile; she looks at the viewer.
 2. **Roles y letras:** las tres espejo y las cuatro nuevas. ¿Cubren lo que querés para mezclar?
 3. **Personalidades:** cada una tiene una sola grieta. ¿Alguna se cruza con algo del canon que yo no
    conozca?
-4. **Arte:** generar cada ficha con el bloque A v7.3 y corregir con la edición
+4. **Arte:** generar cada ficha con el bloque A v7.4 y corregir con la edición
    (`prompts-arte.md`, «Método»).
 5. Si se aprueban, cada una pasa a su borrador en `docs/design/historia/personajes/<id>.md` con su
    ficha de voz (biblia, «Plantilla de ficha de voz»), y al contenido con su ADR y sus barandas
