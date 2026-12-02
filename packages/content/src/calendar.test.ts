@@ -1,4 +1,10 @@
-import { Calendar, calendarOptionalRuns, courseLength, withCalendar } from "@falconess/schema";
+import {
+  Calendar,
+  calendarOptionalRuns,
+  courseLength,
+  type SeasonGoal,
+  withCalendar,
+} from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { loadCalendar, loadCatalogueCourses, loadContent, loadSeasonContent } from "./node.js";
 
@@ -30,18 +36,39 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
     const m = courseLength(v3.getCourse(id));
     return m <= 1400 ? "sprint" : m <= 1800 ? "mile" : m <= 2400 ? "medium" : "long";
   };
+  /** A goal list without its Nemesis numbers: an SR's season is her SSR's but for those. */
+  const races = (gs: readonly SeasonGoal[] | undefined) =>
+    JSON.stringify((gs ?? []).map(({ mirrorRival: _m, ...g }) => g));
   /** The SSR whose Normal and Exigente goals an SR copies (docs/design/sr-temporadas.md). */
   const mirrorOf = (id: string): string | undefined =>
     [...v3.falconess.values()].find(
       (o) =>
         o.rarity !== "SR" &&
-        JSON.stringify(cal.goals?.[o.id]) === JSON.stringify(cal.goals?.[id]) &&
-        JSON.stringify(cal.exigenteGoals?.[o.id]) === JSON.stringify(cal.exigenteGoals?.[id]),
+        races(cal.goals?.[o.id]) === races(cal.goals?.[id]) &&
+        races(cal.exigenteGoals?.[o.id]) === races(cal.exigenteGoals?.[id]),
     )?.id;
-  it("gives each SR the season of one SSR, Normal and Exigente alike (sr-temporadas.md §1)", () => {
+  /**
+   * A goal's Nemesis excess ‰, or −1 with none. `true` is the ruleset's: 800 ‰ in v3
+   * (`packages/sim/src/rulesets/v3/constants.ts`, `mirrorRival`; content cannot import the sim).
+   */
+  const RULESET_EXCESS_PM = 800;
+  const excess = (g: SeasonGoal | undefined) =>
+    g?.mirrorRival === true ? RULESET_EXCESS_PM : g?.mirrorRival ? g.mirrorRival.excessPm : -1;
+  it("gives each SR the races of one SSR, Normal and Exigente alike, with a Nemesis as strong or stronger (sr-temporadas.md)", () => {
     const sr = [...v3.falconess.values()].filter((f) => f.rarity === "SR");
     expect(sr.length).toBeGreaterThan(0);
-    for (const f of sr) expect(mirrorOf(f.id), f.id).toBeDefined();
+    for (const f of sr) {
+      const m = mirrorOf(f.id);
+      expect(m, f.id).toBeDefined();
+      if (!m) continue;
+      for (const book of [cal.goals, cal.exigenteGoals]) {
+        const mine = book?.[f.id] ?? [];
+        const theirs = book?.[m] ?? [];
+        mine.forEach((g, i) => {
+          expect(excess(g), `${f.id} week ${g.turn}`).toBeGreaterThanOrEqual(excess(theirs[i]));
+        });
+      }
+    }
   });
   it("gives each Falconess her own goals on catalogue tracks, at her B letters or better", () => {
     for (const f of v3.falconess.values()) {

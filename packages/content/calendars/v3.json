@@ -375,7 +375,7 @@
         "fieldPm": 900,
         "mirrorRival": {
           "floorPm": 950,
-          "excessPm": 900
+          "excessPm": 1000
         }
       }
     ],
@@ -413,7 +413,10 @@
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": true,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 1000
+        },
         "fieldPm": 1050
       }
     ],
@@ -451,7 +454,10 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": true,
+        "mirrorRival": {
+          "floorPm": 950,
+          "excessPm": 1000
+        },
         "fieldPm": 1100
       }
     ]
