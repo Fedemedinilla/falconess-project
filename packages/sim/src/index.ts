@@ -101,6 +101,7 @@ export { type MoodCause, rngForInput, type SimContext, seasonContext } from "./s
 export { crewBonusPm, crewSyncOf, inSync } from "./season/crew-sync.js";
 export { difficultyOf, seasonGoalsOf, statCap } from "./season/difficulty.js";
 export { eligibleEvents } from "./season/events.js";
+export { seasonFeathers } from "./season/feathers.js";
 export { goalForTurn, inputPosition } from "./season/goals.js";
 export { createBlackBox, gradeFor, seasonScore, stableInputsHash } from "./season/grade.js";
 export { bondLevel, hangarManufacturers } from "./season/hangar.js";

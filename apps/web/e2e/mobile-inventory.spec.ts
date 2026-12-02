@@ -1,5 +1,17 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { expect, t, test } from "./fixtures";
 import { continueRun, pastTitle, seedRun } from "./mobile-helpers";
+
+/** The content's dismantling rate for a grade-B box, per charge left (ADR-0021). */
+const B_PER_CHARGE: number = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL("../../../packages/content/gacha.json", import.meta.url)),
+    "utf8",
+  ),
+).account.dismantlePerCharge.B;
+/** The account's feathers after dismantling one B box with two charges, from 100. */
+const AFTER = String(100 + 2 * B_PER_CHARGE);
 
 /** A valid v3 box (ADR-0020's shape), grade B with two charges. */
 const box = (id: string) => ({
@@ -46,10 +58,10 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   await expect(page.locator("#m-empezar")).toHaveText(t("ui.m.inv.blocked"));
   await expect(full.locator('[data-new="true"]')).toHaveCount(1);
 
-  // dismantling a kept B box with two charges pays 2 × 150 and lets the new box in
+  // dismantling a kept B box with two charges pays twice its grade's rate and lets the new box in
   await full.locator('[data-box="kept-3"] [data-action="dismantle"]').click();
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
-  await expect(page.locator("#m-cuenta")).toContainText("400");
+  await expect(page.locator("#m-cuenta")).toContainText(AFTER);
   await expect(page.locator('#m-herencia [data-box="new-one"]')).toHaveCount(1);
   await expect(page.locator('#m-herencia [data-box="kept-3"]')).toHaveCount(0);
   await expect(page.locator("#m-empezar")).toBeEnabled();
@@ -57,7 +69,7 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   // and it holds after a reload
   await page.reload();
   await pastTitle(page);
-  await expect(page.locator("#m-cuenta")).toContainText("400");
+  await expect(page.locator("#m-cuenta")).toContainText(AFTER);
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
 });
 

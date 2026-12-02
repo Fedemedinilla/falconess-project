@@ -58,6 +58,14 @@ export const Economy = z.strictObject({
     z.enum(["G", "F", "E", "D", "C", "B", "A", "S", "SS"]),
     z.number().int().min(0),
   ),
+  /**
+   * The feathers a season pays by grade for one ruleset version, over `feathersByGrade` (ADR-0021,
+   * «Números aplicados»): v3 has its own; v1 and v2 keep `feathersByGrade`, which their recorded
+   * runs hold.
+   */
+  feathersByRuleset: z
+    .record(z.string().min(1), z.record(Grade, z.number().int().min(0)))
+    .optional(),
   /** Scrap for re-rolling quirks: base × (1 + rerollsThisSeason). */
   rerollBaseScrap: z.number().int().min(1),
   pools: z.array(GachaPool),

@@ -63,3 +63,26 @@ botellas de energía solo se consiguen en la versión game master.
   principal, 50 recordadas, y el desarme por nota y cargas.
 - Los tests de la web y los e2e del inventario y de la versión game master acompañan cada paso del
   PR.
+
+## Números aplicados (2026-12-02)
+
+El dueño aprobó la recomendación del simulador (`docs/design/economia-e0.md` §7), medida con
+temporadas de 10 minutos:
+
+- **Plumas por nota en v3** (`feathersByRuleset.v3` de `packages/content/gacha.json`): ×0,08. Quedan
+  C 80, B 96, A 120, S 144 y SS 160.
+  - v1 y v2 siguen con `feathersByGrade` (B 1200), porque sus partidas grabadas guardan esas plumas
+    y no pueden moverse (B8, `packages/sim/src/season/v1-invariance.test.ts`).
+  - La tabla la elige `seasonFeathers` (`packages/sim/src/season/feathers.ts`): la del ruleset si
+    existe, si no la vieja. El campo es nuevo y aditivo.
+- **Desarme por carga:** ×0,05 de los valores provisorios. Queda B 8; una caja B entera da 16, 1/12
+  de lo que paga su temporada.
+- **Spark del pozo de Falconess:** 150 tiradas (`pity` 150).
+- **Tope de 1 botella comprada por día:** se aplica cuando exista la tienda (E4, decisión D2 del
+  roadmap de economía).
+
+**Verificación:** `pnpm econ:sim -- --durations 10 --bought-bottles 1`, ya sin banderas de escala,
+da lo mismo que la recomendación:
+- el gratis activo consigue la destacada en el 100 % de los banners (mediana día 21, p90 día 33);
+- la mezcla gasta 0,80 de lo que gana;
+- la ballena saca la misma nota por caja (correlación 0,04).
