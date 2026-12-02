@@ -9,7 +9,7 @@
     "intelligence": 75
   },
   "growth": {
-    "agility": 0.05,
+    "agility": 0.1,
     "stamina": 0,
     "technique": 0,
     "courage": 0,

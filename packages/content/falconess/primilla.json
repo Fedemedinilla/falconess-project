@@ -13,7 +13,7 @@
     "stamina": 0,
     "technique": 0,
     "courage": 0,
-    "intelligence": 0
+    "intelligence": 0.1
   },
   "positionAptitude": {
     "lead": "C",

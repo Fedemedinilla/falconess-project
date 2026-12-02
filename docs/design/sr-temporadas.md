@@ -196,3 +196,28 @@ Lanaria (Agilidad), Chimanga y Eleonora (Resistencia):
 | Eleonora | 47,2 / 49,9 %          | 40,7 / 40,9 %     | 2480         | 2841           |
 
 Suben 5 a 7 puntos en Normal; ninguna llega al 60 % en las dos bases.
+
+### Ronda 6c: la misma palanca para todas (regla del dueño)
+
+**Regla (dueño, 2026-12-02):** todas las SR se miden con las mismas palancas y los mismos cambios;
+nada específico por Falconess. La 6b queda reemplazada: cada SR lleva +0,1 de crecimiento en su
+stat de base más alta (empate: la primera en el orden Agi, Res, Téc, Cor, Int; solo Azora, Res = Cor
+= 92) y 0 en las demás.
+
+|           | Stat +0,1    | Normal ≥ B (v3a / v3b) | Exigente completa | Total Normal | Total Exigente | ★ caja Exigente |
+| --------- | ------------ | ---------------------- | ----------------- | ------------ | -------------- | --------------- |
+| Lanaria   | Agilidad     | 56,2 / 57,1 %          | 59,4 / 56,1 %     | 2501         | 3013           | 5,15            |
+| Alcotana  | Agilidad     | 71,1 / 72,1 %          | 58,3 / 55,4 %     | 2691         | 3044           | 5,17            |
+| Primilla  | Inteligencia | 75,2 / 72,8 %          | 54,5 / 51,3 %     | 2762         | 2904           | 4,97            |
+| Azora     | Resistencia  | 65,8 / 67,8 %          | 49,0 / 47,4 %     | 2697         | 2884           | 4,79            |
+| Mixta     | Técnica      | 69,1 / 69,8 %          | 53,0 / 50,2 %     | 2649         | 2848           | 4,88            |
+| Chimanga  | Resistencia  | 60,3 / 61,7 %          | 45,1 / 46,5 %     | 2636         | 2926           | 4,83            |
+| Eleonora  | Resistencia  | 52,2 / 53,0 %          | 43,1 / 41,4 %     | 2527         | 2872           | 4,77            |
+| Peregrina | (SSR)        | 81,3 / 79,5 %          | 80,9 / 80,2 %     | 2831         | 3183           | 6,44            |
+| Cernícala | (SSR)        | 84,0 / 82,2 %          | 80,3 / 79,2 %     | 2953         | 3053           | 6,08            |
+| Caracara  | (SSR)        | 79,9 / 78,2 %          | 80,1 / 78,6 %     | 2938         | 3062           | 6,04            |
+- Todas quedan por debajo de todas las SSR en las dos métricas, las dos bases, el total y la caja.
+- Lanaria (56-57 %) y Eleonora (52-53 %) siguen bajo el 60 % de Normal. Lo que las separa de las
+  demás es la mezcla (Remate en Sprint, Punta en la Larga), no los números.
+- La Técnica de Mixta casi no la movió (69 % antes y después): no toda stat paga igual en la misma
+  temporada.
