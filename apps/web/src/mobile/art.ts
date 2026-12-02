@@ -1,8 +1,9 @@
 /**
  * Provisional art of the Falconess (AI-generated, declared as such on screen, T15): the
  * full-body splash of the week menu and the chibi of the training screen and the roster. The images
- * the approved phone prototype embeds (docs/design/prototipo), as WebP files Vite inlines in the
- * Artifact, except Peregrina's splash, which the owner redrew with her wings folded (2026-11-17).
+ * the owner drew with the v7.5 system (2026-12-02: body and chibi on a green key, cut out by
+ * docs/design/arte/recorte.py; no wings until their own design), as WebP files Vite inlines in the
+ * Artifact. The training scenes are older, from the approved phone prototype.
  */
 import type { TrainingKind } from "@falconess/schema";
 import caracaraChibi from "./art/caracara-chibi.webp";
@@ -48,9 +49,9 @@ const ART: Readonly<Record<string, RunnerArt>> = {
   peregrina: {
     splash: peregrinaSplash,
     chibi: peregrinaChibi,
-    ar: 0.496,
-    fy: 0.083,
-    cx: 0.446,
+    ar: 0.472,
+    fy: 0.12,
+    cx: 0.52,
     training: {
       "train:agility": { src: peregrinaTrainAgility, w: 720, h: 1290, fx: 0.63, fy: 0.23 },
       "train:stamina": { src: peregrinaTrainStamina, w: 720, h: 1290, fx: 0.5, fy: 0.4 },
@@ -59,8 +60,8 @@ const ART: Readonly<Record<string, RunnerArt>> = {
       "train:simulator": { src: peregrinaTrainSimulator, w: 720, h: 1290, fx: 0.46, fy: 0.225 },
     },
   },
-  cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.46, fy: 0.105, cx: 0.47 },
-  caracara: { splash: caracaraSplash, chibi: caracaraChibi, ar: 0.513, fy: 0.15, cx: 0.56 },
+  cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.316, fy: 0.11, cx: 0.39 },
+  caracara: { splash: caracaraSplash, chibi: caracaraChibi, ar: 0.457, fy: 0.15, cx: 0.38 },
   /** SR (owner 2026-12-02): body and wings drawn apart on a green key, the wings pasted behind her. */
   eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.569, fy: 0.1, cx: 0.52 },
 };

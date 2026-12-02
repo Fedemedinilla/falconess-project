@@ -4,7 +4,8 @@
   python3 -I recorte.py alas <cuerpo.jpg> <cuerpo.png> <alas.png> <envergadura> <x> <y> <fila> <salida.png>
 
 key: saca el verde (desmezcla el borde semitransparente y quita el derrame); --sin-verde, para un
-recurso sin nada verde (las alas): todo píxel verdoso es brillo sobre el fondo.
+recurso sin nada verde (las alas): todo píxel verdoso es brillo sobre el fondo; --borde N, para un
+personaje con algo verde (el oliva de Caracara): solo se transparenta lo que está a N px del fondo.
 alas: pega las alas detrás del cuerpo; envergadura en px de la imagen original, (x, y) el centro de
 montaje en px de la imagen original, fila la altura del centro dentro de alas.png (0 a 1).
 Con Eleonora: alas 1400 690 650 0.52.
@@ -13,10 +14,10 @@ Con Eleonora: alas 1400 690 650 0.52.
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
-def key(src, dst, no_green=False):
+def key(src, dst, no_green=False, guard=0):
     im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     k = g - np.maximum(r, b)
@@ -24,6 +25,11 @@ def key(src, dst, no_green=False):
     bg = np.median(border)
     lo, hi = 0.12 * bg, 0.55 * bg
     a = 1 - np.clip((k - lo) / (hi - lo), 0, 1)
+    if guard:
+        bgmask = Image.fromarray(((k > 0.5 * bg) * 255).astype(np.uint8))
+        for _ in range(guard):
+            bgmask = bgmask.filter(ImageFilter.MaxFilter(3))
+        a = np.where(np.asarray(bgmask) > 0, a, 1.0)
     edge = np.concatenate([im[:8].reshape(-1, 3), im[-8:].reshape(-1, 3)])
     bgc = np.median(edge, axis=0)
     am = np.maximum(a, 1e-3)[..., None]
@@ -60,7 +66,8 @@ def wings(src, body_png, wings_png, span, hx, hy, row, dst):
 
 if __name__ == "__main__":
     if sys.argv[1] == "key":
-        key(sys.argv[2], sys.argv[3], "--sin-verde" in sys.argv)
+        b = sys.argv.index("--borde") if "--borde" in sys.argv else None
+        key(sys.argv[2], sys.argv[3], "--sin-verde" in sys.argv, int(sys.argv[b + 1]) if b else 0)
     else:
         a = sys.argv[2:]
         wings(a[0], a[1], a[2], float(a[3]), float(a[4]), float(a[5]), float(a[6]), a[7])

@@ -2,7 +2,7 @@
   "save": {
     "schemaVersion": 1,
     "rulesetVersion": "v3",
-    "seed": "w39a",
+    "seed": "1",
     "inputs": [
       {
         "kind": "start",
@@ -10,292 +10,117 @@
         "hangar": ["shiden", "mule", "nimbus", "falke"],
         "parents": [
           {
-            "id": "337304:7fbdad28",
+            "id": "caja-eleonora-1",
             "rulesetVersion": "v3",
             "falconessId": "eleonora",
-            "grade": "S",
+            "grade": "A",
             "factors": {
-              "stat": {
-                "stat": "agility",
-                "stars": 1
-              },
-              "aptitude": {
-                "kind": "position",
-                "key": "lead",
-                "letter": "S",
-                "stars": 2
-              },
-              "distance": {
-                "key": "long",
-                "letter": "A"
-              },
-              "skills": ["second-wind", "pack-shadow", "canyon-sense"],
-              "skillStars": [2, 2, 3],
-              "frameAffinity": "steinhaus"
+              "stat": { "stat": "agility", "stars": 2 },
+              "aptitude": { "kind": "position", "key": "lead", "letter": "A", "stars": 2 },
+              "skills": [],
+              "frameAffinity": "lumiere"
             },
             "ancestors": [
               {
                 "falconessId": "eleonora",
                 "factors": {
-                  "stat": {
-                    "stat": "agility",
-                    "stars": 2
-                  },
-                  "aptitude": {
-                    "kind": "position",
-                    "key": "lead",
-                    "letter": "A",
-                    "stars": 1
-                  },
-                  "distance": {
-                    "key": "long",
-                    "letter": "A"
-                  },
-                  "skills": ["lead-guard", "second-wind"],
-                  "skillStars": [2, 2],
-                  "frameAffinity": "steinhaus"
+                  "stat": { "stat": "agility", "stars": 2 },
+                  "aptitude": { "kind": "position", "key": "lead", "letter": "A", "stars": 2 },
+                  "skills": [],
+                  "frameAffinity": "lumiere"
                 }
               },
               {
                 "falconessId": "eleonora",
                 "factors": {
-                  "stat": {
-                    "stat": "agility",
-                    "stars": 2
-                  },
-                  "aptitude": {
-                    "kind": "position",
-                    "key": "lead",
-                    "letter": "A",
-                    "stars": 2
-                  },
-                  "distance": {
-                    "key": "long",
-                    "letter": "A"
-                  },
+                  "stat": { "stat": "agility", "stars": 2 },
+                  "aptitude": { "kind": "position", "key": "lead", "letter": "A", "stars": 2 },
                   "skills": [],
-                  "skillStars": [],
-                  "frameAffinity": "steinhaus"
+                  "frameAffinity": "lumiere"
                 }
               }
             ],
-            "charges": 2,
-            "seed": "337304",
-            "inputsHash": "7fbdad28"
+            "seed": "caja-eleonora-1",
+            "inputsHash": "0"
           },
           {
-            "id": "617363:30504139",
+            "id": "caja-eleonora-2",
             "rulesetVersion": "v3",
             "falconessId": "eleonora",
-            "grade": "S",
+            "grade": "A",
             "factors": {
-              "stat": {
-                "stat": "agility",
-                "stars": 2
-              },
-              "aptitude": {
-                "kind": "position",
-                "key": "lead",
-                "letter": "A",
-                "stars": 1
-              },
-              "distance": {
-                "key": "long",
-                "letter": "A"
-              },
-              "skills": ["lead-guard", "second-wind"],
-              "skillStars": [2, 2],
-              "frameAffinity": "steinhaus"
+              "stat": { "stat": "agility", "stars": 2 },
+              "aptitude": { "kind": "position", "key": "lead", "letter": "A", "stars": 2 },
+              "skills": [],
+              "frameAffinity": "lumiere"
             },
             "ancestors": [
               {
                 "falconessId": "eleonora",
                 "factors": {
-                  "stat": {
-                    "stat": "agility",
-                    "stars": 2
-                  },
-                  "aptitude": {
-                    "kind": "position",
-                    "key": "lead",
-                    "letter": "A",
-                    "stars": 2
-                  },
-                  "distance": {
-                    "key": "long",
-                    "letter": "A"
-                  },
+                  "stat": { "stat": "agility", "stars": 2 },
+                  "aptitude": { "kind": "position", "key": "lead", "letter": "A", "stars": 2 },
                   "skills": [],
-                  "skillStars": [],
-                  "frameAffinity": "steinhaus"
+                  "frameAffinity": "lumiere"
                 }
               },
               {
                 "falconessId": "peregrina",
                 "factors": {
-                  "stat": {
-                    "stat": "agility",
-                    "stars": 2
-                  },
-                  "aptitude": {
-                    "kind": "position",
-                    "key": "closer",
-                    "letter": "S",
-                    "stars": 3
-                  },
-                  "distance": {
-                    "key": "sprint",
-                    "letter": "A"
-                  },
-                  "skills": ["clean-start", "second-wind", "last-gasp"],
-                  "frameAffinity": "koryu"
+                  "stat": { "stat": "agility", "stars": 2 },
+                  "aptitude": { "kind": "position", "key": "lead", "letter": "A", "stars": 2 },
+                  "skills": [],
+                  "frameAffinity": "lumiere"
                 }
               }
             ],
-            "charges": 2,
-            "seed": "617363",
-            "inputsHash": "30504139"
+            "seed": "caja-eleonora-2",
+            "inputsHash": "0"
           }
         ],
         "difficulty": "normal"
       },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:stamina"
-      },
-      {
-        "kind": "train:risk-flight"
-      },
-      {
-        "kind": "outing",
-        "manufacturer": "koryu"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:stamina"
-      },
-      {
-        "kind": "train:risk-flight"
-      },
-      {
-        "kind": "outing",
-        "manufacturer": "koryu"
-      },
-      {
-        "kind": "rest"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:risk-flight"
-      },
-      {
-        "kind": "rest"
-      },
-      {
-        "kind": "train:risk-flight"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "rest"
-      },
-      {
-        "kind": "train:stamina"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "workshop:visit",
-        "ops": [
-          {
-            "op": "learn-skill",
-            "skillId": "last-gasp"
-          }
-        ]
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:risk-flight"
-      },
-      {
-        "kind": "rest"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "workshop:visit",
-        "ops": [
-          {
-            "op": "learn-skill",
-            "skillId": "lead-guard"
-          }
-        ]
-      },
-      {
-        "kind": "train:stamina"
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:agility"
-      },
-      {
-        "kind": "train:stamina"
-      },
-      {
-        "kind": "rest"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:simulator"
-      },
-      {
-        "kind": "train:agility"
-      }
+      { "kind": "train:technique" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:agility" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:agility" },
+      { "kind": "train:stamina" },
+      { "kind": "rest" },
+      { "kind": "train:technique" },
+      { "kind": "train:agility" },
+      { "kind": "train:stamina" },
+      { "kind": "rest" },
+      { "kind": "train:technique" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:agility" },
+      { "kind": "train:stamina" },
+      { "kind": "rest" },
+      { "kind": "train:agility" },
+      { "kind": "train:technique" },
+      { "kind": "train:stamina" },
+      { "kind": "rest" },
+      { "kind": "train:agility" },
+      { "kind": "train:technique" },
+      { "kind": "rest" }
     ]
   },
-  "vista": "v3|w39a|41|0e7a4b4e",
+  "vista": "v3|1|39|530a4d1e",
   "historia": [],
   "expect": {
     "turn": 39,
@@ -305,19 +130,24 @@
     "races": [
       {
         "turn": 12,
-        "place": 3
+        "place": 1
       },
       {
         "turn": 24,
-        "place": 2
+        "place": 1
       },
       {
         "turn": 36,
-        "place": 4
+        "place": 2
       }
     ],
-    "next": {},
-    "due": [],
-    "inspired": 2
+    "next": {
+      "rest": {
+        "turn": 40,
+        "status": "active",
+        "inspired": 2
+      }
+    },
+    "due": []
   }
 }
