@@ -72,8 +72,10 @@ ADR-0022 (PR #39, mergeado). Decidido:
 - **Herencia:** sin parientes directos.
 
 Pasos, en orden:
-1. ⬜ 👤 **El documento de las 7 SR:** nombres, roles, distancia y posición, escudería y línea de
-   presentación.
+1. 🟡 👤 **Las 7 SR** (`docs/design/roster-sr.md`, PR #46):
+   - hecho: rol, ave, escudería, personalidad con palabras clave, altura, cuerpo y escote, y su
+     ficha de arte;
+   - falta que el dueño decida los nombres (del ave o compuestos) y las letras, y generar su arte.
 2. ⬜ **Esquema:** rareza de cada Falconess, y en la cuenta: inicial, copias y temporadas por SR.
 3. ⬜ 👤 **Plan del motor de temporada** (CLAUDE.md, «Plan primero»): el nivel de una SR y la regla de
    herencia. Después, el arnés de E1 sin padres de la misma Falconess y `pnpm balance:barandas`.
@@ -158,14 +160,19 @@ Se trabaja en paralelo, sin cambiar el foco:
   - el modo historia de Cernícala y Caracara;
   - pasar el texto de juego a español neutro (lecciones del 2026-11-17).
 - ⬜ **Prueba externa:** página de itch.io, testers y cuestionario (plan viejo, fase 5).
-- ⬜ **Arte definitivo**, cuando haya decisión de producción.
+- 🟡 **Arte de personajes:**
+  - ✅ el sistema de prompts anime v7.3 y el pilar 1 nuevo, «atractivas, adultas y nunca
+    sexualizadas» (`docs/design/prompts-arte.md`, ADR-0024, PR #45): cuerpo, escote, altura y
+    palabras clave por personaje;
+  - ⬜ 👤 elegir y corregir la imagen final de cada una (las tres SSR y las siete SR);
+  - ⬜ decidir si es arte provisional o de lanzamiento.
 - ✅ **Salud de CI:**
-  - tests que fallaban con la máquina cargada (PR #35);
+  - tests que fallaban con la máquina cargada (PR #35 y #47);
   - margen de velocidad en CI (ADR-0023, PR #40).
 
 ## Próximos pasos, en orden
 
-1. 👤 El documento de las 7 SR (etapa 3, paso 1).
+1. 👤 Las 7 SR: nombres y letras (etapa 3, paso 1), y su arte con el sistema v7.3.
 2. El esquema y el plan del motor para ADR-0022 (etapa 3, pasos 2 y 3).
 3. La inicial, la gacha y la colección (etapa 3, pasos 4 a 8).
 4. 👤 Medir cuánto dura una temporada repetida (etapa 2).
