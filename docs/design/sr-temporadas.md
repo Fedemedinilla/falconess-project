@@ -184,3 +184,15 @@ Con las tres SSR, cada posición y cada distancia tiene al menos una A; la Punta
 - La diferencia de total con su SSR en Exigente pasa de 83-168 a 206-236 en las tres primeras.
 - Lanaria, Chimanga y Eleonora quedan bajo el 60 % de Normal que §6 proponía como piso: el dueño
   decide si el piso sigue.
+
+### Ronda 6b: +0,05 de crecimiento a las tres que quedaban bajo el 60 %
+
+Lanaria (Agilidad), Chimanga y Eleonora (Resistencia):
+
+|          | Normal ≥ B (v3a / v3b) | Exigente completa | Total Normal | Total Exigente |
+| -------- | ---------------------- | ----------------- | ------------ | -------------- |
+| Lanaria  | 52,4 / 53,2 %          | 59,4 / 55,7 %     | 2464         | 2980           |
+| Chimanga | 60,0 / 57,6 %          | 45,6 / 41,6 %     | 2598         | 2895           |
+| Eleonora | 47,2 / 49,9 %          | 40,7 / 40,9 %     | 2480         | 2841           |
+
+Suben 5 a 7 puntos en Normal; ninguna llega al 60 % en las dos bases.
