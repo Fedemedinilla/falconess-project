@@ -101,20 +101,20 @@ renombran todas juntas, SSR incluidas.
 
 **Palabras clave de personalidad** (dueño, 2026-12-02): cinco adjetivos por corredora.
 - Los de castellano van en su carta y su presentación.
-- Los de inglés van en la ficha de Gemini (*Personality keywords*).
+- Los de inglés van en la ficha de Gemini (_Personality keywords_).
 - Ninguna repite el primer adjetivo con otra Falconess, SSR incluidas.
 - El último es el de su grieta.
 - La regla y las tres SSR están en `docs/design/prompts-arte.md`, «Palabras clave de personalidad».
 
-| SR | Para el jugador | Para Gemini |
-| --- | --- | --- |
-| Lanaria | formal, perfeccionista, educada, rígida, supersticiosa | formal, perfectionist, polite, rigid, superstitious |
-| Primilla | parlanchina, sociable, enérgica, leal, nerviosa | chatty, sociable, energetic, loyal, nervous |
+| SR       | Para el jugador                                                 | Para Gemini                                                         |
+| -------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Lanaria  | formal, perfeccionista, educada, rígida, supersticiosa          | formal, perfectionist, polite, rigid, superstitious                 |
+| Primilla | parlanchina, sociable, enérgica, leal, nerviosa                 | chatty, sociable, energetic, loyal, nervous                         |
 | Chimanga | sarcástica, pícara, desconfiada, ingeniosa, generosa en secreto | sarcastic, mischievous, distrustful, resourceful, secretly generous |
-| Alcotana | impaciente, temeraria, directa, inquieta, tomboy | impatient, reckless, blunt, restless, tomboyish |
-| Azora | tímida, callada, literal, paciente, de aspecto intimidante | shy, quiet, literal, patient, intimidating-looking |
-| Eleonora | elegante, refinada, segura, orgullosa, humilde en secreto | elegant, refined, self-assured, proud, secretly humble |
-| Mixta | madura, protectora, confiable, cálida, terca | mature, protective, dependable, warm, stubborn |
+| Alcotana | impaciente, temeraria, directa, inquieta, tomboy                | impatient, reckless, blunt, restless, tomboyish                     |
+| Azora    | tímida, callada, literal, paciente, de aspecto intimidante      | shy, quiet, literal, patient, intimidating-looking                  |
+| Eleonora | elegante, refinada, segura, orgullosa, humilde en secreto       | elegant, refined, self-assured, proud, secretly humble              |
+| Mixta    | madura, protectora, confiable, cálida, terca                    | mature, protective, dependable, warm, stubborn                      |
 
 Formato de cada una:
 - **Palabras clave:** los cinco adjetivos para el jugador.
