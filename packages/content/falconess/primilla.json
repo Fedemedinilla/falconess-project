@@ -1,0 +1,58 @@
+{
+  "id": "primilla",
+  "species": "Falco naumanni",
+  "baseStats": {
+    "agility": 82,
+    "stamina": 92,
+    "technique": 96,
+    "courage": 72,
+    "intelligence": 108
+  },
+  "growth": {
+    "agility": 0,
+    "stamina": 0,
+    "technique": 0,
+    "courage": 0,
+    "intelligence": 0
+  },
+  "positionAptitude": {
+    "lead": "C",
+    "pack": "D",
+    "stalk": "A",
+    "closer": "C"
+  },
+  "preferredPosition": "stalk",
+  "uniqueSkills": [],
+  "distanceAptitude": {
+    "sprint": "C",
+    "mile": "B",
+    "medium": "A",
+    "long": "B"
+  },
+  "sponsor": "altair",
+  "seasonGoals": [
+    {
+      "turn": 12,
+      "courseId": "sprint",
+      "minPlace": 7
+    },
+    {
+      "turn": 24,
+      "courseId": "canyon",
+      "minPlace": 6
+    },
+    {
+      "turn": 36,
+      "courseId": "ridge",
+      "minPlace": 5
+    },
+    {
+      "turn": 46,
+      "courseId": "canyon",
+      "minPlace": 3
+    }
+  ],
+  "version": 1,
+  "textKey": "falconess.primilla",
+  "rarity": "SR"
+}

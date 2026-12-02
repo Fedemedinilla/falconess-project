@@ -1,0 +1,58 @@
+{
+  "id": "lanaria",
+  "species": "Falco biarmicus",
+  "baseStats": {
+    "agility": 105,
+    "stamina": 78,
+    "technique": 92,
+    "courage": 95,
+    "intelligence": 80
+  },
+  "growth": {
+    "agility": 0.1,
+    "stamina": 0,
+    "technique": 0,
+    "courage": 0,
+    "intelligence": 0
+  },
+  "positionAptitude": {
+    "lead": "C",
+    "pack": "E",
+    "stalk": "C",
+    "closer": "A"
+  },
+  "preferredPosition": "closer",
+  "uniqueSkills": [],
+  "distanceAptitude": {
+    "sprint": "A",
+    "mile": "B",
+    "medium": "B",
+    "long": "C"
+  },
+  "sponsor": "koryu",
+  "seasonGoals": [
+    {
+      "turn": 12,
+      "courseId": "sprint",
+      "minPlace": 7
+    },
+    {
+      "turn": 24,
+      "courseId": "ridge",
+      "minPlace": 6
+    },
+    {
+      "turn": 36,
+      "courseId": "canyon",
+      "minPlace": 5
+    },
+    {
+      "turn": 46,
+      "courseId": "ridge",
+      "minPlace": 3
+    }
+  ],
+  "version": 1,
+  "textKey": "falconess.lanaria",
+  "rarity": "SR"
+}

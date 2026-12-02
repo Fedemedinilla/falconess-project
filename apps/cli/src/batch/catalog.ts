@@ -169,7 +169,12 @@ export function buildCatalog(content: ContentIndex): Catalog {
     s4Cells,
     parts: [...content.parts.keys()].sort(),
     quirks: [...content.quirks.keys()].sort(),
-    falconess: [...content.falconess.keys()].sort(),
+    // the race batch measures the engine with the SSR; the SR (ADR-0022) are measured by
+    // `pnpm balance:sr` (docs/design/sr-temporadas.md)
+    falconess: [...content.falconess.values()]
+      .filter((f) => f.rarity !== "SR")
+      .map((f) => f.id)
+      .sort(),
     styles: STYLES,
   };
 }

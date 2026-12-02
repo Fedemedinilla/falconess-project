@@ -18,7 +18,7 @@
   "weak": {
     "segments": ["water"]
   },
-  "sponsors": ["peregrina"],
+  "sponsors": ["peregrina", "lanaria"],
   "inGacha": true,
   "version": 1,
   "textKey": "mfr.koryu"

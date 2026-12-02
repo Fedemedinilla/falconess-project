@@ -74,7 +74,11 @@ export function paramsFrom(args: Record<string, string | true>, seasonMinutes: n
       featuredSharePm: num(args, "featured-share", 500),
     },
     grades,
-    falconess: [...content.falconess.keys()].sort(),
+    // the principals the players farm: the SSR (ADR-0022; the SR have no grade fixture yet)
+    falconess: [...content.falconess.values()]
+      .filter((f) => f.rarity !== "SR")
+      .map((f) => f.id)
+      .sort(),
   };
 }
 
