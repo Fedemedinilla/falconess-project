@@ -99,7 +99,25 @@ renombran todas juntas, SSR incluidas.
 
 ## 3. Las siete
 
+**Palabras clave de personalidad** (dueño, 2026-12-02): cinco adjetivos por corredora.
+- Los de castellano van en su carta y su presentación.
+- Los de inglés van en la ficha de Gemini (*Personality keywords*).
+- Ninguna repite el primer adjetivo con otra Falconess, SSR incluidas.
+- El último es el de su grieta.
+- La regla y las tres SSR están en `docs/design/prompts-arte.md`, «Palabras clave de personalidad».
+
+| SR | Para el jugador | Para Gemini |
+| --- | --- | --- |
+| Lanaria | formal, perfeccionista, educada, rígida, supersticiosa | formal, perfectionist, polite, rigid, superstitious |
+| Primilla | parlanchina, sociable, enérgica, leal, nerviosa | chatty, sociable, energetic, loyal, nervous |
+| Chimanga | sarcástica, pícara, desconfiada, ingeniosa, generosa en secreto | sarcastic, mischievous, distrustful, resourceful, secretly generous |
+| Alcotana | impaciente, temeraria, directa, inquieta, tomboy | impatient, reckless, blunt, restless, tomboyish |
+| Azora | tímida, callada, literal, paciente, de aspecto intimidante | shy, quiet, literal, patient, intimidating-looking |
+| Eleonora | elegante, refinada, segura, orgullosa, humilde en secreto | elegant, refined, self-assured, proud, secretly humble |
+| Mixta | madura, protectora, confiable, cálida, terca | mature, protective, dependable, warm, stubborn |
+
 Formato de cada una:
+- **Palabras clave:** los cinco adjetivos para el jugador.
 - **Brief:** quién es en una línea, su deseo, su grieta y de qué ave sale.
 - **En pista:** cómo el carácter decide su forma de correr.
 - **Frente a su SSR o al elenco:** qué la hace distinta.
@@ -108,6 +126,7 @@ Formato de cada una:
 
 ### 3.1 Lanaria · halcón lanario · Kōryū · Remate · Sprint
 
+- **Palabras clave:** formal, perfeccionista, educada, rígida, supersticiosa.
 - **Brief:** la compañera de entrenamiento de Peregrina en Kōryū. Formal, prolija, cumple cada
   procedimiento al pie de la letra.
 - **Deseo visible:** ganarle a Peregrina una vez, en la pista de casa.
@@ -125,6 +144,8 @@ Formato de cada una:
 ```text
 CHARACTER: LANARIA, a lanner-falcon racer. Formal, meticulous, composed and secretly superstitious; a
 sprinter who strikes from behind.
+Personality keywords: formal, perfectionist, polite, rigid, superstitious; they show in her expression,
+posture and body language.
 Build: a lean sprinter's build: light and streamlined, a small bust, narrow hips and long slender legs;
 upright, perfect posture.
 Neckline: neat and formal: the zip is fully closed up to her throat and the high collar is fastened; no
@@ -153,6 +174,7 @@ Expression: a calm, polite, faint smile that hides a determined look; she looks 
 
 ### 3.2 Primilla · cernícalo primilla · Altair · Acecho · Media
 
+- **Palabras clave:** parlanchina, sociable, enérgica, leal, nerviosa.
 - **Brief:** la más sociable de Altair. Habla sin parar, organiza las salidas del equipo y conoce
   a todas las mecánicas por el nombre.
 - **Deseo visible:** que Altair gane el campeonato por equipos.
@@ -171,6 +193,8 @@ Expression: a calm, polite, faint smile that hides a determined look; she looks 
 ```text
 CHARACTER: PRIMILLA, a lesser-kestrel racer. Chatty, sociable, quick-witted and team-minded; a mid-distance
 racer who reads the pack.
+Personality keywords: chatty, sociable, energetic, loyal, nervous; they show in her expression, posture
+and body language.
 Build: compact and athletic, a little shorter than most racers, a moderate bust, a slim waist and quick,
 springy legs.
 Neckline: casual: the zip is open just to the collarbone, her collarbones showing, with no cleavage.
@@ -197,6 +221,7 @@ viewer.
 
 ### 3.3 Chimanga · chimango · Boneyard · Pelotón · Larga
 
+- **Palabras clave:** sarcástica, pícara, desconfiada, ingeniosa, generosa en secreto.
 - **Brief:** la desarmadora de Boneyard. Cínica, regatea cada pieza y se ríe de las escuderías
   ricas.
 - **Deseo visible:** terminar entre las cinco primeras de la Larga con alas armadas por ella.
@@ -215,6 +240,8 @@ viewer.
 ```text
 CHARACTER: CHIMANGA, a chimango-caracara racer. Sarcastic, street-smart, resourceful and secretly generous;
 a long-distance racer who rides the pack.
+Personality keywords: sarcastic, mischievous, distrustful, resourceful, secretly generous; they show in
+her expression, posture and body language.
 Build: wiry and tough: lean muscle, defined arms and strong legs, a moderate bust, smaller and less curvy
 than a full endurance build.
 Neckline: careless: the zip is open a little below the collarbone, showing a small, modest hint of
@@ -241,6 +268,7 @@ Expression: a crooked, mocking half-smile with one eye narrowed; she looks at th
 
 ### 3.4 Alcotana · alcotán · Steinhaus · Punta · Sprint y Milla
 
+- **Palabras clave:** impaciente, temeraria, directa, inquieta, tomboy.
 - **Brief:** la que larga primero y pregunta después. Impaciente, directa y adicta a la
   aceleración.
 - **Deseo visible:** liderar una carrera de punta a punta sin que nadie la pase.
@@ -259,6 +287,8 @@ Expression: a crooked, mocking half-smile with one eye narrowed; she looks at th
 ```text
 CHARACTER: ALCOTANA, a Eurasian-hobby racer. Impatient, blunt, restless and fearless; a front-running
 sprinter.
+Personality keywords: impatient, reckless, blunt, restless, tomboyish; they show in her expression,
+posture and body language.
 Build: a light, wiry sprinter's build: narrow shoulders, a small bust, a flat stomach and long, quick legs;
 always looks ready to bolt.
 Neckline: sporty: the zip is open just to the collarbone, with no cleavage.
@@ -285,6 +315,7 @@ Expression: a fierce, impatient grin, eyebrows down, eager to go; she looks at t
 
 ### 3.5 Azora · azor · Steinhaus · Remate · Media
 
+- **Palabras clave:** tímida, callada, literal, paciente, de aspecto intimidante.
 - **Brief:** la callada de Steinhaus. Su mirada intimida, pero en realidad es literal, paciente y
   amable.
 - **Deseo visible:** ganar una Media desde el fondo.
@@ -303,6 +334,8 @@ Expression: a fierce, impatient grin, eyebrows down, eager to go; she looks at t
 ```text
 CHARACTER: AZORA, a northern-goshawk racer. Quiet, literal, patient and gentle behind an intimidating look;
 a mid-distance closer.
+Personality keywords: shy, quiet, literal, patient, intimidating-looking; they show in her expression,
+posture and body language.
 Build: tall and athletic, with strong shoulders, powerful thighs and calves built for a late burst, and a
 moderate bust.
 Neckline: reserved: the zip is fully closed up to her throat and a high collar covers her neck; no
@@ -329,6 +362,7 @@ the viewer.
 
 ### 3.6 Eleonora · halcón de Eleonor · Lumière · Punta · Larga
 
+- **Palabras clave:** elegante, refinada, segura, orgullosa, humilde en secreto.
 - **Brief:** la elegante de Lumière. Modales impecables, postura de pasarela y una calma que
   parece de familia rica.
 - **Deseo visible:** liderar una Larga de principio a fin.
@@ -348,6 +382,8 @@ the viewer.
 ```text
 CHARACTER: ELEONORA, an Eleonora's-falcon racer. Elegant, poised, self-made and secretly down-to-earth; a
 front-running distance racer.
+Personality keywords: elegant, refined, self-assured, proud, secretly humble; they show in her expression,
+posture and body language.
 Build: tall and long-legged with a refined, elegant posture, a slim waist and a moderately full bust; an
 endurance runner's long, toned legs.
 Neckline: elegant and confident: the zip forms a modest V open to the upper chest, showing a little
@@ -374,6 +410,7 @@ Expression: a calm, confident, elegant smile; she looks at the viewer.
 
 ### 3.7 Mixta · gavilán mixto · Lumière · Pelotón · Milla y Media
 
+- **Palabras clave:** madura, protectora, confiable, cálida, terca.
 - **Brief:** la hermana mayor del vestuario. Coordina, contiene y organiza.
 - **Deseo visible:** que su compañera de escudería, Eleonora, gane una G1.
 - **Deseo oculto:** ganar algo para ella sola, sin estar pendiente de nadie.
@@ -390,6 +427,8 @@ Expression: a calm, confident, elegant smile; she looks at the viewer.
 ```text
 CHARACTER: MIXTA, a Harris's-hawk racer. Warm, dependable, protective and stubbornly independent; a
 pack racer who organizes the field.
+Personality keywords: mature, protective, dependable, warm, stubborn; they show in her expression, posture
+and body language.
 Build: athletic and mature: strong shoulders, a defined waist, wide hips, strong legs and a full bust; a
 confident, grounded frame.
 Neckline: relaxed and warm: the zip is open down to the middle of her sternum, showing a visible but
