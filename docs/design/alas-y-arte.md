@@ -88,6 +88,15 @@ alas como algo propio de cada Falconess. En el juego no son así:
     de luz rosadas (Destiny), el ala única negra (Sefirot), la propulsión en las piernas (Strike
     Witches) y el planeador blanco tipo gaviota (Mehve).
 
+11. **Un ala de una pieza, no un abanico de varillas (dueño, 2026-12-02).** Muchas piezas
+    angostas separadas se leen como libélula, alguacil o picaflor, no como avión ni rapaz (la misma
+    crítica que recibió el Wing Zero de TV: «parece un insecto»). Cada ala es **una superficie
+    continua y opaca**, con raíz ancha, un borde de ataque grueso y las placas superpuestas como
+    tejas, que se ven solo como costuras. Solo se abre en la punta (2 a 4 puntas, como los dedos de
+    una rapaz) y en el impulso (la segunda capa de una SSR). Nada de membranas translúcidas con
+    líneas, que son de insecto. En la prueba de silueta, cada ala es **una sola mancha** con
+    muescas solo en la punta.
+
 ## 3. Lo que cambia respecto del informe externo
 
 | Del informe                                         | Acá                                                                          | Por qué                                                                                                     |
@@ -126,13 +135,15 @@ El gesto es mecánica (sección 1), así que el ala lo tiene que contar.
 
 ### 4.3 La rareza: complejidad y acabado
 
-| Rareza | Capas                                                | Acabado                          | Piezas por ala             |
+| Rareza | Capas                                                | Acabado                          | Placas por ala (costuras)  |
 | ------ | ---------------------------------------------------- | -------------------------------- | -------------------------- |
-| R      | una                                                  | pintura gastada, piezas de serie | 3                          |
-| SR     | una                                                  | limpio, de fábrica               | 4 a 6                      |
-| SSR    | **segunda capa** que solo se despliega en el impulso | detalle de marca y luz propia    | 5 a 7, más la segunda capa |
+| R      | una                                                  | pintura gastada, piezas de serie | 2 o 3                      |
+| SR     | una                                                  | limpio, de fábrica               | 3 o 4                      |
+| SSR    | **segunda capa** que solo se despliega en el impulso | detalle de marca y luz propia    | 3 o 4, más la segunda capa |
 
-La segunda capa es la jerarquía visual del gacha: con el impulso, una SSR «crece» en pantalla.
+La segunda capa es la jerarquía visual del gacha: con el impulso, una SSR «crece» en pantalla. Las
+placas son costuras de una sola superficie (sección 2, punto 11); lo que se cuenta aparte son las
+puntas.
 
 ### 4.4 La firma: lo personal
 
@@ -224,7 +235,11 @@ lleva a su posición preferida (la misma regla de `start.ts:172-175`).
 | **Erzherzog**                   | Steinhaus · SSR · Turbina   | trapecios gruesos; 4 placas numeradas                                                                 | 2 turbinas grandes gemelas, compresor visible | 2 llamas blanco azuladas                               | segunda capa: escudos laterales que bajan en el impulso                                                                                                                          |
 | **Falke**                       | Steinhaus · SR · Rampa      | alas rectas largas Bauhaus; 3 placas gruesas, canto plateado                                          | 3 turbinas chicas con postcombustión          | 3 llamas blanco azuladas finas                         | números de serie grandes en las placas                                                                                                                                           |
 
-La columna «Estela» da la forma; el color es de quien lo lleva (sección 7).
+La columna «Estela» da la forma; el color es de quien lo lleva (sección 7). Desde la regla del ala de
+una pieza (sección 2, punto 11), las «láminas», «placas», «paneles» y «pétalos» de estas fichas son
+placas superpuestas de una sola superficie, no piezas separadas, y su número baja a lo de 4.3. Sylphe
+deja de ser «de hada o libélula»: pasa a **biplano**, dos alas cortas y opacas por lado, una sobre
+otra, unidas por montantes.
 
 ### 8.2 Cuatro bastidores SR nuevos (aprobados por el dueño, 2026-12-02)
 
@@ -306,8 +321,10 @@ A central back-plate harness mount with one visible pivot arm on each side, the 
 [50 % across, 45 % down]. [N] [TYPE] thrusters: the intakes rise above shoulder height and the nozzles
 sit below waist height, clearly outside the outline of a person standing in front of them; the pack is
 about 1.2 times shoulder width.
-Each wing has exactly [K] rigid [SHAPE] blade panels, numbered 1 to [K] from top to bottom, the longest
-at the top, each joined to the next by a visible hinge, and each with a place to fold into.
+Each wing is ONE solid, continuous, opaque [SHAPE] wing with no gaps or holes: the wing root is as
+deep as the back plate and joins it along its full height; a thick armored leading edge; [K] large
+overlapping plates show only as panel seams. Only at the tip does it split into exactly [T] short
+tips. It reads as an aircraft crossed with a bird of prey, never as an insect.
 Silhouette: [SILHOUETTE]. Manufacturer design language: [LANGUAGE].
 Colors: [PRIMARY] and [SECONDARY]; thruster glow [GLOW].
 [SSR ONLY: a second layer of [PIECES], folded flat at the root, visible but closed.]
@@ -319,9 +336,10 @@ on a perfectly flat, uniform, solid [GREEN #00FF00 / MAGENTA #FF00FF] background
 
 - **Simetría:** se pide con el eje nombrado. Si igual sale desigual, se conserva la mejor mitad y se
   espeja al editar.
-- **Conteo de piezas:** se dan por lado, numeradas y con la progresión de tamaños, y se revisa a
-  ojo. Si falla, una edición puntual: «the left wing has 6 panels; make it 5 and keep everything
-  else exactly the same». No se regenera.
+- **Conteo de piezas:** se cuentan las puntas, no las placas (las placas son costuras). Se dan por
+  lado y se revisan a ojo. Si falla, una edición puntual: «the left wing has 2 tips; make it
+  exactly 3 and keep everything else exactly the same». No se regenera. En la v1 se pedían placas
+  numeradas y Gemini las separó en varillas (sección 2, punto 11).
 - **Nunca la palabra «feather»,** ni en el ala ni en la ficha del personaje: mezclar plumas con
   metal da plumas de verdad. Es lo que le pasó a Caracara: su ficha decía «breast feathers» y «a
   feather», y salió con plumas reales en la coleta. El 2026-12-02 se sacó la palabra de las tres
@@ -347,167 +365,187 @@ on a perfectly flat, uniform, solid [GREEN #00FF00 / MAGENTA #FF00FF] background
 
 ### 10.5 Lista de control de cada ala
 
-1. Es simétrica y tiene la cantidad de piezas pedida por lado.
-2. La propulsión asoma: tomas arriba de los hombros, toberas abajo de la cintura.
-3. Tiene bisagras y un brazo-pivote visibles; cada pieza tiene dónde plegarse.
-4. No hay plumas, ni texto, ni números (salvo los de serie de Steinhaus), ni cuerpo.
-5. El fondo es plano y del color pedido.
-6. Pasa la prueba de miniatura contra las otras alas de su fabricante.
+1. Es simétrica y tiene la cantidad de puntas pedida por lado.
+2. En negro, cada ala es una sola mancha con muescas solo en la punta (sección 2, punto 11).
+3. La propulsión asoma: tomas arriba de los hombros, toberas abajo de la cintura.
+4. Tiene bisagras y un brazo-pivote visibles; cada pieza tiene dónde plegarse.
+5. No hay plumas, ni texto, ni números (salvo los de serie de Steinhaus), ni cuerpo.
+6. El fondo es plano y del color pedido.
+7. Pasa la prueba de miniatura contra las otras alas de su fabricante.
 
-### 10.6 Prompts de las alas de las tres SSR (2026-12-02)
+### 10.6 Prompts de las alas de las tres SSR, v2 (2026-12-02)
 
-Seis imágenes: abierta y plegada de Shiden Kaminari, Nimbus Vigil y Mule Carancho. Cada prompt va
-solo, sin imagen de referencia, en un chat nuevo. El colchón de abajo (`BASE`) es igual en los seis:
-se pega al final de cada uno.
+La primera tanda (v1) salió con muchas varillas angostas separadas y se leía como libélula o
+picaflor, no como avión ni rapaz (sección 2, punto 11). La v2 pide **un ala de una pieza** por lado.
+Cada prompt va solo, sin imagen de referencia, en un chat nuevo. La abierta va en 16:9 y la plegada
+en 1:1.
+
+**Shiden Kaminari · Peregrina · abierta** (fondo verde)
 
 ```text
-BASE (paste at the end of every wing prompt):
-The numbers are only for counting: do not draw any digits, letters, logos or text anywhere.
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis. The wings are fully spread and fill about 90 % of the image
+width. It reads at once as a fighter jet crossed with a falcon, never as an insect.
+Mount: a flat rounded dark grey back plate centered at 50 % across and 45 % down.
+Wing shape: each wing is ONE solid, continuous, opaque wing with no gaps or holes, shaped like a
+peregrine falcon's wing and a swept fighter-jet wing: the wing root is deep, as tall as the back
+plate, and joins the side of the plate along its full height; a thick armored leading edge sweeps
+back from the root and curves into one long, sharp, pointed tip like a scimitar; the trailing edge is
+broad near the body and narrows toward the tip. Only near the tip does the trailing edge split into
+exactly 3 short pointed tips, like a falcon's wingtip. Three large overlapping armor plates show as
+panel seams on the one surface.
+Second layer, closed: 2 small triangular canard fins on each side at the wing root, folded flat.
+Propulsion: ONE large central rocket thruster behind the plate. Its round air intake rises above the
+top of the plate, and its nozzle, a cone of overlapping petal-shaped metal flaps, slightly open with
+a faint amber-orange glow, sits below the plate.
+Design language: a Japanese racing team; sharp triangles, clean fast lines. A bright yellow leading
+edge along the whole front edge of each wing, and one yellow zigzag lightning mark near each tip.
+Colors: racing red (#C0392B) wing, yellow (#F1C40F) leading edge and lightning mark, dark grey
+(#3A3F44) plate and hinges; amber-orange (#E8892B) glow.
 Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
 crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
-No person, no body, no head, no arms, no straps across a chest: only the wing pack and its harness
-mount. No feathers of any kind: every surface is rigid metal or composite, or a taut membrane where
-stated. Perfectly mirror-symmetrical: the left half is an exact mirror of the right half.
-The background is a perfectly flat, uniform, solid [BACKGROUND] everywhere, with no gradient, no
-texture, no floor, no horizon, no shadow, no particles and no bokeh; that color appears nowhere on
-the wing pack.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with no
+gradient, no texture, no floor, no shadow and no particles; that green appears nowhere on the pack.
 ```
 
-**Shiden Kaminari · Peregrina · abierta** (16:9, o 2:1 si Gemini lo ofrece; fondo verde)
+**Shiden Kaminari · Peregrina · plegada** (fondo verde)
 
 ```text
-A mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
-mirror-symmetrical left and right along a vertical center axis. The wings are fully spread in cruise
-and fill about 90 % of the image width.
-Mount: a flat rounded dark grey back plate, about one eighth of the full span wide, centered at 50 %
-across and 45 % down, with one thick visible pivot arm on each side where each wing joins it.
-Propulsion: ONE large central rocket thruster behind the plate. Its round air intake rises above the
-top of the plate (above shoulder height), and its nozzle sits below the plate (below waist height):
-a cone of overlapping petal-shaped metal flaps, slightly open, with a faint amber-orange glow inside.
-Each wing has exactly 7 rigid, long, narrow blade panels, numbered 1 to 7 from top to bottom. Blade 1
-is the longest and each blade below is a little shorter, so together they form a sharp crescent swept
-far back like a scimitar, the sharpest wing in the game, like a peregrine falcon's long pointed wing.
-Each blade is joined to the next at the root by a visible hinge, so the blades could fan closed.
-Second layer, closed: 2 small triangular canard fins on each side at the wing root, folded flat
-against the first blade.
-Design language: a Japanese racing team; sharp triangles, long thin blades, clean lines; a bright
-yellow leading edge along the top edge of every blade, and a small yellow zigzag lightning mark near
-each blade tip.
-Colors: racing red (#C0392B) blades, yellow (#F1C40F) leading edges and lightning marks, dark grey
-(#3A3F44) hinges, pivot arms and plate; amber-orange (#E8892B) thruster glow.
-[BASE, with BACKGROUND = chroma-key green (#00FF00)]
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground. It reads as a falcon with its wings folded, never as an insect.
+Mount: a flat rounded dark grey back plate centered at 50 % across and 35 % down.
+Folded shape: each wing is ONE solid, continuous, opaque red wing with a thick yellow leading edge,
+folded back and down along the side of the back like a falcon's folded wing at rest: one long
+tapering shape that starts at the top of the plate and points down and slightly outward, its sharp
+tip below the level of the hips; the 3 short pointed tips lie together at the end. The folded pack is
+no wider than about 1.3 times a woman's shoulder width, and nothing rises above the top of the plate
+except the rocket's round intake. 2 small canard fins lie flat at each wing root.
+Propulsion: ONE central rocket, its round intake above the plate and its petal-shaped nozzle closed
+below it, with a tiny warm glow.
+Colors: racing red (#C0392B), yellow (#F1C40F) leading edges and one zigzag lightning mark per wing,
+dark grey (#3A3F44) plate and hinges.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with no
+gradient, no texture, no floor, no shadow and no particles; that green appears nowhere on the pack.
 ```
 
-**Shiden Kaminari · Peregrina · plegada** (1:1; fondo verde)
+**Nimbus Vigil · Cernícala · abierta** (fondo magenta)
 
 ```text
-The same mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
-mirror-symmetrical, now FOLDED for walking on the ground.
-Mount: the flat rounded dark grey back plate, centered at 50 % across and 35 % down, with one pivot
-arm on each side.
-Folded shape: on each side the 7 red blades are stacked tightly on top of one another and swept down
-and back into a compact delta that hugs the back; the folded pack is no wider than about 1.3 times a
-woman's shoulder width and nothing rises above the top of the plate except the rocket's round
-intake. The yellow leading edges show as thin stripes along the stack; the 2 canard fins lie flat at
-the root.
-Propulsion: the one central rocket, its round intake above the plate and its petal-shaped nozzle
-closed below it, with only a tiny warm glow.
-Colors: racing red (#C0392B), yellow (#F1C40F) edges, dark grey (#3A3F44) hinges and plate.
-[BASE, with BACKGROUND = chroma-key green (#00FF00)]
-```
-
-**Nimbus Vigil · Cernícala · abierta** (16:9, o 2:1; fondo magenta)
-
-```text
-A mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
-mirror-symmetrical left and right along a vertical center axis. The wings are spread straight out
-like a sailplane's, with a slight upward angle, and fill about 90 % of the image width.
-Mount: a flat rounded deep navy back plate with white edges, about one eighth of the full span wide,
-centered at 50 % across and 45 % down, with one visible pivot arm on each side.
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis. The wings are spread straight out with a slight upward angle
+and fill about 90 % of the image width. It reads at once as a sailplane crossed with a kestrel,
+never as an insect.
+Mount: a flat rounded deep navy back plate with a white rim, centered at 50 % across and 45 % down.
+Wing shape: each wing is ONE solid, continuous, opaque, straight sailplane wing with no gaps or
+holes: the wing root is deep, about two thirds of the plate's height, and joins the side of the plate
+along its full depth; the wing is about five times longer than its root is deep and tapers gently to
+a squared tip that bends up into a small winglet holding a round teal lens. A thick navy leading edge,
+a white trailing edge, a visible fold seam halfway along the wing, and 2 long hinged flaps along the
+trailing edge shown as seams. Two thin cyan light lines run along the length of each wing.
+Second layer, closed: under the plate, a narrow tail closed into one long pointed slat pointing
+straight down.
 Propulsion: TWO ion thrusters, one on each side of the plate. Each has a thin glowing ring intake
-that rises above the top of the plate (above shoulder height), and a flat rectangular nozzle below
-the plate (beside the hips) on a swivel joint, turned to point straight down; a cold, smokeless teal
-glow.
-Each wing has exactly 3 long, slender, straight panels, numbered 1 to 3 from top to bottom, panel 1
-the longest. Each panel is a thin navy frame holding a taut translucent navy membrane, with thin cyan
-light lines along it and a white trailing-edge flap. The panels join at the root with visible hinges,
-and each wing has a visible fold hinge halfway along its length. At each wingtip, a small round lens.
-Second layer, closed: below the plate, a tail fan of 4 narrow slats, folded together into one slat
-pointing straight down.
-Design language: precise aerospace engineering; long glider lines, minimal movement, calm and exact;
-no gears, no cables.
-Colors: deep navy (#1B2A49) frames, translucent navy membranes, white (#E8EEF2) edges, cyan (#2EC4F1)
-light lines, teal (#1FA4A8) thruster glow and lenses.
-[BASE, with BACKGROUND = magenta (#FF00FF)]
+above the top of the plate and a flat rectangular nozzle below the plate on a swivel joint, turned to
+point straight down; a cold, smokeless teal glow.
+Design language: precise aerospace engineering; clean, calm and exact; no gears, no cables.
+Colors: deep navy (#1B2A49) wing, white (#E8EEF2) edges, cyan (#2EC4F1) light lines, teal (#1FA4A8)
+glow and lenses.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts, no membranes. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
 ```
 
-**Nimbus Vigil · Cernícala · plegada** (1:1; fondo magenta)
+**Nimbus Vigil · Cernícala · plegada** (fondo magenta)
 
 ```text
-The same mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
-mirror-symmetrical, now FOLDED for walking on the ground.
-Mount: the flat rounded deep navy back plate, centered at 50 % across and 35 % down, with one pivot
-arm on each side.
-Folded shape: each wing is folded in half at its middle hinge, the outer half folded down behind the
-inner half, and the folded wing stands upright along the side of the back like a narrow closed
-panel; the folded pack is no wider than about 1.3 times a woman's shoulder width and its top is level
-with the top of the plate. The 3 panels and their cyan lines show as a slim stack. The tail fan is
-closed into one slat pointing down.
-Propulsion: the two ion thrusters, ring intakes above the plate and flat nozzles below it pointing
-down, with only a faint teal glow.
-Colors: deep navy (#1B2A49), translucent navy membranes, white (#E8EEF2) edges, cyan (#2EC4F1) lines.
-[BASE, with BACKGROUND = magenta (#FF00FF)]
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground. It reads as a folded sailplane wing, never as an insect.
+Mount: a flat rounded deep navy back plate with a white rim, centered at 50 % across and 35 % down.
+Folded shape: each wing is ONE solid, continuous, opaque, straight navy wing with a white trailing
+edge and two thin cyan light lines, folded in half at its middle seam: the outer half lies flat
+behind the inner half, and the folded wing stands upright beside the back as one slim solid panel,
+its top level with the top of the plate and its winglet with the round teal lens at the bottom. The
+folded pack is no wider than about 1.3 times a woman's shoulder width. Under the plate, the narrow
+tail is closed into one slat pointing down.
+Propulsion: TWO ion thrusters, thin ring intakes above the plate and flat nozzles below it pointing
+down, with a faint teal (#1FA4A8) glow.
+Colors: deep navy (#1B2A49), white (#E8EEF2) edges, cyan (#2EC4F1) lines.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts, no membranes. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
 ```
 
-**Mule Carancho · Caracara · abierta** (16:9, o 2:1; fondo magenta)
+**Mule Carancho · Caracara · abierta** (fondo magenta)
 
 ```text
-A mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
-mirror-symmetrical left and right along a vertical center axis. The wings are spread wide and fill
-about 85 % of the image width; they are broad and rectangular, like a rally car's rear wing or a pair
-of open barn doors.
-Mount: a thick riveted olive back plate, about one seventh of the full span wide, centered at 50 %
-across and 45 % down, with one heavy visible pivot arm on each side.
-Propulsion: ONE large ducted-fan turbine behind the plate, inside a round shroud with a protective
-metal cage of bars over its front; the top of the shroud rises above the top of the plate (above
-shoulder height) and its exhaust pipe sits below the plate (below waist height), with a warm orange
-glow inside.
-Each wing has exactly 4 big, wide, rectangular metal plates, numbered 1 to 4 from top to bottom,
-plate 1 the longest; each plate is a different worn tone of olive green or rust, with brass rivets,
-and they join at the root with visible hinges. The outer end of each wing is split into four short,
-rigid, square-ended metal fingers. On each wing, 1 extra spare plate is strapped across the plates
-with two canvas straps and buckles.
-Second layer, closed: a tubular roll bar that arches above the mount like a crest, with 2 small flat
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis. The wings are spread wide and fill about 85 % of the image
+width. It reads at once as a rally car's rear wing crossed with a caracara's broad wing.
+Mount: a thick riveted olive back plate centered at 50 % across and 45 % down.
+Wing shape: each wing is ONE solid, continuous, opaque, broad rectangular wing with no gaps or holes,
+like a rally spoiler or an open barn door: the wing root is as tall as the whole back plate and joins
+it along its full height with a heavy hinge; the wing stays nearly as deep as the root all the way
+out. It is built from 4 big riveted metal plates in different worn tones of olive and rust that
+overlap like roof tiles into the one surface, with brass rivets along the seams. Only at the outer
+end does the wing split into exactly 4 short, square-ended metal fingers, like a caracara's
+wingtip. On each wing, 1 extra spare plate is strapped across the surface with two canvas straps and
+buckles.
+Second layer, closed: a tubular roll bar arching above the mount like a crest, with 2 small flat
 spoilers folded down against it.
+Propulsion: ONE large ducted-fan turbine behind the plate, inside a round shroud with a protective
+metal cage over its front; the top of the shroud rises above the top of the plate and its exhaust
+pipe sits below the plate, with a warm orange glow inside.
 Design language: a scrapyard rally workshop; rugged, patched and reliable; scratched paint, a few
 neat welded repair seams; no gears, no loose cables.
-Colors: olive green (#7A8C3C and #6B7B3A), rust orange (#C0612B), dark brown (#8B4513) straps and
-pivot arms, brass rivets, warm orange (#E67E22) turbine glow.
-[BASE, with BACKGROUND = magenta (#FF00FF)]
+Colors: olive green (#7A8C3C and #6B7B3A), rust orange (#C0612B), dark brown (#8B4513) straps,
+brass rivets, warm orange (#E67E22) glow.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
 ```
 
-**Mule Carancho · Caracara · plegada** (1:1; fondo magenta)
+**Mule Carancho · Caracara · plegada** (fondo magenta)
 
 ```text
-The same mechanical racing wing pack, shown alone, in strict front orthographic view, perfectly
-mirror-symmetrical, now FOLDED for walking on the ground.
-Mount: the thick riveted olive back plate, centered at 50 % across and 35 % down, with one heavy
-pivot arm on each side.
-Folded shape: each wing swings back and down beside the body like a closed barn door: the 4 plates
-stacked flat and hanging almost straight down from the pivot arm, the metal fingers at the bottom,
-the strapped spare plate on the outside. The folded pack is no wider than about 1.3 times a woman's
-shoulder width. The roll bar crest arches above the plate, spoilers folded.
-Propulsion: the big caged turbine stays fully visible: the top of its shroud above the plate and
-its exhaust below it, with only a faint warm glow.
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground.
+Mount: a thick riveted olive back plate centered at 50 % across and 35 % down.
+Folded shape: each wing is ONE solid, continuous, broad rectangular wing of 4 overlapping riveted
+plates in worn olive and rust tones, swung back and down beside the body like a closed barn door: one
+solid slab hanging almost straight down from its heavy hinge, the 4 square metal fingers at the
+bottom, the strapped spare plate on the outside. The folded pack is no wider than about 1.3 times a
+woman's shoulder width. A tubular roll bar arches above the plate like a crest, spoilers folded.
+Propulsion: ONE large ducted-fan turbine with a protective metal cage stays fully visible: the top of
+its round shroud above the plate and its exhaust below it, with a faint warm orange glow.
 Colors: olive green (#7A8C3C and #6B7B3A), rust orange (#C0612B), dark brown (#8B4513), brass rivets.
-[BASE, with BACKGROUND = magenta (#FF00FF)]
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
 ```
 
 Correcciones típicas (una por edición, terminando con «Keep everything else exactly the same»):
 
-- «The left wing has 6 blades; make it exactly 7, like the right wing.»
-- «Remove the digits drawn on the panels.»
-- «Make the thruster intake rise clearly above the top of the back plate.»
+- «Fill the gaps between the parts of each wing so it becomes one solid surface.»
+- «The left wing has 2 tips; make it exactly 3, like the right wing.»
+- «Make each wing root as tall as the back plate.»
 - «Mirror the right half onto the left half.» (si no sale, se espeja al editar)
 
 ## 11. Cómo entra al juego (aprobado por el dueño, 2026-12-02)
@@ -563,6 +601,9 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
     (sección 7);
   - quedan los nombres Shiden y Hayate.
 - **2026-12-02.** Prompts de las alas de las tres SSR (10.6).
+- **2026-12-02 (dueño).** La v1 de las tres alas salió con muchas varillas angostas separadas, y en
+  negro se leía como erizo, libélula o peine. Nueva regla: un ala de una pieza (sección 2, punto
+  11), y prompts v2 en 10.6.
 
 ## 14. Decisiones pendientes del dueño
 
