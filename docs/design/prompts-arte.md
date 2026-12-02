@@ -38,6 +38,25 @@ Las Falconess no comparten figura (dueño, 2026-12-02, por lo que dijeron los te
   - nunca piernas al aire, látex ni poses insinuantes;
   - nunca nada que las haga parecer menores.
 
+## Palabras clave de personalidad
+
+Cada Falconess tiene cinco adjetivos que la distinguen, en dos versiones:
+- **para el jugador**, en castellano: van en su carta, su presentación y su ficha de voz;
+- **para Gemini**, en inglés: van en la línea _Personality keywords_ de la ficha, y se ven en la cara,
+  la postura y el lenguaje corporal.
+
+Reglas:
+- **Ninguna comparte el primer adjetivo con otra.**
+- **Un adjetivo es de contraste:** el de la grieta.
+- **En inglés, nunca «immature», «young», «childish» ni «cute»:** Gemini los traduce en una cara o un
+  cuerpo aniñados. La inmadurez se pide como «playful», «impulsive» o «restless».
+
+| Falconess | Para el jugador                                            | Para Gemini                                           |
+| --------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| Peregrina | confiada, competitiva, canchera, carismática, impulsiva    | confident, competitive, cocky, charismatic, impulsive |
+| Cernícala | calma, analítica, independiente, intelectual, reservada    | calm, analytical, independent, intellectual, reserved |
+| Caracara  | compinche, aventurera, extrovertida, despreocupada, tomboy | friendly, adventurous, outgoing, carefree, tomboyish  |
+
 ## Bloque A (fijo)
 
 ```text
@@ -108,6 +127,8 @@ Todos los campos, en este orden. Los colores del traje salen de la paleta de su 
 
 ```text
 CHARACTER: <NAME>, a <bird species> racer. <Three or four personality words>; <racing role>.
+Personality keywords: <five English adjectives from her sheet>; they show in her expression, posture
+and body language.
 Build: <body type and bust size, from her racing role>.
 Neckline: <how far the zip is open, from her personality; never past the middle of the sternum>.
 Hair: <length, cut, color and the bird's pattern>.
@@ -130,6 +151,8 @@ Expression: <one expression>; she looks at the viewer.
 
 ```text
 CHARACTER: PEREGRINA, a peregrine-falcon racer. Bold, competitive and charming; the fastest sprinter.
+Personality keywords: confident, competitive, cocky, charismatic, impulsive; they show in her expression,
+posture and body language.
 Build: a lean, aerodynamic sprinter's build: a light, streamlined frame, a small bust, narrow hips, a flat
 toned stomach and long, slender, powerful legs; built for speed, like a falcon in a dive.
 Neckline: the zip is closed up to just below the collarbone and the high collar stands open around her
@@ -163,6 +186,8 @@ Expression: a bold, cocky grin with one eyebrow raised; she looks at the viewer.
 
 ```text
 CHARACTER: CERNICALA, a kestrel racer. Kind, clever, calm and careful; the team's strategist.
+Personality keywords: calm, analytical, independent, intellectual, reserved; they show in her expression,
+posture and body language.
 Build: slender and graceful, an elegant long-legged silhouette, narrow shoulders, a slim waist and a
 moderate bust.
 Neckline: neat and closed: the zip is fully closed up to her throat and the high white collar is buttoned;
@@ -195,6 +220,8 @@ Expression: a warm, gentle smile with a knowing look; she looks at the viewer.
 ```text
 CHARACTER: CARACARA, a crested-caracara racer. Adventurous, warm, friendly and carefree; a long-distance
 fighter.
+Personality keywords: friendly, adventurous, outgoing, carefree, tomboyish; they show in her expression,
+posture and body language.
 Build: a strong endurance runner's build, the sturdiest of the three: visibly broader shoulders, toned arms,
 a strong core, wide hips, powerful legs and a full bust; the curviest figure of the three, still feminine
 and graceful.
