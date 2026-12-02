@@ -1,0 +1,58 @@
+{
+  "id": "alcotana",
+  "species": "Falco subbuteo",
+  "baseStats": {
+    "agility": 105,
+    "stamina": 70,
+    "technique": 80,
+    "courage": 100,
+    "intelligence": 65
+  },
+  "growth": {
+    "agility": 0.1,
+    "stamina": 0,
+    "technique": 0,
+    "courage": 0,
+    "intelligence": 0
+  },
+  "positionAptitude": {
+    "lead": "A",
+    "pack": "C",
+    "stalk": "B",
+    "closer": "D"
+  },
+  "preferredPosition": "lead",
+  "uniqueSkills": [],
+  "distanceAptitude": {
+    "sprint": "A",
+    "mile": "A",
+    "medium": "C",
+    "long": "D"
+  },
+  "sponsor": "steinhaus",
+  "seasonGoals": [
+    {
+      "turn": 12,
+      "courseId": "sprint",
+      "minPlace": 7
+    },
+    {
+      "turn": 24,
+      "courseId": "ridge",
+      "minPlace": 6
+    },
+    {
+      "turn": 36,
+      "courseId": "canyon",
+      "minPlace": 5
+    },
+    {
+      "turn": 46,
+      "courseId": "ridge",
+      "minPlace": 3
+    }
+  ],
+  "version": 1,
+  "textKey": "falconess.alcotana",
+  "rarity": "SR"
+}

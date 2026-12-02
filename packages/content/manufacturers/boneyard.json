@@ -17,7 +17,7 @@
   "weak": {
     "traits": ["pure-speed"]
   },
-  "sponsors": ["caracara"],
+  "sponsors": ["caracara", "chimanga"],
   "inGacha": false,
   "version": 1,
   "textKey": "mfr.boneyard"

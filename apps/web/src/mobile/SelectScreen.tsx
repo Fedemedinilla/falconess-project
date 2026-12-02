@@ -33,7 +33,8 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   const { game, snap } = useGame();
   const ctx = game.newRunContext();
   const content = ctx.content;
-  const roster = [...content.falconess.values()];
+  // ADR-0022: SR come from the gacha; until it exists only the game-master build offers them
+  const roster = [...content.falconess.values()].filter((f) => GM || f.rarity !== "SR");
   const [picked, setPicked] = useState<string | undefined>();
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [historyOpen, setHistoryOpen] = useState(false);

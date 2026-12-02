@@ -1,5 +1,5 @@
 /**
- * Provisional art of the three Falconess (AI-generated, declared as such on screen, T15): the
+ * Provisional art of the Falconess (AI-generated, declared as such on screen, T15): the
  * full-body splash of the week menu and the chibi of the training screen and the roster. The images
  * the approved phone prototype embeds (docs/design/prototipo), as WebP files Vite inlines in the
  * Artifact, except Peregrina's splash, which the owner redrew with her wings folded (2026-11-17).
@@ -9,6 +9,8 @@ import caracaraChibi from "./art/caracara-chibi.webp";
 import caracaraSplash from "./art/caracara-splash.webp";
 import cernicalaChibi from "./art/cernicala-chibi.webp";
 import cernicalaSplash from "./art/cernicala-splash.webp";
+import eleonoraChibi from "./art/eleonora-chibi.webp";
+import eleonoraSplash from "./art/eleonora-splash.webp";
 import peregrinaChibi from "./art/peregrina-chibi.webp";
 import peregrinaSplash from "./art/peregrina-splash.webp";
 import peregrinaTrainAgility from "./art/peregrina-train-agility.webp";
@@ -59,6 +61,8 @@ const ART: Readonly<Record<string, RunnerArt>> = {
   },
   cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.46, fy: 0.105, cx: 0.47 },
   caracara: { splash: caracaraSplash, chibi: caracaraChibi, ar: 0.513, fy: 0.15, cx: 0.56 },
+  /** SR (owner 2026-12-02): body and wings drawn apart on a green key, the wings pasted behind her. */
+  eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.569, fy: 0.1, cx: 0.52 },
 };
 
 /** Her art, if she has any yet. */

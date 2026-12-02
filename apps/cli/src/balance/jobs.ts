@@ -4,10 +4,18 @@
  * JSON, so its result can be cached by the hash of the job and the engine.
  */
 import { loadSeasonContent } from "@falconess/content";
-import type { BlackBox, Difficulty, Position, StatName } from "@falconess/schema";
+import type {
+  BlackBox,
+  Difficulty,
+  Position,
+  RunInput,
+  SeasonState,
+  StatName,
+} from "@falconess/schema";
 import {
   advanceSeason,
   aptitudeRank,
+  blackBoxFor,
   flightOf,
   getRuleset,
   type Ruleset,
@@ -94,6 +102,40 @@ export type BalanceJob =
 export type JobResult = { acc: Record<string, number>; t?: number[][] };
 
 const STATS = ["agility", "stamina", "technique", "courage", "intelligence"] as const;
+
+/**
+ * What a finished season leaves, for `pnpm balance:sr`'s summary (docs/design/sr-temporadas.md):
+ * final stats, grade and its black box's stars. Extra sums; the guardrails read none of them.
+ */
+function addOutcome(
+  ctx: SimContext,
+  add: (k: string, v: number) => void,
+  s: SeasonState,
+  inputs: readonly RunInput[],
+): void {
+  for (const st of STATS) add(`stat:${st}`, s.stats[st]);
+  add(`grade:${s.grade ?? "G"}`, 1);
+  if (s.status !== "ended") return;
+  const box = blackBoxFor(ctx, s, inputs);
+  const f = box.factors;
+  add("box:n", 1);
+  add("box:statStars", f.stat.stars);
+  if (f.stat.stars === 3) add("box:stat3", 1);
+  add("box:aptStars", f.aptitude.stars);
+  add("box:skills", f.skills.length);
+  add(
+    "box:skillStars",
+    (f.skillStars ?? f.skills.map(() => 1)).reduce((a, b) => a + b, 0),
+  );
+  if (f.unique) add("box:unique", 1);
+  add(
+    "box:stars",
+    f.stat.stars +
+      f.aptitude.stars +
+      (f.skillStars ?? f.skills.map(() => 1)).reduce((a, b) => a + b, 0) +
+      (f.unique?.stars ?? 0),
+  );
+}
 
 /** The field's letter: B with the distance letters on (rivals are B everywhere), else none. */
 const letterOf = (R: Ruleset) => (flightOf(R)?.distanceLetters ? "B" : undefined);
@@ -182,13 +224,20 @@ export function runBalanceJob(job: BalanceJob): JobResult {
       // B4: metric 7, seasons with the reference policy
       const ctx: SimContext = { ruleset: R, content: loadSeasonContent(R.version) };
       for (let i = job.k0; i < job.k1; i++) {
-        let s = startSeason(ctx, `${job.base}-${i}`, {
+        const start: RunInput = {
           kind: "start",
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents: [],
-        });
-        while (s.status === "active") s = advanceSeason(ctx, s, referencePolicy(ctx, s));
+        };
+        const inputs: RunInput[] = [start];
+        let s = startSeason(ctx, `${job.base}-${i}`, start);
+        while (s.status === "active") {
+          const input = referencePolicy(ctx, s);
+          inputs.push(input);
+          s = advanceSeason(ctx, s, input);
+        }
+        addOutcome(ctx, add, s, inputs);
         add("runs", 1);
         if (["SS", "S", "A", "B"].includes(s.grade ?? "G")) add("bOrBetter", 1);
         if (s.endReason === "completed") add("completed", 1);
@@ -200,15 +249,21 @@ export function runBalanceJob(job: BalanceJob): JobResult {
       const ctx: SimContext = { ruleset: R, content: loadSeasonContent(R.version) };
       const parents = job.parents.map((f, i) => e1Box(ctx, job.falconess, f, i));
       for (let i = job.k0; i < job.k1; i++) {
-        let s = startSeason(ctx, `${job.base}-${i}`, {
+        const start: RunInput = {
           kind: "start",
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents,
           difficulty: job.difficulty,
-        });
-        while (s.status === "active")
-          s = advanceAtOwnerLevel(ctx, s, referencePolicy(ctx, s), job.statScalePm);
+        };
+        const inputs: RunInput[] = [start];
+        let s = startSeason(ctx, `${job.base}-${i}`, start);
+        while (s.status === "active") {
+          const input = referencePolicy(ctx, s);
+          inputs.push(input);
+          s = advanceAtOwnerLevel(ctx, s, input, job.statScalePm);
+        }
+        addOutcome(ctx, add, s, inputs);
         add("runs", 1);
         if (s.endReason === "completed") add("completed", 1);
       }

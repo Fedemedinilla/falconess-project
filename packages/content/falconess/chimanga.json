@@ -1,0 +1,58 @@
+{
+  "id": "chimanga",
+  "species": "Milvago chimango",
+  "baseStats": {
+    "agility": 72,
+    "stamina": 103,
+    "technique": 80,
+    "courage": 93,
+    "intelligence": 72
+  },
+  "growth": {
+    "agility": 0,
+    "stamina": 0.1,
+    "technique": 0,
+    "courage": 0,
+    "intelligence": 0
+  },
+  "positionAptitude": {
+    "lead": "C",
+    "pack": "A",
+    "stalk": "C",
+    "closer": "D"
+  },
+  "preferredPosition": "pack",
+  "uniqueSkills": [],
+  "distanceAptitude": {
+    "sprint": "C",
+    "mile": "C",
+    "medium": "B",
+    "long": "A"
+  },
+  "sponsor": "boneyard",
+  "seasonGoals": [
+    {
+      "turn": 12,
+      "courseId": "ridge",
+      "minPlace": 7
+    },
+    {
+      "turn": 24,
+      "courseId": "sprint",
+      "minPlace": 6
+    },
+    {
+      "turn": 36,
+      "courseId": "canyon",
+      "minPlace": 5
+    },
+    {
+      "turn": 46,
+      "courseId": "ridge",
+      "minPlace": 3
+    }
+  ],
+  "version": 1,
+  "textKey": "falconess.chimanga",
+  "rarity": "SR"
+}

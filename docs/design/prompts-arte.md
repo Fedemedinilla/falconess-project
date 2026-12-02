@@ -1,4 +1,4 @@
-# Prompts del arte de personajes (sistema v7.4)
+# Prompts del arte de personajes (sistema v7.5)
 
 Sistema para generar con Gemini el arte de splash de las Falconess, todas con el mismo estilo.
 Reemplaza a `docs/design/prompts-arte-provisional.md`. Lo definió el dueño en ocho tandas de prueba
@@ -322,3 +322,52 @@ Expression: a big, open, adventurous grin full of energy; she looks at the viewe
   entrepierna. Tela mate y un cinturón sobre un panel frontal lo resuelven.
 - **El escote:** a igual regla, a más busto, más escote. Por eso el escote va por ficha, según la
   personalidad.
+
+## v7.5: alas aparte, fondo verde y chibi (dueño, 2026-12-02)
+
+Gemini no dibuja bien las alas junto al personaje. Desde la v7.5 cada Falconess lleva tres imágenes:
+
+1. **Splash, parada** (menú de la semana): el bloque A con tres cambios, más la ficha sin la línea
+   _Wings_.
+2. **Chibi** (entrenamiento y lista): un prompt propio con la ficha corta y una pose de su grieta.
+3. **Alas**, solas, en 16:9: un prompt especializado con el diseño de su escudería.
+
+Las tres van sobre verde plano (#00FF00). `docs/design/arte/recorte.py` saca el verde y pega las
+alas detrás del splash (sus parámetros con Eleonora están en el script). El juego las carga desde
+`apps/web/src/mobile/art/<id>-splash.webp` (1024 px de alto) y `<id>-chibi.webp` (360 px), con su
+encuadre en `art.ts`.
+
+### Los tres cambios del bloque A
+
+- **WINGS** pasa a **NO WINGS**: «She wears NO wings and NO wing frame of any kind: nothing rises
+  above or spreads beside her shoulders. Wings are added later as a separate layer. On her back
+  there are only two slim shoulder straps that meet at a small, flat, low-profile round mounting
+  plate between her shoulder blades, mostly hidden by her body. Her full silhouette (hair, arms,
+  ribbons) must be clear of anything behind her.»
+- **LIGHTING** se queda con la luz sobre ella (contraluz naranja y relleno cálido), sin cielo.
+- **BACKGROUND** pasa a «A perfectly flat, uniform, solid chroma-key green background (#00FF00),
+  the same exact green everywhere, with no gradient, no texture, no floor, no ground shadow, no
+  horizon, no light particles and no bokeh. No green anywhere on the character.» La lista
+  «THE IMAGE MUST NOT CONTAIN» suma las alas, los bastidores y todo fondo que no sea verde plano.
+
+### Chibi
+
+- Estilo de sticker de gacha, 2,5 cabezas, línea fina y sombras de dos tonos.
+- La chibi de una mujer adulta: nada aniñado fuera de las proporciones.
+- El traje de la ficha simplificado, con el cierre cerrado hasta el cuello. Sin alas.
+- La pose muestra su grieta (Eleonora: el gesto de dama con el meñique en alto y, en la otra mano,
+  un nudo de marinera perfecto).
+
+### Alas
+
+- Solo las alas, sin cuerpo: un centro de montaje en el medio de la imagen, a 40 % de arriba.
+- Dos alas simétricas, a medio abrir, vistas de frente, con cuatro placas cada una y una luz en
+  cada borde.
+- El diseño es el de la escudería (Lumière: placas largas y curvas, crema con filigrana dorada).
+- Gemini deja un brillo dorado sobre el verde: el recorte lo trata con `--sin-verde`.
+
+### Lo que salió en la primera prueba (Eleonora)
+
+Las tres salieron bien al primer intento. El splash vino en un verde más oscuro que el pedido
+(#1F9A48 en vez de #00FF00) y la chibi con un borde blanco de sticker: el recorte se ajusta al verde
+del borde de cada imagen y el borde blanco queda, como en las otras chibi.

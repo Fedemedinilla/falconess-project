@@ -1,4 +1,10 @@
-import { Calendar, calendarOptionalRuns, courseLength, withCalendar } from "@falconess/schema";
+import {
+  Calendar,
+  calendarOptionalRuns,
+  courseLength,
+  type SeasonGoal,
+  withCalendar,
+} from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { loadCalendar, loadCatalogueCourses, loadContent, loadSeasonContent } from "./node.js";
 
@@ -30,11 +36,47 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
     const m = courseLength(v3.getCourse(id));
     return m <= 1400 ? "sprint" : m <= 1800 ? "mile" : m <= 2400 ? "medium" : "long";
   };
+  /** A goal list without its Nemesis numbers: an SR's season is her SSR's but for those. */
+  const races = (gs: readonly SeasonGoal[] | undefined) =>
+    JSON.stringify((gs ?? []).map(({ mirrorRival: _m, ...g }) => g));
+  /** The SSR whose Normal and Exigente goals an SR copies (docs/design/sr-temporadas.md). */
+  const mirrorOf = (id: string): string | undefined =>
+    [...v3.falconess.values()].find(
+      (o) =>
+        o.rarity !== "SR" &&
+        races(cal.goals?.[o.id]) === races(cal.goals?.[id]) &&
+        races(cal.exigenteGoals?.[o.id]) === races(cal.exigenteGoals?.[id]),
+    )?.id;
+  /**
+   * A goal's Nemesis excess ‰, or −1 with none. `true` is the ruleset's: 800 ‰ in v3
+   * (`packages/sim/src/rulesets/v3/constants.ts`, `mirrorRival`; content cannot import the sim).
+   */
+  const RULESET_EXCESS_PM = 800;
+  const excess = (g: SeasonGoal | undefined) =>
+    g?.mirrorRival === true ? RULESET_EXCESS_PM : g?.mirrorRival ? g.mirrorRival.excessPm : -1;
+  it("gives each SR the races of one SSR, Normal and Exigente alike, with a Nemesis as strong or stronger (sr-temporadas.md)", () => {
+    const sr = [...v3.falconess.values()].filter((f) => f.rarity === "SR");
+    expect(sr.length).toBeGreaterThan(0);
+    for (const f of sr) {
+      const m = mirrorOf(f.id);
+      expect(m, f.id).toBeDefined();
+      if (!m) continue;
+      for (const book of [cal.goals, cal.exigenteGoals]) {
+        const mine = book?.[f.id] ?? [];
+        const theirs = book?.[m] ?? [];
+        mine.forEach((g, i) => {
+          expect(excess(g), `${f.id} week ${g.turn}`).toBeGreaterThanOrEqual(excess(theirs[i]));
+        });
+      }
+    }
+  });
   it("gives each Falconess her own goals on catalogue tracks, at her B letters or better", () => {
     for (const f of v3.falconess.values()) {
       const goals = cal.goals?.[f.id];
-      // ADR-0014: Peregrina's story adds a fifth goal, the Larga she only has to run
-      expect(goals, f.id).toHaveLength(f.id === "peregrina" ? 5 : 4);
+      // ADR-0014: Peregrina's story adds a fifth goal, the Larga she only has to run; an SR runs the
+      // season of the SSR she mirrors (docs/design/sr-temporadas.md), so she has its length
+      const mirror = f.rarity === "SR" ? mirrorOf(f.id) : f.id;
+      expect(goals, f.id).toHaveLength(mirror === "peregrina" ? 5 : 4);
       expect(f.seasonGoals).toEqual(goals);
       for (const g of f.seasonGoals) {
         expect(cal.catalogue).toContain(g.courseId);
@@ -45,7 +87,7 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
   });
   it("keeps each Falconess's season her own: only Peregrina's goals carry grades (ADR-0014)", () => {
     for (const [id, goals] of Object.entries(cal.goals ?? {}))
-      if (id !== "peregrina")
+      if (id !== "peregrina" && v3.getFalconess(id).rarity !== "SR")
         for (const g of goals) expect([g.grade, g.fieldPm], id).toEqual([undefined, undefined]);
     // Exigente: a field of her own only where E1 asked for it (2026-11-28, Caracara's final;
     // ADR-0019, Cernícala's final in the Pista de saltos)
@@ -67,7 +109,7 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
   });
   it("puts every goal inside her specialty: never a distance where her letter is C (farming season)", () => {
     // docs/design/temporada-de-farmeo.md §2.1: a goal may be off her specialty, never its contrary
-    for (const id of ["peregrina", "cernicala", "caracara"]) {
+    for (const id of v3.falconess.keys()) {
       const f = v3.getFalconess(id);
       const letters = f.distanceAptitude;
       if (!letters) throw new Error(`${id} has no distance letters`);
