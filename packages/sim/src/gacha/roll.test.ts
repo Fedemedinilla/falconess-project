@@ -33,6 +33,8 @@ function wilson(k: number, n: number): [number, number] {
   return [c - h, c + h];
 }
 const inside = (k: number, n: number, pm: number) => {
+  // a rate of zero is exact: Wilson's bounds at k = 0 miss it by a rounding error
+  if (pm === 0) return k === 0;
   const [lo, hi] = wilson(k, n);
   return lo <= pm / 1000 && pm / 1000 <= hi;
 };
@@ -42,7 +44,7 @@ describe("rollGacha (E2)", () => {
     const n = 100_000;
     const cases: [GachaPool, (id: string) => Rarity | undefined][] = [
       [banner, noRarity],
-      [poolOf("falconess-standard"), noRarity],
+      [poolOf("falconess-standard"), rarityOfContent(content)],
       [poolOf("frames-standard"), frameRarity],
     ];
     for (const [pool, rarityOf] of cases) {
@@ -54,7 +56,7 @@ describe("rollGacha (E2)", () => {
       }
       const top = results.filter((r) => r.rarity === topRarity(pool));
       const featured = top.filter((r) => r.featured);
-      if (pool.featuredSharePm !== undefined) {
+      if (pool.featured.length > 0 && pool.featuredSharePm !== undefined) {
         const share = pool.featuredSharePm;
         expect(inside(featured.length, top.length, share), `${pool.id} featured`).toBe(true);
         expect(featured.every((r) => r.itemId === "peregrina")).toBe(true);
@@ -63,13 +65,17 @@ describe("rollGacha (E2)", () => {
     }
   });
 
-  it("the top rarity spreads evenly over its items", () => {
+  it("each rarity spreads evenly over its items", () => {
     const pool = poolOf("falconess-standard");
-    const { results } = rollGacha(pool, noRarity, "even-7", 100_000, 0);
-    const top = results.filter((r) => r.rarity === "SSR");
-    for (const id of pool.items) {
-      const k = top.filter((r) => r.itemId === id).length;
-      expect(inside(k, top.length, 1000 / pool.items.length), `${id} ${k}`).toBe(true);
+    const rarity = rarityOfContent(content);
+    const { results } = rollGacha(pool, rarity, "even-7", 100_000, 0);
+    for (const r of ["SSR", "SR"] as const) {
+      const ids = pool.items.filter((id) => rarity(id) === r);
+      const of = results.filter((x) => x.rarity === r);
+      for (const id of ids) {
+        const k = of.filter((x) => x.itemId === id).length;
+        expect(inside(k, of.length, 1000 / ids.length), `${id} ${k}`).toBe(true);
+      }
     }
   });
 
@@ -78,9 +84,10 @@ describe("rollGacha (E2)", () => {
     for (const r of results)
       if (r.itemId === undefined) expect(r.rarity).toBe("R");
       else expect(frameRarity(r.itemId)).toBe(r.rarity);
-    // the falconess pool: every item is the top rarity, so SR and R pulls bring no Falconess
-    const f = rollGacha(poolOf("falconess-standard"), noRarity, "f-1", 2000, 0).results;
-    for (const r of f) expect(r.itemId === undefined).toBe(r.rarity !== "SSR");
+    // the falconess pool (ADR-0022): every pull brings a Falconess of the pulled rarity
+    const rarity = rarityOfContent(content);
+    const f = rollGacha(poolOf("falconess-standard"), rarity, "f-1", 2000, 0).results;
+    for (const r of f) expect(r.itemId && rarity(r.itemId)).toBe(r.rarity);
   });
 
   it("the same seed gives the same pulls; another seed, others", () => {
