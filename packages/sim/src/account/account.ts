@@ -5,7 +5,14 @@ import type { AccountEconomy, AccountState, BlackBox, Grade } from "@falconess/s
  * (docs/design/economia-roadmap.md, E3): what a finished season pays, and what dismantling a box
  * gives. The day is passed in (the sim has no clock).
  */
-export const NEW_ACCOUNT: AccountState = { v: 1, feathers: 0, credited: [], firstGrade: [] };
+export const NEW_ACCOUNT: AccountState = {
+  v: 1,
+  feathers: 0,
+  credited: [],
+  firstGrade: [],
+  owned: {},
+  srSeasons: {},
+};
 
 const GRADES: readonly Grade[] = ["G", "F", "E", "D", "C", "B", "A", "S", "SS"];
 const atLeast = (g: Grade, min: Grade) => GRADES.indexOf(g) >= GRADES.indexOf(min);
@@ -56,7 +63,7 @@ export function paySeason(
     firstGrade = [...firstGrade, season.falconessId];
   }
   const next: AccountState = {
-    v: 1,
+    ...account,
     feathers: account.feathers + Math.max(0, season.feathers),
     credited: [season.id, ...account.credited].slice(0, 50),
     ...(dailyDay !== undefined ? { dailyDay } : {}),

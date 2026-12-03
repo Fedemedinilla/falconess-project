@@ -24,6 +24,23 @@ describe("paying a finished season into the account (ADR-0021)", () => {
     expect(AccountState.parse(r.account)).toEqual(r.account);
   });
 
+  it("keeps the gacha's fields: starter, copies, SR seasons and spark (ADR-0022)", () => {
+    const before: AccountState = {
+      ...NEW_ACCOUNT,
+      starter: "cernicala",
+      owned: { cernicala: 2, eleonora: 1 },
+      srSeasons: { eleonora: 3 },
+      spark: { pool: "falconess-standard", points: 40 },
+    };
+    const { account } = paySeason(econ, before, season("s1"), "2026-12-02");
+    expect(account).toMatchObject({
+      starter: "cernicala",
+      owned: { cernicala: 2, eleonora: 1 },
+      srSeasons: { eleonora: 3 },
+      spark: { pool: "falconess-standard", points: 40 },
+    });
+  });
+
   it("pays a season once: the same id again changes nothing", () => {
     const once = paySeason(econ, NEW_ACCOUNT, season("s1"), "2026-12-02");
     const twice = paySeason(econ, once.account, season("s1"), "2026-12-03");
