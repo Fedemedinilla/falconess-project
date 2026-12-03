@@ -294,6 +294,36 @@ export async function skipScene(page: Page): Promise<boolean> {
   return true;
 }
 
+/** The six test boxes (owner 2026-12-03, `src/gm/testBoxes.ts`), as `e2e/test-boxes.json` holds them. */
+export const TEST_BOXES: readonly { id: string; falconessId: string }[] = JSON.parse(
+  readFileSync(fileURLToPath(new URL("./test-boxes.json", import.meta.url)), "utf8"),
+);
+
+/**
+ * Put the six test boxes in this browser's inventory, in place of what it held, before the page
+ * loads: a player with two boxes always starts with two parents (owner 2026-12-03).
+ */
+export async function seedTestBoxes(page: Page): Promise<void> {
+  await page.addInitScript((boxes) => {
+    if (sessionStorage.getItem("e2e.test-boxes") !== null) return;
+    sessionStorage.setItem("e2e.test-boxes", "1");
+    localStorage.setItem("falconess.juego.cajas", JSON.stringify(boxes));
+    localStorage.removeItem("falconess.juego.cajas-nuevas");
+  }, TEST_BOXES);
+}
+
+/** Two test boxes that may be parents of `falconessId`: of two other, different Falconess. */
+export function testParentIds(falconessId: string): string[] {
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const b of TEST_BOXES)
+    if (b.falconessId !== falconessId && !seen.has(b.falconessId) && ids.length < 2) {
+      seen.add(b.falconessId);
+      ids.push(b.id);
+    }
+  return ids;
+}
+
 export async function startMobile(page: Page, falconessId = "peregrina"): Promise<void> {
   await page.goto("./");
   await pastTitle(page);

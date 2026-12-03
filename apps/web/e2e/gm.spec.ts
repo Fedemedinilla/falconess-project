@@ -96,3 +96,29 @@ test("the game-master build offers the SR, and an SR's season starts (sr-tempora
   await page.click("#m-empezar");
   await expect(page.locator("#m-entrenar").first()).toBeVisible();
 });
+
+test("«Cajas de prueba» leaves the six test boxes of Agility ★★★ in place of the inventory", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  await page.click("#m-gm summary");
+  // a box made to order first: the test boxes take its place
+  await page.click("#m-gm-caja-crear");
+  await page.click("#m-gm-cajas-prueba");
+  const boxes = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("falconess.juego.cajas") ?? "[]"),
+  );
+  expect(boxes).toHaveLength(6);
+  for (const b of boxes) expect(b.factors.stat).toEqual({ stat: "agility", stars: 3 });
+  expect(boxes.map((b: { falconessId: string }) => b.falconessId).sort()).toEqual([
+    "caracara",
+    "caracara",
+    "cernicala",
+    "cernicala",
+    "peregrina",
+    "peregrina",
+  ]);
+  await expect(page.locator("#m-herencia [data-box]")).toHaveCount(6);
+});

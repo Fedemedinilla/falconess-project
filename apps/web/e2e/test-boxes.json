@@ -1,0 +1,176 @@
+[
+  {
+    "id": "gm-peregrina-prueba-1",
+    "rulesetVersion": "v3",
+    "falconessId": "peregrina",
+    "grade": "A",
+    "factors": {
+      "stat": {
+        "stat": "agility",
+        "stars": 3
+      },
+      "aptitude": {
+        "kind": "position",
+        "key": "closer",
+        "letter": "A",
+        "stars": 3
+      },
+      "distance": {
+        "key": "sprint",
+        "letter": "A"
+      },
+      "skills": [],
+      "skillStars": [],
+      "frameAffinity": "koryu"
+    },
+    "ancestors": [],
+    "charges": 2,
+    "seed": "gm-prueba-1",
+    "inputsHash": "gm"
+  },
+  {
+    "id": "gm-peregrina-prueba-2",
+    "rulesetVersion": "v3",
+    "falconessId": "peregrina",
+    "grade": "A",
+    "factors": {
+      "stat": {
+        "stat": "agility",
+        "stars": 3
+      },
+      "aptitude": {
+        "kind": "position",
+        "key": "closer",
+        "letter": "A",
+        "stars": 3
+      },
+      "distance": {
+        "key": "sprint",
+        "letter": "A"
+      },
+      "skills": [],
+      "skillStars": [],
+      "frameAffinity": "koryu"
+    },
+    "ancestors": [],
+    "charges": 2,
+    "seed": "gm-prueba-2",
+    "inputsHash": "gm"
+  },
+  {
+    "id": "gm-cernicala-prueba-3",
+    "rulesetVersion": "v3",
+    "falconessId": "cernicala",
+    "grade": "A",
+    "factors": {
+      "stat": {
+        "stat": "agility",
+        "stars": 3
+      },
+      "aptitude": {
+        "kind": "position",
+        "key": "stalk",
+        "letter": "A",
+        "stars": 3
+      },
+      "distance": {
+        "key": "medium",
+        "letter": "A"
+      },
+      "skills": [],
+      "skillStars": [],
+      "frameAffinity": "altair"
+    },
+    "ancestors": [],
+    "charges": 2,
+    "seed": "gm-prueba-3",
+    "inputsHash": "gm"
+  },
+  {
+    "id": "gm-cernicala-prueba-4",
+    "rulesetVersion": "v3",
+    "falconessId": "cernicala",
+    "grade": "A",
+    "factors": {
+      "stat": {
+        "stat": "agility",
+        "stars": 3
+      },
+      "aptitude": {
+        "kind": "position",
+        "key": "stalk",
+        "letter": "A",
+        "stars": 3
+      },
+      "distance": {
+        "key": "medium",
+        "letter": "A"
+      },
+      "skills": [],
+      "skillStars": [],
+      "frameAffinity": "altair"
+    },
+    "ancestors": [],
+    "charges": 2,
+    "seed": "gm-prueba-4",
+    "inputsHash": "gm"
+  },
+  {
+    "id": "gm-caracara-prueba-5",
+    "rulesetVersion": "v3",
+    "falconessId": "caracara",
+    "grade": "A",
+    "factors": {
+      "stat": {
+        "stat": "agility",
+        "stars": 3
+      },
+      "aptitude": {
+        "kind": "position",
+        "key": "pack",
+        "letter": "A",
+        "stars": 3
+      },
+      "distance": {
+        "key": "long",
+        "letter": "A"
+      },
+      "skills": [],
+      "skillStars": [],
+      "frameAffinity": "boneyard"
+    },
+    "ancestors": [],
+    "charges": 2,
+    "seed": "gm-prueba-5",
+    "inputsHash": "gm"
+  },
+  {
+    "id": "gm-caracara-prueba-6",
+    "rulesetVersion": "v3",
+    "falconessId": "caracara",
+    "grade": "A",
+    "factors": {
+      "stat": {
+        "stat": "agility",
+        "stars": 3
+      },
+      "aptitude": {
+        "kind": "position",
+        "key": "pack",
+        "letter": "A",
+        "stars": 3
+      },
+      "distance": {
+        "key": "long",
+        "letter": "A"
+      },
+      "skills": [],
+      "skillStars": [],
+      "frameAffinity": "boneyard"
+    },
+    "ancestors": [],
+    "charges": 2,
+    "seed": "gm-prueba-6",
+    "inputsHash": "gm"
+  }
+]
