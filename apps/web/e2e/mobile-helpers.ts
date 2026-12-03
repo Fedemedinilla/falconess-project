@@ -337,8 +337,10 @@ export function testParentIds(falconessId: string): string[] {
  */
 export async function pickParents(page: Page, falconessId: string): Promise<void> {
   for (const id of testParentIds(falconessId)) {
-    await page.click(`[data-box="${id}"]`);
-    await expect(page.locator(`[data-box="${id}"]`)).toHaveAttribute("aria-pressed", "true");
+    const box = page.locator(`[data-box="${id}"]`);
+    // the screen may keep the last season's parents chosen: a tap would put one back
+    if ((await box.getAttribute("aria-pressed")) !== "true") await box.click();
+    await expect(box).toHaveAttribute("aria-pressed", "true");
   }
 }
 

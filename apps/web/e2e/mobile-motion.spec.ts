@@ -482,7 +482,11 @@ test("the screen under a scene's exit is live: a tap away during it opens the ne
   await expect(page.locator("#m-capitulo")).toBeVisible();
   await holdClock(page);
   await page.click("#m-capitulo-saltar");
-  // the menu is live under the prologue's exit: «Taller» at once
+  // the inheritance card is live under the prologue's exit: a tap hurries its way in, its
+  // «Continuar», then the menu's «Taller»
+  await page.click("#m-inspiracion");
+  await page.clock.runFor(300);
+  await page.click("#m-inspiracion-seguir");
   await page.click("#m-taller");
   await expect(page.locator("#m-taller-wings")).toBeVisible();
   await page.clock.runFor(1500);
@@ -1785,6 +1789,7 @@ test("1024×768: inside the tablet's frame the title's name and a scene's chapte
     }));
     return { name, chapter };
   };
+  await seedTestBoxes(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const phone = await sizes();
   await page.setViewportSize({ width: 1024, height: 768 });
