@@ -54,6 +54,7 @@ const PATHS = {
   filter: "M4 6h16M7 12h10M10 18h4",
   feather: "M20 4C11 4 6 9 5 19M5 19l6-6M9 15h5c3 0 6-4 6-11",
   bottle: "M10 3h4v4l2 3v10H8V10l2-3z",
+  lock: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z",
 } as const;
 
 export type GlyphName = keyof typeof PATHS;

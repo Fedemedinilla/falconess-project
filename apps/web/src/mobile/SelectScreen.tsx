@@ -15,10 +15,11 @@ import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
 import { runnerArt } from "./art";
-import { BoxFactors } from "./BoxCard";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
 import { Glyph } from "./Glyph";
 import { GmPanel } from "./GmPanel";
+import { TileFace, tileLabel } from "./home/Home";
+import h from "./home/Home.module.css";
 import { LangButton } from "./LangButton";
 import s from "./Mobile.module.css";
 import { ErrorNotice } from "./NoticeHost";
@@ -219,32 +220,43 @@ export function SelectScreen({
                 {ui("ui.m.box.kin.dropped", { name: nameOf(dropped) })}
               </p>
             )}
-            {boxes.map((b) => {
-              const on = parents.includes(b.id);
-              const kin = kinOf(b);
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  aria-pressed={on}
-                  className={cx(s.heirB, on && s.diffOn)}
-                  data-box={b.id}
-                  data-kin={kin}
-                  disabled={!on && (parents.length >= 2 || kin !== undefined)}
-                  onClick={() => toggleParent(b.id)}
-                >
-                  <span className={s.heirN}>
-                    {nameOf(b.falconessId)} · {b.grade}
-                  </span>
-                  <BoxFactors box={b} />
-                  {kin !== undefined && (
-                    <span className={s.heirWhy}>
-                      {ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) })}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            <div className={h.grid}>
+              {boxes.map((b) => {
+                const on = parents.includes(b.id);
+                const kin = kinOf(b);
+                const why =
+                  kin === undefined
+                    ? undefined
+                    : ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) });
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={why ? `${tileLabel(ctx, b)}. ${why}` : tileLabel(ctx, b)}
+                    className={cx(h.tile, h.parent)}
+                    data-box={b.id}
+                    data-kin={kin}
+                    disabled={!on && (parents.length >= 2 || kin !== undefined)}
+                    onClick={() => toggleParent(b.id)}
+                  >
+                    <TileFace ctx={ctx} box={b} />
+                    {on && (
+                      <span className={h.order} data-order aria-hidden="true">
+                        {parents.indexOf(b.id) + 1}
+                      </span>
+                    )}
+                    {kin !== undefined && (
+                      <span className={h.lock} data-lock aria-hidden="true">
+                        <Glyph name="lock" size={14} color="#e8edf2" weight={2.5} />
+                      </span>
+                    )}
+                    {why && <span className={h.vh}>{why}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <KinLegend lines={kinLines(boxes, kinOf, nameOf)} />
           </fieldset>
         )}
         {boxes.length + pending.length > 0 && (
@@ -314,6 +326,39 @@ export function SelectScreen({
 }
 
 /**
+ * Why the locked boxes may not go (ADR-0022 §5), one line per reason and Falconess: the tiles only
+ * show a lock, so the reasons read under the grid.
+ */
+function kinLines(
+  boxes: readonly BlackBox[],
+  kinOf: (b: BlackBox) => "self" | "twin" | undefined,
+  nameOf: (falconessId: string) => string,
+): string[] {
+  const lines: string[] = [];
+  for (const b of boxes) {
+    const kin = kinOf(b);
+    if (kin === undefined) continue;
+    const line = ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) });
+    if (!lines.includes(line)) lines.push(line);
+  }
+  return lines;
+}
+
+function KinLegend({ lines }: { lines: readonly string[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <ul className={h.legend} id="m-herencia-leyenda">
+      {lines.map((l) => (
+        <li key={l}>
+          <Glyph name="lock" size={13} color="#b4c0cf" weight={2.5} />
+          {l}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
  * «Borrar todas las cajas» (owner 2026-12-02): a full inventory hides everything else, so the player
  * can clear it in one go, kept and waiting boxes alike, paying nothing (it is breaking, not
  * dismantling). Two separate taps: the first asks, the second clears; the second click of a double
@@ -375,31 +420,38 @@ function InventoryFull({
     const f = ctx.content.falconess.get(b.falconessId);
     const value = econ ? dismantleValue(econ, b) : 0;
     return (
-      <div key={b.id} className={s.heirB} data-box={b.id} data-new={isNew || undefined}>
-        <span className={s.heirN}>
-          {isNew && `${ui("ui.m.inv.new")} · `}
-          {f ? gameText(f.textKey) : b.falconessId} · {b.grade}
+      <fieldset key={b.id} className={h.invRow} data-box={b.id} data-new={isNew || undefined}>
+        <legend className={h.vh}>
+          {isNew ? `${ui("ui.m.inv.new")} · ${tileLabel(ctx, b)}` : tileLabel(ctx, b)}
+        </legend>
+        <span className={h.invFace}>
+          <TileFace ctx={ctx} box={b} />
         </span>
-        <BoxFactors box={b} />
-        <span className={s.diff}>
-          <button
-            type="button"
-            className={s.diffB}
-            data-action="dismantle"
-            onClick={() => onTakeOut(b.id, true)}
-          >
-            {ui("ui.m.inv.dismantle", { n: value })}
-          </button>
-          <button
-            type="button"
-            className={s.diffB}
-            data-action="break"
-            onClick={() => onTakeOut(b.id, false)}
-          >
-            {ui("ui.m.inv.break")}
-          </button>
+        <span className={h.invSide}>
+          <span className={h.invName}>
+            {isNew && <span className={h.invNew}>{ui("ui.m.inv.new")}</span>}
+            {f ? gameText(f.textKey) : b.falconessId}
+          </span>
+          <span className={h.invActs}>
+            <button
+              type="button"
+              className={h.pill}
+              data-action="dismantle"
+              onClick={() => onTakeOut(b.id, true)}
+            >
+              {ui("ui.m.inv.dismantle", { n: value })}
+            </button>
+            <button
+              type="button"
+              className={h.pill}
+              data-action="break"
+              onClick={() => onTakeOut(b.id, false)}
+            >
+              {ui("ui.m.inv.break")}
+            </button>
+          </span>
         </span>
-      </div>
+      </fieldset>
     );
   };
   return (

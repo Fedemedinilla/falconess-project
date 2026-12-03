@@ -61,19 +61,46 @@ test("picking the Falconess of a chosen box takes it off and says so", async ({ 
   await expect(page.locator(box(b))).toHaveAttribute("aria-pressed", "true");
 });
 
-test("a box reads at a glance: a blue stat row and a pink aptitude row, with three stars", async ({
+test("a box reads at a glance (design E): a tile with its grade and a blue stat chip with three stars", async ({
   page,
 }) => {
   const first = page.locator(box(TEST_BOXES[0]?.id ?? ""));
-  const stat = first.locator('[data-factor="stat"]');
-  await expect(stat).toContainText(t("stat.agility"));
+  const stat = first.locator('[data-chip="stat"]');
+  await expect(stat).toContainText(t("ui.m.chip.stat.agility"));
   await expect(stat.locator("[data-stars]")).toHaveAttribute("data-stars", "3");
-  await expect(first.locator('[data-factor="aptitude"]').first()).toBeVisible();
-  const colors = await first.evaluate((el) => {
-    const bg = (k: string) =>
-      getComputedStyle(el.querySelector(`[data-factor="${k}"]`) as Element).backgroundColor;
-    return { stat: bg("stat"), aptitude: bg("aptitude") };
-  });
-  expect(colors.stat).toBe("rgb(225, 236, 253)");
-  expect(colors.aptitude).toBe("rgb(253, 227, 239)");
+  await expect(first.locator('[data-chip="apt"]')).toBeVisible();
+  const border = await stat.evaluate((el) => getComputedStyle(el).borderTopColor);
+  expect(border).toBe("rgb(77, 141, 255)");
+});
+
+test("chosen parents show their order, and a box that may not go shows a lock and a legend line", async ({
+  page,
+}) => {
+  await page.click("#m-elegir-peregrina");
+  const [a, b] = testParentIds("peregrina");
+  if (!a || !b) throw new Error("no parents");
+  await page.click(box(a));
+  await page.click(box(b));
+  await expect(page.locator(`${box(a)} [data-order]`)).toHaveText("1");
+  await expect(page.locator(`${box(b)} [data-order]`)).toHaveText("2");
+  // unpicking the first makes the second the first
+  await page.click(box(a));
+  await expect(page.locator(`${box(a)} [data-order]`)).toHaveCount(0);
+  await expect(page.locator(`${box(b)} [data-order]`)).toHaveText("1");
+  const [own] = idsOf("peregrina");
+  if (!own) throw new Error("no box of Peregrina");
+  await expect(page.locator(`${box(own)} [data-lock]`)).toBeVisible();
+  await expect(page.locator("#m-herencia-leyenda")).toContainText(
+    t("ui.m.box.kin.self", { name: t("falconess.peregrina") }),
+  );
+});
+
+test("at 360 px every chip of the parents' grid fits its tile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.click("#m-elegir-peregrina");
+  const cut = await page
+    .locator("#m-herencia [data-chip]")
+    .evaluateAll((cs) => cs.filter((c) => c.scrollWidth > c.clientWidth + 0.5).length);
+  expect(cut).toBe(0);
+  await expect(page.locator("#m-herencia [data-chip]").first()).toBeVisible();
 });

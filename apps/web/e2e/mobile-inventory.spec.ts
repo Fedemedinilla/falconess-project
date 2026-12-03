@@ -57,6 +57,10 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await expect(page.locator("#m-empezar")).toHaveText(t("ui.m.inv.blocked"));
   await expect(full.locator('[data-new="true"]')).toHaveCount(1);
+  // design E: each box a row with its tile (grade seal, chips), the new one first and marked
+  await expect(full.locator("[data-box]").first()).toHaveAttribute("data-box", "new-one");
+  await expect(full.locator('[data-box="kept-3"] [data-chip="stat"]')).toBeVisible();
+  await expect(full.locator('[data-box="kept-3"] [data-seal]')).toHaveText("B");
 
   // dismantling a kept B box with two charges pays twice its grade's rate and lets the new box in
   await full.locator('[data-box="kept-3"] [data-action="dismantle"]').click();

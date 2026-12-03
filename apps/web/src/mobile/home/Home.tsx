@@ -149,7 +149,7 @@ function Chip({
   return (
     <span className={cx(h.chip, h[`chip_${kind}`])} data-chip={kind}>
       <span>{label}</span>
-      <span className={h.chipStars}>
+      <span className={h.chipStars} data-stars={stars}>
         <span>{"★".repeat(stars)}</span>
         <span className={h.chipOff}>{"★".repeat(Math.max(0, 3 - stars))}</span>
       </span>
@@ -157,22 +157,18 @@ function Chip({
   );
 }
 
-/** A box on the grid: portrait, grade seal and the three factors as short chips with stars. */
-function BoxTile({ ctx, box, onOpen }: { ctx: SimContext; box: BlackBox; onOpen: () => void }) {
+/**
+ * A box's face on a tile (owner 2026-12-03, design E): portrait, grade seal and the three factors
+ * as short chips with stars. Phrasing content, hidden from the accessibility tree: the tile that
+ * holds it says what it is. Shared by «Cajas», the parents' grid and the full inventory.
+ */
+export function TileFace({ ctx, box }: { ctx: SimContext; box: BlackBox }) {
   const f = box.factors;
-  const fal = ctx.content.falconess.get(box.falconessId);
-  const name = fal ? gameText(fal.textKey) : box.falconessId;
   return (
-    <button
-      type="button"
-      className={h.tile}
-      data-tile={box.id}
-      aria-label={ui("ui.m.boxes.tile", { name, grade: box.grade })}
-      onClick={onOpen}
-    >
-      <span className={h.tilePic}>
+    <>
+      <span className={h.tilePic} aria-hidden="true">
         <Portrait ctx={ctx} falconessId={box.falconessId} />
-        <span className={h.seal} aria-hidden="true">
+        <span className={h.seal} data-seal>
           {box.grade}
         </span>
       </span>
@@ -185,6 +181,28 @@ function BoxTile({ ctx, box, onOpen }: { ctx: SimContext; box: BlackBox; onOpen:
         />
         {f.unique && <Chip kind="uni" label={ui("ui.m.chip.unique")} stars={f.unique.stars} />}
       </span>
+    </>
+  );
+}
+
+/** A box's name and grade, as a tile says it. */
+export function tileLabel(ctx: SimContext, box: BlackBox): string {
+  const fal = ctx.content.falconess.get(box.falconessId);
+  const name = fal ? gameText(fal.textKey) : box.falconessId;
+  return ui("ui.m.boxes.tile", { name, grade: box.grade });
+}
+
+/** A box on the «Cajas» grid: a tap opens it in full. */
+function BoxTile({ ctx, box, onOpen }: { ctx: SimContext; box: BlackBox; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      className={h.tile}
+      data-tile={box.id}
+      aria-label={tileLabel(ctx, box)}
+      onClick={onOpen}
+    >
+      <TileFace ctx={ctx} box={box} />
     </button>
   );
 }
