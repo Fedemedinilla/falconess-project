@@ -324,23 +324,58 @@ export function testParentIds(falconessId: string): string[] {
   return ids;
 }
 
-export async function startMobile(page: Page, falconessId = "peregrina"): Promise<void> {
+/**
+ * Start a season of `falconessId`. A player with two boxes always runs with two parents (owner
+ * 2026-12-03), so by default the six test boxes go in this browser's inventory and two of them, of
+ * two other Falconess, are her parents; her start then plays her prologue (Peregrina's) and the
+ * inheritance card, and this returns on week 1's menu. `parents: 0` is a new player's first season:
+ * no boxes, no card.
+ */
+/**
+ * On the pick screen, with `falconessId` chosen: her two test parents (`seedTestBoxes` before the
+ * page loaded), of two other Falconess.
+ */
+export async function pickParents(page: Page, falconessId: string): Promise<void> {
+  for (const id of testParentIds(falconessId)) {
+    const box = page.locator(`[data-box="${id}"]`);
+    // the screen may keep the last season's parents chosen: a tap would put one back
+    if ((await box.getAttribute("aria-pressed")) !== "true") await box.click();
+    await expect(box).toHaveAttribute("aria-pressed", "true");
+  }
+}
+
+/** The inheritance card that opens a season with parents (after a prologue): «Continuar». */
+export async function passStartCard(page: Page): Promise<void> {
+  const card = page.locator("#m-inspiracion");
+  await expect(card).toHaveAttribute("data-kind", "start");
+  await page.click("#m-inspiracion-seguir");
+  await expect(card).toHaveCount(0);
+}
+
+export async function startMobile(
+  page: Page,
+  falconessId = "peregrina",
+  { parents = 2 }: { readonly parents?: 0 | 2 } = {},
+): Promise<void> {
+  if (parents > 0) await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await page.click(`#m-elegir-${falconessId}`);
   await expect(page.locator(`#m-elegir-${falconessId}`)).toHaveAttribute("aria-pressed", "true");
+  if (parents > 0) await pickParents(page, falconessId);
   await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toHaveAttribute(
     "aria-label",
     t("ui.m.week.aria", { turn: 1, turns: 48, left: 47 }),
   );
-  // Peregrina's prologue opens her season
+  // Peregrina's prologue opens her season, then the inheritance card (D2)
   if (falconessId === "peregrina") {
     await expect(page.locator("#m-capitulo")).toBeVisible();
     await skipScene(page);
   }
+  if (parents > 0) await passStartCard(page);
 }
 
 /**

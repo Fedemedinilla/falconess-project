@@ -2,7 +2,19 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
-import { continueRun, pastTitle, seedRun, settle, startMobile, test, week } from "./mobile-helpers";
+import {
+  continueRun,
+  passStartCard,
+  pastTitle,
+  pickParents,
+  seedRun,
+  seedTestBoxes,
+  settle,
+  skipScene,
+  startMobile,
+  test,
+  week,
+} from "./mobile-helpers";
 import { holdClock, runClock } from "./motion";
 
 /**
@@ -22,11 +34,14 @@ async function newSeason(page: Page, falconessId: string): Promise<void> {
   await page.click("#m-nueva");
   await page.click("#m-nueva-si");
   await page.click(`#m-elegir-${falconessId}`);
+  await pickParents(page, falconessId);
   await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toHaveAttribute(
     "aria-label",
     t("ui.m.week.aria", { turn: 1, turns: 48, left: 47 }),
   );
+  await skipScene(page);
+  await passStartCard(page);
 }
 
 test("F2: a second season's first rest plays its effects, as the first season's did", async ({
@@ -55,9 +70,11 @@ test("F12: crossing the wide-screen size keeps the scene that is playing (no rem
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
   await expect(scene).toBeVisible();
@@ -126,9 +143,11 @@ test("a scene keeps the «Ritmo» it started with: Normal chosen mid-digest, the
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("falconess.juego.ritmo", "fast"));
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
   await expect(scene).toHaveAttribute("data-digest", "true");

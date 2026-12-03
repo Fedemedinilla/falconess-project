@@ -4,9 +4,12 @@ import { expect, type Page } from "@playwright/test";
 import { stubFonts, t, textPattern } from "./fixtures";
 import {
   continueRun,
+  passStartCard,
   pastTitle,
+  pickParents,
   runRace,
   seedRun,
+  seedTestBoxes,
   settle,
   skipScene,
   startMobile,
@@ -941,9 +944,11 @@ test("a skipped scene leaves no notice: the prologue's exit lands on a clean men
   page,
 }) => {
   await page.clock.install();
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
   await holdClock(page);
@@ -957,6 +962,8 @@ test("a skipped scene leaves no notice: the prologue's exit lands on a clean men
   expect(await present(page, "[data-notice-leaving]")).toBe(false);
   // the menu is the player's: nothing over the track tab, and the scene is hers in «Historia»
   await page.clock.resume();
+  // the prologue's exit lands on the inheritance card, then the menu
+  await passStartCard(page);
   expect(await storyList(page)).toContain("peregrina-prologue");
   await page.click('#m-historia [data-scene="peregrina-prologue"] button');
   await expect(page.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-prologue");
@@ -975,11 +982,14 @@ test("a scene seen in an earlier season is passed by with nothing shown, and «H
         JSON.stringify({ runs: {}, ever: ["peregrina-prologue"] }),
       );
   });
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
-  // no scene, and nothing in its place: the first week is hers at once
+  // no scene, and nothing in its place: the inheritance card, then the first week is hers
+  await passStartCard(page);
   await expect(page.locator("#m-entrenar")).toBeVisible();
   await expect(page.locator("#m-capitulo")).toHaveCount(0);
   await page.waitForTimeout(1200);

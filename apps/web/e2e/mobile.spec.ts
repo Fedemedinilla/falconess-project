@@ -5,14 +5,18 @@ import { t } from "./fixtures";
 import {
   fingerDrag,
   openPlan,
+  passStartCard,
   pastTitle,
+  pickParents,
   raceWeekNow,
   runRace,
+  seedTestBoxes,
   settle,
   skipPrologue,
   skipScene,
   startMobile,
   swipeUp,
+  TEST_BOXES,
   test,
   toPosition,
   toResult,
@@ -237,7 +241,8 @@ test("a short season to its end, then a new one; the test view is one tap away",
   await page.click("#m-fin-nueva");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   await expect(page.locator("#m-continuar")).toBeVisible();
-  await expect(page.locator("#m-herencia button[data-box]")).toHaveCount(1);
+  // the six test boxes and the one this season left
+  await expect(page.locator("#m-herencia button[data-box]")).toHaveCount(TEST_BOXES.length + 1);
 
   await page.click("#m-pruebas-inicio");
   await expect(page).toHaveURL(/#inicio$/);
@@ -457,13 +462,16 @@ test("sounds: a tap, a change of screen, a training's result; the «Menú» swit
 test("difficulty: Normal by default, Exigente shows its chip and its harder ladder", async ({
   page,
 }) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await expect(page.locator("#m-dificultad-normal")).toHaveAttribute("aria-pressed", "true");
   await page.click("#m-dificultad-exigente");
   await expect(page.locator("#m-dificultad-exigente")).toHaveAttribute("aria-pressed", "true");
   await page.click("#m-elegir-cernicala");
+  await pickParents(page, "cernicala");
   await page.click("#m-empezar");
+  await passStartCard(page);
   await expect(page.locator("#m-exigente")).toHaveText(t("ui.m.difficulty.exigente"));
   // the first Exigente goal: Mirador, 5th or better (Normal asks 6th)
   await expect(page.locator("#m-meta")).toContainText(t("ui.m.goal.place", { place: 5 }));
@@ -559,9 +567,11 @@ test("export: the run in play, and every season this browser played", async ({ p
   await page.click("#m-nueva");
   await page.click("#m-nueva-si");
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toBeVisible();
   await skipPrologue(page);
+  await passStartCard(page);
   await page.click("#m-menu");
   await page.click("#m-grupo-partida");
   await page.click("#m-temporadas");
@@ -610,6 +620,7 @@ test("language: the menu switches to English and a whole short season reads in E
   page,
 }) => {
   test.setTimeout(240_000);
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-idioma-inicio");
@@ -617,7 +628,9 @@ test("language: the menu switches to English and a whole short season reads in E
   await expect(page.locator("#m-idioma-inicio")).toHaveAttribute("data-lang", "en");
   expect(await spanishLines(page)).toEqual([]);
   await page.click("#m-elegir-caracara");
+  await pickParents(page, "caracara");
   await page.click("#m-empezar");
+  await passStartCard(page);
   const seen = new Set<string>();
   const look = async () => {
     for (const l of await spanishLines(page)) seen.add(l);
@@ -744,14 +757,17 @@ test("music: the title theme from the title's tap, the menu theme in the season,
   });
   const music = () => page.evaluate(() => document.documentElement.dataset.music);
   const plays = () => page.evaluate(() => (Reflect.get(window, "__plays") as string[]).length);
+  await seedTestBoxes(page);
   await page.goto("./");
   await expect.poll(music).toBe("title");
   await pastTitle(page);
   expect(await plays()).toBeGreaterThan(0);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect.poll(music).toBe("menu");
   await skipPrologue(page);
+  await passStartCard(page);
   // the switch, kept on reload
   await page.click("#m-menu");
   await page.click("#m-grupo-ajustes");
@@ -770,9 +786,11 @@ test("music: the title theme from the title's tap, the menu theme in the season,
 test("story: Peregrina's prologue in the cinematic, skipped; «Historia» plays it again; the chat answers", async ({
   page,
 }) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
   await expect(scene).toHaveAttribute("data-scene", "peregrina-prologue");
@@ -784,8 +802,9 @@ test("story: Peregrina's prologue in the cinematic, skipped; «Historia» plays 
   await expect(scene).toContainText(t("story.peregrina-prologue.1"));
   await page.click("#m-capitulo-saltar");
   await expect(scene).toHaveCount(0);
-  // skipped, it says nothing at all (owner 2026-11-18)
+  // skipped, it says nothing at all (owner 2026-11-18); the inheritance card follows it
   await expect(page.locator("#m-capitulo-aviso")).toHaveCount(0);
+  await passStartCard(page);
   // «Historia» lists it and plays it again
   await page.click("#m-menu");
   await page.click("#m-historia-abrir");
@@ -1040,10 +1059,14 @@ test("a scene seen in an earlier season is passed by, saying nothing; «Historia
         JSON.stringify({ runs: {}, ever: ["peregrina-prologue"] }),
       );
   });
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
+  // no prologue: the inheritance card at once
+  await passStartCard(page);
   await expect(page.locator("#m-entrenar")).toBeVisible();
   await expect(page.locator("#m-capitulo")).toHaveCount(0);
   await expect(page.locator("#m-capitulo-aviso")).toHaveCount(0);
@@ -1058,15 +1081,18 @@ test("Rápido: a first scene passes by itself as a digest; «Historia» plays it
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem("falconess.juego.ritmo", "fast"));
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
   await expect(scene).toHaveAttribute("data-digest", "true");
   await expect(page.locator("#m-capitulo-resumen")).toBeVisible();
   // nobody taps: it ends on its own
   await expect(scene).toHaveCount(0, { timeout: 30_000 });
+  await passStartCard(page);
   await page.click("#m-menu");
   await page.click("#m-historia-abrir");
   await page.locator("#m-historia li button").first().click();

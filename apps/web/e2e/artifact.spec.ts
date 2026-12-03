@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { type BrowserContext, expect, type Frame, type Page, test } from "@playwright/test";
 import { ARTIFACT_TITLE, artifactProblems, VIEWPORT_FIT_META } from "../scripts/artifact";
 import { isFontUrl, t, watchErrors } from "./fixtures";
+import { passStartCard, pickParents, seedTestBoxes } from "./mobile-helpers";
 
 /**
  * The published page (`build:artifact`): one HTML fragment the host wraps in its own document.
@@ -144,6 +145,7 @@ test("the phone game is the default view: art inlined, a week trained, only font
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = watchErrors(page, { allowFontFailures: true });
   const blocked = await serve(context);
+  await seedTestBoxes(page);
   await page.goto(ORIGIN);
   await page.click("#m-titulo");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
@@ -154,9 +156,11 @@ test("the phone game is the default view: art inlined, a week trained, only font
     await images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
   ).toBe(true);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // her prologue first (owner 2026-11-12)
   await page.click("#m-capitulo-saltar");
+  await passStartCard(page);
   await page.click("#m-entrenar");
   await page.dblclick("#m-entrenar-agility");
   // the week's effects, then the menu of week 2 (no dialog since 2026-11-13)

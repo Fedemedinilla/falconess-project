@@ -8,30 +8,63 @@
         "kind": "start",
         "falconessId": "caracara",
         "hangar": ["shiden", "mule", "nimbus", "falke"],
-        "parents": [],
+        "parents": [
+          {
+            "id": "gm-peregrina-prueba-1",
+            "rulesetVersion": "v3",
+            "falconessId": "peregrina",
+            "grade": "A",
+            "factors": {
+              "stat": { "stat": "agility", "stars": 3 },
+              "aptitude": { "kind": "position", "key": "closer", "letter": "A", "stars": 3 },
+              "distance": { "key": "sprint", "letter": "A" },
+              "skills": [],
+              "skillStars": [],
+              "frameAffinity": "koryu"
+            },
+            "ancestors": [],
+            "charges": 2,
+            "seed": "gm-prueba-1",
+            "inputsHash": "gm"
+          },
+          {
+            "id": "gm-cernicala-prueba-3",
+            "rulesetVersion": "v3",
+            "falconessId": "cernicala",
+            "grade": "A",
+            "factors": {
+              "stat": { "stat": "agility", "stars": 3 },
+              "aptitude": { "kind": "position", "key": "stalk", "letter": "A", "stars": 3 },
+              "distance": { "key": "medium", "letter": "A" },
+              "skills": [],
+              "skillStars": [],
+              "frameAffinity": "altair"
+            },
+            "ancestors": [],
+            "charges": 2,
+            "seed": "gm-prueba-3",
+            "inputsHash": "gm"
+          }
+        ],
         "difficulty": "normal"
       },
-      { "kind": "train:agility" },
       { "kind": "train:technique" },
       { "kind": "train:stamina" },
-      { "kind": "rest" },
-      { "kind": "train:agility" },
       { "kind": "train:technique" },
       { "kind": "rest" },
       { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:stamina" },
       { "kind": "train:agility" },
       { "kind": "rest" },
       { "kind": "train:technique" },
       { "kind": "train:stamina" },
       { "kind": "rest" },
-      { "kind": "train:agility" },
       { "kind": "train:technique" },
+      { "kind": "train:agility" },
       { "kind": "train:stamina" },
       { "kind": "rest" },
-      { "kind": "train:agility" },
-      { "kind": "train:technique" },
-      { "kind": "rest" },
-      { "kind": "train:stamina" },
       { "kind": "train:agility" },
       { "kind": "train:technique" },
       { "kind": "rest" },
@@ -40,27 +73,31 @@
       { "kind": "train:technique" },
       { "kind": "rest" },
       { "kind": "train:stamina" },
-      { "kind": "train:agility" },
-      { "kind": "rest" },
       { "kind": "train:technique" },
       { "kind": "train:stamina" },
-      { "kind": "train:agility" },
-      { "kind": "rest" },
-      { "kind": "train:stamina" },
-      { "kind": "train:technique" },
       { "kind": "rest" },
       { "kind": "train:agility" },
-      { "kind": "train:stamina" },
-      { "kind": "rest" },
       { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:stamina" },
+      { "kind": "train:agility" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
       { "kind": "train:agility" },
       { "kind": "train:stamina" },
       { "kind": "rest" },
       { "kind": "train:technique" },
-      { "kind": "train:agility" }
+      { "kind": "train:stamina" },
+      { "kind": "rest" },
+      { "kind": "train:technique" },
+      { "kind": "train:stamina" },
+      { "kind": "train:technique" },
+      { "kind": "rest" },
+      { "kind": "train:agility" },
+      { "kind": "train:stamina" }
     ]
   },
-  "vista": "v3|1|48|3f33e84a",
+  "vista": "v3|1|48|13b98971",
   "historia": [],
   "expect": {
     "turn": 48,
@@ -70,7 +107,7 @@
     "races": [
       {
         "turn": 12,
-        "place": 3
+        "place": 1
       },
       {
         "turn": 24,
@@ -78,7 +115,7 @@
       },
       {
         "turn": 36,
-        "place": 2
+        "place": 1
       },
       {
         "turn": 46,

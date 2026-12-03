@@ -8,7 +8,44 @@
         "kind": "start",
         "falconessId": "caracara",
         "hangar": ["shiden", "mule", "nimbus", "falke"],
-        "parents": [],
+        "parents": [
+          {
+            "id": "gm-peregrina-prueba-1",
+            "rulesetVersion": "v3",
+            "falconessId": "peregrina",
+            "grade": "A",
+            "factors": {
+              "stat": { "stat": "agility", "stars": 3 },
+              "aptitude": { "kind": "position", "key": "closer", "letter": "A", "stars": 3 },
+              "distance": { "key": "sprint", "letter": "A" },
+              "skills": [],
+              "skillStars": [],
+              "frameAffinity": "koryu"
+            },
+            "ancestors": [],
+            "charges": 2,
+            "seed": "gm-prueba-1",
+            "inputsHash": "gm"
+          },
+          {
+            "id": "gm-cernicala-prueba-3",
+            "rulesetVersion": "v3",
+            "falconessId": "cernicala",
+            "grade": "A",
+            "factors": {
+              "stat": { "stat": "agility", "stars": 3 },
+              "aptitude": { "kind": "position", "key": "stalk", "letter": "A", "stars": 3 },
+              "distance": { "key": "medium", "letter": "A" },
+              "skills": [],
+              "skillStars": [],
+              "frameAffinity": "altair"
+            },
+            "ancestors": [],
+            "charges": 2,
+            "seed": "gm-prueba-3",
+            "inputsHash": "gm"
+          }
+        ],
         "difficulty": "normal"
       },
       { "kind": "train:risk-flight" },
@@ -20,7 +57,7 @@
       { "kind": "train:risk-flight" }
     ]
   },
-  "vista": "v3|1|8|cb9a8415",
+  "vista": "v3|1|8|013207a4",
   "historia": [],
   "expect": {
     "turn": 8,

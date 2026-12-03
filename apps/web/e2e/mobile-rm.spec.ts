@@ -5,7 +5,9 @@ import { t } from "./fixtures";
 import {
   continueRun,
   pastTitle,
+  pickParents,
   seedRun,
+  seedTestBoxes,
   skipScene,
   startMobile,
   test,
@@ -189,9 +191,11 @@ test("the inheritance card shows whole at once and «Continuar» takes the tap f
 test("the prologue, a cinematic, stands still: its bars, glow and backdrop at rest from its first frame, its words whole and still (rule 71, M7)", async ({
   page,
 }) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
   await expect(scene).toHaveAttribute("data-style", "cine");
