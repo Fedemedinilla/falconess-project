@@ -393,13 +393,14 @@ test("a whole season on Rápido at 390 × 844: the title, every week tapped to t
   ).toEqual(PLAN);
   await expect(page.locator("#m-fin-caja")).toContainText("★");
 
-  // the next season: the season's box, then her (passed) prologue and the inheritance card
+  // the next season: Peregrina's box goes to another Falconess (ADR-0022 §5: her own box may not
+  // be her parent), Cernícala, who has no prologue: her inheritance card comes at once
   await page.click("#m-fin-nueva");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   const boxes = page.locator("#m-herencia button[data-box]");
   await expect(boxes).toHaveCount(1);
+  await page.click("#m-elegir-cernicala");
   await boxes.first().click();
-  await page.click("#m-elegir-peregrina");
   await page.click("#m-empezar");
   const card = page.locator("#m-inspiracion");
   await expect(card).toHaveAttribute("data-kind", "start");

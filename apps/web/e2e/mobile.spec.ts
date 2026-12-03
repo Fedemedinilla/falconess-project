@@ -481,10 +481,11 @@ test("Normal: no Exigente chip and no stat at the cap at the start", async ({ pa
 test("inheritance: up to two of this browser's black boxes go into the new season", async ({
   page,
 }) => {
-  const box = (id: string, stat: string, stars: number) => ({
+  // boxes of other Falconess, two of them of the same one (ADR-0022 §5)
+  const box = (id: string, owner: string, stat: string, stars: number) => ({
     id,
     rulesetVersion: "v3",
-    falconessId: "peregrina",
+    falconessId: owner,
     grade: "B",
     factors: {
       stat: { stat, stars },
@@ -495,7 +496,11 @@ test("inheritance: up to two of this browser's black boxes go into the new seaso
     seed: "s",
     inputsHash: "h",
   });
-  const boxes = [box("b1", "agility", 2), box("b2", "stamina", 1), box("b3", "technique", 1)];
+  const boxes = [
+    box("b1", "cernicala", "agility", 2),
+    box("b2", "caracara", "stamina", 1),
+    box("b3", "caracara", "technique", 1),
+  ];
   await page.addInitScript((list) => {
     localStorage.setItem("falconess.juego.cajas", JSON.stringify(list));
   }, boxes);
