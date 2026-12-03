@@ -548,6 +548,56 @@ Correcciones típicas (una por edición, terminando con «Keep everything else e
 - «Make each wing root as tall as the back plate.»
 - «Mirror the right half onto the left half.» (si no sale, se espeja al editar)
 
+### 10.7 Unir la Falconess y su ala con Gemini (dueño, 2026-12-03)
+
+Pegar el ala detrás no alcanza: cada pose da otro perfil (hombros girados, un brazo levantado) y el
+ala tiene que seguirlo. Para el splash del menú, Gemini une las dos imágenes:
+
+1. **Imagen 1:** el splash de la Falconess, sobre verde, tal como salió.
+2. **Imagen 2:** su ala de cabecera plegada, sobre verde.
+
+La Falconess queda igual al 100 % y el ala al 90 %. El 10 % restante es solo el ajuste a la pose:
+inclinación, perspectiva, tamaño, qué tapa el cuerpo.
+
+**Después de Gemini, el recorte vuelve a poner la Falconess original encima.** Gemini redibuja toda
+la imagen y nunca deja un personaje idéntico píxel a píxel. Si la figura quedó en el mismo lugar,
+se alinea con la original y se pega encima, y de Gemini queda solo el ala. Así la Falconess es de
+verdad la del 100 %.
+
+Esto vale para el ala de cabecera en el splash. Los demás bastidores siguen como capa (sección 11).
+
+```text
+I am attaching two images.
+IMAGE 1 is an anime racer standing on a flat green background: the CHARACTER.
+IMAGE 2 is a folded mechanical wing pack on a flat green background: the WINGS.
+Mount the WINGS on the CHARACTER's back, as if she is wearing them, and return one single image.
+
+THE CHARACTER STAYS 100 % IDENTICAL. Same pose, face, expression, eyes, hair, outfit, colors, line
+art, proportions and size, in exactly the same position in the frame, on the same canvas size and
+aspect ratio as IMAGE 1. Do not redraw, retouch, restyle, recolor, crop, move or resize her. Every
+part of her that is visible in IMAGE 1 stays visible and unchanged.
+
+THE WINGS STAY 90 % THE SAME. Keep their design, shapes, number of parts, colors, markings, back
+plate, thruster and line style exactly as in IMAGE 2. The remaining 10 % is the only change
+allowed, and only to make them sit naturally on her pose:
+- tilt, rotate and adjust the perspective of each wing to follow the angle of her shoulders and
+  torso; the left and right wing may differ slightly, because her pose is not symmetrical;
+- scale them so the folded pack is about 1.3 times her shoulder width, with the back plate hidden
+  behind her upper back, between her shoulder blades;
+- the wings are BEHIND her: her body, arms, hands, hair, clothes and anything she holds stay in
+  front and overlap the wings; any part of the wings behind her is hidden;
+- the top of the thruster may show above her shoulders, behind her neck;
+- light the wings with the same flat, even light as the character.
+The wings never cover her face, her hands or her hips. Add nothing else: no new straps, no
+harness across her chest, no effects, no shadows.
+
+The background stays a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with
+no gradient, no floor, no shadow and no particles.
+```
+
+Si algo se mueve, una edición puntual: «Her face/hands changed: restore them exactly as in IMAGE 1.
+Keep everything else exactly the same.»
+
 ## 11. Cómo entra al juego (aprobado por el dueño, 2026-12-02)
 
 **Lo que se ve es lo que se equipa.** Las alas pasan a ser una capa aparte: el splash muestra el
@@ -615,6 +665,8 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
     una sola punta afilada; los dedos son de las rapaces de ala ancha (carancho).
   - **El propulsor central queda tapado** por el cuerpo en el splash. Las tomas tienen que asomar
     sobre los hombros.
+- **2026-12-03 (dueño).** El ala de cabecera se une al splash con Gemini (10.7), para que siga la
+  pose; el recorte vuelve a pegar encima a la Falconess original.
 
 ## 14. Decisiones pendientes del dueño
 
