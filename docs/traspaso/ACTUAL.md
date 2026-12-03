@@ -23,12 +23,12 @@ traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
 | PR  | Rama                      | Qué                                                                 |
 | --- | ------------------------- | ------------------------------------------------------------------- |
 | #61 | `claude/e2e-dos-cajas`    | Todos los e2e y las partidas de `e2e/saves` arrancan con dos padres |
-| —   | `claude/roadmap-traspaso` | Roadmap 1.1 y este traspaso                                         |
+| #62 | `claude/roadmap-traspaso` | Roadmap 1.1 y este traspaso                                         |
 
 **En curso:** nada.
 
 **Necesita al dueño:**
-- Mergear #61 y el PR de este traspaso.
+- Mergear #61 y #62 (este traspaso).
 - Aprobar las bandas y los números de las SR (`docs/design/sr-temporadas.md`, «Estado»).
 - El arte de las seis SR que no tienen (solo Eleonora tiene splash y chibi).
 - El plan del nivel de las SR (copias y temporadas jugadas) antes de tocar `packages/sim`.
@@ -94,7 +94,7 @@ Mías:
 
 ## Próximos pasos
 
-1. Mergear #61 y este traspaso.
+1. Mergear #61 y #62.
 2. Con los números de las SR aprobados, el esquema de ADR-0022: rareza de cada Falconess, y en la
    cuenta la inicial, las copias y las temporadas por SR. Plan primero.
 3. El plan del nivel de las SR.
