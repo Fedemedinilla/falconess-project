@@ -12,7 +12,7 @@
           {
             "id": "caja-agilidad",
             "rulesetVersion": "v3",
-            "falconessId": "peregrina",
+            "falconessId": "cernicala",
             "grade": "A",
             "factors": {
               "stat": { "stat": "agility", "stars": 3 },
@@ -26,7 +26,7 @@
           {
             "id": "caja-tecnica",
             "rulesetVersion": "v3",
-            "falconessId": "peregrina",
+            "falconessId": "caracara",
             "grade": "A",
             "factors": {
               "stat": { "stat": "technique", "stars": 3 },
@@ -80,7 +80,7 @@
       { "kind": "rest" }
     ]
   },
-  "vista": "v3|1|39|7191f5c0",
+  "vista": "v3|1|39|dc19d62e",
   "historia": [
     "peregrina-prologue",
     "peregrina-debut",

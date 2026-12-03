@@ -153,12 +153,15 @@ function riskFlights(_ctx: SimContext, s: SeasonState): RunInput {
   return s.pendingEvent ? { kind: "event:choose", option: 0 } : { kind: "train:risk-flight" };
 }
 
-/** A 3★ black box of Peregrina's in one stat (ADR-0013), as the select screen offers boxes. */
-function parent(id: string, stat: StatName): BlackBox {
+/**
+ * A 3★ black box in one stat (ADR-0013), as the select screen offers boxes: of another Falconess,
+ * since a box of hers may not be her parent (ADR-0022 §5); whose box it is moves nothing else.
+ */
+function parent(id: string, owner: string, stat: StatName): BlackBox {
   return {
     id,
     rulesetVersion: CURRENT_RULESET.version,
-    falconessId: "peregrina",
+    falconessId: owner,
     grade: "A",
     factors: {
       stat: { stat, stars: 3 },
@@ -173,16 +176,17 @@ function parent(id: string, stat: StatName): BlackBox {
 
 /** Two 3★ parents: each inspires her often on the inspiration weeks (24 and 40). */
 const PARENTS: readonly BlackBox[] = [
-  parent("caja-agilidad", "agility"),
-  parent("caja-tecnica", "technique"),
+  parent("caja-agilidad", "cernicala", "agility"),
+  parent("caja-tecnica", "caracara", "technique"),
 ];
 
 /**
- * Eleonora's boxes with their own parents (ADR-0020), as in the owner's fourth season
+ * Eleonora's parents with their own parents (ADR-0020), as in the owner's fourth season
  * (2026-12-02): six boxes take part in an inspiration week, the parents and then each one's own
- * parents, the last a Peregrina.
+ * parents, the last a Peregrina. The parents are of two other Falconess (ADR-0022 §5); the
+ * grandparents may be anyone, her too.
  */
-function eleonoraBox(id: string, ancestors: readonly string[]): BlackBox {
+function eleonoraBox(id: string, owner: string, ancestors: readonly string[]): BlackBox {
   const factors: BlackBox["factors"] = {
     stat: { stat: "agility", stars: 2 },
     aptitude: { kind: "position", key: "lead", letter: "A", stars: 2 },
@@ -192,7 +196,7 @@ function eleonoraBox(id: string, ancestors: readonly string[]): BlackBox {
   return {
     id,
     rulesetVersion: CURRENT_RULESET.version,
-    falconessId: "eleonora",
+    falconessId: owner,
     grade: "A",
     factors,
     ancestors: ancestors.map((falconessId) => ({ falconessId, factors })),
@@ -202,8 +206,8 @@ function eleonoraBox(id: string, ancestors: readonly string[]): BlackBox {
 }
 
 const ELEONORA_PARENTS: readonly BlackBox[] = [
-  eleonoraBox("caja-eleonora-1", ["eleonora", "eleonora"]),
-  eleonoraBox("caja-eleonora-2", ["eleonora", "peregrina"]),
+  eleonoraBox("caja-eleonora-1", "cernicala", ["eleonora", "eleonora"]),
+  eleonoraBox("caja-eleonora-2", "caracara", ["eleonora", "peregrina"]),
 ];
 
 const atWeek = (turn: number) => (s: SeasonState) => s.turn === turn;
