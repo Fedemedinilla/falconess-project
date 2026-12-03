@@ -7,9 +7,11 @@ export {
 } from "./account/account.js";
 export { type FrameBuild, installPart, resolveFrameBuild } from "./frame-build.js";
 export {
+  carrySpark,
   type GachaPull,
   type GachaRoll,
   type RarityOf,
+  rarityOfContent,
   rollGacha,
   sparkExchange,
   topRarity,

@@ -1,7 +1,7 @@
 import { loadSeasonContent } from "@falconess/content";
 import { GachaPool, type Rarity } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
-import { rollGacha, sparkExchange, topRarity } from "./roll.js";
+import { carrySpark, rarityOfContent, rollGacha, sparkExchange, topRarity } from "./roll.js";
 
 const content = loadSeasonContent("v3");
 const frameRarity = (id: string): Rarity | undefined => content.frames.get(id)?.rarity;
@@ -89,11 +89,33 @@ describe("rollGacha (E2)", () => {
     expect(rollGacha(banner, noRarity, "seed-b", 500, 3).results).not.toEqual(a.results);
   });
 
+  it("the spark points cap at the pool's price: with the spark full, pulls add none (ADR-0022 §2)", () => {
+    expect(rollGacha(banner, noRarity, "s", 10, 145).spark).toBe(150);
+    expect(rollGacha(banner, noRarity, "s", 1, 150).spark).toBe(150);
+    expect(rollGacha(banner, noRarity, "s", 300, 0).spark).toBe(banner.pity);
+  });
+
   it("each pull adds one spark point, and nothing else does", () => {
     expect(rollGacha(banner, noRarity, "s", 10, 0).spark).toBe(10);
     expect(rollGacha(banner, noRarity, "s", 1, 149).spark).toBe(150);
     expect(rollGacha(banner, noRarity, "s", 0, 7)).toEqual({ results: [], spark: 7 });
     expect(() => rollGacha(banner, noRarity, "s", -1, 0)).toThrow();
+  });
+});
+
+describe("carrySpark (ADR-0022 §2)", () => {
+  it("passes half the points, rounded down, to the next banner", () => {
+    expect([140, 75, 1, 0].map(carrySpark)).toEqual([70, 37, 0, 0]);
+  });
+});
+
+describe("rarityOfContent: an item's rarity comes from the content", () => {
+  it("reads a Falconess's rarity (none is SSR) and a frame's", () => {
+    const rarity = rarityOfContent(content);
+    expect(rarity("peregrina")).toBe("SSR");
+    expect(rarity("eleonora")).toBe("SR");
+    expect(rarity("shiden")).toBe(frameRarity("shiden"));
+    expect(rarity("no-such-thing")).toBeUndefined();
   });
 });
 
@@ -104,8 +126,10 @@ describe("sparkExchange (hard spark, no soft pity)", () => {
     expect(sparkExchange(banner, 340)).toEqual({ itemId: "peregrina", spark: 190 });
   });
 
-  it("takes only a featured item; a pool without featured items offers its top rarity", () => {
-    expect(sparkExchange(banner, 150, "cernicala")).toBeUndefined();
+  it("takes any top-rarity item of the pool, featured or not (ADR-0022 §2)", () => {
+    expect(sparkExchange(banner, 150, "cernicala")).toEqual({ itemId: "cernicala", spark: 0 });
+    expect(sparkExchange(banner, 150, "caracara")).toEqual({ itemId: "caracara", spark: 0 });
+    expect(sparkExchange(banner, 150, "eleonora")).toBeUndefined();
     const std = poolOf("falconess-standard");
     expect(sparkExchange(std, std.pity, "cernicala")).toEqual({ itemId: "cernicala", spark: 0 });
     const frames = poolOf("frames-standard");
