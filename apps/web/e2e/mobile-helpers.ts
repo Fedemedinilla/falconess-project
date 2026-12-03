@@ -324,22 +324,45 @@ export function testParentIds(falconessId: string): string[] {
   return ids;
 }
 
-export async function startMobile(page: Page, falconessId = "peregrina"): Promise<void> {
+/**
+ * Start a season of `falconessId`. A player with two boxes always runs with two parents (owner
+ * 2026-12-03), so by default the six test boxes go in this browser's inventory and two of them, of
+ * two other Falconess, are her parents; her start then plays her prologue (Peregrina's) and the
+ * inheritance card, and this returns on week 1's menu. `parents: 0` is a new player's first season:
+ * no boxes, no card.
+ */
+export async function startMobile(
+  page: Page,
+  falconessId = "peregrina",
+  { parents = 2 }: { readonly parents?: 0 | 2 } = {},
+): Promise<void> {
+  if (parents > 0) await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await page.click(`#m-elegir-${falconessId}`);
   await expect(page.locator(`#m-elegir-${falconessId}`)).toHaveAttribute("aria-pressed", "true");
+  if (parents > 0)
+    for (const id of testParentIds(falconessId)) {
+      await page.click(`[data-box="${id}"]`);
+      await expect(page.locator(`[data-box="${id}"]`)).toHaveAttribute("aria-pressed", "true");
+    }
   await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toHaveAttribute(
     "aria-label",
     t("ui.m.week.aria", { turn: 1, turns: 48, left: 47 }),
   );
-  // Peregrina's prologue opens her season
+  // Peregrina's prologue opens her season, then the inheritance card (D2)
   if (falconessId === "peregrina") {
     await expect(page.locator("#m-capitulo")).toBeVisible();
     await skipScene(page);
+  }
+  if (parents > 0) {
+    const card = page.locator("#m-inspiracion");
+    await expect(card).toHaveAttribute("data-kind", "start");
+    await page.click("#m-inspiracion-seguir");
+    await expect(card).toHaveCount(0);
   }
 }
 
