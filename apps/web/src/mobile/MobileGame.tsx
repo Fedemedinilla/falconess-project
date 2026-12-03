@@ -14,6 +14,8 @@ import { cx } from "../ui/cx";
 import { useMedia } from "../ui/useMedia";
 import s from "./Mobile.module.css";
 import "./motion.css";
+import { BoxesTab, HomeShell, type HomeTab, SoonTab } from "./home/Home";
+import { StoryTab } from "./home/StoryTab";
 import { setMusic, stopMusic, type Track } from "./music";
 import { guideSeen, markGuideSeen, type PanelTab } from "./Panels";
 import { type RunMusic, RunView } from "./RunView";
@@ -148,16 +150,44 @@ export function MobileGame() {
   );
 }
 
-/** The character select: centered on a wide screen, with no panel beside it. */
+/**
+ * Outside a season (owner 2026-12-03): the home with its tab bar, centered on a wide screen with no
+ * panel beside it. «Inicio» is the character select; the theme follows the Falconess picked there,
+ * or the saved run's. A new visit, or a season's end, opens on «Inicio».
+ */
 function SelectFrame({ desk, title }: { desk: boolean; title: ReactElement | undefined }) {
   // the back gesture leaves #juego from here, as from the menu (a sheet open closes first); an
   // entry the game left (a reload, «Nueva temporada» from «Menú» or the season's end) is taken back
   useBackGesture("rest");
+  const { game } = useGame();
+  const ctx = game.newRunContext();
+  const [tab, setTab] = useState<HomeTab>("home");
+  const [runner, setRunner] = useState(() => {
+    const first = game.savedRun()?.inputs[0];
+    return first?.kind === "start" ? first.falconessId : "peregrina";
+  });
+  // the strip reads the account again when a tab changes it (a box dismantled)
+  const [, setRev] = useState(0);
   return (
     <>
       {desk ? <div className={s.deskBg} aria-hidden="true" /> : null}
       <div className={cx(s.app, desk && s.appDesk, desk && s.appDeskSolo)} data-app>
-        <SelectScreen onTests={() => navigate("inicio")} />
+        <HomeShell ctx={ctx} runner={runner} tab={tab} onTab={setTab}>
+          {tab === "home" ? (
+            <SelectScreen onTests={() => navigate("inicio")} onPick={setRunner} />
+          ) : tab === "boxes" ? (
+            <BoxesTab
+              ctx={ctx}
+              runner={runner}
+              onBack={() => setTab("home")}
+              onAccount={() => setRev((r) => r + 1)}
+            />
+          ) : tab === "story" ? (
+            <StoryTab />
+          ) : (
+            <SoonTab what={tab} />
+          )}
+        </HomeShell>
         {title}
       </div>
     </>

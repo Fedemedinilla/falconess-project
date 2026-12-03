@@ -29,7 +29,14 @@ import { ErrorNotice } from "./NoticeHost";
  * random seed (the test view keeps the full setup: seed and hangar). A run in storage can be
  * continued; one that no longer loads says so (`snap.error`, critic b).
  */
-export function SelectScreen({ onTests }: { onTests: () => void }) {
+export function SelectScreen({
+  onTests,
+  onPick,
+}: {
+  onTests: () => void;
+  /** The Falconess picked: the home's theme follows her team. */
+  onPick?: (falconessId: string) => void;
+}) {
   const { game, snap } = useGame();
   const ctx = game.newRunContext();
   const content = ctx.content;
@@ -71,6 +78,7 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   const ownerOf = (id: string) => boxes.find((b) => b.id === id)?.falconessId;
   const pick = (id: string) => {
     setPicked(id);
+    onPick?.(id);
     const kept = parents.filter((p) => ownerOf(p) !== id);
     setDropped(kept.length < parents.length ? id : undefined);
     setParents(kept);
