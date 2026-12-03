@@ -17,6 +17,17 @@ body {
   font-size: var(--fs-md);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* owner 2026-12-03: a quick second click on a button selected its word instead of pressing it;
+     no text of the game is selectable, only the fields where one types or copies */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* what the sticky timing bar covers at the top: an element scrolled into view clears it */

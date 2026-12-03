@@ -16,6 +16,7 @@ import {
 } from "../game/energy";
 import { browserStore } from "../game/storage";
 import { gmBox } from "../gm/boxes";
+import { testBoxes } from "../gm/testBoxes";
 import { gameText, ui } from "../text/ui";
 import { boxText } from "./boxText";
 import s from "./Mobile.module.css";
@@ -334,6 +335,19 @@ export function GmPanel({
           }}
         >
           {ui("ui.gm.box.clear")}
+        </button>
+        <button
+          type="button"
+          className={s.diffB}
+          id="m-gm-cajas-prueba"
+          onClick={() => {
+            clearBoxes();
+            for (const box of testBoxes(ctx)) addBox(box, undefined, slots);
+            setMade(undefined);
+            onBoxes();
+          }}
+        >
+          {ui("ui.gm.box.test")}
         </button>
       </fieldset>
     </details>
