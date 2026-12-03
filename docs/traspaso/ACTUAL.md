@@ -1,103 +1,121 @@
-# Traspaso: la economía de la cuenta, el simulador E0 y la versión GM completa (2026-12-02)
+# Traspaso: arte de los splash, regla de parentesco y pruebas con dos cajas (2026-12-03)
 
 ## Objetivo
 
-Seguir el roadmap de la economía (`docs/design/economia-roadmap.md`, PR #33) en dos ramas en
-paralelo: el loop singleplayer, del principio hasta antes de las Falconess random (la fase E1 más la
-versión GM), y el simulador de economía (E0). El traspaso anterior está en
-`docs/traspaso/2026-12-01-grindeo-etapas.md`.
+Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster) con la regla de herencia de
+ADR-0022 §5 hecha en todos lados, y dejar las pruebas jugando como juega quien ya tiene cajas. El
+traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
 
 ## Estado
 
-**PR abiertos.** Orden de merge: #34, #33, #35, #36, #37, #39 y al final este traspaso (#38).
+**Mergeado en esta tanda** (en `playtest-ui`):
 
-| PR  | Rama                      | Qué                                                                                                                    |
-| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| #34 | `claude/cajas-gm-rango`   | Rearma #29, #30 y #31, que GitHub cerró al borrarse sus ramas base                                                     |
-| #33 | `claude/roadmap-economia` | El roadmap de la economía y el informe de investigación                                                                |
-| #35 | `claude/e2e-carga`        | Dos e2e que fallaban con la máquina cargada esperan estado, no tiempo                                                  |
-| #36 | `claude/economia-local`   | ADR-0021: billetera de plumas plateadas, desarmar, inventario lleno, botellas ganadas y la versión GM completa         |
-| #37 | `claude/econ-sim`         | `rollGacha` con spark, `pnpm econ:sim`, `docs/design/economia-e0.md` con la duración medida y los números recomendados |
-| #39 | `claude/gacha-sr-inicial` | ADR-0022: gacha con SSR y SR, la inicial a elección, copias, spark y herencia sin parientes directos                   |
+| PR  | Qué                                                                                      |
+| --- | ---------------------------------------------------------------------------------------- |
+| #56 | Splash de Peregrina con sus alas plegadas, del tamaño de los otros                       |
+| #57 | Prompts de Nimbus Vigil v3 para Cernícala (`docs/design/alas-y-arte.md` §10.6 y §13)     |
+| #58 | Splash de Cernícala con sus alas, recorte magenta (`recorte.py --magenta`) y escala 1.22 |
+| #59 | Texto no seleccionable en toda la web y las seis cajas de prueba en la GM                |
+| #60 | Regla de parentesco en sim, web, CLI y arnés, y cajas legibles por colores y estrellas   |
 
-#36 sale de #34, #37 sale de #36, y #39 sale de #37. Todos apuntan a `playtest-ui`, así que ninguno se cierra si se
-borra una rama. Hasta que se mergee el anterior, cada diff muestra también sus commits.
+**Abiertos:**
+
+| PR  | Rama                      | Qué                                                                 |
+| --- | ------------------------- | ------------------------------------------------------------------- |
+| #61 | `claude/e2e-dos-cajas`    | Todos los e2e y las partidas de `e2e/saves` arrancan con dos padres |
+| #62 | `claude/roadmap-traspaso` | Roadmap 1.1 y este traspaso                                         |
 
 **En curso:** nada.
 
 **Necesita al dueño:**
-- **Aprobar los valores por defecto de ADR-0021:**
-  - botella diaria más la de la primera S;
-  - la energía frena solo en la versión GM;
-  - con el inventario lleno, se puede romper la caja nueva.
-- **Aplicar los números de `economia-e0.md` §7 al contenido:** plumas ×0,08, spark 150, desarme
-  ×0,05, tope de 1 botella comprada. Va en un PR aparte, con su aprobación.
-- **El documento de las 7 SR** (nombres, roles, distancia y posición, escudería) y las cartas de las
-  tres iniciales: los aprueba el dueño (ADR-0022).
-- **El plan del motor de temporada** para el nivel de las SR y la regla de parientes, antes de tocar
-  `packages/sim` (ADR-0022, «Consecuencias» 2).
-- **Medir con una persona cuánto dura una temporada repetida.** El piso de máquina y el modelo están
-  en §7.
+- Mergear #61 y #62 (este traspaso).
+- Aprobar las bandas y los números de las SR (`docs/design/sr-temporadas.md`, «Estado»).
+- El arte de las seis SR que no tienen (solo Eleonora tiene splash y chibi).
+- El plan del nivel de las SR (copias y temporadas jugadas) antes de tocar `packages/sim`.
+- Medir con una persona cuánto dura una temporada repetida.
 
 ## Decisiones tomadas en esta sesión
 
-Del dueño: hacer las dos ramas en paralelo y las próximas 10 tareas sin supervisión.
+Del dueño (2026-12-03):
+- **La regla de parentesco va en las temporadas nuevas y en todos lados:** web, CLI, arnés de E1 y
+  balance. Las partidas guardadas viejas se siguen cargando.
+- **Las filas rosas de la tarjeta de caja** son la letra de posición o de distancia que hereda. Los
+  colores son azul para la stat, rosa para la letra, verde para la única y gris para las
+  habilidades.
+- **Seis cajas de prueba de Agilidad ★★★,** dos de cada SSR, y todas las pruebas arrancan con dos de
+  ellas como padres: «un jugador con dos cajas nunca vuelve a hacer una temporada con los stats
+  base».
+- **Ningún texto se selecciona con el mouse** (en escritorio, un doble clic rápido seleccionaba la
+  palabra del botón).
+- **Cernícala ocupa en el menú lo mismo que Peregrina:** `scale` 1.22 en su arte
+  (`apps/web/src/mobile/art.ts`).
 
-Mías, con los valores por defecto propuestos el 2026-12-01 (el dueño no los contestó):
-- `Economy.account` es aditivo y opcional;
-- las reglas de la cuenta son funciones puras en `packages/sim/src/account/`;
-- la cuenta vive en `falconess.juego.cuenta`;
-- las cajas nuevas esperan en `falconess.juego.cajas-nuevas`;
-- desarmar paga 1/8 de la nota por carga. Es provisorio: el simulador propone 1/16 sobre la escala
-  nueva.
+Mías:
+- `newSeason` valida y `startSeason` no: una temporada nueva entra siempre por `newSeason`
+  (`packages/sim/src/season/kin.ts:33`), y una partida guardada se repite por `startSeason`.
+- En el arnés de E1 la caja padre es de otra Falconess (`apps/cli/src/balance/jobs.ts`, `e1Box`).
+  La temporada da igual; solo cambia la suerte de la caja que deja, porque sale del hash de sus
+  entradas.
+- Al elegir una Falconess, se sacan sus propias cajas ya elegidas, con un aviso
+  (`#m-herencia-aviso`).
+- Las pruebas sin padres son solo:
+  - la primera temporada de una jugadora nueva (`startMobile(page, id, { parents: 0 })`, el consejo
+    de rango);
+  - los tests que traen sus propias cajas: inventario lleno, cuenta de la GM, parentesco y herencia.
 
-Del dueño, la gacha (ADR-0022, 2026-12-02):
-- **Rarezas:** SSR (las tres de inicio y una destacada por banner) y 7 SR sin habilidad única, sin
-  modo historia y por debajo de una SSR aun al máximo.
-- **Tasas:** SSR 30 ‰ (la destacada 15 ‰) y SR 970 ‰. No hay R.
-- **La inicial:** una de las tres SSR, a elección, con cartas.
-- **Copias:** las de SSR dan cosméticos; las de SR (y cada temporada jugada con ella) suben su
-  nivel.
-- **Spark:** 150 puntos canjean cualquier SSR del banner. Topa en 150, y al terminar el banner la
-  mitad de los puntos pasa al siguiente, con un aviso.
-- **Herencia:** ningún padre de la Falconess que corre, ni dos padres de la misma; las abuelas,
-  libres.
-- **Modo historia:** el de cada SSR se abre al tenerla.
+## Cómo se prueba ahora
+
+- **e2e:**
+  - `startMobile` siembra las cajas, elige dos padres y pasa la tarjeta de herencia
+    (`apps/web/e2e/mobile-helpers.ts`, en la rama de #61);
+  - un spec que arranca a mano usa `seedTestBoxes` antes de `goto`, `pickParents` después de elegir
+    la Falconess y `passStartCard`;
+  - la tarjeta sale después del prólogo de Peregrina.
+- **Partidas de `e2e/saves`:**
+  - `testParents` por defecto (`apps/web/scripts/e2e-saves.test.ts`, en la rama de #61);
+  - se regeneran con `WRITE_SAVES=1 npx vitest run scripts/e2e-saves.test.ts` desde `apps/web`.
+- **Los e2e corren sobre `vite preview` del build:** antes de un spec suelto, hay que correr
+  `npx vite build`, `npx vite build --mode artifact` y `npx vite build --mode gm --outDir dist-gm`.
+- **Los tests unitarios se corren desde la raíz** (`pnpm test`). Desde `apps/web`, vitest levanta los
+  specs de Playwright y falla.
 
 ## Verificación
 
-- **#36:**
-  - typecheck y lint pasan;
-  - tests de la cuenta (8), de la web y de las cajas;
-  - e2e del inventario (3) y de la GM (2), más mobile-nogm.
-- **#37:**
-  - tests de la gacha 8/8: 100 000 tiradas dentro de su intervalo de Wilson al 99,9 %;
-  - tests del modelo 9/9;
-  - `pnpm econ:sim` corre.
-- **#35:** bajo carga (4 quemadores de CPU, 10 repeticiones, 4 workers), 30 de 30.
-- **La barra completa sobre #37,** que contiene #34 y #36, está en el cuerpo de #37.
+- **#61:**
+  - `npx playwright test` completo: 289 pasan y 2 quedan saltados, igual que antes;
+  - `pnpm test`: 1992 tests pasan;
+  - `pnpm typecheck` y `pnpm lint` pasan;
+  - CI en verde (e2e, verify, bench, batch-smoke, barandas-quick).
+- **#60:**
+  - CI en verde después de arreglar 4 e2e que usaban cajas de Peregrina para Peregrina;
+  - la sonda de E1 (40 temporadas, base e1a) dio igual antes y después: 30/32/26 completadas.
+- **Producción:** `version.txt` mostró el sha de #58 y los hashes de los splash coincidieron con el
+  repo.
 
 ## Próximos pasos
 
-1. Mergear en el orden de arriba.
-2. Con los números aprobados, aplicarlos a `gacha.json` y volver a correr `econ:sim` y los tests.
-3. El documento de las 7 SR, para que el dueño lo apruebe.
-4. El plan del motor para ADR-0022 (nivel de las SR y herencia sin parientes directos), y cambiar
-   el arnés de E1, que hoy usa padres de la misma Falconess que corre.
-5. Actualizar `econ:sim` con las tasas, el spark y las copias de ADR-0022.
-6. El documento de la Falconess random, que es lo que gasta las cajas y les da valor.
+1. Mergear #61 y #62.
+2. Con los números de las SR aprobados, el esquema de ADR-0022: rareza de cada Falconess, y en la
+   cuenta la inicial, las copias y las temporadas por SR. Plan primero.
+3. El plan del nivel de las SR.
+4. La elección de la inicial, la pantalla de la gacha y la colección (etapa 3, pasos 4 a 8).
+5. Arte:
+   - las alas de Kaminari v3 y de Caracara;
+   - el sistema de capas de alas (`alas-y-arte.md` §11);
+   - los cuatro bastidores SR;
+   - el color de estela de cada SSR en el esquema.
 
 ## Riesgos y dudas abiertas
 
-- **La cuenta y la energía viven en el navegador:** se pueden editar. No pasan al servidor
-  (decisión D8 del roadmap).
-- **La duración real de una temporada no la midió una persona.** Hoy solo están el piso y un modelo
-  con tiempo de pensar.
-- **El gratis casual** consigue la destacada dentro del banner solo en el 27 % de los casos con los
-  números recomendados. La meta del informe es para el gratis activo.
+- **Las cajas de prueba son todas de Agilidad ★★★:**
+  - una prueba que dependa de otra stat heredada necesita sus propias cajas;
+  - las inspiraciones de las semanas 24 y 40 salen seguido, y `settle` las pasa.
+- **El test de movimiento 6.2** ahora mide la tarjeta de herencia bajo la salida del prólogo, no el
+  menú: el menú bajo una escena que se va solo se prueba en una temporada sin padres.
+- **Las capturas de `motion-shots`** (fuera de la corrida normal) también arrancan con las cajas de
+  prueba. «scene-leave» muestra la tarjeta debajo de la salida.
 
 ## Afirmaciones sin verificar
 
-- [SIN VERIFICAR] Que una temporada repetida dure entre 3 y 14 minutos según el ritmo
-  (`economia-e0.md` §7).
-- [SIN VERIFICAR] Las plumas de los eventos de la temporada: el simulador solo cuenta la nota.
+- [SIN VERIFICAR] Que la tarjeta de herencia entre igual en un teléfono de 640 px de alto con las dos
+  cajas de prueba. Los e2e de 640 px no la miran.

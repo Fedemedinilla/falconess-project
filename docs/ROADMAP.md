@@ -1,6 +1,6 @@
 # Roadmap de Falconess
 
-Versión 1.0 · 2026-12-02 · Fuente de verdad del diseño: `docs/BRIEF.md` y
+Versión 1.1 · 2026-12-03 · Fuente de verdad del diseño: `docs/BRIEF.md` y
 `docs/design/flujo-de-juego.md`.
 
 Reemplaza al plan del MVP de 30 días, que se siguió hasta su fase 2 y quedó atrás con el cambio de
@@ -18,7 +18,8 @@ transversal (§11).
 - 👤 necesita una decisión o una aprobación del dueño
 
 **Foco actual: etapa 3, la gacha y el roster.** La etapa 2 está cerrada; solo queda medir con una
-persona cuánto dura una temporada repetida.
+persona cuánto dura una temporada repetida. Desde el 2026-12-03 toda prueba juega como quien ya
+tiene cajas: dos padres de otras Falconess (§11, «Pruebas con dos cajas»).
 
 ## El juego en una línea
 
@@ -72,13 +73,25 @@ ADR-0022 (PR #39, mergeado). Decidido:
 - **Herencia:** sin parientes directos.
 
 Pasos, en orden:
-1. 🟡 👤 **Las 7 SR** (`docs/design/roster-sr.md`, PR #46):
-   - hecho: rol, ave, escudería, personalidad con palabras clave, altura, cuerpo y escote, y su
-     ficha de arte;
-   - falta que el dueño decida los nombres (del ave o compuestos) y las letras, y generar su arte.
+1. 🟡 👤 **Las 7 SR:**
+   - ✅ quiénes son (`docs/design/roster-sr.md`, PR #46): rol, ave, escudería, personalidad, altura,
+     cuerpo y ficha de arte;
+   - ✅ en el contenido, con su temporada (la de la SSR de su familia) y su balance medido
+     (`docs/design/sr-temporadas.md`, `pnpm balance:sr`, PR #51); se juegan en la versión GM;
+   - ⬜ 👤 el dueño aprueba las bandas y los números (`sr-temporadas.md`, «Estado»);
+   - ⬜ 👤 su arte: solo Eleonora tiene splash y chibi (`apps/web/src/mobile/art/`).
 2. ⬜ **Esquema:** rareza de cada Falconess, y en la cuenta: inicial, copias y temporadas por SR.
-3. ⬜ 👤 **Plan del motor de temporada** (CLAUDE.md, «Plan primero»): el nivel de una SR y la regla de
-   herencia. Después, el arnés de E1 sin padres de la misma Falconess y `pnpm balance:barandas`.
+3. 🟡 **Plan del motor de temporada** (CLAUDE.md, «Plan primero»):
+   - ✅ la regla de herencia sin parientes directos (PR #60):
+     - `kinProblems` y `newSeason` en `packages/sim/src/season/kin.ts:16` y `:33`;
+     - las temporadas nuevas pasan por `newSeason` en la web, la CLI y el arnés;
+     - las partidas guardadas se repiten sin validar, así cargan las viejas;
+     - el arnés de E1 usa padres de otras Falconess, y la temporada da igual (solo cambia la suerte de
+       la caja que deja);
+   - ✅ la selección explica por qué una caja no se puede elegir, y las cajas se leen por colores y
+     estrellas (PR #60);
+   - ⬜ 👤 el nivel de una SR (copias y temporadas jugadas), con su plan antes de tocar
+     `packages/sim`.
 4. ⬜ **La elección de la inicial:** animación y tres cartas con stats, única y su historia. El texto
    sigue las dos biblias de escritura.
 5. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
@@ -164,16 +177,35 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ el sistema de prompts anime v7.3 y el pilar 1 nuevo, «atractivas, adultas y nunca
     sexualizadas» (`docs/design/prompts-arte.md`, ADR-0024, PR #45): cuerpo, escote, altura y
     palabras clave por personaje;
+  - ✅ arte v7.5 de las tres SSR (PR #53) y la guía de alas y arte (`docs/design/alas-y-arte.md`,
+    PR #54);
+  - ✅ splash con las alas plegadas de Peregrina (Shiden Kaminari) y de Cernícala (Nimbus Vigil v3),
+    del mismo tamaño en el menú (PR #55, #56 y #58; los prompts de Nimbus Vigil v3 en #57);
+  - ⬜ las alas de Caracara y el sistema de capas de alas (`alas-y-arte.md` §11);
+  - ⬜ los bastidores de las SR y el color de estela propio de cada SSR, que es un dato nuevo del
+    esquema (`alas-y-arte.md`, «El color es de la Falconess»);
   - ⬜ 👤 elegir y corregir la imagen final de cada una (las tres SSR y las siete SR);
   - ⬜ decidir si es arte provisional o de lanzamiento.
+- ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
+  (`apps/web/src/styles/global.css:22-30`, PR #59).
+- ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
+  - seis cajas de prueba de Agilidad ★★★, dos de cada SSR (`apps/web/src/gm/testBoxes.ts:20`), con un
+    botón en la GM que las deja en lugar del inventario (PR #59);
+  - todos los e2e arrancan con dos de padres y pasan la tarjeta de herencia, y las partidas de
+    `e2e/saves` también tienen dos padres (PR #61);
+  - sin padres quedan solo la primera temporada de una jugadora nueva y los tests que traen sus
+    propias cajas.
 - ✅ **Salud de CI:**
   - tests que fallaban con la máquina cargada (PR #35 y #47);
   - margen de velocidad en CI (ADR-0023, PR #40).
 
 ## Próximos pasos, en orden
 
-1. 👤 Las 7 SR: nombres y letras (etapa 3, paso 1), y su arte con el sistema v7.3.
-2. El esquema y el plan del motor para ADR-0022 (etapa 3, pasos 2 y 3).
-3. La inicial, la gacha y la colección (etapa 3, pasos 4 a 8).
-4. 👤 Medir cuánto dura una temporada repetida (etapa 2).
-5. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
+1. 👤 Mergear el PR #61 (e2e con dos cajas) y el de este roadmap.
+2. 👤 Aprobar los números de las SR (`sr-temporadas.md`) y generar su arte con el sistema v7.5.
+3. El esquema de ADR-0022 (etapa 3, paso 2) y el plan del nivel de las SR (paso 3), para aprobar
+   antes de tocar `packages/sim`.
+4. La inicial, la gacha y la colección (etapa 3, pasos 4 a 8).
+5. Arte: las alas de Caracara, el sistema de capas y los bastidores de las SR (§11).
+6. 👤 Medir cuánto dura una temporada repetida (etapa 2).
+7. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
