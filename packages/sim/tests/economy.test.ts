@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadContent, loadRawContent } from "@falconess/content";
 import {
+  AccountLevels,
   BlackBox,
   Build,
   buildContentIndex,
@@ -263,7 +264,7 @@ describe("BRIEF §9 invariant 3: no purchasable item modifies FalconessStats, gr
   });
 });
 
-describe("BRIEF §9 invariant 4: the duplicate rank appears in no formula of packages/sim", () => {
+describe("BRIEF §9 invariant 4 (ADR-0025): copies appear in no season or race formula", () => {
   /** camelCase, snake_case and kebab-case names split into lower-case words. */
   const words = (name: string) =>
     name
@@ -289,13 +290,18 @@ describe("BRIEF §9 invariant 4: the duplicate rank appears in no formula of pac
       RaceEntry,
       Build,
       BlackBox,
-      Economy,
     };
     for (const [label, schema] of Object.entries(schemas)) {
       const names = fieldNames(schema);
       expect(names.length, label).toBeGreaterThan(3);
       expect(names.filter(rankField), label).toEqual([]);
     }
+    // ADR-0025: in the economy, only the account's level thresholds name copies; only the account
+    // rules (src/account/) read them, and no season or race file imports those
+    const levels = new Set(fieldNames(AccountLevels));
+    const ecoRank = fieldNames(Economy).filter(rankField);
+    expect(ecoRank.length).toBeGreaterThan(0);
+    for (const name of ecoRank) expect(levels.has(name), `Economy.${name}`).toBe(true);
     expect([...valueKeys(RULESET_V1)].filter(rankField)).toEqual([]);
   });
 
@@ -312,7 +318,7 @@ describe("BRIEF §9 invariant 4: the duplicate rank appears in no formula of pac
     ).toThrow(/duplicate/);
   });
 
-  it("no identifier of packages/sim/src names a duplicate rank or a copy count", () => {
+  it("no identifier of packages/sim/src outside account/ names a duplicate rank or a copy count", () => {
     // Comments and string literals are blanked first; what remains is code.
     const root = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
     const files: string[] = [];
@@ -325,8 +331,18 @@ describe("BRIEF §9 invariant 4: the duplicate rank appears in no formula of pac
     };
     walkDir(root);
     expect(files.length).toBeGreaterThan(20);
+    // ADR-0025: the account rules count copies; nothing else in packages/sim may, nor import them
+    const account = join(root, "account");
+    const isAccount = (f: string) => f.startsWith(account + sep);
+    expect(files.some(isAccount)).toBe(true);
     const found: string[] = [];
     for (const file of files) {
+      if (isAccount(file)) continue;
+      if (
+        /from\s+["'][^"']*\/account\//.test(readFileSync(file, "utf8")) &&
+        !file.endsWith("index.ts")
+      )
+        found.push(`${file}: imports account/`);
       const code = readFileSync(file, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, " ")
         .replace(/\/\/.*$/gm, " ")

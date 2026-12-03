@@ -199,6 +199,25 @@ describe("MVP content", () => {
     });
   });
 
+  it("the Falconess pool follows ADR-0022: SSR 30 ‰, SR 970 ‰, no R, every Falconess in it", () => {
+    const pool = idx.economy?.pools.find((p) => p.id === "falconess-standard");
+    expect(pool?.rates).toEqual({ SSR: 30, SR: 970, R: 0 });
+    expect(pool?.pity).toBe(150);
+    expect(pool?.featured).toEqual([]);
+    expect(pool?.featuredSharePm).toBe(500);
+    expect([...(pool?.items ?? [])].sort()).toEqual([...idx.falconess.keys()].sort());
+    const rarities = (pool?.items ?? []).map((id) => idx.getFalconess(id).rarity ?? "SSR");
+    expect(rarities.filter((r) => r === "SSR")).toHaveLength(3);
+    expect(rarities.filter((r) => r === "SR")).toHaveLength(7);
+  });
+
+  it("the account's level thresholds are the owner's (ADR-0022 §4, 2026-12-03)", () => {
+    expect(idx.economy?.account?.levels).toEqual({
+      srPoints: [0, 2, 5, 10, 20],
+      ssrExtraCopies: [1, 3, 5],
+    });
+  });
+
   it("economy keeps the anti pay-to-win door: premium disabled, only falconess and frames in pools", () => {
     expect(idx.economy?.premiumEnabled).toBe(false);
     for (const pool of idx.economy?.pools ?? []) {

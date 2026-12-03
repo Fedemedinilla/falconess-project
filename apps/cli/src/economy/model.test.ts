@@ -28,6 +28,12 @@ describe("the economy simulator's model (E0)", () => {
     expect(runPopulation(p, PROFILES, 3, "pop")).toEqual(runPopulation(p, PROFILES, 3, "pop"));
   });
 
+  it("reads the pool's rarities from the content (ADR-0022): an SR is not the top rarity", () => {
+    const p = params();
+    expect(p.rarityOf("eleonora")).toBe("SR");
+    expect(p.rarityOf("peregrina")).toBe("SSR");
+  });
+
   it("conserves the feathers: earned − spent = balance, for every profile and length", () => {
     for (const minutes of [10, 40])
       for (const prof of PROFILES)
