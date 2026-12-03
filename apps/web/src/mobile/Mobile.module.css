@@ -690,9 +690,9 @@
   display: block;
   max-width: none;
   width: auto;
-  height: calc(var(--k) * 100cqh);
-  top: calc(var(--ty) * 100cqh - var(--fy) * var(--k) * 100cqh);
-  left: calc(var(--tx) * 100cqw - var(--cx) * var(--k) * var(--ar) * 100cqh);
+  height: calc(var(--k) * var(--s) * 100cqh);
+  top: calc(var(--ty) * 100cqh - var(--fy) * var(--k) * var(--s) * 100cqh);
+  left: calc(var(--tx) * 100cqw - var(--cx) * var(--k) * var(--s) * var(--ar) * 100cqh);
   transform-origin: 50% 60%;
   animation: breathe 3.6s ease-in-out infinite;
 }

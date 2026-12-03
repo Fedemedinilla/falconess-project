@@ -160,7 +160,14 @@ export function MenuScreen({
       {art && (
         <div
           className={s.hero}
-          style={{ "--ar": art.ar, "--fy": art.fy, "--cx": art.cx } as CSSProperties}
+          style={
+            {
+              "--ar": art.ar,
+              "--fy": art.fy,
+              "--cx": art.cx,
+              "--s": art.scale ?? 1,
+            } as CSSProperties
+          }
           aria-hidden="true"
         >
           <div className={s.glow2} />
