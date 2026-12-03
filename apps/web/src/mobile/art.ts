@@ -65,7 +65,7 @@ const ART: Readonly<Record<string, RunnerArt>> = {
       "train:simulator": { src: peregrinaTrainSimulator, w: 720, h: 1290, fx: 0.46, fy: 0.225 },
     },
   },
-  cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.316, fy: 0.11, cx: 0.39 },
+  cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.487, fy: 0.11, cx: 0.52 },
   caracara: { splash: caracaraSplash, chibi: caracaraChibi, ar: 0.457, fy: 0.15, cx: 0.38 },
   /** SR (owner 2026-12-02): body and wings drawn apart on a green key, the wings pasted behind her. */
   eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.569, fy: 0.1, cx: 0.52 },
