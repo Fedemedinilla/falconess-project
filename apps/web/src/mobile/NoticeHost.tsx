@@ -11,6 +11,7 @@ import { useLayersIdle } from "./LayerHost";
 import { MOTION } from "./motion";
 import {
   cutsNotice,
+  NOTICE_GAP,
   NOTICE_RISE,
   noticeRise,
   noticeTop,
@@ -154,7 +155,10 @@ function Notices({
     let current: number | undefined;
     /** Where the notice goes; on a scroll it follows its anchor or stays while it covers nothing. */
     const place = (scrolled: boolean) => {
-      const anchor = app?.querySelector("[data-toast-anchor]")?.getBoundingClientRect();
+      const anchorEl = app?.querySelector("[data-toast-anchor]");
+      if (!scrolled && app && anchorEl)
+        bringAnchor(anchorEl, app, el.getBoundingClientRect().height);
+      const anchor = anchorEl?.getBoundingClientRect();
       // fixed inside the column: its containing block is the column when it carries a transform
       const cbTop =
         app && getComputedStyle(app).transform !== "none" ? app.getBoundingClientRect().top : 0;
@@ -241,6 +245,22 @@ function LeavingNotice({
 }
 
 /** What a player taps on a screen: the notice never sits over one (rule 17). */
+/**
+ * A notice put up over an anchor its screen scrolled out of view above (the selection's choices,
+ * scrolled down to «Continuar» on a phone under the home's tab bar): the screen's scroller comes
+ * back up until the notice fits over the anchor, as far as it goes. A scroll the notice caused
+ * itself then places it again, over its anchor (rule 17).
+ */
+function bringAnchor(anchor: Element, app: Element, height: number): void {
+  let sc = anchor.parentElement;
+  while (sc && sc !== app && !/auto|scroll/.test(getComputedStyle(sc).overflowY))
+    sc = sc.parentElement;
+  if (!sc || sc === app) return;
+  const want = sc.getBoundingClientRect().top + 8 + height + NOTICE_GAP;
+  const short = Math.ceil(want - anchor.getBoundingClientRect().top);
+  if (short > 0) sc.scrollTop = Math.max(0, sc.scrollTop - short);
+}
+
 const CONTROLS = 'button, a[href], input, select, textarea, label, [role="button"]';
 
 /**
