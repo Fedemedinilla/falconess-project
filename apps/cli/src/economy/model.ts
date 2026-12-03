@@ -6,7 +6,14 @@
  */
 import { Rng } from "@falconess/rng";
 import type { AccountEconomy, AccountState, Economy, GachaPool, Grade } from "@falconess/schema";
-import { dismantleValue, NEW_ACCOUNT, paySeason, rollGacha, sparkExchange } from "@falconess/sim";
+import {
+  dismantleValue,
+  NEW_ACCOUNT,
+  paySeason,
+  type RarityOf,
+  rollGacha,
+  sparkExchange,
+} from "@falconess/sim";
 
 export const GRADES: readonly Grade[] = ["G", "F", "E", "D", "C", "B", "A", "S", "SS"];
 
@@ -128,8 +135,10 @@ export type EconParams = {
   readonly energy: EnergyParams;
   /** `pullCost`, `feathersByGrade` and `account` (dismantling, slots, bottles) are read. */
   readonly economy: Economy & { readonly account: AccountEconomy };
-  /** The banner pulled with silver feathers (a Falconess pool: items have no rarity). */
+  /** The banner pulled with silver feathers. */
   readonly pool: GachaPool;
+  /** Each item's rarity, from the content (ADR-0022: SSR and SR Falconess share the pool). */
+  readonly rarityOf: RarityOf;
   readonly grades: GradeFixture;
   /** The principals played in turn. */
   readonly falconess: readonly string[];
@@ -156,8 +165,6 @@ export type AgentResult = {
   readonly kept: readonly number[];
   readonly minEnergy: number;
 };
-
-const noRarity = () => undefined;
 
 /** One player over `params.days` days. */
 export function simulateAgent(params: EconParams, profile: Profile, seed: string): AgentResult {
@@ -216,7 +223,7 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
     const n =
       profile.pulls === "until-featured" ? Math.min(affordable, pool.pity - spark) : affordable;
     if (n > 0) {
-      const roll = rollGacha(pool, noRarity, `${seed}/pull/${pullCalls}`, n, spark);
+      const roll = rollGacha(pool, params.rarityOf, `${seed}/pull/${pullCalls}`, n, spark);
       pullCalls += 1;
       const first = roll.results.findIndex((x) => x.featured);
       // the prefix of a seeded roll is the roll of fewer pulls: stop at the featured
@@ -227,7 +234,7 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
       if (first >= 0 && !got()) featuredDay[banner] = bannerDay;
     }
     if (!got()) {
-      const ex = sparkExchange(pool, spark);
+      const ex = sparkExchange(pool, spark, undefined, params.rarityOf);
       if (ex) {
         spark = ex.spark;
         r.sparkExchanges += 1;
