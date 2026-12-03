@@ -1,10 +1,12 @@
-# Traspaso: arte de los splash, regla de parentesco y pruebas con dos cajas (2026-12-03)
+# Traspaso: regla de parentesco, pruebas con dos cajas y el plan del esquema de la gacha (2026-12-03)
 
 ## Objetivo
 
-Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster) con la regla de herencia de
-ADR-0022 §5 hecha en todos lados, y dejar las pruebas jugando como juega quien ya tiene cajas. El
-traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
+Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster). Lo hecho: la regla de herencia
+de ADR-0022 §5 en todos lados, y las pruebas jugando como quien ya tiene cajas. **Lo que sigue: el
+esquema de la gacha y el nivel de las SR**, con el plan de la sección «Plan para la próxima sesión».
+Ese plan ya se le presentó al dueño y espera sus respuestas.
+El traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
 
 ## Estado
 
@@ -17,21 +19,18 @@ traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
 | #58 | Splash de Cernícala con sus alas, recorte magenta (`recorte.py --magenta`) y escala 1.22 |
 | #59 | Texto no seleccionable en toda la web y las seis cajas de prueba en la GM                |
 | #60 | Regla de parentesco en sim, web, CLI y arnés, y cajas legibles por colores y estrellas   |
+| #61 | Todos los e2e y las partidas de `e2e/saves` arrancan con dos padres                      |
+| #62 | Roadmap 1.1 y el primer borrador de este traspaso                                        |
 
-**Abiertos:**
+**Abiertos:** el PR de esta versión del traspaso (`claude/traspaso-plan-esquema`).
 
-| PR  | Rama                      | Qué                                                                 |
-| --- | ------------------------- | ------------------------------------------------------------------- |
-| #61 | `claude/e2e-dos-cajas`    | Todos los e2e y las partidas de `e2e/saves` arrancan con dos padres |
-| #62 | `claude/roadmap-traspaso` | Roadmap 1.1 y este traspaso                                         |
-
-**En curso:** nada.
+**En curso:** nada. Ninguna rama tiene trabajo sin subir.
 
 **Necesita al dueño:**
-- Mergear #61 y #62 (este traspaso).
+- **Contestar las cuatro preguntas del plan** (abajo, «Preguntas abiertas»). El PR A puede empezar
+  sin ellas; el PR B necesita la 1, la 2 y la 3.
 - Aprobar las bandas y los números de las SR (`docs/design/sr-temporadas.md`, «Estado»).
 - El arte de las seis SR que no tienen (solo Eleonora tiene splash y chibi).
-- El plan del nivel de las SR (copias y temporadas jugadas) antes de tocar `packages/sim`.
 - Medir con una persona cuánto dura una temporada repetida.
 
 ## Decisiones tomadas en esta sesión
@@ -67,12 +66,12 @@ Mías:
 
 - **e2e:**
   - `startMobile` siembra las cajas, elige dos padres y pasa la tarjeta de herencia
-    (`apps/web/e2e/mobile-helpers.ts`, en la rama de #61);
+    (`apps/web/e2e/mobile-helpers.ts:355`);
   - un spec que arranca a mano usa `seedTestBoxes` antes de `goto`, `pickParents` después de elegir
     la Falconess y `passStartCard`;
   - la tarjeta sale después del prólogo de Peregrina.
 - **Partidas de `e2e/saves`:**
-  - `testParents` por defecto (`apps/web/scripts/e2e-saves.test.ts`, en la rama de #61);
+  - `testParents` por defecto (`apps/web/scripts/e2e-saves.test.ts`);
   - se regeneran con `WRITE_SAVES=1 npx vitest run scripts/e2e-saves.test.ts` desde `apps/web`.
 - **Los e2e corren sobre `vite preview` del build:** antes de un spec suelto, hay que correr
   `npx vite build`, `npx vite build --mode artifact` y `npx vite build --mode gm --outDir dist-gm`.
@@ -92,16 +91,114 @@ Mías:
 - **Producción:** `version.txt` mostró el sha de #58 y los hashes de los splash coincidieron con el
   repo.
 
+## Plan para la próxima sesión: el esquema de la gacha y el nivel de las SR
+
+Es la etapa 3, pasos 2 y 3, del roadmap. **El plan ya se le presentó al dueño; falta su OK y sus
+respuestas.** CLAUDE.md pide plan primero para todo cambio en sim, esquema o rulesets.
+
+### Lo que ya existe
+
+- **`Falconess.rarity`** («SSR» o «SR», sin él SSR) está desde el #51
+  (`packages/schema/src/falconess.ts:122`), y las 7 SR lo llevan.
+- **La regla de parentesco** (`packages/sim/src/season/kin.ts:16`, `:33`) está desde el #60.
+- **La gacha pura** está en `packages/sim/src/gacha/roll.ts`:
+  - `rollGacha`, línea 57;
+  - `sparkExchange`, línea 96.
+
+  Hoy una Falconess que el código no conoce cuenta como la rareza más alta del pozo, y el spark
+  ofrece solo la destacada.
+- **El pozo** (`packages/content/gacha.json:45`) todavía tiene las tasas viejas (SSR 8, SR 60, R 932)
+  y solo las tres SSR.
+- **La cuenta** (`packages/schema/src/account.ts:9`) tiene plumas, temporadas pagadas, botella
+  diaria y botellas por primera nota. Su valor nuevo es `NEW_ACCOUNT`
+  (`packages/sim/src/account/account.ts:8`).
+
+### PR A: cuenta, pozo y spark (no toca la temporada)
+
+1. **`AccountState`.** Todo aditivo: sigue siendo `v: 1`, con valores por defecto, y las cuentas
+   guardadas cargan igual. Campos nuevos:
+   - `starter?`: la SSR inicial elegida. Sin ella, la próxima vez se ofrece la elección (paso 4 del
+     roadmap).
+   - `owned: { [id]: copias }`: cuántas veces salió cada Falconess, incluida la primera.
+   - `srSeasons: { [id]: n }`: temporadas completas con cada SR.
+   - `spark?: { pool, points }`: si el dueño dice que sí a la pregunta 4.
+2. **El pozo** (ADR-0022 §2):
+   - tasas SSR 30 ‰, SR 970 ‰ y R 0 (`Rarity` sigue teniendo R para los bastidores);
+   - `items` con las 3 SSR y las 7 SR;
+   - `featured` vacío hasta que exista la SSR destacada (Pepita), con `featuredSharePm` 500.
+3. **La gacha:**
+   - la rareza de cada Falconess sale del contenido (`rarityOf` lee `Falconess.rarity`);
+   - los puntos topan en `pool.pity` (150);
+   - `sparkExchange` ofrece cualquier SSR del pozo;
+   - `carrySpark(points)` pasa la mitad, redondeada hacia abajo, al banner siguiente.
+
+   Cada regla lleva primero su test que falla.
+4. **Funciones puras de la cuenta** (`packages/sim/src/account/`):
+   - `grantPulls` suma copias a `owned`;
+   - `srLevel(account, id)` da el nivel por copias más temporadas;
+   - `ssrCosmeticLevel` da los niveles 2, 3 y 4 con 1, 3 y 5 copias extra (ADR-0022 §4).
+
+   Los umbrales van en el contenido (`gacha.json`, `account`).
+5. **Verificación:** `pnpm typecheck && pnpm test`, `pnpm content:validate`, y `pnpm econ:sim` para
+   ver que corre. Actualizar el simulador con las tasas nuevas es el paso 8, aparte.
+
+### PR B: el nivel de una SR en la temporada (motor)
+
+1. **La entrada `start`** (`packages/schema/src/season.ts:51`) lleva `srLevel` opcional, de 1 a 5;
+   sin él, 1.
+   - El nivel queda fijo al empezar, así una partida guardada se repite exacta.
+   - `newSeason` rechaza un nivel en una SSR o fuera de rango.
+2. **El crecimiento:** en `packages/sim/src/season/training.ts:52`, el crecimiento de cada stat suma
+   `growthPm[nivel]` de una tabla del contenido.
+   - Con nivel 1 suma 0: v1, v2, los golden, B8 y todas las partidas quedan iguales byte a byte.
+   - No toca `rulesets/`: el crecimiento ya es una palanca de contenido.
+3. **La medida:**
+   - `pnpm balance:sr` (`apps/cli/src/balance/sr-report.ts`) gana un `--level`.
+   - Se miden las 7 SR en nivel 5, con la tabla inicial 0 / 10 / 20 / 30 / 40 ‰.
+   - La meta: en las dos bases, cada SR sigue por debajo de su SSR en Normal ≥ B, Exigente
+     completa, total de stats y estrellas de la caja.
+   - La tabla final va con su reporte en el PR.
+   - Regla del dueño (ronda 6c de `sr-temporadas.md`): la misma palanca para todas las SR, nada por
+     Falconess.
+4. **Documentar la fórmula** en `docs/formulas.md` antes de implementarla (CLAUDE.md, convenciones).
+
+### Preguntas abiertas (para el dueño)
+
+1. **Qué sube el nivel de una SR.** Recomendado: el crecimiento de todas sus stats por igual, que es
+   la misma palanca para todas. La alternativa es subir solo su stat más alta.
+2. **Cuántas copias más temporadas por nivel.** Propuesto: L2 con 2, L3 con 5, L4 con 10 y L5 con
+   20. Con unas 4 copias por semana de cada SR (ADR-0022 §4), un gratis activo llega al tope en unas
+   5 semanas.
+3. **Qué temporada cuenta como copia.** Propuesto: solo las completadas, no las que terminan por una
+   meta fallada. ADR-0022 dice «temporada completa».
+4. **El spark por banner, ¿entra ya en este esquema?** Recomendado que sí, así la pantalla de la
+   gacha (paso 5) no necesita otro cambio de esquema.
+
+### Después de los PR A y B (etapa 3, pasos 4 a 8)
+
+1. **La elección de la inicial:**
+   - animación y tres cartas con stats, única y un poco de historia;
+   - el texto sigue `docs/design/biblia-escritura.md` y `docs/design/investigacion-personajes.md`,
+     en neutro latino.
+2. **La pantalla de la gacha:**
+   - las probabilidades antes de tirar;
+   - el spark;
+   - el aviso de los puntos que pasan («tus 140 puntos ahora son 70»).
+3. **La colección:** copias, niveles cosméticos de las SSR y niveles de las SR.
+4. **Solo se elige para correr una Falconess que el jugador tiene.** La GM tiene todas.
+5. **El modo historia de cada SSR se abre al tenerla.** El de Nina es para todas.
+6. **`econ:sim`:** tasas, copias, spark y semanas hasta el tope de una SR.
+
 ## Próximos pasos
 
-1. Mergear #61 y #62.
-2. Con los números de las SR aprobados, el esquema de ADR-0022: rareza de cada Falconess, y en la
-   cuenta la inicial, las copias y las temporadas por SR. Plan primero.
-3. El plan del nivel de las SR.
-4. La elección de la inicial, la pantalla de la gacha y la colección (etapa 3, pasos 4 a 8).
-5. Arte:
+1. Leer este traspaso y `docs/decisions/ADR-0022-gacha-ssr-sr-e-inicial.md` entero.
+2. Con el OK del dueño al plan: el PR A, en una rama `claude/<tema>` hacia `playtest-ui`, primero
+   el test que falla y commits chicos.
+3. Con las respuestas 1 a 3: el PR B, con el reporte de `pnpm balance:sr --level` en el PR.
+4. Los pasos 4 a 8 de la etapa 3, en el orden de la sección anterior.
+5. Arte, en paralelo:
    - las alas de Kaminari v3 y de Caracara;
-   - el sistema de capas de alas (`alas-y-arte.md` §11);
+   - el sistema de capas de alas (`docs/design/alas-y-arte.md` §11);
    - los cuatro bastidores SR;
    - el color de estela de cada SSR en el esquema.
 
