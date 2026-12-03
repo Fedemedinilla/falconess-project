@@ -2200,8 +2200,14 @@
   color: var(--ink);
   text-align: left;
 }
-.heirB:disabled {
+/* a box that may not be chosen fades, but the reason it says stays readable (ADR-0022 §5) */
+.heirB:disabled > * {
   opacity: 0.5;
+}
+/* owner 2026-12-03: a chosen parent stands out at a glance */
+.heirB[aria-pressed="true"] {
+  border-color: #e0a100;
+  background: #fffaeb;
 }
 .heirN {
   font-family: var(--cn);
@@ -3168,4 +3174,83 @@
 .app[data-app][data-hidden] *::before,
 .app[data-app][data-hidden] *::after {
   animation-play-state: paused;
+}
+
+/* owner 2026-12-03: a box read at a glance, one colored row per factor as Umamusume's sparks:
+   blue a stat, pink an aptitude, green the unique skill, grey a skill; stars on the right */
+.fxList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+  margin-top: 4px;
+}
+.fx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  border-left: 4px solid var(--fx-c);
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.fxStat {
+  --fx-c: #2f6fd6;
+  --fx-bg: #e1ecfd;
+  --fx-ink: #123a7a;
+}
+.fxApt {
+  --fx-c: #d6337a;
+  --fx-bg: #fde3ef;
+  --fx-ink: #7a1240;
+}
+.fxUnique {
+  --fx-c: #1e9e52;
+  --fx-bg: #ddf5e5;
+  --fx-ink: #0f5a2d;
+}
+.fxSkill {
+  --fx-c: #9aa4b1;
+  --fx-bg: #f1f3f6;
+  --fx-ink: #2b3440;
+}
+.fxL {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fxStars {
+  flex: none;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.fxStarOn {
+  color: #e0a100;
+}
+.fxStarOff {
+  color: #c8ced6;
+}
+.fxMore {
+  font-size: 12px;
+  color: var(--tx2);
+}
+/* ADR-0022 §5: a box that may not be her parent says why */
+.heirWhy {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a1c1c;
+}
+.heirB:disabled > .heirWhy {
+  opacity: 1;
+}
+.heirNote {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a1c1c;
 }

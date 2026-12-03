@@ -105,6 +105,7 @@ export { seasonFeathers } from "./season/feathers.js";
 export { goalForTurn, inputPosition } from "./season/goals.js";
 export { createBlackBox, gradeFor, seasonScore, stableInputsHash } from "./season/grade.js";
 export { bondLevel, hangarManufacturers } from "./season/hangar.js";
+export { type KinProblem, kinProblems, newSeason } from "./season/kin.js";
 export { blackBoxFor, replaySeason } from "./season/replay.js";
 export {
   type ActionBlock,

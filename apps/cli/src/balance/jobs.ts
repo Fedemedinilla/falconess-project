@@ -18,9 +18,9 @@ import {
   blackBoxFor,
   flightOf,
   getRuleset,
+  newSeason,
   type Ruleset,
   type SimContext,
-  startSeason,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
 import {
@@ -231,7 +231,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           parents: [],
         };
         const inputs: RunInput[] = [start];
-        let s = startSeason(ctx, `${job.base}-${i}`, start);
+        let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {
           const input = referencePolicy(ctx, s);
           inputs.push(input);
@@ -257,7 +257,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           difficulty: job.difficulty,
         };
         const inputs: RunInput[] = [start];
-        let s = startSeason(ctx, `${job.base}-${i}`, start);
+        let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {
           const input = referencePolicy(ctx, s);
           inputs.push(input);
@@ -294,8 +294,10 @@ export function runBalanceJob(job: BalanceJob): JobResult {
 }
 
 /**
- * One of E1's boxes: her own v3 box with the chosen stat factor. Its position factor is her worst
- * letter at 1 star, so a lifted letter never changes where she runs; no distance, no skills.
+ * One of E1's boxes: a v3 box with the chosen stat factor. Its position factor is her worst letter
+ * at 1 star, so a lifted letter never changes where she runs; no distance, no skills. The box is of
+ * another Falconess, a different one for each parent (ADR-0022 §5, kin rule): whose box it is
+ * moves nothing in the season, only who may carry it.
  */
 function e1Box(
   ctx: SimContext,
@@ -309,10 +311,13 @@ function e1Box(
     BlackBox["factors"]["aptitude"]["letter"],
   ][];
   const [key, letter] = letters.reduce((a, b) => (aptitudeRank(b[1]) < aptitudeRank(a[1]) ? b : a));
+  const others = [...ctx.content.falconess.keys()].filter((id) => id !== falconessId).sort();
+  const owner = others[i % others.length];
+  if (owner === undefined) throw new Error("E1 needs another Falconess to own its boxes");
   return {
     id: `e1-box-${i}`,
     rulesetVersion: ctx.ruleset.version,
-    falconessId,
+    falconessId: owner,
     grade: "A",
     factors: {
       stat: { ...factor },

@@ -12,7 +12,7 @@
           {
             "id": "caja-agilidad",
             "rulesetVersion": "v3",
-            "falconessId": "peregrina",
+            "falconessId": "cernicala",
             "grade": "A",
             "factors": {
               "stat": { "stat": "agility", "stars": 3 },
@@ -26,7 +26,7 @@
           {
             "id": "caja-tecnica",
             "rulesetVersion": "v3",
-            "falconessId": "peregrina",
+            "falconessId": "caracara",
             "grade": "A",
             "factors": {
               "stat": { "stat": "technique", "stars": 3 },
@@ -65,7 +65,7 @@
       { "kind": "train:stamina" }
     ]
   },
-  "vista": "v3|1|24|17311d87",
+  "vista": "v3|1|24|ca29adad",
   "historia": [
     "peregrina-prologue",
     "peregrina-debut",

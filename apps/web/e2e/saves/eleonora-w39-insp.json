@@ -12,7 +12,7 @@
           {
             "id": "caja-eleonora-1",
             "rulesetVersion": "v3",
-            "falconessId": "eleonora",
+            "falconessId": "cernicala",
             "grade": "A",
             "factors": {
               "stat": { "stat": "agility", "stars": 2 },
@@ -46,7 +46,7 @@
           {
             "id": "caja-eleonora-2",
             "rulesetVersion": "v3",
-            "falconessId": "eleonora",
+            "falconessId": "caracara",
             "grade": "A",
             "factors": {
               "stat": { "stat": "agility", "stars": 2 },
@@ -120,7 +120,7 @@
       { "kind": "rest" }
     ]
   },
-  "vista": "v3|1|39|530a4d1e",
+  "vista": "v3|1|39|462164b0",
   "historia": [],
   "expect": {
     "turn": 39,

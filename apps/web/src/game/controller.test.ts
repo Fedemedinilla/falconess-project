@@ -10,6 +10,7 @@ import {
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent } from "../content/load";
+import { testBoxes } from "../gm/testBoxes";
 import { GameController } from "./controller";
 import { parseSavedRun, runFingerprint } from "./run";
 import { type KeyValueStore, RUN_KEY, SEEN_KEY } from "./storage";
@@ -132,6 +133,20 @@ describe("GameController", () => {
     expect(game.getSnapshot().error?.kind).toBe("start");
     expect(game.start("peregrina", ["shiden", "shiden"], "1")).toBe(false);
     expect(game.getSnapshot().run).toBeUndefined();
+  });
+
+  it("refuses a new season whose parents break the kin rule (ADR-0022 §5), and starts one that keeps it", () => {
+    const ctx = { ruleset: CURRENT_RULESET, content: getContent() };
+    const [pere, , cern, , cara] = testBoxes(ctx);
+    if (!pere || !cern || !cara) throw new Error("no test boxes");
+    const game = new GameController(content, undefined);
+    expect(game.start("peregrina", HANGAR, "1", undefined, [pere, cara])).toBe(false);
+    expect(game.getSnapshot().error?.kind).toBe("start");
+    expect(game.getSnapshot().error?.detail).toMatch(/self/);
+    expect(game.start("peregrina", HANGAR, "1", undefined, [cern, cern])).toBe(false);
+    expect(game.getSnapshot().error?.detail).toMatch(/twin/);
+    expect(game.getSnapshot().run).toBeUndefined();
+    expect(game.start("peregrina", HANGAR, "1", undefined, [cern, cara])).toBe(true);
   });
 
   it("ignores an input chosen on a run that has moved on since (a double click)", () => {

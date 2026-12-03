@@ -15,10 +15,10 @@ import {
   blackBoxFor,
   goalForTurn,
   hangarManufacturers,
+  newSeason,
   rerollCost,
   restOptions,
   type SimContext,
-  startSeason,
   WorkshopError,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
@@ -179,7 +179,7 @@ async function choosePosition(s: SeasonState, input: RunInput): Promise<RunInput
 
 async function main(): Promise<void> {
   const start: RunInput = { kind: "start", falconessId, hangar, parents: [] };
-  let state = startSeason(ctx, seed, start);
+  let state = newSeason(ctx, seed, start);
   const inputs: RunInput[] = [start];
   console.log(
     `Falconess · temporada en texto · seed ${seed} · ruleset ${ctx.ruleset.version} · ${c.t(c.getFalconess(falconessId).textKey)}`,

@@ -17,12 +17,12 @@ import type {
 import {
   advanceSeason,
   CURRENT_RULESET,
+  newSeason as checkedSeason,
   getRuleset,
   InvalidInputError,
   RULESET_V1,
   replaySeason,
   type SimContext,
-  startSeason,
   WorkshopError,
 } from "@falconess/sim";
 import { putHistory, readHistory, type SeasonEntry } from "./history";
@@ -178,7 +178,8 @@ export class GameController {
     };
     const ctx = this.newRunContext();
     try {
-      const state = startSeason(ctx, seed, input);
+      // a new season checks the kin rule of its parents (ADR-0022 §5); a stored one replays unchecked
+      const state = checkedSeason(ctx, seed, input);
       this.#setRun({ seed, rulesetVersion: ctx.ruleset.version, inputs: [input], state });
       return true;
     } catch (e) {

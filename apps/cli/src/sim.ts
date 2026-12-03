@@ -6,7 +6,7 @@
  * ruleset defaults to `CURRENT_RULESET`, the one new runs start on (ADR-0006).
  */
 import type { RunInput, SeasonState } from "@falconess/schema";
-import { advanceSeason, blackBoxFor, type SimContext, startSeason } from "@falconess/sim";
+import { advanceSeason, blackBoxFor, newSeason, type SimContext } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
 import { referencePolicy } from "./policy.js";
 import {
@@ -24,7 +24,7 @@ export function runSeason(
   start: RunInput & { kind: "start" },
 ): { lines: string[]; state: SeasonState; inputs: RunInput[] } {
   const lines: string[] = [];
-  let state = startSeason(ctx, seed, start);
+  let state = newSeason(ctx, seed, start);
   const inputs: RunInput[] = [start];
   lines.push(`seed ${seed}  ruleset ${ctx.ruleset.version}`, frameLine(ctx, state), "");
   while (state.status === "active") {

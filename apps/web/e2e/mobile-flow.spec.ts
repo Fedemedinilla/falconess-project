@@ -498,10 +498,11 @@ async function watchIds(page: Page, ids: readonly string[]): Promise<() => Promi
 /** «Empezar» with one of this browser's black boxes as a parent: her start's card is due. */
 async function startWithParent(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    // a box of another Falconess: her own may not be her parent (ADR-0022 §5)
     const box = {
       id: "b1",
       rulesetVersion: "v3",
-      falconessId: "peregrina",
+      falconessId: "cernicala",
       grade: "B",
       factors: {
         stat: { stat: "agility", stars: 2 },
