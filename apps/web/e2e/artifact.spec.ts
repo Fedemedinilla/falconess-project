@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { type BrowserContext, expect, type Frame, type Page, test } from "@playwright/test";
 import { ARTIFACT_TITLE, artifactProblems, VIEWPORT_FIT_META } from "../scripts/artifact";
 import { isFontUrl, t, watchErrors } from "./fixtures";
-import { passStartCard, pickParents, seedTestBoxes } from "./mobile-helpers";
+import { passStartCard, pickParents, seedTestBoxes, TEST_BOXES } from "./mobile-helpers";
 
 /**
  * The published page (`build:artifact`): one HTML fragment the host wraps in its own document.
@@ -149,9 +149,10 @@ test("the phone game is the default view: art inlined, a week trained, only font
   await page.goto(ORIGIN);
   await page.click("#m-titulo");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
-  // the chibis are inlined: every image has loaded
+  // the chibis are inlined: every image has loaded (the three runners, and a portrait on each box
+  // of the parents' grid since the redesign R2)
   const images = page.locator("img");
-  await expect(images).toHaveCount(3);
+  await expect(images).toHaveCount(3 + TEST_BOXES.length);
   expect(
     await images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
   ).toBe(true);
