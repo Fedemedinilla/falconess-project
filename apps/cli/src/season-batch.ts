@@ -14,10 +14,10 @@
 import type { Grade, RunInput, SeasonGoal, SeasonState } from "@falconess/schema";
 import {
   advanceSeason,
+  newSeason,
   type SimContext,
   STAT_ORDER,
   seasonScore,
-  startSeason,
   statTotal,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
@@ -132,7 +132,7 @@ export function runSeasonBatch(
   const places: number[] = [];
   for (let i = 0; i < runs; i++) {
     const start: RunInput = { kind: "start", falconessId, hangar: [...hangar], parents: [] };
-    let s = startSeason(ctx, `${seedPrefix}-${i}`, start);
+    let s = newSeason(ctx, `${seedPrefix}-${i}`, start);
     let seen = 0;
     while (s.status === "active") {
       const row = out.curve.find((c) => c.turn === s.turn);

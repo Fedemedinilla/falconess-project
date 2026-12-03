@@ -7,11 +7,11 @@ import type { ContentIndex, Grade } from "@falconess/schema";
 import {
   advanceSeason,
   buildCourseGeometry,
+  newSeason,
   type Ruleset,
   raceMaxTicks,
   type SimContext,
   seasonScore,
-  startSeason,
   statTotal,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
@@ -140,7 +140,7 @@ function runSeason(
 ): { season: SeasonRecord; dnf: number } {
   const sim: SimContext = { ruleset: ctx.ruleset, content: ctx.content };
   const t0 = ctx.now();
-  let s = startSeason(sim, job.seed, {
+  let s = newSeason(sim, job.seed, {
     kind: "start",
     falconessId: job.falconess,
     hangar: [...REFERENCE_HANGAR],

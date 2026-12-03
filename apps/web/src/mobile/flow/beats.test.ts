@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { WeekActionInput } from "../../screens/model/position";
 import type { Pace } from "../pace";
 import { beatsOf } from "./beats";
+import { parents } from "./testing/bots";
 import {
   commit,
   decide,
@@ -51,12 +52,6 @@ type Page = { readonly pace?: Pace; readonly reduced?: boolean };
 const beats = (t: TestGame, ui: UiState, page: Page = {}) =>
   beatsOf(t.game.context(), factsFor(t, page), ui);
 const queue = (t: TestGame, ui: UiState, page: Page = {}) => beats(t, ui, page).map(label);
-
-const parents = () => {
-  const start = loadSave("peregrina-w39-insp").game.getSnapshot().run?.inputs[0];
-  if (start?.kind !== "start" || start.parents.length === 0) throw new Error("no parents");
-  return start.parents;
-};
 
 describe("the season's start", () => {
   it("without parents: the prologue, then the menu", () => {

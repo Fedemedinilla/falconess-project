@@ -4,6 +4,8 @@
  * when the game is idle, and reloads the page at a seeded random beat of every decided race week
  * and of every race it ran. Deterministic: every draw comes from its own seeded generator.
  */
+
+import { loadSeasonContent } from "@falconess/content";
 import {
   type BlackBox,
   type Difficulty,
@@ -12,13 +14,13 @@ import {
   type SeasonState,
   type TrainingKind,
 } from "@falconess/schema";
-import type { SimContext } from "@falconess/sim";
+import { CURRENT_RULESET, type SimContext } from "@falconess/sim";
+import { testParents } from "../../../gm/testBoxes";
 import { vigorOf } from "../../../screens/model/actions";
 import { isRaceWeek, type WeekActionInput } from "../../../screens/model/position";
 import type { Pace } from "../../pace";
 import { isInstant } from "../beats";
 import type { Beat } from "../types";
-import { loadSave } from "./game";
 import type { Walk } from "./invariants";
 import { createWorld, type World } from "./world";
 
@@ -425,16 +427,15 @@ export function runWalk(spec: WalkSpec): Walk {
   };
 }
 
-let boxes: readonly BlackBox[] | undefined;
-
-/** Two 3★ boxes of Peregrina's (the `peregrina-w39-insp` save's): parents that inspire her. */
-export function parents(): readonly BlackBox[] {
-  if (!boxes) {
-    const start = loadSave("peregrina-w39-insp").game.getSnapshot().run?.inputs[0];
-    if (start?.kind !== "start" || start.parents.length === 0) throw new Error("no parents");
-    boxes = start.parents;
-  }
-  return boxes;
+/**
+ * Two of the test boxes (owner 2026-12-03, Agility ★★★) that may be parents of `falconessId`: of
+ * two other, different Falconess (ADR-0022 §5). A player with two boxes always starts with two.
+ */
+export function parents(falconessId = "peregrina"): readonly BlackBox[] {
+  return testParents(
+    { ruleset: CURRENT_RULESET, content: loadSeasonContent(CURRENT_RULESET.version) },
+    falconessId,
+  );
 }
 
 /** The walks of one Falconess (plan §3.4's matrix): the core, and the extra ones `FLOW_WALKS=all` adds. */
@@ -444,7 +445,7 @@ export function walkMatrix(
 ): WalkSpec[] {
   const seeds = ["walk-3", "walk-4"];
   const specs: WalkSpec[] = [
-    { name: "trainer", falconessId, seeds, bot: "trainer", parents: parents() },
+    { name: "trainer", falconessId, seeds, bot: "trainer", parents: parents(falconessId) },
     { name: "restHeavy", falconessId, seeds, bot: "restHeavy" },
   ];
   if (!o.all) return specs;
@@ -453,7 +454,7 @@ export function walkMatrix(
     falconessId,
     seeds: ["walk-5"],
     bot: "trainer",
-    parents: parents(),
+    parents: parents(falconessId),
     ...extra,
   });
   for (const pace of ["fast", "direct"] as const)
