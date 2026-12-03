@@ -67,6 +67,7 @@ const SHARED_WORDS: Readonly<Record<string, string>> = {
   agi: "stat abbreviation",
   int: "stat abbreviation",
   tec: "stat abbreviation",
+  gacha: "the genre word, the same in both languages",
 };
 
 /** Units, symbols and codes: no language. */
