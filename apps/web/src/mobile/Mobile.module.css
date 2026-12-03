@@ -658,7 +658,8 @@
   /* owner 2026-11-28: her legs no longer show behind and between the week's buttons. From about
      her hips (52 % of the screen for all three, or higher on a short screen) she fades out, and is
      gone at the stats strip's top: the strip, the bar and the pills take this much of the screen's
-     foot whatever its size (less on a short screen, below). Her size does not change. */
+     foot whatever its size (less on a short screen, below). Her size does not change: 82 % of
+     the screen, times her art's scale (art.ts, owner 2026-12-03). */
   --foot: 266px;
   mask-image: linear-gradient(
     to bottom,

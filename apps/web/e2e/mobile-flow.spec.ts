@@ -186,15 +186,18 @@ for (const who of ["peregrina", "cernicala", "caracara"])
             Number.parseFloat(style.getPropertyValue("--foot")),
           strip: strip.getBoundingClientRect().top,
           height: img.getBoundingClientRect().height / hero.getBoundingClientRect().height,
+          scale: Number.parseFloat(style.getPropertyValue("--s")),
         };
       });
       if (!fade) throw new Error(`${at}: no splash`);
       expect(fade.mask, at).toMatch(/^linear-gradient\(/);
       // fully see-through at the strip's top, never lower
       expect(Math.abs(fade.gone - fade.strip), at).toBeLessThanOrEqual(1);
-      // and she keeps her size: 82 % of the screen, breathing (up to 0.8 % taller)
-      expect(fade.height, at).toBeGreaterThanOrEqual(0.815);
-      expect(fade.height, at).toBeLessThanOrEqual(0.83);
+      // and she keeps her size: 82 % of the screen times her art's scale (owner 2026-12-03:
+      // Cernícala ×1.22), breathing (up to 0.8 % taller)
+      expect(fade.scale, at).toBeGreaterThan(0);
+      expect(fade.height / fade.scale, at).toBeGreaterThanOrEqual(0.815);
+      expect(fade.height / fade.scale, at).toBeLessThanOrEqual(0.83);
     }
   });
 
