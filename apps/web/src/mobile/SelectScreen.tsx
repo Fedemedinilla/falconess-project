@@ -15,7 +15,7 @@ import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
 import { runnerArt } from "./art";
-import { boxText } from "./boxText";
+import { BoxFactors } from "./BoxCard";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
 import { Glyph } from "./Glyph";
 import { GmPanel } from "./GmPanel";
@@ -65,6 +65,25 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   const [parents, setParents] = useState<readonly string[]>([]);
   const toggleParent = (id: string) =>
     setParents((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 2 ? [...p, id] : p));
+  // ADR-0022 §5: a box of the Falconess that runs, or a second one of the same Falconess, may not
+  // be a parent; picking her takes her own boxes off, and says so
+  const [dropped, setDropped] = useState<string>();
+  const ownerOf = (id: string) => boxes.find((b) => b.id === id)?.falconessId;
+  const pick = (id: string) => {
+    setPicked(id);
+    const kept = parents.filter((p) => ownerOf(p) !== id);
+    setDropped(kept.length < parents.length ? id : undefined);
+    setParents(kept);
+  };
+  const kinOf = (b: BlackBox): "self" | "twin" | undefined => {
+    if (parents.includes(b.id)) return undefined;
+    if (picked !== undefined && b.falconessId === picked) return "self";
+    return parents.some((p) => ownerOf(p) === b.falconessId) ? "twin" : undefined;
+  };
+  const nameOf = (falconessId: string) => {
+    const f = content.falconess.get(falconessId);
+    return f ? gameText(f.textKey) : falconessId;
+  };
   const hasExigente = ctx.ruleset.season.statCapByDifficulty !== undefined;
   const saved = game.savedRun();
   const savedName = (() => {
@@ -120,7 +139,7 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
                 id={`m-elegir-${f.id}`}
                 className={cx(s.pickc, on && s.pickOn)}
                 style={{ "--c": sponsor.palette.primary }}
-                onClick={() => setPicked(f.id)}
+                onClick={() => pick(f.id)}
               >
                 <span className={s.pickSw} aria-hidden="true" />
                 <span className={s.pickPic} aria-hidden="true">
@@ -187,9 +206,14 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             <p className={s.heirT}>
               <b>{ui("ui.m.box.title")}</b> {ui("ui.m.box.sub", { n: parents.length })}
             </p>
+            {dropped !== undefined && (
+              <p className={s.heirNote} id="m-herencia-aviso" role="status">
+                {ui("ui.m.box.kin.dropped", { name: nameOf(dropped) })}
+              </p>
+            )}
             {boxes.map((b) => {
               const on = parents.includes(b.id);
-              const f = content.falconess.get(b.falconessId);
+              const kin = kinOf(b);
               return (
                 <button
                   key={b.id}
@@ -197,13 +221,19 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
                   aria-pressed={on}
                   className={cx(s.heirB, on && s.diffOn)}
                   data-box={b.id}
-                  disabled={!on && parents.length >= 2}
+                  data-kin={kin}
+                  disabled={!on && (parents.length >= 2 || kin !== undefined)}
                   onClick={() => toggleParent(b.id)}
                 >
                   <span className={s.heirN}>
-                    {f ? gameText(f.textKey) : b.falconessId} · {b.grade}
+                    {nameOf(b.falconessId)} · {b.grade}
                   </span>
-                  <span className={s.heirS}>{boxText(b)}</span>
+                  <BoxFactors box={b} />
+                  {kin !== undefined && (
+                    <span className={s.heirWhy}>
+                      {ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) })}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -342,7 +372,7 @@ function InventoryFull({
           {isNew && `${ui("ui.m.inv.new")} · `}
           {f ? gameText(f.textKey) : b.falconessId} · {b.grade}
         </span>
-        <span className={s.heirS}>{boxText(b)}</span>
+        <BoxFactors box={b} />
         <span className={s.diff}>
           <button
             type="button"
