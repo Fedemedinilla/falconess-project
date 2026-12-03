@@ -487,6 +487,97 @@ The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere,
 texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
 ```
 
+**Nimbus Vigil · Cernícala, v3 (2026-12-03).** La v2 abierta salió como un dron: dos trapecios
+rectos, una placa ovalada lisa y una cola de una sola púa que se lee como aguijón. Además, el ala
+navy se funde con el traje de Cernícala, que también es navy (`docs/design/prompts-arte.md:247-249`), el
+mismo problema que el rojo sobre rojo de Peregrina (sección 13). La v3 cambia:
+
+- **Color:** superficie blanco perla con navy solo en los bordes, la carcasa y las puntas casi
+  negras (las puntas oscuras del cernícalo). El rufo #B8612E va solo en la cola, lejos de su pelo.
+- **Silueta:** el ala se quiebra en la costura del medio (la mitad de adentro sube, la de afuera se
+  nivela), como el cernícalo que se sostiene en el aire, y termina en una sola punta afilada, sin
+  winglet.
+- **Cola:** la segunda capa es un abanico cerrado de 4 tablillas anchas, con banda navy y punta
+  blanca, como la cola del cernícalo; nunca una púa.
+- **Firma:** la carcasa en escudo lleva la retícula en una lente turquesa (sección 8.1).
+- **Volumen:** borde de ataque grueso con brillo de bisel, paneles que se escalonan y líneas cian
+  cortadas con hexágonos (el efecto de Altair, sección 4.1).
+- **Propulsión:** las tomas de la plegada suben por encima de los hombros (la lección de Shiden
+  Kaminari).
+
+Abierta (fondo magenta):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis, like a kestrel hovering in place, seen from behind. The wings
+fill about 90 % of the image width. It reads at once as a high-tech sailplane crossed with a
+hovering kestrel; never as an insect, a drone or a stealth bomber.
+Mount: a sculpted shield-shaped back housing, centered at 50 % across and 45 % down, deep navy with
+a white rim, wider at the top and tapering down, with a raised center ridge. In its upper center sits
+the signature: a round targeting lens, a glowing teal ring with four short crosshair ticks and a small
+dot in the middle, like a calm scope reticle.
+Wing shape: each wing is ONE solid, continuous, opaque wing with no gaps or holes, long and slender
+like a sailplane's, with a gentle bend at its middle seam: the inner half rises at a slight upward
+angle from the housing and the outer half levels out, like a kestrel holding its wings up while it
+hovers. The wing root is deep, about two thirds of the housing's height, and joins its side along its
+full depth. The wing tapers to ONE long, sharp, pointed tip, like a falcon's; no winglet, no split
+tip. Thickness and depth: a thick rounded navy leading edge with a bright bevel highlight along its
+top, the upper surface in pale pearl white made of 3 long overlapping panels that step down slightly
+from front to back, shown as seams, and 2 hinged flaps along the trailing edge. The outer third of
+each wing darkens from navy to near-black at the tip, like a kestrel's dark wingtips. On each wing, a
+cyan light line runs along the panel seam, broken into short dashes with tiny hexagons between them,
+and a small round teal lens sits on the leading edge near the tip.
+Second layer, closed: under the housing, a kestrel tail folded shut like a closed hand fan: 4 wide
+stacked slats, all edges visible, forming a short wedge about half as wide as the housing at its
+end; rufous slats with one navy band near the end and a white tip. Never a single spike or stinger.
+Propulsion: TWO sculpted ion thruster pods, one on each side of the housing at the wing root, each on
+a visible gimbal ring. Each has a glowing teal ring intake rising above the top of the housing and a
+flat rectangular vector nozzle below the housing, turned to point straight down; a cold, smokeless
+teal glow.
+Design language: precise aerospace engineering; clean, calm and exact; layered panels with real
+thickness; no gears, no cables, no exposed wires.
+Colors: pale pearl white (#E8EEF2) with light grey-blue (#B9C6D3) shading on the wing surface, deep
+navy (#1B2A49) leading edges, housing and pods, near-black navy (#10182B) wingtips, cyan (#2EC4F1)
+light lines, teal (#1FA4A8) glow and lenses, rufous (#B8612E) only on the tail slats.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts, no membranes. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
+```
+
+Plegada (fondo magenta):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground. It reads as a folded sailplane wing on a kestrel's back, never as
+an insect.
+Mount: a sculpted shield-shaped back housing, centered at 50 % across and 35 % down, deep navy with a
+white rim, wider at the top and tapering down, with a raised center ridge and, in its upper center,
+a round targeting lens: a glowing teal ring with four short crosshair ticks and a small center dot.
+Folded shape: each wing is ONE solid, continuous, opaque wing folded in half at its middle seam: the
+outer half lies flat behind the inner half, and the folded wing stands upright beside the back as one
+slim solid panel, its top level with the top of the housing and its sharp near-black tip pointing
+down at the bottom. Its visible face is pale pearl white with seams between 3 long panels, a thick
+navy leading edge on the outer side with a bright bevel highlight, and a dashed cyan light line with
+tiny hexagons. The folded pack is no wider than about 1.3 times a woman's shoulder width.
+Under the housing, the kestrel tail is folded shut like a closed hand fan: 4 wide stacked rufous
+slats with a navy band and a white tip, forming a short wedge, never a spike.
+Propulsion: TWO sculpted ion thruster pods on gimbal rings beside the housing. Their glowing teal
+ring intakes stand clearly ABOVE the top of the housing, high enough to show above a woman's
+shoulders; their flat nozzles sit below the housing, pointing down, with a faint teal glow.
+Colors: pale pearl white (#E8EEF2) and light grey-blue (#B9C6D3) wing faces, deep navy (#1B2A49)
+edges, housing and pods, near-black navy (#10182B) tips, cyan (#2EC4F1) lines, teal (#1FA4A8) glow,
+rufous (#B8612E) only on the tail slats.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts, no membranes. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
+```
+
 **Mule Carancho · Caracara · abierta** (fondo magenta)
 
 ```text
@@ -667,6 +758,9 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
     sobre los hombros.
 - **2026-12-03 (dueño).** El ala de cabecera se une al splash con Gemini (10.7), para que siga la
   pose; el recorte vuelve a pegar encima a la Falconess original.
+- **2026-12-03 (dueño).** Nimbus Vigil v2 «se ve muy básica»: se lee como dron, y en navy se
+  funde con el traje de Cernícala. Prompts v3 en 10.6: blanco perla, quiebre de cernícalo, cola en
+  abanico y retícula.
 
 ## 14. Decisiones pendientes del dueño
 
