@@ -41,6 +41,12 @@ export type RunnerArt = {
   readonly ar: number;
   readonly fy: number;
   readonly cx: number;
+  /**
+   * Size of the splash in the menu, relative to the others (1 by default; owner 2026-12-03): a
+   * slim Falconess with small folded wings is drawn larger so she fills the hero as much as one
+   * with wide wings.
+   */
+  readonly scale?: number;
   /** Her training scenes, by training; a training without one shows the chibi. */
   readonly training?: Partial<Record<TrainingKind, TrainingArt>>;
 };
@@ -65,7 +71,14 @@ const ART: Readonly<Record<string, RunnerArt>> = {
       "train:simulator": { src: peregrinaTrainSimulator, w: 720, h: 1290, fx: 0.46, fy: 0.225 },
     },
   },
-  cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.316, fy: 0.11, cx: 0.39 },
+  cernicala: {
+    splash: cernicalaSplash,
+    chibi: cernicalaChibi,
+    ar: 0.487,
+    fy: 0.11,
+    cx: 0.52,
+    scale: 1.22,
+  },
   caracara: { splash: caracaraSplash, chibi: caracaraChibi, ar: 0.457, fy: 0.15, cx: 0.38 },
   /** SR (owner 2026-12-02): body and wings drawn apart on a green key, the wings pasted behind her. */
   eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.569, fy: 0.1, cx: 0.52 },
