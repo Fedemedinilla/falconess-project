@@ -5,7 +5,7 @@
 Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster). Lo hecho: la regla de herencia
 de ADR-0022 §5 en todos lados, y las pruebas jugando como quien ya tiene cajas. **Lo que sigue: el
 esquema de la gacha y el nivel de las SR**, con el plan de la sección «Plan para la próxima sesión».
-Ese plan ya se le presentó al dueño y espera sus respuestas.
+El dueño aprobó ese plan y contestó sus preguntas; también pidió un rediseño total de la interfaz.
 El traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
 
 ## Estado
@@ -27,8 +27,10 @@ El traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
 **En curso:** nada. Ninguna rama tiene trabajo sin subir.
 
 **Necesita al dueño:**
-- **Contestar las cuatro preguntas del plan** (abajo, «Preguntas abiertas»). El PR A puede empezar
-  sin ellas; el PR B necesita la 1, la 2 y la 3.
+- ~~Contestar las cuatro preguntas del plan~~: contestadas el 2026-12-03 (abajo, «Respuestas del
+  dueño»). El plan de los PR A y B está aprobado.
+- **Aprobar el plan del rediseño de la interfaz** (abajo, «Rediseño de la interfaz») antes de las
+  pantallas de la inicial, la gacha y la colección.
 - Aprobar las bandas y los números de las SR (`docs/design/sr-temporadas.md`, «Estado»).
 - El arte de las seis SR que no tienen (solo Eleonora tiene splash y chibi).
 - Medir con una persona cuánto dura una temporada repetida.
@@ -162,17 +164,24 @@ respuestas.** CLAUDE.md pide plan primero para todo cambio en sim, esquema o rul
      Falconess.
 4. **Documentar la fórmula** en `docs/formulas.md` antes de implementarla (CLAUDE.md, convenciones).
 
-### Preguntas abiertas (para el dueño)
+### Respuestas del dueño (2026-12-03)
 
-1. **Qué sube el nivel de una SR.** Recomendado: el crecimiento de todas sus stats por igual, que es
-   la misma palanca para todas. La alternativa es subir solo su stat más alta.
-2. **Cuántas copias más temporadas por nivel.** Propuesto: L2 con 2, L3 con 5, L4 con 10 y L5 con
-   20. Con unas 4 copias por semana de cada SR (ADR-0022 §4), un gratis activo llega al tope en unas
-   5 semanas.
-3. **Qué temporada cuenta como copia.** Propuesto: solo las completadas, no las que terminan por una
-   meta fallada. ADR-0022 dice «temporada completa».
-4. **El spark por banner, ¿entra ya en este esquema?** Recomendado que sí, así la pantalla de la
-   gacha (paso 5) no necesita otro cambio de esquema.
+El dueño aprobó el plan y aceptó las cuatro recomendaciones:
+1. **El nivel de una SR sube el crecimiento de todas sus stats por igual.** Es la misma palanca para
+   todas las SR, como en la ronda 6c.
+2. **Los puntos de nivel** son las copias repetidas más las temporadas jugadas:
+
+   | Nivel | Puntos |
+   | ----- | ------ |
+   | 1     | 0      |
+   | 2     | 2      |
+   | 3     | 5      |
+   | 4     | 10     |
+   | 5     | 20     |
+
+3. **Solo una temporada completada (semana 48) suma un punto.** Una cortada por una meta fallada no
+   suma.
+4. **El spark por banner entra ya en este esquema de la cuenta** (`spark: { pool, points }`).
 
 ### Después de los PR A y B (etapa 3, pasos 4 a 8)
 
@@ -189,14 +198,66 @@ respuestas.** CLAUDE.md pide plan primero para todo cambio en sim, esquema o rul
 5. **El modo historia de cada SSR se abre al tenerla.** El de Nina es para todas.
 6. **`econ:sim`:** tasas, copias, spark y semanas hasta el tope de una SR.
 
+## Rediseño de la interfaz (dueño, 2026-12-03)
+
+Con la gacha, la colección, las copias, los niveles y cada vez más cajas negras, la interfaz de hoy
+se vuelve un caos: listas de filas una debajo de otra. Algunos ejemplos son la herencia de la
+pantalla de elección (`apps/web/src/mobile/SelectScreen.tsx:205`) y el inventario lleno (`:398`).
+**El dueño pide un rediseño total de los menús principales y de las listas.** Va antes de las
+pantallas de los pasos 4 a 8 de la etapa 3, con un plan que el dueño aprueba primero.
+
+**Referencia:** la lista de legados de Umamusume («Veteran Roster»), en
+`docs/design/referencias/umamusume-lista-legados.webp`. Lo que tiene:
+- **Grilla de retratos:** redondos, 5 por fila, con desplazamiento, en vez de filas de texto.
+- **Sello de nota:** arriba a la derecha de cada retrato (A, A+, B+…).
+- **Tres chips cortos con estrellas** debajo de cada retrato:
+  - azul, la stat (SPD, STA, PWR);
+  - rosa, la aptitud (TURF, MILE, LATE, PACE…);
+  - verde, la única (UNIQ).
+- **Abajo de la lista:**
+  - un contador «Registrados 72/200»;
+  - un botón de filtros;
+  - un orden a elección (por factores, ascendente o descendente).
+- **Dos botones grandes:** «Volver» y «Transferir».
+- **Barra de navegación fija abajo de todo:**
+  - 5 íconos grandes: Mejorar, Historia, Inicio, Carrera y Gacha;
+  - la sección en la que estás, resaltada.
+
+**Lo que ya sirve:** nuestras cajas usan los mismos colores, que son los de `BoxFactors` y
+`factorRows` (`apps/web/src/mobile/BoxCard.tsx:66`, `:25`, PR #60):
+- azul, la stat;
+- rosa, la letra de posición o de distancia;
+- verde, la única;
+- gris, las habilidades.
+
+**La idea a proponer en el plan:**
+- **Grilla:** las cajas pasan a una grilla compacta de retratos con nota y chips. El detalle completo
+  se ve al tocar una.
+- **Filtros y orden:** por Falconess, stat, nota y estrellas.
+- **Navegación principal por pestañas** abajo, con lugar para:
+  - la temporada;
+  - la gacha;
+  - la colección y las cajas;
+  - la historia.
+- **Lo que sigue valiendo:** el flujo por beats de `#juego` (ADR-0017), el panel ancho de escritorio
+  y las lecciones de diseño del celular de CLAUDE.md.
+
+El plan tiene que decir:
+- qué pantallas cambian;
+- cómo se navega entre ellas;
+- qué pasa con el menú de la semana;
+- qué e2e se rehacen.
+
 ## Próximos pasos
 
 1. Leer este traspaso y `docs/decisions/ADR-0022-gacha-ssr-sr-e-inicial.md` entero.
-2. Con el OK del dueño al plan: el PR A, en una rama `claude/<tema>` hacia `playtest-ui`, primero
-   el test que falla y commits chicos.
-3. Con las respuestas 1 a 3: el PR B, con el reporte de `pnpm balance:sr --level` en el PR.
-4. Los pasos 4 a 8 de la etapa 3, en el orden de la sección anterior.
-5. Arte, en paralelo:
+2. El PR A (aprobado), en una rama `claude/<tema>` hacia `playtest-ui`, con el test que falla
+   primero y commits chicos.
+3. El PR B (aprobado, con las respuestas de arriba), con el reporte de `pnpm balance:sr --level` en
+   el PR.
+4. El plan del rediseño de la interfaz, para que el dueño lo apruebe.
+5. Los pasos 4 a 8 de la etapa 3 sobre el diseño nuevo, en el orden de «Después de los PR A y B».
+6. Arte, en paralelo:
    - las alas de Kaminari v3 y de Caracara;
    - el sistema de capas de alas (`docs/design/alas-y-arte.md` §11);
    - los cuatro bastidores SR;
