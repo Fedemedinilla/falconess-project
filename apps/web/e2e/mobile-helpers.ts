@@ -331,6 +331,25 @@ export function testParentIds(falconessId: string): string[] {
  * inheritance card, and this returns on week 1's menu. `parents: 0` is a new player's first season:
  * no boxes, no card.
  */
+/**
+ * On the pick screen, with `falconessId` chosen: her two test parents (`seedTestBoxes` before the
+ * page loaded), of two other Falconess.
+ */
+export async function pickParents(page: Page, falconessId: string): Promise<void> {
+  for (const id of testParentIds(falconessId)) {
+    await page.click(`[data-box="${id}"]`);
+    await expect(page.locator(`[data-box="${id}"]`)).toHaveAttribute("aria-pressed", "true");
+  }
+}
+
+/** The inheritance card that opens a season with parents (after a prologue): «Continuar». */
+export async function passStartCard(page: Page): Promise<void> {
+  const card = page.locator("#m-inspiracion");
+  await expect(card).toHaveAttribute("data-kind", "start");
+  await page.click("#m-inspiracion-seguir");
+  await expect(card).toHaveCount(0);
+}
+
 export async function startMobile(
   page: Page,
   falconessId = "peregrina",
@@ -343,11 +362,7 @@ export async function startMobile(
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await page.click(`#m-elegir-${falconessId}`);
   await expect(page.locator(`#m-elegir-${falconessId}`)).toHaveAttribute("aria-pressed", "true");
-  if (parents > 0)
-    for (const id of testParentIds(falconessId)) {
-      await page.click(`[data-box="${id}"]`);
-      await expect(page.locator(`[data-box="${id}"]`)).toHaveAttribute("aria-pressed", "true");
-    }
+  if (parents > 0) await pickParents(page, falconessId);
   await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toHaveAttribute(
     "aria-label",
@@ -358,12 +373,7 @@ export async function startMobile(
     await expect(page.locator("#m-capitulo")).toBeVisible();
     await skipScene(page);
   }
-  if (parents > 0) {
-    const card = page.locator("#m-inspiracion");
-    await expect(card).toHaveAttribute("data-kind", "start");
-    await page.click("#m-inspiracion-seguir");
-    await expect(card).toHaveCount(0);
-  }
+  if (parents > 0) await passStartCard(page);
 }
 
 /**

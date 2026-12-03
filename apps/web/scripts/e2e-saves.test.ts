@@ -40,6 +40,7 @@ import { z } from "zod";
 import { GameController } from "../src/game/controller";
 import { parseSavedRun, runFingerprint, type SavedRun, serializeRun } from "../src/game/run";
 import { type KeyValueStore, RUN_KEY, SEEN_KEY } from "../src/game/storage";
+import { testParents } from "../src/gm/testBoxes";
 import { dueScenes } from "../src/mobile/flow/scenes";
 import { testContext, testScenes } from "../src/mobile/flow/testing/content";
 import { triggerHolds } from "../src/mobile/storyModel";
@@ -116,6 +117,10 @@ type WeekInput = Exclude<RunInput, { kind: "start" | "event:choose" }>;
 type Recipe = {
   readonly falconessId: string;
   readonly difficulty: Difficulty;
+  /**
+   * Her parents: two of the test boxes by default, since a player with two boxes always runs with
+   * two (owner 2026-12-03, `src/gm/testBoxes.ts`).
+   */
   readonly parents?: readonly BlackBox[];
   /** The week's input on the way (the trainer's by default). */
   readonly play?: (ctx: SimContext, s: SeasonState) => RunInput;
@@ -462,7 +467,7 @@ function search(name: string, recipe: Recipe): Fixture {
       kind: "start",
       falconessId: recipe.falconessId,
       hangar: defaultHangar(ctx.content),
-      parents: [...(recipe.parents ?? [])],
+      parents: [...(recipe.parents ?? testParents(ctx, recipe.falconessId))],
       difficulty: recipe.difficulty,
     };
     const inputs: RunInput[] = [start];

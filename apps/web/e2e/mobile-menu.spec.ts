@@ -1,6 +1,16 @@
 import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
-import { continueRun, seedRun, settle, startMobile, test, watchCues } from "./mobile-helpers";
+import {
+  continueRun,
+  passStartCard,
+  pickParents,
+  seedRun,
+  seedTestBoxes,
+  settle,
+  startMobile,
+  test,
+  watchCues,
+} from "./mobile-helpers";
 
 /**
  * The «Menú» as the owner chose it (2026-11-18): the four reading panels on the week menu itself,
@@ -38,14 +48,17 @@ async function fit(page: Page, id: string): Promise<{ height: number; box: numbe
 
 /** Peregrina's season started, without reading any Spanish: `startMobile` checks es.json texts. */
 async function startAnyLanguage(page: Page): Promise<void> {
+  await seedTestBoxes(page);
   await page.goto("./");
   await page.click("#m-titulo");
   await expect(page.locator("#m-titulo")).toHaveCount(0);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
   await page.click("#m-capitulo-saltar");
   await expect(page.locator("#m-capitulo")).toHaveCount(0);
+  await passStartCard(page);
   await expect(page.locator("#m-entrenar")).toBeEnabled();
 }
 

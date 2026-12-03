@@ -1,5 +1,5 @@
 import { expect, t, test } from "./fixtures";
-import { pastTitle } from "./mobile-helpers";
+import { passStartCard, pastTitle, pickParents, seedTestBoxes } from "./mobile-helpers";
 
 /**
  * The game-master build (`vite build --mode gm`, owner 2026-12-01): its panel on the select screen
@@ -88,12 +88,15 @@ test("the game-master build offers the SR, and an SR's season starts (sr-tempora
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   for (const sr of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
     await expect(page.locator(`#m-elegir-${sr}`)).toBeVisible();
   await page.click("#m-elegir-chimanga");
+  await pickParents(page, "chimanga");
   await page.click("#m-empezar");
+  await passStartCard(page);
   await expect(page.locator("#m-entrenar").first()).toBeVisible();
 });
 

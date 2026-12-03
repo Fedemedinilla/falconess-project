@@ -4,9 +4,12 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import {
   continueRun,
+  passStartCard,
   pastTitle,
+  pickParents,
   runRace,
   seedRun,
+  seedTestBoxes,
   startMobile,
   test,
   toPosition,
@@ -321,9 +324,11 @@ test("a race with no scene after it, by keyboard: «Correr» puts the focus on �
 test("a scene's «Registro» closed by keyboard gives the focus back to the stage, so Enter reads on (L7, final review C5)", async ({
   page,
 }) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
   await expect(scene).toHaveAttribute("data-scene", "peregrina-prologue");
@@ -468,9 +473,11 @@ test("the screen under a scene's exit is live: a tap away during it opens the ne
   page,
 }) => {
   await page.clock.install();
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
   await holdClock(page);
@@ -1117,11 +1124,14 @@ test("the wide screen resized: the week's effects stay inside the column, frame 
 }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1440, height: 900 });
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await page.click("#m-capitulo-saltar");
+  await passStartCard(page);
   await expect(page.locator("#m-entrenar")).toBeEnabled();
   // the effects of a rest, resized under them
   await page.click("#m-descansar");
@@ -1214,9 +1224,11 @@ test("a training's result across a resize into the wide screen: her stats still 
  */
 async function toPrologue(page: Page): Promise<void> {
   await page.clock.install();
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await holdClock(page);
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-prologue");
@@ -1761,6 +1773,7 @@ test("1024×768: inside the tablet's frame the title's name and a scene's chapte
       .evaluate((el) => getComputedStyle(el).fontSize);
     await pastTitle(page);
     await page.click("#m-elegir-peregrina");
+    await pickParents(page, "peregrina");
     await page.click("#m-empezar");
     const card = page.locator("#m-capitulo [data-card] strong");
     await expect(card).toBeVisible();

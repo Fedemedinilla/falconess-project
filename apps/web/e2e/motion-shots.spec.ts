@@ -5,7 +5,9 @@ import {
   continueRun,
   openPlan,
   pastTitle,
+  pickParents,
   seedRun,
+  seedTestBoxes,
   settle,
   skipScene,
   startMobile,
@@ -383,38 +385,13 @@ const raceEndFast: Flow = async (page, m) => {
   return naturalEnd(page, m, "race-end-fast");
 };
 
-/** Two black boxes in this browser: the next season's start has her inheritance card. */
-async function withBoxes(page: Page): Promise<void> {
-  const box = (id: string, stat: string) => ({
-    id,
-    rulesetVersion: "v3",
-    falconessId: "peregrina",
-    grade: "B",
-    factors: {
-      stat: { stat, stars: 2 },
-      aptitude: { kind: "position", key: "closer", letter: "A", stars: 2 },
-      skills: [],
-      frameAffinity: "koryu",
-    },
-    seed: "s",
-    inputsHash: "h",
-  });
-  await page.addInitScript(
-    (list) => {
-      localStorage.setItem("falconess.juego.cajas", JSON.stringify(list));
-    },
-    [box("b1", "agility"), box("b2", "stamina")],
-  );
-}
-
 /** Two black boxes into a new season: the prologue skipped, the card in, «Continuar» on it. */
 const inheritance: Flow = async (page, m) => {
-  await withBoxes(page);
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click('[data-box="b1"]');
-  await page.click('[data-box="b2"]');
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // the season's start: her prologue first (D2), skipped onto the card
   await expect(page.locator("#m-capitulo")).toBeVisible();
@@ -431,12 +408,11 @@ const inheritance: Flow = async (page, m) => {
 
 /** The inheritance card hurried: a tap during its intro shows it at once. */
 const inheritanceTap: Flow = async (page, m) => {
-  await withBoxes(page);
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click('[data-box="b1"]');
-  await page.click('[data-box="b2"]');
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await skipScene(page);
   await expect(page.locator("#m-inspiracion")).toBeVisible();
@@ -450,9 +426,11 @@ const inheritanceTap: Flow = async (page, m) => {
 
 /** The prologue skipped: the scene's 0.8 s exit over the live menu, which is left clean (6.2). */
 const sceneLeave: Flow = async (page, m) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
   await m.hold();
@@ -465,9 +443,11 @@ const sceneLeave: Flow = async (page, m) => {
 /** Rápido: Peregrina's prologue as a digest, from «Empezar» (6.6: the card whole 0.8-1.5 s). */
 const digest: Flow = async (page, m) => {
   await page.addInitScript(() => localStorage.setItem("falconess.juego.ritmo", "fast"));
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await m.hold();
   await page.click("#m-empezar");
   // 0.8 s: the card whole and the chrome coming in after it (owner 2026-11-18)
@@ -478,9 +458,11 @@ const digest: Flow = async (page, m) => {
 
 /** Peregrina's prologue (the cinematic) from «Empezar», untouched: its whole way in (6.6). */
 const sceneIntro: Flow = async (page, m) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await m.hold();
   await page.click("#m-empezar");
   // 1.8 s: the card whole, and only then the chrome, in over 120 ms (owner 2026-11-18)
@@ -491,9 +473,11 @@ const sceneIntro: Flow = async (page, m) => {
 
 /** The prologue hurried: a tap at 600 ms (6.6, M10): the way in in 120 ms, the line 500 ms later. */
 const sceneHurry: Flow = async (page, m) => {
+  await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await page.click("#m-elegir-peregrina");
+  await pickParents(page, "peregrina");
   await m.hold();
   await page.click("#m-empezar");
   await m.at("scene-hurry", [0, 600]);
