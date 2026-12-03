@@ -424,3 +424,113 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* the parents' grid on «Inicio» (R2): the order of each chosen parent, a lock on a box that may not go */
+:where(.home) .parent {
+  position: relative;
+  padding: 4px 0 2px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+}
+:where(.home) .parent[aria-pressed="true"] {
+  border-color: var(--h-acc);
+  background: rgb(var(--h-acc-rgb) / 0.14);
+}
+:where(.home) .parent:disabled > :not(.lock) {
+  opacity: 0.35;
+}
+.order,
+.lock {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+.order {
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  box-shadow: 0 0 0 2px var(--h-bg);
+}
+.lock {
+  background: #2a3442;
+  box-shadow: 0 0 0 2px var(--h-bg);
+}
+.legend {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #b4c0cf;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend li > svg {
+  flex-shrink: 0;
+}
+
+/* the full inventory (R2): one row per box, its tile on the left and what to do with it */
+.invRow {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+.invRow[data-new] {
+  border-color: var(--h-acc);
+  background: rgb(var(--h-acc-rgb) / 0.12);
+}
+.invFace {
+  flex: none;
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.invSide {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.invName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--cn);
+  font-size: 17px;
+  font-weight: 700;
+}
+.invNew {
+  padding: 1px 8px;
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+.invActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
