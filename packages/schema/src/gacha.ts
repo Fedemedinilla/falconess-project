@@ -33,6 +33,30 @@ export const GachaPool = z
   });
 export type GachaPool = z.infer<typeof GachaPool>;
 
+/** Thresholds that rise strictly: each level asks for more than the one before. */
+const rising = (xs: readonly number[]) => xs.every((x, i) => i === 0 || x > (xs[i - 1] ?? x));
+
+/**
+ * What raises a Falconess's level from her copies (ADR-0022 §4). An SR's level points are her copies
+ * after the first plus her completed seasons; an SSR's copies after the first only unlock
+ * cosmetics, never power.
+ */
+export const AccountLevels = z.strictObject({
+  /** The points each SR level asks for, level 1 first (always 0): `[0, 2, 5, 10, 20]`. */
+  srPoints: z
+    .array(z.number().int().min(0))
+    .min(2)
+    .max(10)
+    .refine((xs) => xs[0] === 0 && rising(xs), { message: "starts at 0 and rises" }),
+  /** The extra copies each SSR cosmetic level asks for, level 2 first: `[1, 3, 5]`. */
+  ssrExtraCopies: z
+    .array(z.number().int().min(1))
+    .min(1)
+    .max(10)
+    .refine(rising, { message: "rises" }),
+});
+export type AccountLevels = z.infer<typeof AccountLevels>;
+
 export const AccountEconomy = z.strictObject({
   /** Silver feathers for dismantling a box, by the box's grade, for each charge it has left. */
   dismantlePerCharge: z.record(Grade, z.number().int().min(0)),
@@ -46,6 +70,8 @@ export const AccountEconomy = z.strictObject({
     firstGrade: Grade,
     firstGradeBottles: z.number().int().min(0).max(5),
   }),
+  /** The copies' levels (ADR-0022 §4). Missing: no levels. */
+  levels: AccountLevels.optional(),
 });
 export type AccountEconomy = z.infer<typeof AccountEconomy>;
 

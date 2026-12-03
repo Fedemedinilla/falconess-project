@@ -1,15 +1,21 @@
 export {
+  addSrSeason,
   dismantleValue,
   type FinishedSeason,
+  grantPulls,
   NEW_ACCOUNT,
   paySeason,
   type SeasonPay,
+  srLevel,
+  ssrCosmeticLevel,
 } from "./account/account.js";
 export { type FrameBuild, installPart, resolveFrameBuild } from "./frame-build.js";
 export {
+  carrySpark,
   type GachaPull,
   type GachaRoll,
   type RarityOf,
+  rarityOfContent,
   rollGacha,
   sparkExchange,
   topRarity,

@@ -206,6 +206,13 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
         if (parts.has(id) || quirks.has(id))
           problems.push(`${w}: "${id}" is a part or quirk; never in gacha`);
       }
+      // ADR-0022: every pull of a Falconess pool gives a Falconess, so each rarity it can pull
+      // needs one (a Falconess without `rarity` is SSR)
+      if (pool.kind === "falconess")
+        for (const [rarity, pm] of Object.entries(pool.rates)) {
+          const has = pool.items.some((id) => (falconess.get(id)?.rarity ?? "SSR") === rarity);
+          if (pm > 0 && !has) problems.push(`${w}: pulls ${rarity} but has no ${rarity} Falconess`);
+        }
     }
   }
 
