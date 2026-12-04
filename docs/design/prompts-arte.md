@@ -705,3 +705,196 @@ her left hand at her side.
 Expression: a sulky, scoffing pout with a faint blush on her cheeks, one eye peeking sideways at the
 viewer.
 ```
+
+### Alcotana, Azora y Mixta en v7.5 (2026-12-04)
+
+Fichas de splash (bloque A v7.5) y de chibi (bloque C), con los mismos criterios que las tres
+anteriores. Cambios frente a `docs/design/roster-sr.md` 3.4, 3.5 y 3.7:
+
+- **Ojos:**
+  - Alcotana pasa a gris hielo, porque compartía el rojo anaranjado con Azora.
+  - Azora se queda con ese rojo, el ojo real del azor.
+  - Mixta pasa a granate rosado, porque su ámbar era el quinto ámbar del elenco.
+- **Pelo:**
+  - Alcotana pasa a negro carbón: con Peregrina, Primilla y Azora ya había cuatro grises.
+  - Mixta pasa a castaño rojizo con las puntas blancas: el chocolate largo era el de Eleonora,
+    que es de su misma escudería.
+- **Fondo:** Azora va sobre magenta, porque el plantín que lleva es verde.
+- **La grieta a la vista:**
+  - Alcotana lleva el guante con la lista hacia el frente.
+  - Mixta tiene una curita en los nudillos de la mano que ofrece y grasa en el ruedo de la capa:
+    arregla su ala de noche.
+
+| Falconess | Color de ojos             | Iris                                                      |
+| --------- | ------------------------- | --------------------------------------------------------- |
+| Alcotana  | gris hielo `#B8C4CF`      | rayas radiales como líneas de velocidad, aro naranja fino |
+| Azora     | rojo anaranjado `#C4381F` | borde carmesí, centro ámbar, brillo bajo que la suaviza   |
+| Mixta     | granate rosado `#9B3D5A`  | mitad de abajo rosa dorado, anillos suaves, pupila grande |
+
+#### Alcotana · alcotán · Steinhaus · Punta · Sprint y Milla (fondo verde)
+
+```text
+CHARACTER: ALCOTANA, a Eurasian-hobby racer. Impatient, blunt, restless and fearless; a front-running
+sprinter.
+Personality keywords: impatient, reckless, blunt, restless, tomboyish; they show in her expression,
+posture and body language.
+Eye shape: sharp, narrow, upturned eyes (tsurime) with a straight, low brow line; a fierce, impatient,
+locked-on focus, as if she is already looking at the finish line.
+Body language: coiled and restless: leaning forward on the balls of her feet as if about to bolt, tense
+shoulders pulled slightly forward, fists ready; all forward motion, nothing relaxed.
+Height: 158 cm, about 7 heads tall: short and light, all legs and energy, with fully adult proportions
+and a mature face, never childlike.
+Build: a light, wiry sprinter's build: narrow, compact shoulders; a small bust; a flat, toned stomach; a
+slim, narrow waist; narrow hips; long, quick legs for her height with defined calves. Lean and springy,
+the lightest frame of the cast.
+Neckline: sporty: the zip is open just to the collarbone, her collarbones showing, with no cleavage.
+Hair: a short charcoal-black (#22262B) pixie cut with a cool blue sheen, an undercut on her left side and
+the long right side swept forward over her forehead in sharp, wind-blown points.
+Eyes: both eyes ice silver-grey (#B8C4CF). Iris: sharp radial streaks like speed lines from the pupil to a
+dark slate (#3E4A56) rim, and a thin bright orange-red (#E2552D) ring around a small pupil; one sharp
+catchlight. Never blue, brown or red overall.
+Face markings: one bold dark charcoal stripe slanting down under each eye, like a hobby's moustache mark,
+and clean pale cheeks.
+Skin: light, sun-touched skin with a neutral undertone.
+Bodysuit: steel slate (#4A5A6A) with thin silver (#C8D0D8) horizontal bars across the chest like a hobby's
+streaked breast, and rufous-orange (#C1502E) panels on the thighs like a hobby's red "trousers"; a silver
+harness belt.
+Outer layer: a short, sleeveless silver racing vest with industrial bolts at the shoulders, worn open.
+Signature pieces: on the back of her left glove, a few short lines of marker scribbles like a checklist,
+not readable; a single silver earring shaped like a dragonfly; a stopwatch on a short chain clipped to her
+vest.
+Gloves and boots: slate fingerless gloves; light slate racing boots with silver toe caps.
+Prop: none in her hands.
+Pose: a sprinter about to bolt: her weight on her bent left leg in front, her right leg stretched back
+with only the toes of the boot touching the ground, her torso leaning forward. Her right arm points
+straight ahead past the viewer's right side, finger extended; her left fist is drawn back at her hip with
+the back of the glove facing the viewer, the marker scribbles visible. Her shoulders and hips twist in
+opposite directions; her head is up, eyes forward.
+Expression: a fierce, impatient grin showing her teeth, eyebrows down; she looks at the viewer.
+```
+
+```text
+CHARACTER: ALCOTANA, an impatient, reckless Eurasian-hobby sprinter.
+Look: a short charcoal-black pixie cut with an undercut on the left and sharp bangs swept over her
+forehead; narrow upturned eyes, ice silver-grey with radial streaks and a thin orange-red ring around the
+pupil; one bold slanted dark stripe under each eye; light skin.
+Outfit: steel-slate (#4A5A6A) bodysuit with thin silver bars across the chest and rufous-orange
+(#C1502E) thighs; an open sleeveless silver vest with bolts at the shoulders; slate fingerless gloves
+with marker scribbles on the back of the left one; slate boots with silver toe caps; a stopwatch on a
+chain.
+Pose (she can't wait, but follows her list): standing and tapping one foot fast on the ground, two small
+motion lines at the foot, her left glove raised to her face as she reads the scribbles on its back under
+her breath, her right hand gripping the stopwatch; a small puff of impatient steam above her head.
+Expression: eyebrows down, cheeks puffed, lips moving as she counts the steps.
+```
+
+#### Azora · azor · Steinhaus · Remate · Media (fondo magenta)
+
+```text
+CHARACTER: AZORA, a northern-goshawk racer. Quiet, literal, patient and gentle behind an intimidating look;
+a mid-distance closer.
+Personality keywords: shy, quiet, literal, patient, intimidating-looking; they show in her expression,
+posture and body language.
+Eye shape: sharp, upturned, deep-set eyes under low straight brows that look intimidating, softened by
+gentle, slightly lowered lids and long lower lashes.
+Body language: tall but withdrawn: shoulders curved slightly inward, head a little lowered, looking up
+from under her fringe, elbows in, hands held close to her chest; she takes up less space than her height.
+Height: 182 cm, about 8.5 heads tall: the tallest racer, with very long limbs; she towers over the
+others even while she stoops.
+Build: tall and athletic: broad, strong shoulders; a moderate bust; a defined waist; strong hips; long,
+powerful thighs and calves built for a late burst. A big, strong frame that she tries to make smaller.
+Neckline: reserved: the zip is fully closed up to her throat and a high collar covers her neck; no
+collarbones and no cleavage show.
+Hair: long straight ash-grey (#8E959C) hair down to her waist, with a clean white streak running back
+above each eye like a goshawk's white eyebrow; a heavy fringe and a few strands falling over her face.
+Eyes: both eyes deep orange-red (#C4381F). Iris: a dark crimson (#7A1E14) rim, a warm amber (#E8892B) glow
+around a round pupil, and one soft catchlight low in the eye that keeps the gaze gentle. Never brown or
+pink.
+Face markings: none besides the white streaks in her hair; a clean face with a faint blush.
+Skin: very fair skin with a cool undertone.
+Bodysuit: dark steel grey (#3E4A56) with fine silver (#C8D0D8) horizontal barring across the chest and
+stomach like a goshawk's breast; a heavy grey harness belt with silver buckles.
+Outer layer: a long, knee-length dark grey hooded racing coat worn open, the hood down, its hem swinging
+behind her legs.
+Signature pieces: a small potted seedling with two bright leaves in a plain clay pot; a leather sheath on
+her right thigh holding a small garden trowel; a thin silver chain at her left wrist.
+Gloves and boots: dark grey full-finger gloves; tall dark grey racing boots with silver armor plates.
+Prop: the potted seedling, held carefully in both hands.
+Pose: standing still with her weight on her right leg, her left knee bent and turned slightly inward, her
+body turned 3/4 to her left. She cradles the clay pot in both hands close in front of her chest, thumbs
+curled protectively over its rim; her shoulders are a little hunched and her head is lowered, so she
+looks up at the viewer from under her fringe.
+Expression: a serious, intense look softened by a small, shy smile at the corner of her mouth and a light
+blush.
+```
+
+```text
+CHARACTER: AZORA, a shy, gentle northern-goshawk racer who looks intimidating.
+Look: long straight ash-grey hair to her waist with a white streak above each eye and a heavy fringe;
+sharp deep-set eyes, deep orange-red with a crimson rim and an amber glow around the pupil; very fair
+skin.
+Outfit: dark steel-grey (#3E4A56) bodysuit with fine silver barring across the chest; an open long dark
+grey coat to the knees; grey gloves; tall grey boots with silver plates; a small trowel in a sheath on
+her thigh.
+Pose (scary face, gentle hobby): crouching low with her long coat pooling around her, gently watering a
+small seedling in a clay pot on the ground with a tiny watering can held in both hands, her shoulders
+hunched so she looks smaller; two leaves of the seedling perk up toward her.
+Expression: her brows still look stern, but her eyes are soft and she smiles a small, happy smile with a
+light blush.
+```
+
+#### Mixta · gavilán mixto · Lumière · Pelotón · Milla y Media (fondo verde)
+
+```text
+CHARACTER: MIXTA, a Harris's-hawk racer. Warm, dependable, protective and stubbornly independent; a pack
+racer who organizes the field.
+Personality keywords: mature, protective, dependable, warm, stubborn; they show in her expression,
+posture and body language.
+Eye shape: soft, gently drooping eyes (tareme) with full lids and a warm, kind, steady gaze; the outer
+corners lift a little when she smiles.
+Body language: grounded and open: a stable, planted stance, shoulders relaxed and slightly forward as if
+leaning in to help, an open hand; a protective, big-sister presence that fills the space calmly.
+Height: 174 cm, about 8 heads tall: tall and grounded, a solid, reassuring presence.
+Build: athletic and mature, the fullest figure of the SR racers: strong, rounded shoulders; a full bust;
+a defined waist; wide hips; strong thighs and legs. A confident, grounded frame.
+Neckline: relaxed and warm: the zip is open down to the middle of her sternum, showing a visible but
+tasteful cleavage, never lower.
+Hair: thick, voluminous, layered wavy hair to just below the shoulders, dark chocolate (#3B2418) at the
+roots warming to chestnut-auburn (#8A3E1E) through the lengths, with the very tips white like a
+Harris's hawk's tail band; tied half-up in a small loose bun at the back, a few soft waves framing her
+face.
+Eyes: both eyes garnet-rose (#9B3D5A). Iris: a lighter rose-gold (#D99A8A) lower half, soft concentric
+rings, a large round pupil and two soft catchlights. Never brown, amber, red or purple.
+Face markings: a soft chestnut-colored blush-like mark on the upper cheeks, like a Harris's hawk's
+chestnut shoulders.
+Skin: deep brown, warm skin tone.
+Bodysuit: dark chocolate (#4A2C1D) with chestnut (#A0522D) shoulder and thigh panels and cream (#F5F0E1)
+accents with gold (#C9A227) piping; a wide cream harness belt with a gold buckle.
+Outer layer: a short cream racing cape that covers her left shoulder, clasped with a gold pin; a faint
+smear of dark grease near its hem.
+Signature pieces: a small first-aid pouch on her belt; a whistle on a gold cord around her neck; a small
+fresh bandage across the knuckles of her right hand.
+Gloves and boots: chocolate fingerless gloves; chestnut racing boots with gold trim and cream armor
+plates.
+Prop: a second racing helmet, cream and gold, held against her left hip under her left arm, as if she is
+carrying it for a teammate.
+Pose: her weight on her left leg, her right knee relaxed and her right foot a half step forward, her
+body turned 3/4 to her left. She leans slightly toward the viewer and holds out her right hand, palm up
+and open, as if offering a hand to help someone up; the bandage on her knuckles shows. Her shoulders
+tilt opposite to her hips; her head tilts a little to one side.
+Expression: a warm, reassuring, big-sister smile; she looks at the viewer.
+```
+
+```text
+CHARACTER: MIXTA, a warm, protective Harris's-hawk racer who never accepts help.
+Look: thick wavy shoulder-length hair, dark chocolate fading to chestnut-auburn with white tips, tied
+half-up in a small bun; soft drooping eyes, garnet-rose with a rose-gold lower half; a chestnut blush
+mark on her cheeks; deep brown skin.
+Outfit: dark chocolate (#4A2C1D) bodysuit with chestnut shoulder and thigh panels and gold piping; a
+short cream cape on her left shoulder with a gold pin; a whistle on a gold cord; chestnut boots with
+gold trim.
+Pose (she fixes her own wing alone at night): sitting cross-legged on the ground with a small metal wing
+plate across her lap, tightening a screw with a screwdriver, a small flashlight held in her teeth to
+light her work, a bandage on her knuckles; one small drop of sweat on her temple.
+Expression: tired but stubborn, eyes half-closed with concentration, cheeks puffed around the flashlight.
+```
