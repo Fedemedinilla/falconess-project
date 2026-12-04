@@ -32,6 +32,9 @@ export const MOTION = {
   sheetOut: 180,
   deskDim: 200,
   layout: 280,
+  /** the start's triptych opens into the sheet (owner 2026-12-04), the heading's plates pass */
+  pick: 520,
+  pickLag: 140,
   /** the race's finish banner before its result (D7), shortened by Ritmo down to the minimum */
   finishHold: 1200,
   finishHoldMin: 400,

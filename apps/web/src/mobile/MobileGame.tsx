@@ -174,7 +174,7 @@ function SelectFrame({ desk, title }: { desk: boolean; title: ReactElement | und
       <div className={cx(s.app, desk && s.appDesk, desk && s.appDeskSolo)} data-app>
         <HomeShell ctx={ctx} runner={runner} tab={tab} onTab={setTab}>
           {tab === "home" ? (
-            <SelectScreen onTests={() => navigate("inicio")} onPick={setRunner} />
+            <SelectScreen runner={runner} onTests={() => navigate("inicio")} onPick={setRunner} />
           ) : tab === "boxes" ? (
             <BoxesTab
               ctx={ctx}
