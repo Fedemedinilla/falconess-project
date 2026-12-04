@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import { openSheet, pastTitle, seedTestBoxes, test } from "./mobile-helpers";
+import { freezeAt, holdNewAnimations } from "./motion";
 
 /**
  * The start in steps (owner 2026-12-04, R3): the triptych, the sheet it opens into, the
@@ -184,3 +187,93 @@ for (const [w, h, font] of [
       await page.click("#m-ficha-volver");
     }
   });
+
+/** Where a heading plate stands on the screen (its left), and whether it shows. */
+const plates = (page: Page) =>
+  page.evaluate(() =>
+    ["pick", "sheet"].map((k) => {
+      const el = document.querySelector(`#m-elegir [data-plate="${k}"]`);
+      if (!el) return { left: Number.NaN, shown: false };
+      return {
+        left: el.getBoundingClientRect().left,
+        shown: getComputedStyle(el).visibility === "visible",
+      };
+    }),
+  );
+const tapNow = (page: Page, sel: string) =>
+  page.evaluate((q) => document.querySelector<HTMLElement>(q)?.click(), sel);
+
+test("a double tap on a closed slice opens her slice, never her sheet (one gesture, one step)", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await pastTitle(page);
+  await page.dblclick("#m-elegir-caracara");
+  await expect(page.locator("#m-elegir-caracara")).toHaveAttribute("aria-pressed", "true");
+  await expect(steps(page)).toHaveAttribute("data-stage", "pick");
+});
+
+test("turned around mid-way, the plates go back from where they are, never from a start", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await pastTitle(page);
+  await holdNewAnimations(page);
+  await page.click("#m-ver");
+  await freezeAt(page, 260);
+  const before = await plates(page);
+  // «Volver» before the change ends: what moves turns around where it stands
+  await tapNow(page, "#m-ficha-volver");
+  await freezeAt(page, 0);
+  const after = await plates(page);
+  for (const [i, k] of ["pick", "sheet"].entries())
+    expect(Math.abs((after[i]?.left ?? 0) - (before[i]?.left ?? 0)), `${k} plate`).toBeLessThan(4);
+  // and the other way: open again mid-way back
+  await freezeAt(page, 260);
+  const back = await plates(page);
+  await tapNow(page, "#m-ver");
+  await freezeAt(page, 0);
+  const again = await plates(page);
+  for (const [i, k] of ["pick", "sheet"].entries())
+    expect(Math.abs((again[i]?.left ?? 0) - (back[i]?.left ?? 0)), `${k} plate`).toBeLessThan(4);
+});
+
+test("her name waits outside the column before it comes in (it never parks on the screen's edge)", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await pastTitle(page);
+  const right = await page.evaluate(
+    () => document.querySelector("[data-app]")?.getBoundingClientRect().right ?? 0,
+  );
+  await holdNewAnimations(page);
+  await page.click("#m-ver");
+  for (const ms of [0, 60, 120]) {
+    await freezeAt(page, ms);
+    const [, sheet] = await plates(page);
+    expect(!sheet?.shown || (sheet?.left ?? 0) >= right, `at ${ms} ms`).toBe(true);
+  }
+});
+
+test("with «Continuar» over the slices, her art keeps its size as her sheet opens (no zoom)", async ({
+  page,
+}) => {
+  const { save } = JSON.parse(
+    readFileSync(fileURLToPath(new URL("./saves/peregrina-w10.json", import.meta.url)), "utf8"),
+  );
+  await page.addInitScript((text) => {
+    localStorage.setItem("falconess.pruebas.partida", text);
+  }, JSON.stringify(save));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await pastTitle(page);
+  await expect(page.locator("#m-continuar")).toBeVisible();
+  const art = () =>
+    page
+      .locator('#m-elegir [aria-pressed="true"] img')
+      .evaluate((el) => el.getBoundingClientRect().height);
+  const open = await art();
+  await page.click("#m-ver");
+  await expect(steps(page)).toHaveAttribute("data-stage", "sheet");
+  expect(Math.abs((await art()) - open)).toBeLessThan(1);
+});

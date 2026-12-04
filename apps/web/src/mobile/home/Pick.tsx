@@ -100,7 +100,7 @@ export function PickSteps({
           <Glyph name="back" size={20} />
         </button>
         <div className={p.plates}>
-          <div className={cx(p.plate, p.platePick)} aria-hidden={sheet}>
+          <div className={cx(p.plate, p.platePick)} aria-hidden={sheet} data-plate="pick">
             <h1 className={p.plateT} ref={pickTitle} tabIndex={-1}>
               {ui("ui.m.pick.title")}
             </h1>
@@ -108,7 +108,7 @@ export function PickSteps({
               {ui("ui.m.pick.step", { n: 1, of: steps })} · {ui("ui.m.pick.hint")}
             </p>
           </div>
-          <div className={cx(p.plate, p.plateSheet)} aria-hidden={!sheet}>
+          <div className={cx(p.plate, p.plateSheet)} aria-hidden={!sheet} data-plate="sheet">
             <h1 className={p.plateT} ref={sheetTitle} tabIndex={-1} id="m-ficha-nombre">
               {name}
             </h1>
