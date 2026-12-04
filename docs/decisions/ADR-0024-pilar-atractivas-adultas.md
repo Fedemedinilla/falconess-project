@@ -23,7 +23,7 @@ de fanservice, sin sexualizarlas, y un estilo anime japonés.
    escaso y caro; el arte de alas es modular y barato».
 2. **Cada Falconess tiene su propio cuerpo y su propio escote,** con un techo común. La contextura y
    el busto salen de su rol en la carrera; el escote, de su personalidad (dueño, 2026-12-02). El
-   techo: nunca más abajo de la mitad del esternón, nunca un escote profundo ni una abertura.
+   techo: nunca más abajo de la mitad del esternón, nunca un escote profundo. (La prohibición de una abertura en el escote se sacó el 2026-12-04, a pedido del dueño.)
 3. **El estilo es anime japonés** de gacha para celular, y lo fija el sistema de prompts v7.2
    (`docs/design/prompts-arte.md`).
 

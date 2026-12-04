@@ -34,7 +34,7 @@ Las Falconess no comparten figura (dueño, 2026-12-02, por lo que dijeron los te
   - La despreocupada, abierto hasta la mitad del esternón.
 - **El techo es el mismo para todas** (pilar 1):
   - nunca más abajo de la mitad del esternón;
-  - nunca un escote profundo ni una abertura en el escote;
+  - nunca un escote profundo;
   - nunca piernas al aire, látex ni poses insinuantes;
   - nunca nada que las haga parecer menores.
 
@@ -119,8 +119,7 @@ figure but looks like real sports gear, never like latex or vinyl. It covers her
 including both legs completely; it is never a leotard, swimsuit or shorts, and the legs are never bare. A
 racing belt or harness sits on her hips over a structured front panel, so the fabric never clings at the
 crotch. How far the front zip is open is given in her character sheet ("Neckline") and must be followed
-exactly; it is never open further than the middle of the sternum, never a deep plunge and never a cleavage
-window. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
+exactly; it is never open further than the middle of the sternum, never a deep plunge. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
 
 WINGS. A mechanical wing frame is mounted on her back through a compact backpack harness with two shoulder
 straps: two rigid mechanical wings, half spread behind her shoulders and symmetric. Each wing has only four
@@ -147,7 +146,7 @@ round bokeh lights from the floodlights; plain asphalt with a simple white start
 no people, no cars, no screens, no flags and no buildings in focus.
 
 THE IMAGE MUST NOT CONTAIN: any text, letters, numbers, logos or sponsor names anywhere, including on the
-asphalt, the helmet and the suit; nudity, lingerie, a leotard, bare legs, a deep plunge or a cleavage window;
+asphalt, the helmet and the suit; nudity, lingerie, a leotard, bare legs, a deep plunge;
 shiny latex or vinyl fabric; fabric clinging at the crotch; a camera angle aimed at the chest or hips;
 suggestive or sexual poses; a childlike face or body; a semi-realistic or western face, realistic lips,
 lipstick or a modeled nose; thick black or bold outlines, flat cartoon coloring; a hazy, washed-out look;
@@ -453,8 +452,7 @@ figure but looks like real sports gear, never like latex or vinyl. It covers her
 including both legs completely; it is never a leotard, swimsuit or shorts, and the legs are never bare. A
 racing belt or harness sits on her hips over a structured front panel, so the fabric never clings at the
 crotch. How far the front zip is open is given in her character sheet ("Neckline") and must be followed
-exactly; it is never open further than the middle of the sternum, never a deep plunge and never a cleavage
-window. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
+exactly; it is never open further than the middle of the sternum, never a deep plunge. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
 
 NO WINGS. She wears NO wings and NO wing frame of any kind: nothing rises above or spreads beside her
 shoulders. Wings are added later as a separate layer. On her back there are only two slim shoulder straps
@@ -480,7 +478,7 @@ light particles and no bokeh. No [green / magenta or pink] anywhere on the chara
 
 THE IMAGE MUST NOT CONTAIN: any text, letters, numbers, logos or sponsor names anywhere, including on the
 helmet and the suit; wings, wing frames or anything spreading behind her; any background other than the
-flat chroma-key color; nudity, lingerie, a leotard, bare legs, a deep plunge or a cleavage window; shiny
+flat chroma-key color; nudity, lingerie, a leotard, bare legs, a deep plunge; shiny
 latex or vinyl fabric; fabric clinging at the crotch; a camera angle aimed at the chest or hips; suggestive
 or sexual poses; a childlike face or body; a semi-realistic or western face, realistic lips, lipstick or a
 modeled nose; thick black or bold outlines, flat cartoon coloring; a hazy, washed-out look; extra fingers
