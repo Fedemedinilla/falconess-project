@@ -185,7 +185,8 @@ describe("what a box gives the season that inherits it (§4.3, §4.4)", () => {
     const cost = skillCost(ctx, s, "wind-hover");
     expect(cost).toBeGreaterThan(ctx.content.getSkill("last-gasp").cost);
     const after = advanceSeason(ctx, { ...s, skillPoints: cost }, visit);
-    expect(after.learnedSkills).toContain("wind-hover");
+    // she learns it as its inherited version (ADR-0020 §4, owner 2026-12-04)
+    expect(after.learnedSkills).toContain("wind-hover-inherited");
     expect(after.skillPoints).toBe(0);
   });
 

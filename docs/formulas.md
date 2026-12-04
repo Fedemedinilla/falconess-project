@@ -351,6 +351,20 @@ sorteado antes del tick 0. Una habilidad con `disabled` (solo el lote, ablación
 antes de cualquier bono o de lucky-bolt y conserva su ranura de sorteo. Rango: I 300 → 700 ‰, I 600 → 850 ‰, I ≤ 112 → 200 ‰. Constantes:
 `activationNumerator` 90, `activationFloor` 200, `telemetryActivationBonus` 150, `maxSkillActivations` 3.
 
+### Única heredada (ADR-0020 §4)
+
+Intención: la única que trae una caja se aprende, pero rinde menos que en su dueña (dueño,
+2026-12-04), para que farmear la única de otra no valga lo mismo que jugar a su dueña. Es contenido,
+no una regla del motor: cada única tiene su versión heredada (`<id>-inherited`, con
+`inheritOf: <id>` y el mismo `uniqueTo`), con el efecto al 60 % y todo lo demás igual.
+`speed′ = round(speed × 600) / 1000`, `accel′ = round(accel × 600) / 1000`,
+`energyRefund′ = round(energyRefund × 600 / 1000)`, `heatCool′ = round(heatCool × 600 / 1000)`;
+disparador, duración, `activationBase` y `durabilityGuard` sin cambios. Rango: `stoop-strike`
++1,5 → +0,9 m/s (45 ticks; `last-gasp`, SR, da +1,0 m/s por 30 ticks en cualquier final);
+`wind-hover` 15 → 9 de energía y 10 → 6 de calor; `scavenger-stride` +0,6 → +0,36 m/s. El taller
+la aprende con el id de la original (200 puntos antes del descuento) y guarda la heredada; una
+partida que ya guardó la original corre con la heredada. La dueña de la única nunca la recibe.
+
 ### Ritmo e Inteligencia
 
 Intención: la dispersión de tiempos de §12, con la Inteligencia elevando el ritmo medio sin cambiar

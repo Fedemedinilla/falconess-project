@@ -25,6 +25,7 @@ import {
   learnCap,
   maxDurability,
   type Ruleset,
+  raceSkillId,
   rerollCost,
   resolveFrameBuild,
   type SimContext,
@@ -218,7 +219,8 @@ function isActive(skill: Skill): skill is ActiveSkill {
 /**
  * The skills she can learn now, each at the price she pays (`skillCost`: a box's discount comes
  * off, ADR-0020), cheapest first. Another Falconess's unique skill is listed only when a box
- * brought it.
+ * brought it, and goes once she learned its inherited version; an inherited version is never
+ * listed itself (ADR-0020 §4: it is learned through its original).
  */
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return [...ctx.content.skills.values()]
@@ -229,7 +231,12 @@ export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkil
         s.uniqueTo === state.falconessId ||
         canLearnForeignUnique(state, s.id),
     )
-    .filter((s) => !state.learnedSkills.includes(s.id))
+    .filter((s) => s.inheritOf === undefined)
+    .filter(
+      (s) =>
+        !state.learnedSkills.includes(s.id) &&
+        !state.learnedSkills.includes(raceSkillId(ctx.content, state.falconessId, s.id)),
+    )
     .map((s) => ({ ...s, cost: skillCost(ctx, state, s.id) }))
     .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1));
 }

@@ -1,6 +1,7 @@
 import type { Rng } from "@falconess/rng";
 import type { RunInput, SeasonState, WorkshopOp } from "@falconess/schema";
 import { installPart, resolveFrameBuild } from "../frame-build.js";
+import { raceSkillId } from "../race/entry.js";
 import { flightOf } from "../race/flight.js";
 import { changeFatigue, type Draft, note, type SimContext } from "./context.js";
 
@@ -88,25 +89,33 @@ export function canLearnForeignUnique(
   return state.skillHints?.[skillId] !== undefined;
 }
 
+/**
+ * ADR-0020 §4: learning another Falconess's unique stores its inherited version (60 % of the
+ * effect); the inherited version is learned only through the original's id.
+ */
 function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
   const skill = ctx.content.skills.get(skillId);
   if (skill === undefined) throw new WorkshopError(`unknown skill ${skillId}`);
   if (skill.kind !== "active")
     throw new WorkshopError(`${skillId} is a passive; it comes with a frame`);
+  if (skill.inheritOf !== undefined)
+    throw new WorkshopError(`${skillId} is an inherited version; learn ${skill.inheritOf}`);
   if (
     skill.uniqueTo !== undefined &&
     skill.uniqueTo !== d.falconessId &&
     !canLearnForeignUnique(d, skillId)
   )
     throw new WorkshopError(`${skillId} is unique to ${skill.uniqueTo}`);
-  if (d.learnedSkills.includes(skillId)) throw new WorkshopError(`${skillId} already learned`);
+  const stored = raceSkillId(ctx.content, d.falconessId, skillId);
+  if (d.learnedSkills.includes(skillId) || d.learnedSkills.includes(stored))
+    throw new WorkshopError(`${skillId} already learned`);
   const limit = learnCap(ctx, d);
   if (d.learnedSkills.length >= limit) throw new WorkshopError(`skill limit ${limit} reached`);
   const cost = skillCost(ctx, d, skillId);
   if (d.skillPoints < cost)
     throw new WorkshopError(`need ${cost} skill points, have ${d.skillPoints}`);
   d.skillPoints -= cost;
-  d.learnedSkills.push(skillId);
+  d.learnedSkills.push(stored);
 }
 
 export function applyWorkshop(

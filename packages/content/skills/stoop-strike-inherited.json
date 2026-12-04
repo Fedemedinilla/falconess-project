@@ -1,0 +1,18 @@
+{
+  "id": "stoop-strike-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "textKey": "skill.stoop-strike-inherited",
+  "trigger": {
+    "phase": "final",
+    "segment": "descent"
+  },
+  "effect": {
+    "speed": 0.9,
+    "durationTicks": 45
+  },
+  "uniqueTo": "peregrina",
+  "inheritOf": "stoop-strike"
+}

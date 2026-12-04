@@ -45,6 +45,10 @@ y que las habilidades de una caja sirvan de algo.
    Es el «posibilidad de aprender con descuento» del BRIEF §8.
 4. **La única heredada se puede aprender en el taller:** cuesta 200 puntos antes de su descuento.
    Sin una caja que la traiga, la única de otra Falconess sigue sin poder aprenderse.
+   **Corre como su versión heredada** (dueño, 2026-12-04): el efecto al 60 %, con el mismo
+   disparador y la misma duración (`<id>-inherited`, `inheritOf`; `docs/formulas.md`, «Única
+   heredada»). Hasta ese día la carrera rechazaba la única ajena aprendida y la semana de meta
+   siguiente fallaba.
 5. **Cada caja nueva trae 2 cargas** (`charges`). Hoy nada las gasta: las gastará la temporada de una
    Falconess random (`flujo-de-juego.md` §2).
 6. **El schema crece sin renombrar:** `BoxFactors` y `BoxAncestor` se separan de `BlackBox`;

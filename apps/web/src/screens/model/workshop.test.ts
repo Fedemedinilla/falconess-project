@@ -221,6 +221,14 @@ describe("the workshop's skills with what the boxes brought (ADR-0020)", () => {
     expect(u?.cost).toBeGreaterThan(0);
   });
 
+  it("never lists an inherited version, and drops the unique once she learned it (ADR-0020 §4)", () => {
+    const ids = (s: SeasonState) => learnableSkills(v3, s).map((k) => k.id);
+    // Peregrina's own unique is hers; its inherited version is never offered, to her or anyone
+    expect(ids(start({ "wind-hover": 100 })).filter((id) => id.endsWith("-inherited"))).toEqual([]);
+    const learned = { ...start({ "wind-hover": 100 }), learnedSkills: ["wind-hover-inherited"] };
+    expect(ids(learned)).not.toContain("wind-hover");
+  });
+
   it("counts what the plan spends at those prices", () => {
     const s = { ...start({ "hill-lungs": 200 }), skillPoints: 500 };
     const r = planReport(v3, s, { ...emptyPlan(s), learn: ["hill-lungs"] });

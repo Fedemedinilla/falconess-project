@@ -60,6 +60,7 @@ export {
   PLAYER_RUNNER_ID,
   type RaceArena,
   raceMaxTicks,
+  raceSkillId,
   rivalPool,
   type SimulateOptions,
   simulateRace,
