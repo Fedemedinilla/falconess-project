@@ -1,279 +1,164 @@
-# Traspaso: regla de parentesco, pruebas con dos cajas y el plan del esquema de la gacha (2026-12-03)
+# Traspaso: cuenta y gacha (PR A), rediseño R1 y R2, y el CI del e2e (2026-12-04)
 
 ## Objetivo
 
-Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster). Lo hecho: la regla de herencia
-de ADR-0022 §5 en todos lados, y las pruebas jugando como quien ya tiene cajas. **Lo que sigue: el
-esquema de la gacha y el nivel de las SR**, con el plan de la sección «Plan para la próxima sesión».
-El dueño aprobó ese plan y contestó sus preguntas; también pidió un rediseño total de la interfaz.
-El traspaso anterior está en `docs/traspaso/2026-12-02-economia-gm.md`.
+Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster) y el rediseño total de la
+interfaz que pidió el dueño. Lo hecho:
+- el esquema de la cuenta y de la gacha (PR A);
+- ADR-0025;
+- el diseño E «Velocidad», elegido por el dueño;
+- las dos primeras partes del rediseño (R1 y R2);
+- el arreglo del CI del e2e.
+
+**Lo que sigue: R3 (Inicio en pasos) o el PR B (nivel de SR en la temporada).** El dueño elige. El
+traspaso anterior está en `docs/traspaso/2026-12-03-parentesco-plan-esquema.md`, y su plan de los PR
+A y B sigue valiendo.
 
 ## Estado
 
-**Mergeado en esta tanda** (en `playtest-ui`):
+**Mergeado en esta tanda** (en `playtest-ui`, todos con CI en verde):
 
-| PR  | Qué                                                                                      |
-| --- | ---------------------------------------------------------------------------------------- |
-| #56 | Splash de Peregrina con sus alas plegadas, del tamaño de los otros                       |
-| #57 | Prompts de Nimbus Vigil v3 para Cernícala (`docs/design/alas-y-arte.md` §10.6 y §13)     |
-| #58 | Splash de Cernícala con sus alas, recorte magenta (`recorte.py --magenta`) y escala 1.22 |
-| #59 | Texto no seleccionable en toda la web y las seis cajas de prueba en la GM                |
-| #60 | Regla de parentesco en sim, web, CLI y arnés, y cajas legibles por colores y estrellas   |
-| #61 | Todos los e2e y las partidas de `e2e/saves` arrancan con dos padres                      |
-| #62 | Roadmap 1.1 y el primer borrador de este traspaso                                        |
+| PR  | Qué                                                                                  |
+| --- | ------------------------------------------------------------------------------------ |
+| #65 | PR A: copias en la cuenta, el pozo de ADR-0022, reglas del spark, ADR-0025           |
+| #66 | R1: inicio con cinco pestañas, la pestaña Cajas en grilla, colores por escudería     |
+| #67 | CI: el e2e con 25 minutos y la caché del Chromium de Playwright                      |
+| #68 | R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco |
 
-**Abiertos:** el PR de esta versión del traspaso (`claude/traspaso-plan-esquema`).
+**Abiertos:** el PR de este traspaso (`claude/traspaso-r2`).
 
 **En curso:** nada. Ninguna rama tiene trabajo sin subir.
 
+**Producción** (https://fedemedinilla.github.io/falconess-project/#juego), probada con Playwright
+después de cada deploy, sin errores de consola:
+- **#66, como jugadora nueva:**
+  - salen las cinco pestañas, con Inicio marcada;
+  - el acento es `#e2402f` con Peregrina y `#8fa04a` con Caracara;
+  - Cajas está vacía.
+- **#68, con las seis cajas de prueba en `localStorage`:**
+  - salen 6 fichas en la herencia;
+  - los padres elegidos llevan el orden 1 y 2;
+  - hay 4 candados y la leyenda tiene 3 líneas.
+
 **Necesita al dueño:**
-- ~~Contestar las cuatro preguntas del plan~~: contestadas el 2026-12-03 (abajo, «Respuestas del
-  dueño»). El plan de los PR A y B está aprobado.
-- **Aprobar el plan del rediseño de la interfaz** (abajo, «Rediseño de la interfaz») antes de las
-  pantallas de la inicial, la gacha y la colección.
-- Aprobar las bandas y los números de las SR (`docs/design/sr-temporadas.md`, «Estado»).
-- El arte de las seis SR que no tienen (solo Eleonora tiene splash y chibi).
-- Medir con una persona cuánto dura una temporada repetida.
+- Elegir qué va primero: R3 o el PR B.
+- Ver el plan de R3, con capturas, antes de que se toque el código. Cambia el arranque que usan casi
+  todos los e2e.
+- Lo que seguía pendiente del traspaso anterior:
+  - las bandas de las SR (`docs/design/sr-temporadas.md`);
+  - el arte de las seis SR;
+  - medir con una persona cuánto dura una temporada repetida.
 
 ## Decisiones tomadas en esta sesión
 
-Del dueño (2026-12-03):
-- **La regla de parentesco va en las temporadas nuevas y en todos lados:** web, CLI, arnés de E1 y
-  balance. Las partidas guardadas viejas se siguen cargando.
-- **Las filas rosas de la tarjeta de caja** son la letra de posición o de distancia que hereda. Los
-  colores son azul para la stat, rosa para la letra, verde para la única y gris para las
-  habilidades.
-- **Seis cajas de prueba de Agilidad ★★★,** dos de cada SSR, y todas las pruebas arrancan con dos de
-  ellas como padres: «un jugador con dos cajas nunca vuelve a hacer una temporada con los stats
-  base».
-- **Ningún texto se selecciona con el mouse** (en escritorio, un doble clic rápido seleccionaba la
-  palabra del botón).
-- **Cernícala ocupa en el menú lo mismo que Peregrina:** `scale` 1.22 en su arte
-  (`apps/web/src/mobile/art.ts`).
+**Del dueño** (2026-12-03):
+- **El ADR de invariantes** se escribió como ADR-0025
+  (`docs/decisions/ADR-0025-invariantes-con-copias-de-sr.md`), porque 0023 y 0024 ya existían. Las
+  copias se cuentan solo en `packages/sim/src/account/`, y ningún archivo de temporada o de carrera
+  lo importa. El nivel de una SR entra a la temporada solo como `start.srLevel` (PR B).
+- **Diseño E «Velocidad»:**
+  - fondo oscuro con bandas diagonales planas;
+  - la barra inferior de la opción 10, con Inicio elevado en el centro;
+  - chips con borde como los de las opciones 9 y 10.
 
-Mías:
-- `newSeason` valida y `startSeason` no: una temporada nueva entra siempre por `newSeason`
-  (`packages/sim/src/season/kin.ts:33`), y una partida guardada se repite por `startSeason`.
-- En el arnés de E1 la caja padre es de otra Falconess (`apps/cli/src/balance/jobs.ts`, `e1Box`).
-  La temporada da igual; solo cambia la suerte de la caja que deja, porque sale del hash de sus
-  entradas.
-- Al elegir una Falconess, se sacan sus propias cajas ya elegidas, con un aviso
-  (`#m-herencia-aviso`).
-- Las pruebas sin padres son solo:
-  - la primera temporada de una jugadora nueva (`startMobile(page, id, { parents: 0 })`, el consejo
-    de rango);
-  - los tests que traen sus propias cajas: inventario lleno, cuenta de la GM, parentesco y herencia.
+  Los mocks están en el artefacto de diseño
+  (https://claude.ai/artifact/XYJjiVkXCNhhu2jJXPAD56).
+- **Los colores siguen a la escudería** de la Falconess elegida, y **Boneyard va en verde**
+  (`#8fa04a`), no en cobre (`apps/web/src/mobile/home/theme.ts:45`).
+- **Las pestañas son Cajas · Historia · Inicio · Colección · Gacha.**
+
+**Mías:**
+- **Inicio** (`SelectScreen`) queda como estaba, con sus ids, oscurecido con variables
+  (`.mainHome` en `apps/web/src/mobile/home/Home.module.css`), hasta R3. Así los e2e que arrancan
+  una temporada no cambiaron.
+- **La grilla tiene 5 columnas, y 4 bajo 400 px de ancho**
+  (`apps/web/src/mobile/home/Home.module.css:156`): con 5, «REM A ★★★» se cortaba a 360 px. Un e2e
+  lo mide.
+- **La cara de una ficha** (`TileFace`, `apps/web/src/mobile/home/Home.tsx:165`) es la misma en
+  Cajas, en la herencia y en el inventario lleno.
+- **En la herencia,** las cajas que no pueden ir llevan solo un candado. El motivo va en una leyenda
+  debajo (`kinLines`, `apps/web/src/mobile/SelectScreen.tsx:332`) y en la etiqueta accesible.
+- **En el inventario lleno,** cada caja es una fila, con su ficha al lado de «Desarmar» y «Romper».
+  No es grilla porque cada caja necesita dos botones de tamaño táctil.
+- **Un aviso cuya ancla quedó fuera de la vista** desplaza su contenedor hasta que entra (`bringAnchor`,
+  `apps/web/src/mobile/NoticeHost.tsx:254`). Con la barra de pestañas, la selección ya no entra en
+  844 px.
+- **CI:** el e2e tiene 25 minutos (`.github/workflows/ci.yml:129`). El Chromium se cachea por versión
+  de Playwright (`:147`). Con caché, solo se instalan las librerías de apt.
 
 ## Cómo se prueba ahora
 
-- **e2e:**
-  - `startMobile` siembra las cajas, elige dos padres y pasa la tarjeta de herencia
-    (`apps/web/e2e/mobile-helpers.ts:355`);
-  - un spec que arranca a mano usa `seedTestBoxes` antes de `goto`, `pickParents` después de elegir
-    la Falconess y `passStartCard`;
-  - la tarjeta sale después del prólogo de Peregrina.
-- **Partidas de `e2e/saves`:**
-  - `testParents` por defecto (`apps/web/scripts/e2e-saves.test.ts`);
-  - se regeneran con `WRITE_SAVES=1 npx vitest run scripts/e2e-saves.test.ts` desde `apps/web`.
-- **Los e2e corren sobre `vite preview` del build:** antes de un spec suelto, hay que correr
-  `npx vite build`, `npx vite build --mode artifact` y `npx vite build --mode gm --outDir dist-gm`.
-- **Los tests unitarios se corren desde la raíz** (`pnpm test`). Desde `apps/web`, vitest levanta los
-  specs de Playwright y falla.
+Todo lo del traspaso anterior sigue igual. Lo nuevo:
+- **`e2e/mobile-home.spec.ts`:** pestañas, grilla, filtros, detalle y desarmar, colores por escudería,
+  y 360 × 640 sin chips cortados. Con `HOME_SHOTS=<carpeta>` guarda capturas.
+- **`e2e/mobile-kin.spec.ts`:**
+  - el chip nuevo (abreviatura, `data-stars`, borde azul `#4d8dff`);
+  - el orden 1 y 2 de los padres;
+  - el candado y la leyenda;
+  - 360 px sin chips cortados.
+- **`e2e/mobile-inventory.spec.ts`:** la caja nueva va primero, y cada fila tiene su sello y sus chips.
+- **`e2e/artifact.spec.ts:155`:** espera `3 + TEST_BOXES.length` imágenes, por el retrato de cada caja
+  de la herencia.
+- **Un spec suelto del proyecto `app`** tiene que llamarse como pide `apps/web/playwright.config.ts:65`:
+  `mobile-<letras>.spec.ts`, sin dígitos.
 
 ## Verificación
 
-- **#61:**
-  - `npx playwright test` completo: 289 pasan y 2 quedan saltados, igual que antes;
-  - `pnpm test`: 1992 tests pasan;
-  - `pnpm typecheck` y `pnpm lint` pasan;
-  - CI en verde (e2e, verify, bench, batch-smoke, barandas-quick).
-- **#60:**
-  - CI en verde después de arreglar 4 e2e que usaban cajas de Peregrina para Peregrina;
-  - la sonda de E1 (40 temporadas, base e1a) dio igual antes y después: 30/32/26 completadas.
-- **Producción:** `version.txt` mostró el sha de #58 y los hashes de los splash coincidieron con el
-  repo.
+- **#68:**
+  - `pnpm typecheck && pnpm test`: 2017 tests pasan, 45 saltados, 1 todo;
+  - suite e2e completa: 295 pasan y 1 falla (el conteo de imágenes de artifact); corregida, artifact
+    da 4 de 4;
+  - CI en verde: e2e en 13 min 58 s, verify, bench, batch-smoke y barandas-quick.
+- **#66:**
+  - suite e2e completa: 294 pasan, 2 saltados;
+  - CI en verde después de #67: el e2e tardó 14 min 57 s, a 3 s del límite viejo.
+- **#67:** dos intentos en verde.
 
-## Plan para la próxima sesión: el esquema de la gacha y el nivel de las SR
+  | Intento   | Instalación de Playwright | e2e         |
+  | --------- | ------------------------- | ----------- |
+  | Sin caché | 38 s                      | 14 min 16 s |
+  | Con caché | 10 s                      | 12 min 58 s |
 
-Es la etapa 3, pasos 2 y 3, del roadmap. **El plan ya se le presentó al dueño; falta su OK y sus
-respuestas.** CLAUDE.md pide plan primero para todo cambio en sim, esquema o rulesets.
-
-### Lo que ya existe
-
-- **`Falconess.rarity`** («SSR» o «SR», sin él SSR) está desde el #51
-  (`packages/schema/src/falconess.ts:122`), y las 7 SR lo llevan.
-- **La regla de parentesco** (`packages/sim/src/season/kin.ts:16`, `:33`) está desde el #60.
-- **La gacha pura** está en `packages/sim/src/gacha/roll.ts`:
-  - `rollGacha`, línea 57;
-  - `sparkExchange`, línea 96.
-
-  Hoy una Falconess que el código no conoce cuenta como la rareza más alta del pozo, y el spark
-  ofrece solo la destacada.
-- **El pozo** (`packages/content/gacha.json:45`) todavía tiene las tasas viejas (SSR 8, SR 60, R 932)
-  y solo las tres SSR.
-- **La cuenta** (`packages/schema/src/account.ts:9`) tiene plumas, temporadas pagadas, botella
-  diaria y botellas por primera nota. Su valor nuevo es `NEW_ACCOUNT`
-  (`packages/sim/src/account/account.ts:8`).
-
-### PR A: cuenta, pozo y spark (no toca la temporada)
-
-1. **`AccountState`.** Todo aditivo: sigue siendo `v: 1`, con valores por defecto, y las cuentas
-   guardadas cargan igual. Campos nuevos:
-   - `starter?`: la SSR inicial elegida. Sin ella, la próxima vez se ofrece la elección (paso 4 del
-     roadmap).
-   - `owned: { [id]: copias }`: cuántas veces salió cada Falconess, incluida la primera.
-   - `srSeasons: { [id]: n }`: temporadas completas con cada SR.
-   - `spark?: { pool, points }`: si el dueño dice que sí a la pregunta 4.
-2. **El pozo** (ADR-0022 §2):
-   - tasas SSR 30 ‰, SR 970 ‰ y R 0 (`Rarity` sigue teniendo R para los bastidores);
-   - `items` con las 3 SSR y las 7 SR;
-   - `featured` vacío hasta que exista la SSR destacada (Pepita), con `featuredSharePm` 500.
-3. **La gacha:**
-   - la rareza de cada Falconess sale del contenido (`rarityOf` lee `Falconess.rarity`);
-   - los puntos topan en `pool.pity` (150);
-   - `sparkExchange` ofrece cualquier SSR del pozo;
-   - `carrySpark(points)` pasa la mitad, redondeada hacia abajo, al banner siguiente.
-
-   Cada regla lleva primero su test que falla.
-4. **Funciones puras de la cuenta** (`packages/sim/src/account/`):
-   - `grantPulls` suma copias a `owned`;
-   - `srLevel(account, id)` da el nivel por copias más temporadas;
-   - `ssrCosmeticLevel` da los niveles 2, 3 y 4 con 1, 3 y 5 copias extra (ADR-0022 §4).
-
-   Los umbrales van en el contenido (`gacha.json`, `account`).
-5. **Verificación:** `pnpm typecheck && pnpm test`, `pnpm content:validate`, y `pnpm econ:sim` para
-   ver que corre. Actualizar el simulador con las tasas nuevas es el paso 8, aparte.
-
-### PR B: el nivel de una SR en la temporada (motor)
-
-1. **La entrada `start`** (`packages/schema/src/season.ts:51`) lleva `srLevel` opcional, de 1 a 5;
-   sin él, 1.
-   - El nivel queda fijo al empezar, así una partida guardada se repite exacta.
-   - `newSeason` rechaza un nivel en una SSR o fuera de rango.
-2. **El crecimiento:** en `packages/sim/src/season/training.ts:52`, el crecimiento de cada stat suma
-   `growthPm[nivel]` de una tabla del contenido.
-   - Con nivel 1 suma 0: v1, v2, los golden, B8 y todas las partidas quedan iguales byte a byte.
-   - No toca `rulesets/`: el crecimiento ya es una palanca de contenido.
-3. **La medida:**
-   - `pnpm balance:sr` (`apps/cli/src/balance/sr-report.ts`) gana un `--level`.
-   - Se miden las 7 SR en nivel 5, con la tabla inicial 0 / 10 / 20 / 30 / 40 ‰.
-   - La meta: en las dos bases, cada SR sigue por debajo de su SSR en Normal ≥ B, Exigente
-     completa, total de stats y estrellas de la caja.
-   - La tabla final va con su reporte en el PR.
-   - Regla del dueño (ronda 6c de `sr-temporadas.md`): la misma palanca para todas las SR, nada por
-     Falconess.
-4. **Documentar la fórmula** en `docs/formulas.md` antes de implementarla (CLAUDE.md, convenciones).
-
-### Respuestas del dueño (2026-12-03)
-
-El dueño aprobó el plan y aceptó las cuatro recomendaciones:
-1. **El nivel de una SR sube el crecimiento de todas sus stats por igual.** Es la misma palanca para
-   todas las SR, como en la ronda 6c.
-2. **Los puntos de nivel** son las copias repetidas más las temporadas jugadas:
-
-   | Nivel | Puntos |
-   | ----- | ------ |
-   | 1     | 0      |
-   | 2     | 2      |
-   | 3     | 5      |
-   | 4     | 10     |
-   | 5     | 20     |
-
-3. **Solo una temporada completada (semana 48) suma un punto.** Una cortada por una meta fallada no
-   suma.
-4. **El spark por banner entra ya en este esquema de la cuenta** (`spark: { pool, points }`).
-
-### Después de los PR A y B (etapa 3, pasos 4 a 8)
-
-1. **La elección de la inicial:**
-   - animación y tres cartas con stats, única y un poco de historia;
-   - el texto sigue `docs/design/biblia-escritura.md` y `docs/design/investigacion-personajes.md`,
-     en neutro latino.
-2. **La pantalla de la gacha:**
-   - las probabilidades antes de tirar;
-   - el spark;
-   - el aviso de los puntos que pasan («tus 140 puntos ahora son 70»).
-3. **La colección:** copias, niveles cosméticos de las SSR y niveles de las SR.
-4. **Solo se elige para correr una Falconess que el jugador tiene.** La GM tiene todas.
-5. **El modo historia de cada SSR se abre al tenerla.** El de Nina es para todas.
-6. **`econ:sim`:** tasas, copias, spark y semanas hasta el tope de una SR.
-
-## Rediseño de la interfaz (dueño, 2026-12-03)
-
-Con la gacha, la colección, las copias, los niveles y cada vez más cajas negras, la interfaz de hoy
-se vuelve un caos: listas de filas una debajo de otra. Algunos ejemplos son la herencia de la
-pantalla de elección (`apps/web/src/mobile/SelectScreen.tsx:205`) y el inventario lleno (`:398`).
-**El dueño pide un rediseño total de los menús principales y de las listas.** Va antes de las
-pantallas de los pasos 4 a 8 de la etapa 3, con un plan que el dueño aprueba primero.
-
-**Referencia:** la lista de legados de Umamusume («Veteran Roster»), en
-`docs/design/referencias/umamusume-lista-legados.webp`. Lo que tiene:
-- **Grilla de retratos:** redondos, 5 por fila, con desplazamiento, en vez de filas de texto.
-- **Sello de nota:** arriba a la derecha de cada retrato (A, A+, B+…).
-- **Tres chips cortos con estrellas** debajo de cada retrato:
-  - azul, la stat (SPD, STA, PWR);
-  - rosa, la aptitud (TURF, MILE, LATE, PACE…);
-  - verde, la única (UNIQ).
-- **Abajo de la lista:**
-  - un contador «Registrados 72/200»;
-  - un botón de filtros;
-  - un orden a elección (por factores, ascendente o descendente).
-- **Dos botones grandes:** «Volver» y «Transferir».
-- **Barra de navegación fija abajo de todo:**
-  - 5 íconos grandes: Mejorar, Historia, Inicio, Carrera y Gacha;
-  - la sección en la que estás, resaltada.
-
-**Lo que ya sirve:** nuestras cajas usan los mismos colores, que son los de `BoxFactors` y
-`factorRows` (`apps/web/src/mobile/BoxCard.tsx:66`, `:25`, PR #60):
-- azul, la stat;
-- rosa, la letra de posición o de distancia;
-- verde, la única;
-- gris, las habilidades.
-
-**La idea a proponer en el plan:**
-- **Grilla:** las cajas pasan a una grilla compacta de retratos con nota y chips. El detalle completo
-  se ve al tocar una.
-- **Filtros y orden:** por Falconess, stat, nota y estrellas.
-- **Navegación principal por pestañas** abajo, con lugar para:
-  - la temporada;
-  - la gacha;
-  - la colección y las cajas;
-  - la historia.
-- **Lo que sigue valiendo:** el flujo por beats de `#juego` (ADR-0017), el panel ancho de escritorio
-  y las lecciones de diseño del celular de CLAUDE.md.
-
-El plan tiene que decir:
-- qué pantallas cambian;
-- cómo se navega entre ellas;
-- qué pasa con el menú de la semana;
-- qué e2e se rehacen.
+- **#65:**
+  - `pnpm typecheck && pnpm test`: 2009 tests pasan;
+  - lint y `content:validate` pasan;
+  - `econ:sim` corre.
 
 ## Próximos pasos
 
-1. Leer este traspaso y `docs/decisions/ADR-0022-gacha-ssr-sr-e-inicial.md` entero.
-2. El PR A (aprobado), en una rama `claude/<tema>` hacia `playtest-ui`, con el test que falla
-   primero y commits chicos.
-3. El PR B (aprobado, con las respuestas de arriba), con el reporte de `pnpm balance:sr --level` en
-   el PR.
-4. El plan del rediseño de la interfaz, para que el dueño lo apruebe.
-5. Los pasos 4 a 8 de la etapa 3 sobre el diseño nuevo, en el orden de «Después de los PR A y B».
-6. Arte, en paralelo:
-   - las alas de Kaminari v3 y de Caracara;
-   - el sistema de capas de alas (`docs/design/alas-y-arte.md` §11);
-   - los cuatro bastidores SR;
-   - el color de estela de cada SSR en el esquema.
+1. Que el dueño elija entre R3 y el PR B.
+2. **R3, Inicio en tres pasos:** corredora, después padres y dificultad, después empezar.
+   - Plan con capturas primero.
+   - Mantener los ids. `startMobile` y `pickParents` (`apps/web/e2e/mobile-helpers.ts:338`, `:355`)
+     avanzan los pasos.
+3. **PR B:** el plan aprobado del traspaso anterior.
+   - Primero `docs/formulas.md`.
+   - Después el test que falla, `start.srLevel`, la validación en `newSeason` y `growthPm` en el
+     contenido.
+   - Al final, el reporte de `pnpm balance:sr --level` en el PR.
+4. **R4, Colección:** sobre `owned`, `srLevel` y `ssrCosmeticLevel`
+   (`packages/sim/src/account/account.ts:112`, `:121`).
+5. **Etapa 3, pasos 4 a 8,** sobre el diseño nuevo:
+   - la inicial con tres cartas;
+   - la gacha, con tasas, spark y el aviso del arrastre (`carrySpark`,
+     `packages/sim/src/gacha/roll.ts:131`);
+   - correr solo con Falconess propias;
+   - el modo historia de las SSR;
+   - `econ:sim`.
 
 ## Riesgos y dudas abiertas
 
-- **Las cajas de prueba son todas de Agilidad ★★★:**
-  - una prueba que dependa de otra stat heredada necesita sus propias cajas;
-  - las inspiraciones de las semanas 24 y 40 salen seguido, y `settle` las pasa.
-- **El test de movimiento 6.2** ahora mide la tarjeta de herencia bajo la salida del prólogo, no el
-  menú: el menú bajo una escena que se va solo se prueba en una temporada sin padres.
-- **Las capturas de `motion-shots`** (fuera de la corrida normal) también arrancan con las cajas de
-  prueba. «scene-leave» muestra la tarjeta debajo de la salida.
+- **El e2e del CI tarda 13-15 minutos de 25.** Si sigue creciendo, hay que partirlo en shards o
+  cachear las librerías de apt.
+- **La caché de Chromium no se comparte entre ramas de PR.** Cada rama nueva instala una vez (≈ 20 s).
+  `playtest-ui` no corre `ci` en sus pushes, así que no tiene caché propia.
+- **Inicio sigue siendo la pantalla vieja, oscurecida.** Con la herencia, la dificultad y el botón
+  de empezar, a 844 px de alto ya se desplaza.
 
 ## Afirmaciones sin verificar
 
-- [SIN VERIFICAR] Que la tarjeta de herencia entre igual en un teléfono de 640 px de alto con las dos
-  cajas de prueba. Los e2e de 640 px no la miran.
+- [SIN VERIFICAR] Que el aviso de `bringAnchor` no se mueva raro en las otras pantallas con ancla:
+  la tarjeta de carrera, el final y la pestaña de la pista. La suite completa pasa, pero ningún e2e
+  mira un aviso con su ancla fuera de la vista en esas pantallas.
+- [SIN VERIFICAR] Que la grilla de la herencia se vea bien en el panel ancho de escritorio
+  (`DESK_QUERY`). `mobile-desk` pasa, pero no hay captura revisada.

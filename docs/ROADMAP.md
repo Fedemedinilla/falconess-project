@@ -80,7 +80,13 @@ Pasos, en orden:
      (`docs/design/sr-temporadas.md`, `pnpm balance:sr`, PR #51); se juegan en la versión GM;
    - ⬜ 👤 el dueño aprueba las bandas y los números (`sr-temporadas.md`, «Estado»);
    - ⬜ 👤 su arte: solo Eleonora tiene splash y chibi (`apps/web/src/mobile/art/`).
-2. ⬜ **Esquema:** rareza de cada Falconess, y en la cuenta: inicial, copias y temporadas por SR.
+2. ✅ **Esquema** (PR #65):
+   - en la cuenta: inicial, copias, temporadas por SR y spark por banner
+     (`packages/schema/src/account.ts:26-35`);
+   - el pozo de ADR-0022: SSR 30 ‰, SR 970 ‰, las 10 Falconess y spark de 150;
+   - las funciones de la cuenta: `grantPulls`, `srLevel`, `ssrCosmeticLevel` y `addSrSeason`
+     (`packages/sim/src/account/account.ts:94-131`);
+   - las copias se cuentan solo en `packages/sim/src/account/` (ADR-0025).
 3. 🟡 **Plan del motor de temporada** (CLAUDE.md, «Plan primero»):
    - ✅ la regla de herencia sin parientes directos (PR #60):
      - `kinProblems` y `newSeason` en `packages/sim/src/season/kin.ts:16` y `:33`;
@@ -90,8 +96,10 @@ Pasos, en orden:
        la caja que deja);
    - ✅ la selección explica por qué una caja no se puede elegir, y las cajas se leen por colores y
      estrellas (PR #60);
-   - ⬜ 👤 el nivel de una SR (copias y temporadas jugadas), con su plan antes de tocar
-     `packages/sim`.
+   - 🟡 el nivel de una SR (copias y temporadas jugadas): el plan está aprobado (PR B, en
+     `docs/traspaso/2026-12-03-parentesco-plan-esquema.md`) y falta implementarlo.
+Los pasos 4 a 8 van sobre el rediseño de la interfaz (§11).
+
 4. ⬜ **La elección de la inicial:** animación y tres cartas con stats, única y su historia. El texto
    sigue las dos biblias de escritura.
 5. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
@@ -197,15 +205,21 @@ Se trabaja en paralelo, sin cambiar el foco:
     propias cajas.
 - ✅ **Salud de CI:**
   - tests que fallaban con la máquina cargada (PR #35 y #47);
-  - margen de velocidad en CI (ADR-0023, PR #40).
+  - margen de velocidad en CI (ADR-0023, PR #40);
+  - el e2e con 25 minutos y la caché del Chromium de Playwright (PR #67).
+- 🟡 **Rediseño de la interfaz** (dueño, 2026-12-03, diseño E «Velocidad»):
+  - ✅ R1: inicio con cinco pestañas (Cajas · Historia · Inicio · Colección · Gacha), la pestaña
+    Cajas en grilla con filtros y orden, y los colores de la escudería elegida (PR #66);
+  - ✅ R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco (PR #68);
+  - ⬜ R3: Inicio en tres pasos, con plan y capturas para el dueño antes del código;
+  - ⬜ R4: la pestaña Colección.
 
 ## Próximos pasos, en orden
 
-1. 👤 Mergear el PR #61 (e2e con dos cajas) y el de este roadmap.
-2. 👤 Aprobar los números de las SR (`sr-temporadas.md`) y generar su arte con el sistema v7.5.
-3. El esquema de ADR-0022 (etapa 3, paso 2) y el plan del nivel de las SR (paso 3), para aprobar
-   antes de tocar `packages/sim`.
-4. La inicial, la gacha y la colección (etapa 3, pasos 4 a 8).
+1. 👤 Elegir qué va primero: R3 (Inicio en pasos) o el PR B (el nivel de las SR en la temporada).
+2. El que no fue primero.
+3. R4, la colección, y los pasos 4 a 8 de la etapa 3 sobre el diseño nuevo.
+4. 👤 Aprobar los números de las SR (`sr-temporadas.md`) y generar su arte con el sistema v7.5.
 5. Arte: las alas de Caracara, el sistema de capas y los bastidores de las SR (§11).
 6. 👤 Medir cuánto dura una temporada repetida (etapa 2).
 7. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
