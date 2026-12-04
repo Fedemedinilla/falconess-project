@@ -53,7 +53,10 @@ export function PickSteps({
   onBack: () => void;
   /** Over the slices in step 1: «Continuar» a saved season. */
   top?: ReactNode;
-  /** The menu next to the heading in step 1 (seasons, language, tests). */
+  /**
+   * Step 1's menu (seasons, language, tests), on her name's bar: the heading keeps no control, so a
+   * notice can sit on it.
+   */
   more?: ReactNode;
   /** The sheet's foot: the difficulty and «Empezar temporada». */
   sheetFoot: ReactNode;
@@ -114,15 +117,15 @@ export function PickSteps({
             </p>
           </div>
         </div>
-        {more}
       </div>
       {top && (
-        <div className={p.top} inert={sheet}>
+        <div className={p.top} inert={sheet} data-toast-anchor>
           {top}
         </div>
       )}
-      {/* a notice (a «Continuar» that cannot load) sits just over the slices: on the heading */}
-      <div className={p.stage} data-toast-anchor>
+      {/* a notice (a «Continuar» that cannot load) sits on the heading, over what comes first
+          under it: «Continuar», or the slices */}
+      <div className={p.stage} data-toast-anchor={top ? undefined : true}>
         <fieldset className={p.triWrap} inert={sheet}>
           <legend className={h.vh}>{ui("ui.m.pick.title")}</legend>
           <div className={p.tri} ref={tri}>
@@ -192,6 +195,7 @@ export function PickSteps({
             <span className={p.barS}>
               {gameText(team.textKey)} · {gameText(`position.${f.preferredPosition}`)}
             </span>
+            {more}
           </div>
           <button type="button" className={p.go} id="m-ver" onClick={onSee}>
             {ui("ui.m.pick.see", { name })} <span aria-hidden="true">▸</span>

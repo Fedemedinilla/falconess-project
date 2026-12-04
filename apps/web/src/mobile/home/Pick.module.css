@@ -179,7 +179,7 @@
   }
 }
 
-/* ---- step 1's extras: «Continuar» over the slices, the «⋯» menu ---- */
+/* ---- step 1's extras: «Continuar» over the slices, the «⋯» menu on her name's bar ---- */
 .top {
   flex: none;
   position: relative;
@@ -215,16 +215,12 @@
 .moreWrap {
   position: relative;
   flex: none;
-  margin: 10px 0 0 6px;
-  transition: opacity var(--m-dur-pick) var(--m-ease-std);
-}
-.pick[data-stage="sheet"] .moreWrap {
-  opacity: 0;
-  pointer-events: none;
+  align-self: center;
+  margin: -4px -6px -4px 0;
 }
 .moreBtn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid rgb(255 255 255 / 0.3);
   background: rgb(7 9 13 / 0.85);
@@ -236,7 +232,7 @@
 .moreMenu {
   position: absolute;
   right: 0;
-  top: 46px;
+  bottom: 46px;
   z-index: 5;
   min-width: 210px;
   display: flex;
@@ -427,6 +423,8 @@
   line-height: 1;
 }
 .barS {
+  flex: 1;
+  min-width: 0;
   font-size: 12px;
   font-weight: 700;
   color: var(--h-sub);
