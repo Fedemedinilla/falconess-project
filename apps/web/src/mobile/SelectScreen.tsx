@@ -133,7 +133,8 @@ export function SelectScreen({
   };
 
   const name = (id: string) => gameText(content.getFalconess(id).textKey);
-  const hasBoxes = boxes.length > 0 || full;
+  // the game-master build always shows step 3: its panel lives there, and it makes the boxes
+  const hasBoxes = boxes.length > 0 || full || GM;
   const steps = hasBoxes ? 3 : 2;
   const toSheet = () => {
     setStage("sheet");
@@ -187,6 +188,10 @@ export function SelectScreen({
         </fieldset>
       )}
       {hasExigente && <p className={p.segLine}>{ui(`ui.m.difficulty.${difficulty}.line`)}</p>}
+      {/* without boxes there is no step 3: the power Exigente asks for reads here */}
+      {hasExigente && difficulty === "exigente" && !hasBoxes && (
+        <RankAdvice rec={rankRecommendation(picked, [])} />
+      )}
       <button
         type="button"
         className={p.go}
@@ -232,7 +237,7 @@ export function SelectScreen({
 
   if (stage !== "heirs")
     return (
-      <div className={s.screen} data-toast-anchor>
+      <div className={s.screen}>
         <PickSteps
           ctx={ctx}
           roster={roster}

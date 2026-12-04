@@ -23,7 +23,7 @@ test("opens on «Inicio» with the tab bar, and «Cajas» shows every box as a t
 }) => {
   await openHome(page);
   await expect(page.locator("#m-pestana-home")).toHaveAttribute("aria-current", "page");
-  await expect(page.locator("#m-empezar")).toBeVisible();
+  await expect(page.locator("#m-ver")).toBeVisible();
   await shot(page, "inicio");
   await page.click("#m-pestana-boxes");
   await expect(page.locator("#m-pestana-boxes")).toHaveAttribute("aria-current", "page");

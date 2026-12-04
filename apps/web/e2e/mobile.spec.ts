@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import {
   fingerDrag,
+  openMore,
   openPlan,
   openSheet,
   passStartCard,
@@ -244,8 +245,13 @@ test("a short season to its end, then a new one; the test view is one tap away",
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   await expect(page.locator("#m-continuar")).toBeVisible();
   // the six test boxes and the one this season left
+  await openSheet(page, "caracara");
+  await toHeirs(page);
   await expect(page.locator("#m-herencia button[data-box]")).toHaveCount(TEST_BOXES.length + 1);
+  await page.click("#m-herencia-volver");
+  await page.click("#m-ficha-volver");
 
+  await openMore(page);
   await page.click("#m-pruebas-inicio");
   await expect(page).toHaveURL(/#inicio$/);
   await page.click("#inicio-juego");
@@ -467,10 +473,10 @@ test("difficulty: Normal by default, Exigente shows its chip and its harder ladd
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "cernicala");
   await expect(page.locator("#m-dificultad-normal")).toHaveAttribute("aria-pressed", "true");
   await page.click("#m-dificultad-exigente");
   await expect(page.locator("#m-dificultad-exigente")).toHaveAttribute("aria-pressed", "true");
-  await openSheet(page, "cernicala");
   await toHeirs(page);
   await pickParents(page, "cernicala");
   await page.click("#m-empezar");
@@ -517,6 +523,8 @@ test("inheritance: up to two of this browser's black boxes go into the new seaso
   }, boxes);
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   const list = page.locator("#m-herencia button[data-box]");
   await expect(list).toHaveCount(3);
   await page.click('[data-box="b1"]');
@@ -526,7 +534,6 @@ test("inheritance: up to two of this browser's black boxes go into the new seaso
   await page.click('[data-box="b2"]');
   await expect(page.locator('[data-box="b3"]')).toBeEnabled();
   await page.click('[data-box="b3"]');
-  await openSheet(page, "peregrina");
   await page.click("#m-empezar");
   // her prologue first (D2), then the inheritance card: what each box gave at the start
   await skipPrologue(page);
@@ -627,6 +634,7 @@ test("language: the menu switches to English and a whole short season reads in E
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
+  await openMore(page);
   await page.click("#m-idioma-inicio");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("#m-idioma-inicio")).toHaveAttribute("data-lang", "en");
@@ -664,6 +672,7 @@ test("language: the menu switches to English and a whole short season reads in E
   expect([...seen]).toEqual([]);
   // the menu's switch, and back to Spanish: the season's end in Spanish again
   await page.click("#m-fin-nueva");
+  await openMore(page);
   await page.click("#m-idioma-inicio");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
@@ -742,6 +751,7 @@ test("the title screen: the name, «Tocá para empezar», and a tap anywhere sta
   await expect(title).toHaveCount(0);
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   // once per visit: the test view and back, no title again
+  await openMore(page);
   await page.click("#m-pruebas-inicio");
   await page.click("#inicio-juego");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();

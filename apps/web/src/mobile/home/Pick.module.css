@@ -287,13 +287,17 @@
 .pick[data-stage="sheet"] .stage::before {
   opacity: 1;
 }
-.tri {
+.triWrap {
   position: absolute;
   inset: 0;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+.tri {
+  position: absolute;
+  inset: 0;
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
@@ -782,7 +786,17 @@
     font-size: 17px;
   }
   .quote {
-    font-size: 16px;
+    font-size: 15px;
+  }
+  .unique {
+    font-size: 11px;
+  }
+  /* her art narrows so her data and her line get the room */
+  .pick[data-stage="sheet"] .sliceOn {
+    flex-basis: 38%;
+  }
+  .sheet {
+    width: 62%;
   }
   /* her team is on step 1's bar and on the inheritance: the sheet keeps the room for her line */
   .spec > .field:first-child {

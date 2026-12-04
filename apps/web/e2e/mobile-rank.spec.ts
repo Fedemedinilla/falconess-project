@@ -14,5 +14,5 @@ test("Exigente shows the power it asks for, never a lock (temporada-de-farmeo §
   await expect(advice).toContainText(t("ui.m.rank.have", { have: t("ui.m.rank.none") }));
   await expect(advice).toHaveAttribute("data-met", "false");
   // advice only: the season still starts
-  await expect(page.locator("#m-empezar")).toBeEnabled();
+  await expect(page.locator("#m-ficha-empezar")).toBeEnabled();
 });

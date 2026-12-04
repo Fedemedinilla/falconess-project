@@ -523,8 +523,9 @@ async function startWithParent(page: Page): Promise<void> {
   });
   await page.goto("./");
   await pastTitle(page);
-  await page.click('[data-box="b1"]');
   await openSheet(page, "peregrina");
+  await toHeirs(page);
+  await page.click('[data-box="b1"]');
   await page.click("#m-empezar");
 }
 
@@ -818,7 +819,7 @@ test("the selection's notice covers none of its choices: it sits over the headin
   }
 });
 
-test("a scrolled selection: the error notice goes with the heading, never over a choice (6.7, rule 17)", async ({
+test("the selection does not scroll (R3): the error notice stays over the heading, never over a choice (6.7, rule 17)", async ({
   page,
 }) => {
   const { save } = JSON.parse(
@@ -833,13 +834,13 @@ test("a scrolled selection: the error notice goes with the heading, never over a
   }, broken);
   await page.goto("./");
   await pastTitle(page);
-  // «Continuar» tapped with the selection at its top: the notice over the heading
+  // «Continuar» tapped: the notice over the heading
   await page.evaluate(() => document.getElementById("m-continuar")?.click());
   const alert = page.locator("#m-aviso-error");
   await expect(alert).toBeVisible();
   await page.waitForTimeout(400);
   const before = await alert.boundingBox();
-  // the player scrolls the choices up under it
+  // the slices fill the screen (R3): nothing around them scrolls the choices under the notice
   const moved = await page.evaluate(() => {
     const list = document.querySelector("[data-toast-anchor]");
     let el = list?.parentElement ?? null;
@@ -852,7 +853,7 @@ test("a scrolled selection: the error notice goes with the heading, never over a
     el.scrollTop = 100;
     return el.scrollTop;
   });
-  expect(moved).toBeGreaterThan(40);
+  expect(moved).toBe(0);
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   );
@@ -862,8 +863,8 @@ test("a scrolled selection: the error notice goes with the heading, never over a
     const dy = shift === "none" ? 0 : new DOMMatrixReadOnly(shift).m42;
     return { left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy };
   });
-  // it went up with the heading
-  expect(after.top).toBeLessThan((before?.y ?? 0) - 40);
+  // it stays where it was shown
+  expect(Math.abs(after.top - (before?.y ?? 0))).toBeLessThan(2);
   const choices = page.locator(
     "[id^='m-elegir-'], [id^='m-dificultad-'], #m-continuar, #m-empezar, #m-temporadas-inicio",
   );

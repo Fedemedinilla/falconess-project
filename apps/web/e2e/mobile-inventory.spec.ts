@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, t, test } from "./fixtures";
-import { continueRun, openSheet, pastTitle, seedRun } from "./mobile-helpers";
+import { continueRun, openSheet, pastTitle, seedRun, toHeirs } from "./mobile-helpers";
 
 /** The content's dismantling rate for a grade-B box, per charge left (ADR-0021). */
 const B_PER_CHARGE: number = JSON.parse(
@@ -50,6 +50,7 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   await page.goto("./");
   await pastTitle(page);
   await openSheet(page, "peregrina");
+  await toHeirs(page);
 
   const full = page.locator("#m-inventario-lleno");
   await expect(full).toContainText(t("ui.m.inv.full.sub", { n: 20, max: 20 }));
@@ -73,6 +74,8 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   // and it holds after a reload
   await page.reload();
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await expect(page.locator("#m-cuenta")).toContainText(AFTER);
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
 });
@@ -90,6 +93,8 @@ test("breaking the new box keeps the twenty and pays nothing", async ({ page }) 
   );
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await page.locator('[data-box="new-one"] [data-action="break"]').click();
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
   await expect(page.locator("#m-cuenta")).toContainText(
@@ -140,6 +145,8 @@ test("«Borrar todas las cajas» asks first, and a double tap never deletes (own
   );
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   const clear = page.locator("#m-cajas-borrar");
   // a double tap only asks
   await clear.dblclick();

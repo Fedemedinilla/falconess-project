@@ -65,7 +65,7 @@ export function PickSteps({
   const sheet = stage === "sheet";
   const sheetTitle = useRef<HTMLHeadingElement>(null);
   const pickTitle = useRef<HTMLHeadingElement>(null);
-  const tri = useRef<HTMLFieldSetElement>(null);
+  const tri = useRef<HTMLDivElement>(null);
   // the button that was tapped goes inert: the focus moves to the heading that took its place
   useEffect(() => {
     if (dir === undefined) return;
@@ -121,12 +121,15 @@ export function PickSteps({
           {top}
         </div>
       )}
-      <div className={p.stage}>
-        <fieldset className={p.tri} ref={tri} inert={sheet}>
+      {/* a notice (a «Continuar» that cannot load) sits just over the slices: on the heading */}
+      <div className={p.stage} data-toast-anchor>
+        <fieldset className={p.triWrap} inert={sheet}>
           <legend className={h.vh}>{ui("ui.m.pick.title")}</legend>
-          {roster.map((r) => (
-            <Slice key={r.id} f={r} on={r.id === picked} onPick={onPick} />
-          ))}
+          <div className={p.tri} ref={tri}>
+            {roster.map((r) => (
+              <Slice key={r.id} f={r} on={r.id === picked} onPick={onPick} />
+            ))}
+          </div>
         </fieldset>
         <p className={p.aiPick} aria-hidden={sheet}>
           {ui("ui.m.aiArt")}

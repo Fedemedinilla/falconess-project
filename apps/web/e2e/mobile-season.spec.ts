@@ -8,6 +8,7 @@ import {
   raceWeekNow,
   settle,
   test,
+  toHeirs,
   toPosition,
   toResult,
   week,
@@ -398,9 +399,10 @@ test("a whole season on Rápido at 390 × 844: the title, every week tapped to t
   // be her parent), Cernícala, who has no prologue: her inheritance card comes at once
   await page.click("#m-fin-nueva");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
+  await openSheet(page, "cernicala");
+  await toHeirs(page);
   const boxes = page.locator("#m-herencia button[data-box]");
   await expect(boxes).toHaveCount(1);
-  await openSheet(page, "cernicala");
   await boxes.first().click();
   await page.click("#m-empezar");
   const card = page.locator("#m-inspiracion");

@@ -15,5 +15,5 @@ test("the demo has no game-master panel, and energy never stops a season", async
     ),
   );
   await openSheet(page, "peregrina");
-  await expect(page.locator("#m-empezar")).toBeEnabled();
+  await expect(page.locator("#m-ficha-empezar")).toBeEnabled();
 });
