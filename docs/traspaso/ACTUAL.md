@@ -1,164 +1,155 @@
-# Traspaso: cuenta y gacha (PR A), rediseño R1 y R2, y el CI del e2e (2026-12-04)
+# Traspaso: R3, Inicio en pasos (2026-12-04)
 
 ## Objetivo
 
-Seguir la etapa 3 del roadmap (`docs/ROADMAP.md`, la gacha y el roster) y el rediseño total de la
-interfaz que pidió el dueño. Lo hecho:
-- el esquema de la cuenta y de la gacha (PR A);
-- ADR-0025;
-- el diseño E «Velocidad», elegido por el dueño;
-- las dos primeras partes del rediseño (R1 y R2);
-- el arreglo del CI del e2e.
-
-**Lo que sigue: R3 (Inicio en pasos) o el PR B (nivel de SR en la temporada).** El dueño elige. El
-traspaso anterior está en `docs/traspaso/2026-12-03-parentesco-plan-esquema.md`, y su plan de los PR
-A y B sigue valiendo.
+Rediseño E, parte 3: el arranque de una temporada pasa a ir en pasos (elegir, ficha, herencia), con
+transiciones fluidas, imágenes completas y la frase de cada Falconess. Queda en `playtest-ui`.
 
 ## Estado
 
-**Mergeado en esta tanda** (en `playtest-ui`, todos con CI en verde):
+**Hecho** (mergeado en `playtest-ui`, con CI en verde):
 
-| PR  | Qué                                                                                  |
-| --- | ------------------------------------------------------------------------------------ |
-| #65 | PR A: copias en la cuenta, el pozo de ADR-0022, reglas del spark, ADR-0025           |
-| #66 | R1: inicio con cinco pestañas, la pestaña Cajas en grilla, colores por escudería     |
-| #67 | CI: el e2e con 25 minutos y la caché del Chromium de Playwright                      |
-| #68 | R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco |
+| PR  | Qué                                                                                         |
+| --- | ------------------------------------------------------------------------------------------- |
+| #71 | R3: tríptico para elegir → ficha → herencia aparte; frases; menú ⋯; tabla de `prompts-arte` |
+| #72 | Pulido del cambio elegir → ficha: carteles reversibles, doble toque, sin zoom, scroll de GM |
 
-**Abiertos:** el PR de este traspaso (`claude/traspaso-r2`).
+**En curso:** nada. Ninguna rama tiene trabajo sin subir. El PR de este traspaso va en
+`claude/traspaso-r3`.
 
-**En curso:** nada. Ninguna rama tiene trabajo sin subir.
-
-**Producción** (https://fedemedinilla.github.io/falconess-project/#juego), probada con Playwright
-después de cada deploy, sin errores de consola:
-- **#66, como jugadora nueva:**
-  - salen las cinco pestañas, con Inicio marcada;
-  - el acento es `#e2402f` con Peregrina y `#8fa04a` con Caracara;
-  - Cajas está vacía.
-- **#68, con las seis cajas de prueba en `localStorage`:**
-  - salen 6 fichas en la herencia;
-  - los padres elegidos llevan el orden 1 y 2;
-  - hay 4 candados y la leyenda tiene 3 líneas.
-
-**Necesita al dueño:**
-- Elegir qué va primero: R3 o el PR B.
-- Ver el plan de R3, con capturas, antes de que se toque el código. Cambia el arranque que usan casi
-  todos los e2e.
-- Lo que seguía pendiente del traspaso anterior:
-  - las bandas de las SR (`docs/design/sr-temporadas.md`);
-  - el arte de las seis SR;
-  - medir con una persona cuánto dura una temporada repetida.
+**No empezado:**
+- el texto blanco que se pierde sobre las rayas en las otras pantallas (Cajas y demás);
+- PR B (nivel de SR en la temporada);
+- R4 (Colección).
 
 ## Decisiones tomadas en esta sesión
 
-**Del dueño** (2026-12-03):
-- **El ADR de invariantes** se escribió como ADR-0025
-  (`docs/decisions/ADR-0025-invariantes-con-copias-de-sr.md`), porque 0023 y 0024 ya existían. Las
-  copias se cuentan solo en `packages/sim/src/account/`, y ningún archivo de temporada o de carrera
-  lo importa. El nivel de una SR entra a la temporada solo como `start.srLevel` (PR B).
-- **Diseño E «Velocidad»:**
-  - fondo oscuro con bandas diagonales planas;
-  - la barra inferior de la opción 10, con Inicio elevado en el centro;
-  - chips con borde como los de las opciones 9 y 10.
-
-  Los mocks están en el artefacto de diseño
-  (https://claude.ai/artifact/XYJjiVkXCNhhu2jJXPAD56).
-- **Los colores siguen a la escudería** de la Falconess elegida, y **Boneyard va en verde**
-  (`#8fa04a`), no en cobre (`apps/web/src/mobile/home/theme.ts:46`).
-- **Las pestañas son Cajas · Historia · Inicio · Colección · Gacha.**
+**Del dueño:**
+1. **Diseño:** S3 en dos pantallas, primero el tríptico S2 y después la ficha S3. El tríptico se
+   abre y se convierte en la ficha, sin cambiar de pantalla. Recién «Empezar temporada» cambia de
+   pantalla a la herencia (`PickSteps`, `apps/web/src/mobile/home/Pick.tsx:33`;
+   `#m-herencia-paso`, `apps/web/src/mobile/SelectScreen.tsx:280`). Porque primero se elige, después
+   se ven los detalles y se acepta.
+2. **Título:** «ELIGE TU CORREDORA» sale a la izquierda y el nombre entra por la derecha, como un
+   auto que se va y otro que llega. Porque el dueño pidió un cambio fluido, no una pantalla que
+   cambia por otra.
+3. **Imágenes:** se usan las imágenes completas, no los chibis. Se pueden cortar los pies, nunca la
+   cara ni la cabeza. Porque los chibis no venden a la corredora.
+4. **Frases:** las tres son la opción 1 que eligió el dueño, dirigidas al entrenador
+   (`packages/content/text/es.json:1512-1514`). Porque las primeras repetían el resumen del
+   personaje.
+5. **Extras:** van como «Banner + menú ⋯»; el menú ⋯ quedó en la barra del nombre. **Sin cajas** la
+   temporada arranca directo y los pasos dicen «de 2» (`SelectScreen.tsx:138`). **Todo en un solo
+   PR** (#71).
 
 **Mías:**
-- **Inicio** (`SelectScreen`) queda como estaba, con sus ids, oscurecido con variables
-  (`.mainHome` en `apps/web/src/mobile/home/Home.module.css`), hasta R3. Así los e2e que arrancan
-  una temporada no cambiaron.
-- **La grilla tiene 5 columnas, y 4 bajo 400 px de ancho**
-  (`apps/web/src/mobile/home/Home.module.css:152`, `:158`): con 5, «REM A ★★★» se cortaba a 360 px. Un e2e
-  lo mide.
-- **La cara de una ficha** (`TileFace`, `apps/web/src/mobile/home/Home.tsx:165`) es la misma en
-  Cajas, en la herencia y en el inventario lleno.
-- **En la herencia,** las cajas que no pueden ir llevan solo un candado. El motivo va en una leyenda
-  debajo (`kinLines`, `apps/web/src/mobile/SelectScreen.tsx:332`) y en la etiqueta accesible.
-- **En el inventario lleno,** cada caja es una fila, con su ficha al lado de «Desarmar» y «Romper».
-  No es grilla porque cada caja necesita dos botones de tamaño táctil.
-- **Un aviso cuya ancla quedó fuera de la vista** desplaza su contenedor hasta que entra (`bringAnchor`,
-  `apps/web/src/mobile/NoticeHost.tsx:254`). Con la barra de pestañas, la selección ya no entra en
-  844 px.
-- **CI:** el e2e tiene 25 minutos (`.github/workflows/ci.yml:129`). El Chromium se cachea por versión
-  de Playwright (`:147`). Con caché, solo se instalan las librerías de apt.
+6. **Frases en inglés:** las escribí yo. Están en una tabla en el PR #71, sin aprobación explícita
+del dueño (ver «Afirmaciones sin verificar»).
+7. **GM siempre muestra el paso 3,** porque su panel vive ahí.
+8. **Aviso de error:** se apoya sobre la fila del banner «Continuar». Sobre el tríptico tapaba
+«Continuar».
+9. **Ficha:** los datos (letras y stats) ceden con scroll y la única y la frase siempre se ven
+enteras (`.data`, `apps/web/src/mobile/home/Pick.module.css:423`). Porque en el CI la fuente de
+reserva es más ancha y la frase se cortaba.
+10. **Carteles del título:** son transiciones, no keyframes. Así, al dar la vuelta a mitad de
+camino, vuelven desde donde están. El nombre espera afuera de la columna, a `100vw`
+(`Pick.module.css:102`).
+11. **Doble toque:** el segundo toque sobre una franja se ignora (`isRepeatTap`, `Pick.tsx:309`;
+`SelectScreen.tsx:252`). Porque un solo gesto tiene que dar un solo paso.
+12. **Alto del arte:** sale del escenario más la fila del banner (`--pick-stage-h`, `Pick.tsx:83`,
+`Pick.module.css:267`). Esa suma no cambia mientras el banner se pliega, así que la imagen no
+hace zoom.
+13. **Scroll de GM:** sigue a la franja abierta mientras las franjas cambian de ancho (`Pick.tsx:133`).
+14. **F12:** espera cuadros reales (`realFrames`, `apps/web/e2e/motion.ts:379`). Porque el
+`ResizeObserver` no lo maneja el reloj falso de Playwright.
+15. **`docs/design/prompts-arte.md`:** alineé su tabla con `biome format --write`, solo ese archivo.
+Venía de #70 y rompía el lint del CI.
+16. **El arreglo del texto blanco sobre las rayas** en las otras pantallas va en un PR aparte.
 
-## Cómo se prueba ahora
+## Archivos tocados
 
-Todo lo del traspaso anterior sigue igual. Lo nuevo:
-- **`e2e/mobile-home.spec.ts`:** pestañas, grilla, filtros, detalle y desarmar, colores por escudería,
-  y 360 × 640 sin chips cortados. Con `HOME_SHOTS=<carpeta>` guarda capturas.
-- **`e2e/mobile-kin.spec.ts`:**
-  - el chip nuevo (abreviatura, `data-stars`, borde azul `#4d8dff`);
-  - el orden 1 y 2 de los padres;
-  - el candado y la leyenda;
-  - 360 px sin chips cortados.
-- **`e2e/mobile-inventory.spec.ts`:** la caja nueva va primero, y cada fila tiene su sello y sus chips.
-- **`e2e/artifact.spec.ts:155`:** espera `3 + TEST_BOXES.length` imágenes, por el retrato de cada caja
-  de la herencia.
-- **Un spec suelto del proyecto `app`** tiene que llamarse como pide `apps/web/playwright.config.ts:65`:
-  `mobile-<letras>.spec.ts`, sin dígitos.
+**Código:**
+- `apps/web/src/mobile/home/Pick.tsx` (nuevo)
+- `apps/web/src/mobile/home/Pick.module.css` (nuevo)
+- `apps/web/src/mobile/SelectScreen.tsx`
+- `apps/web/src/mobile/MobileGame.tsx`
+- `apps/web/src/mobile/art.ts`: `fx` de cada imagen
+- `apps/web/src/mobile/motion.css`, `motion.ts` y `motion.test.ts`: `--m-dur-pick`, `--m-dur-pick-lag`
+
+**Texto:**
+- `packages/content/text/es.json` y `en.json`: claves `ui.m.pick.*`, `ui.m.heir.*`, `ui.m.more`
+
+**e2e:**
+- `apps/web/e2e/mobile-helpers.ts`: `openSheet:351`, `openMore:367`, `toHeirs:374` y `startMobile:387`
+- `apps/web/e2e/motion.ts`: `realFrames`
+- `apps/web/e2e/mobile-pick.spec.ts` (nuevo, 18 tests)
+- `apps/web/e2e/gm.spec.ts`: scroll de GM
+- `apps/web/e2e/mobile-seams.spec.ts`: F12
+- adaptados al flujo en pasos: `artifact`, `mobile-flow`, `mobile-home`, `mobile-inventory`,
+  `mobile-kin`, `mobile-nogm`, `mobile-rank`, `season`, `mobile.spec`
+
+**Docs:**
+- `docs/design/prompts-arte.md`: solo la alineación de una tabla
 
 ## Verificación
 
-- **#68:**
-  - `pnpm typecheck && pnpm test`: 2017 tests pasan, 45 saltados, 1 todo;
-  - suite e2e completa: 295 pasan y 1 falla (el conteo de imágenes de artifact); corregida, artifact
-    da 4 de 4;
-  - CI en verde: e2e en 13 min 58 s, verify, bench, batch-smoke y barandas-quick.
-- **#66:**
-  - suite e2e completa: 294 pasan, 2 saltados;
-  - CI en verde después de #67: el e2e tardó 14 min 57 s, a 3 s del límite viejo.
-- **#67:** dos intentos en verde.
+- **#71:**
+  - `pnpm typecheck`: 0 errores.
+  - `pnpm lint`: 0 errores.
+  - `pnpm test`: 2017 pasan, 45 saltados.
+  - e2e local: 305 pasan, 2 saltados.
+  - F12 repetido 120 veces: 120 pasan. En `playtest-ui` daba 40 de 40; con #71, antes del arreglo,
+    fallaba más o menos 1 de cada 20.
+  - CI: el primer intento falló en `verify` (la tabla de `prompts-arte`, que ya fallaba en #70) y
+    en `e2e` (la frase de Cernícala a 360×640). Después de los arreglos, todo en verde.
+- **#72:**
+  - Los cuatro tests nuevos fallaban sobre `playtest-ui` (commit `5c0be48`).
+  - El test de GM falla con el código viejo («off the middle: 111, 28»).
+  - Después: e2e local 310 pasan, 2 saltados. `pnpm test`: 2017. Typecheck y lint: 0.
+  - CI en verde.
+- **Medición con el CPU frenado ×4, a 390×844, antes → después:**
 
-  | Intento   | Instalación de Playwright | e2e         |
-  | --------- | ------------------------- | ----------- |
-  | Sin caché | 38 s                      | 14 min 16 s |
-  | Con caché | 10 s                      | 12 min 58 s |
-
-- **#65:**
-  - `pnpm typecheck && pnpm test`: 2009 tests pasan;
-  - lint y `content:validate` pasan;
-  - `econ:sim` corre.
+  | Caso                                | Antes        | Después      |
+  | ----------------------------------- | ------------ | ------------ |
+  | Salto de un cartel al dar la vuelta | 495 px       | 0            |
+  | Nombre asomado en el borde          | 140 ms       | nunca        |
+  | Zoom del arte con «Continuar»       | 667 → 733 px | 734 → 734 px |
+  | Franja abierta en GM (márgenes)     | 148 / −9 px  | 69 / 70 px   |
+  | Cuadro típico (p50)                 | 16,7 ms      | 16,7 ms      |
 
 ## Próximos pasos
 
-1. Que el dueño elija entre R3 y el PR B.
-2. **R3, Inicio en tres pasos:** corredora, después padres y dificultad, después empezar.
-   - Plan con capturas primero.
-   - Mantener los ids. `startMobile` y `pickParents` (`apps/web/e2e/mobile-helpers.ts:338`, `:355`)
-     avanzan los pasos.
-3. **PR B:** el plan aprobado del traspaso anterior.
-   - Primero `docs/formulas.md`.
-   - Después el test que falla, `start.srLevel`, la validación en `newSeason` y `growthPm` en el
-     contenido.
-   - Al final, el reporte de `pnpm balance:sr --level` en el PR.
-4. **R4, Colección:** sobre `owned`, `srLevel` y `ssrCosmeticLevel`
-   (`packages/sim/src/account/account.ts:112`, `:121`).
-5. **Etapa 3, pasos 4 a 8,** sobre el diseño nuevo:
-   - la inicial con tres cartas;
-   - la gacha, con tasas, spark y el aviso del arrastre (`carrySpark`,
-     `packages/sim/src/gacha/roll.ts:131`);
-   - correr solo con Falconess propias;
-   - el modo historia de las SSR;
-   - `econ:sim`.
+1. **Texto blanco sobre las rayas en las otras pantallas** (pedido original del dueño).
+   - Antes del código: un plan con capturas de cada pantalla afectada.
+   - Listo cuando: el texto queda sobre una placa oscura como en `Pick`, un e2e mide el contraste o
+     la placa a 360 y 390 px, y el CI está en verde.
+2. **Que el dueño apruebe las frases en inglés** (tabla del PR #71).
+   - Listo cuando: el dueño las aprueba o cambia y `en.json` queda igual a lo aprobado.
+3. **PR B, nivel de SR en la temporada:** plan del traspaso del 2026-12-03.
+   - Listo cuando: `docs/formulas.md` está escrito, el test que falla pasa, existen `start.srLevel`
+     y la validación en `newSeason`, y el PR lleva el reporte de `pnpm balance:sr --level`.
+4. **R4, Colección,** sobre `owned`, `srLevel` y `ssrCosmeticLevel`.
+   - Listo cuando: hay mocks aprobados por el dueño, la pestaña está implementada con e2e y el CI
+     está en verde.
+5. **Lecciones de R3 en `CLAUDE.md`,** con el OK del dueño (propuestas abajo).
 
 ## Riesgos y dudas abiertas
 
-- **El e2e del CI tarda 13-15 minutos de 25.** Si sigue creciendo, hay que partirlo en shards o
-  cachear las librerías de apt.
-- **La caché de Chromium no se comparte entre ramas de PR.** Cada rama nueva instala una vez (≈ 20 s).
-  `playtest-ui` no corre `ci` en sus pushes, así que no tiene caché propia.
-- **Inicio sigue siendo la pantalla vieja, oscurecida.** Con la herencia, la dificultad y el botón
-  de empezar, a 844 px de alto ya se desplaza.
+- **Con el CPU frenado ×4 quedan cuadros sueltos de 33-50 ms** al abrir la ficha. Vienen del cambio
+  de ancho de las franjas con imágenes grandes (`flex-basis`, `clip-path` y el filtro gris).
+  Sacarlos pide animar las franjas con transform, que es una reescritura.
+- **El CI usa fuentes de reserva más anchas que el entorno de desarrollo.** Toda pantalla nueva con
+  texto ajustado necesita una pasada con DejaVu Sans, como `WIDE` en
+  `apps/web/e2e/mobile-pick.spec.ts:114`.
+- **El e2e del CI tarda unos 15 minutos de 25.** Sigue creciendo: #71 sumó unos 15 tests.
 
 ## Afirmaciones sin verificar
 
-- [SIN VERIFICAR] Que el aviso de `bringAnchor` no se mueva raro en las otras pantallas con ancla:
-  la tarjeta de carrera, el final y la pestaña de la pista. La suite completa pasa, pero ningún e2e
-  mira un aviso con su ancla fuera de la vista en esas pantallas.
-- [SIN VERIFICAR] Que la grilla de la herencia se vea bien en el panel ancho de escritorio
-  (`DESK_QUERY`). `mobile-desk` pasa, pero no hay captura revisada.
+- [SIN VERIFICAR] Que el dueño aprobó las frases en inglés. Están en el PR #71, pero no lo dijo.
+- [SIN VERIFICAR] Que el balance FAIL de la métrica 2 (fabricantes) ya estaba en `playtest-ui`.
+  Los PR no tocan `packages/sim` ni el contenido de carrera, y el job salió en verde, pero no lo
+  comparé contra el reporte de la base.
+- [SIN VERIFICAR] Cómo se ve el flujo en el panel ancho de escritorio (`DESK_QUERY`): `mobile-desk`
+  pasa, pero no revisé capturas.
+- [SIN VERIFICAR] La sensación en un celular real. Lo medí con Chromium frenado ×4, no en un
+  aparato.
