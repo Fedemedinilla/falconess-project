@@ -370,6 +370,25 @@ export function present(page: Page, selector: string): Promise<boolean> {
   return page.evaluate((sel) => document.querySelector(sel) !== null, selector);
 }
 
+/**
+ * Two of the page's real frames, and the updates they post. A ResizeObserver is not faked by the
+ * clock: its callbacks come in the browser's own rendering step, after the real frame's
+ * animation callbacks, so a layout change (a resized window) reaches it only on a real frame,
+ * whatever time the fake clock runs.
+ */
+export async function realFrames(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const clock: unknown = Reflect.get(window, "__pwClock");
+    const builtins: unknown = clock instanceof Object ? Reflect.get(clock, "builtins") : undefined;
+    const raf: unknown =
+      builtins instanceof Object ? Reflect.get(builtins, "requestAnimationFrame") : undefined;
+    if (typeof raf !== "function")
+      throw new Error("no real requestAnimationFrame beside the clock");
+    for (let i = 0; i < 2; i++) await new Promise<void>((done) => raf(() => done()));
+  });
+  await settleUpdates(page);
+}
+
 /** The held clock (`holdClock`) moved on by `ms`, and the page's updates in. */
 export async function runClock(page: Page, ms: number): Promise<void> {
   await page.clock.runFor(ms);

@@ -17,7 +17,7 @@ import {
   toHeirs,
   week,
 } from "./mobile-helpers";
-import { holdClock, runClock } from "./motion";
+import { holdClock, realFrames, runClock } from "./motion";
 
 /**
  * The phone game's seams (plan-final 2.6): each run gets its own view, so nothing of one season
@@ -135,8 +135,10 @@ test("F12: the notice is placed again over its anchor when the window crosses th
   expect(await gap()).toBeLessThan(40);
   // the phone's layout: the column and its choices move, the notice follows them
   await page.setViewportSize({ width: 1000, height: 800 });
-  // a frame for the ResizeObserver to place it again (the clock drives the frames)
+  // the clock moved on, then real frames: the ResizeObserver that places it again is not faked
+  // and only reports on the browser's own rendering step (its text wraps taller in the column)
   await runClock(page, 100);
+  await realFrames(page);
   await expect(notice).toBeVisible();
   expect(await gap()).toBeGreaterThanOrEqual(0);
   expect(await gap()).toBeLessThan(40);
