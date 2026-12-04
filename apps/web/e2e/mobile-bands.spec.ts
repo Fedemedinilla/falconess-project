@@ -62,8 +62,10 @@ async function linesOnBands(page: Page): Promise<string[]> {
   await bands.evaluate((el) => {
     (el as HTMLElement).style.visibility = "";
   });
+  // a third shot with the bands: only what changes with them counts, not an image still decoding
+  const again = (await page.screenshot()).toString("base64");
   return page.evaluate(
-    async ({ a, b, lines, max }) => {
+    async ({ a, b, c: a2, lines, max }) => {
       const pixels = async (src: string) => {
         const img = new Image();
         img.src = `data:image/png;base64,${src}`;
@@ -76,7 +78,7 @@ async function linesOnBands(page: Page): Promise<string[]> {
         g.drawImage(img, 0, 0);
         return { data: g.getImageData(0, 0, c.width, c.height).data, w: c.width };
       };
-      const [pa, pb] = [await pixels(a), await pixels(b)];
+      const [pa, pb, pa2] = [await pixels(a), await pixels(b), await pixels(a2)];
       const bad: string[] = [];
       for (const l of lines) {
         let worst = 0;
@@ -84,13 +86,15 @@ async function linesOnBands(page: Page): Promise<string[]> {
           for (let x = l.x; x < l.x + l.w; x++)
             for (let c = 0; c < 3; c++) {
               const i = (y * pa.w + x) * 4 + c;
-              worst = Math.max(worst, Math.abs((pa.data[i] ?? 0) - (pb.data[i] ?? 0)));
+              const on = pa.data[i] ?? 0;
+              if (Math.abs(on - (pa2.data[i] ?? 0)) > max) continue;
+              worst = Math.max(worst, Math.abs(on - (pb.data[i] ?? 0)));
             }
         if (worst > max) bad.push(`«${l.text}» (${worst})`);
       }
       return bad;
     },
-    { a: withBands, b: without, lines, max: MAX_SHIFT },
+    { a: withBands, b: without, c: again, lines, max: MAX_SHIFT },
   );
 }
 
