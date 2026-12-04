@@ -114,10 +114,53 @@ export function PickSteps({
   // she was, not where she ends), and ends exactly on her
   const reduced = useReducedMotion();
   const placed = useRef(false);
-  useEffect(() => {
+  /** Where the row stood when her sheet opened: her slice and its scroll. */
+  const stood = useRef<{ id: string; scroll: number }>(undefined);
+  /** The slices' slide between the row's scroll and the sheet (see `slide`). */
+  const sliding = useRef<Animation[]>([]);
+  useLayoutEffect(() => {
     const row = tri.current;
     const open = row?.querySelector<HTMLElement>(`#m-elegir-${picked}`);
-    if (!row || !open || sheet || row.scrollWidth <= row.clientWidth) return;
+    if (!row || !open) return;
+    // how far the slices show shifted now: the scroll, less a slide under way (turned around)
+    const shown = row.scrollLeft - slidX(row);
+    for (const a of sliding.current) a.cancel();
+    sliding.current = [];
+    if (sheet) {
+      // to her sheet the row's scroll goes back to its start as the slices fold. A scroll that
+      // follows them frame by frame stepped her slice right (the browser clamps the scroll as the
+      // row shrinks, owner 2026-12-04), so the scroll goes to 0 at once and the slices slide that
+      // same way with the fold, same length and curve: her slice only ever travels left
+      stood.current = { id: picked, scroll: shown };
+      row.scrollLeft = 0;
+      if (!reduced && shown !== 0) sliding.current = slide(row, -shown, 0);
+      return;
+    }
+    // back from her sheet, the same way out: the slices slide to where the row stood as they
+    // unfold, and at the end the slide becomes the row's scroll again
+    const was = stood.current;
+    stood.current = undefined;
+    if (was && was.id === picked && placed.current) {
+      if (reduced || was.scroll === 0) {
+        row.scrollLeft = was.scroll;
+        return;
+      }
+      sliding.current = slide(row, -shown, -was.scroll);
+      let timer = 0;
+      const settle = () => {
+        const left = Math.max(0, ...sliding.current.map(timeLeft));
+        if (left > 0) {
+          timer = window.setTimeout(settle, left);
+          return;
+        }
+        for (const a of sliding.current) a.cancel();
+        sliding.current = [];
+        row.scrollLeft = was.scroll;
+      };
+      timer = window.setTimeout(settle, MOTION.pick);
+      return () => window.clearTimeout(timer);
+    }
+    if (row.scrollWidth <= row.clientWidth) return;
     const target = () =>
       Math.min(
         Math.max(0, open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2),
@@ -342,4 +385,36 @@ function Letters({ rows }: { rows: readonly (readonly [string, string])[] }) {
       ))}
     </div>
   );
+}
+
+/**
+ * The slices of `row` slide sideways from `from` to `to` px, with the slices' own fold (same
+ * length and curve, `--m-dur-pick` and `--m-ease-std`), held at `to` until cancelled. A CSS
+ * transition the browser runs with the fold, where a scroll moved from script lags it a frame.
+ */
+function slide(row: HTMLElement, from: number, to: number): Animation[] {
+  const easing = getComputedStyle(row).getPropertyValue("--m-ease-std").trim() || "ease";
+  return [...row.children].map((el) =>
+    el.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], {
+      duration: MOTION.pick,
+      easing,
+      fill: "forwards",
+    }),
+  );
+}
+
+/** The slide the slices of `row` show now, in px (0 with none). */
+function slidX(row: HTMLElement): number {
+  const first = row.firstElementChild;
+  if (!first) return 0;
+  const x = Number.parseFloat(getComputedStyle(first).translate);
+  return Number.isFinite(x) ? x : 0;
+}
+
+/** The ms an animation has left; one that has not started yet has its whole length left. */
+function timeLeft(a: Animation): number {
+  if (a.playState === "finished" || a.playState === "idle") return 0;
+  const end = a.effect?.getComputedTiming().endTime;
+  const now = a.currentTime ?? 0;
+  return typeof end === "number" && typeof now === "number" ? Math.max(0, Math.ceil(end - now)) : 0;
 }
