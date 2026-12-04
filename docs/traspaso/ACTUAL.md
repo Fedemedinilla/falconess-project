@@ -13,12 +13,12 @@ transiciones fluidas, imágenes completas y la frase de cada Falconess. Queda en
 | --- | ------------------------------------------------------------------------------------------- |
 | #71 | R3: tríptico para elegir → ficha → herencia aparte; frases; menú ⋯; tabla de `prompts-arte` |
 | #72 | Pulido del cambio elegir → ficha: carteles reversibles, doble toque, sin zoom, scroll de GM |
+| #74 | Placas oscuras en Cajas, Historia, Colección y Gacha, y fichas oscuras; e2e de las rayas    |
+| #75 | En `main`: `docs/traspaso/ACTUAL.md` apunta a este traspaso (las sesiones clonan `main`)    |
 
-**En curso:** nada. Ninguna rama tiene trabajo sin subir. El PR de este traspaso va en
-`claude/traspaso-r3`.
+**En curso:** nada. Ninguna rama tiene trabajo sin subir.
 
 **No empezado:**
-- el texto blanco que se pierde sobre las rayas en las otras pantallas (Cajas y demás);
 - PR B (nivel de SR en la temporada);
 - R4 (Colección).
 
@@ -64,7 +64,20 @@ hace zoom.
 `ResizeObserver` no lo maneja el reloj falso de Playwright.
 15. **`docs/design/prompts-arte.md`:** alineé su tabla con `biome format --write`, solo ese archivo.
 Venía de #70 y rompía el lint del CI.
-16. **El arreglo del texto blanco sobre las rayas** en las otras pantallas va en un PR aparte.
+16. **El arreglo del texto blanco sobre las rayas** en las otras pantallas fue en un PR aparte (#74).
+
+**Del #74 (dueño, 2026-12-04):** la frase de Colección y Gacha va dentro de la placa, como
+subtítulo, y las fichas de plumas y botellas también se oscurecen.
+
+**Del #74 (mías):**
+17. **La placa de la home es la de Pick, quieta:** `.plate` y `.plateLine`
+(`apps/web/src/mobile/home/Home.module.css:139`, `:149`) copian su fondo, borde y corte. Pick
+no se tocó.
+18. **Las fichas** (`.res`, `Home.module.css:62`) llevan el fondo oscuro de «Volver».
+19. **El e2e de las rayas** (`apps/web/e2e/mobile-bands.spec.ts`) captura cada línea de texto con
+las rayas, sin ellas y otra vez con ellas. Solo cuentan los píxeles estables, y falla si alguno
+cambia más de 40 (`:15`). La placa deja pasar ≈ 21 y el texto directo sobre una raya hasta 210.
+Corre a 360 y 390 px, con la fuente normal y la ancha, en las 5 pestañas, con Kōryū y Altair.
 
 ## Archivos tocados
 
@@ -107,6 +120,11 @@ Venía de #70 y rompía el lint del CI.
   - El test de GM falla con el código viejo («off the middle: 111, 28»).
   - Después: e2e local 310 pasan, 2 saltados. `pnpm test`: 2017. Typecheck y lint: 0.
   - CI en verde.
+- **#74:**
+  - el e2e nuevo falla 4 de 4 sobre el código viejo y da 20 de 20 con las placas (`--repeat-each 5`);
+  - `pnpm typecheck`: 0 errores; `pnpm lint`: 0 errores; `pnpm test`: 2017 pasan, 45 saltados;
+  - e2e local: 313 pasan, 2 saltados, 1 inestable (`mobile-menu:277`, ver «Riesgos»);
+  - CI en verde (corrida 47304210171).
 - **Medición con el CPU frenado ×4, a 390×844, antes → después:**
 
   | Caso                                | Antes        | Después      |
@@ -119,19 +137,15 @@ Venía de #70 y rompía el lint del CI.
 
 ## Próximos pasos
 
-1. **Texto blanco sobre las rayas en las otras pantallas** (pedido original del dueño).
-   - Antes del código: un plan con capturas de cada pantalla afectada.
-   - Listo cuando: el texto queda sobre una placa oscura como en `Pick`, un e2e mide el contraste o
-     la placa a 360 y 390 px, y el CI está en verde.
-2. **Que el dueño apruebe las frases en inglés** (tabla del PR #71).
+1. **Que el dueño apruebe las frases en inglés** (tabla del PR #71).
    - Listo cuando: el dueño las aprueba o cambia y `en.json` queda igual a lo aprobado.
-3. **PR B, nivel de SR en la temporada:** plan del traspaso del 2026-12-03.
+2. **PR B, nivel de SR en la temporada:** plan del traspaso del 2026-12-03.
    - Listo cuando: `docs/formulas.md` está escrito, el test que falla pasa, existen `start.srLevel`
      y la validación en `newSeason`, y el PR lleva el reporte de `pnpm balance:sr --level`.
-4. **R4, Colección,** sobre `owned`, `srLevel` y `ssrCosmeticLevel`.
+3. **R4, Colección,** sobre `owned`, `srLevel` y `ssrCosmeticLevel`.
    - Listo cuando: hay mocks aprobados por el dueño, la pestaña está implementada con e2e y el CI
      está en verde.
-5. **Lecciones de R3 en `CLAUDE.md`,** con el OK del dueño (propuestas abajo).
+4. **Lecciones de R3 en `CLAUDE.md`,** con el OK del dueño (propuestas abajo).
 
 ## Riesgos y dudas abiertas
 
@@ -142,6 +156,11 @@ Venía de #70 y rompía el lint del CI.
   texto ajustado necesita una pasada con DejaVu Sans, como `WIDE` en
   `apps/web/e2e/mobile-pick.spec.ts:114`.
 - **El e2e del CI tarda unos 15 minutos de 25.** Sigue creciendo: #71 sumó unos 15 tests.
+- **Dos e2e inestables bajo carga** (en la suite local completa del #74, no en el CI):
+  `mobile-pick.spec.ts:219` (un cartel a 113 px de donde estaba) y `mobile-menu.spec.ts:277`
+  (timeout en `#m-menu-cerrar`). Solos dan 20 de 20 y 10 de 10.
+- **Los restos del build de `playtest-ui`** (`apps/web/.tsbuild`, `dist-gm`, `dist-artifact`,
+  `.work/`) aparecen como sin seguir si el checkout vuelve a `main`, que no tiene `apps/web`.
 
 ## Afirmaciones sin verificar
 
