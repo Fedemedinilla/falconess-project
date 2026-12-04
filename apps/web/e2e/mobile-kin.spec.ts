@@ -1,6 +1,14 @@
 import { expect } from "@playwright/test";
 import { t } from "./fixtures";
-import { pastTitle, seedTestBoxes, TEST_BOXES, test, testParentIds } from "./mobile-helpers";
+import {
+  openSheet,
+  pastTitle,
+  seedTestBoxes,
+  TEST_BOXES,
+  test,
+  testParentIds,
+  toHeirs,
+} from "./mobile-helpers";
 
 /**
  * The kin rule on the character select (ADR-0022 §5, owner 2026-12-02/03): no box of the Falconess
@@ -21,7 +29,8 @@ test.beforeEach(async ({ page }) => {
 test("her own boxes and a second box of one Falconess cannot be parents, and say why", async ({
   page,
 }) => {
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   for (const id of idsOf("peregrina")) {
     await expect(page.locator(box(id))).toBeDisabled();
     await expect(page.locator(box(id))).toHaveAttribute("data-kin", "self");
@@ -47,12 +56,15 @@ test("her own boxes and a second box of one Falconess cannot be parents, and say
 });
 
 test("picking the Falconess of a chosen box takes it off and says so", async ({ page }) => {
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   const [a, b] = testParentIds("peregrina");
   if (!a || !b) throw new Error("no parents");
   await page.click(box(a));
   await page.click(box(b));
-  await page.click("#m-elegir-cernicala");
+  // back to the slices: the parents chosen stay, and picking Cernícala takes hers off
+  await openSheet(page, "cernicala");
+  await toHeirs(page);
   await expect(page.locator("#m-herencia-aviso")).toHaveText(
     t("ui.m.box.kin.dropped", { name: t("falconess.cernicala") }),
   );
@@ -64,6 +76,8 @@ test("picking the Falconess of a chosen box takes it off and says so", async ({ 
 test("a box reads at a glance (design E): a tile with its grade and a blue stat chip with three stars", async ({
   page,
 }) => {
+  await openSheet(page, "cernicala");
+  await toHeirs(page);
   const first = page.locator(box(TEST_BOXES[0]?.id ?? ""));
   const stat = first.locator('[data-chip="stat"]');
   await expect(stat).toContainText(t("ui.m.chip.stat.agility"));
@@ -76,7 +90,8 @@ test("a box reads at a glance (design E): a tile with its grade and a blue stat 
 test("chosen parents show their order, and a box that may not go shows a lock and a legend line", async ({
   page,
 }) => {
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   const [a, b] = testParentIds("peregrina");
   if (!a || !b) throw new Error("no parents");
   await page.click(box(a));
@@ -97,7 +112,8 @@ test("chosen parents show their order, and a box that may not go shows a lock an
 
 test("at 360 px every chip of the parents' grid fits its tile", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   const cut = await page
     .locator("#m-herencia [data-chip]")
     .evaluateAll((cs) => cs.filter((c) => c.scrollWidth > c.clientWidth + 0.5).length);

@@ -407,11 +407,11 @@ dejaban a Gemini el cuerpo, los ojos y la pose. Estas las reemplazan para el spl
 Además, Azora y Alcotana comparten el rojo anaranjado. Las tres nuevas salen del ámbar y del cian
 de Altair, y cada una tiene un iris con dibujo propio:
 
-| Falconess | Color de ojos                          | Iris                                                            |
-| --------- | -------------------------------------- | --------------------------------------------------------------- |
-| Lanaria   | violeta amatista `#7B5EA7`             | degradé de ciruela arriba a lila abajo, anillo dorado fino      |
-| Primilla  | azul aciano `#4F86E8`                  | estrella de rayos celestes, borde navy, chispas                 |
-| Chimanga  | verde jade `#3E9E74`                   | anillo miel alrededor de la pupila (heterocromía central)       |
+| Falconess | Color de ojos              | Iris                                                       |
+| --------- | -------------------------- | ---------------------------------------------------------- |
+| Lanaria   | violeta amatista `#7B5EA7` | degradé de ciruela arriba a lila abajo, anillo dorado fino |
+| Primilla  | azul aciano `#4F86E8`      | estrella de rayos celestes, borde navy, chispas            |
+| Chimanga  | verde jade `#3E9E74`       | anillo miel alrededor de la pupila (heterocromía central)  |
 
 **[PROPUESTA]** cambiar también los de Azora o Alcotana y los de Mixta cuando se hagan sus fichas.
 

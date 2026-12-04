@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import {
   continueRun,
+  openSheet,
   passStartCard,
   pickParents,
   seedRun,
@@ -9,6 +10,7 @@ import {
   settle,
   startMobile,
   test,
+  toHeirs,
   watchCues,
 } from "./mobile-helpers";
 
@@ -52,7 +54,8 @@ async function startAnyLanguage(page: Page): Promise<void> {
   await page.goto("./");
   await page.click("#m-titulo");
   await expect(page.locator("#m-titulo")).toHaveCount(0);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();

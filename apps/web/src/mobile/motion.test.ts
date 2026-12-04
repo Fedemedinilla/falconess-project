@@ -49,7 +49,7 @@ const reduce = durations(
 
 describe("motion tokens: motion.css and motion.ts agree", () => {
   it("every --m-dur-* of motion.css equals its MOTION twin", () => {
-    expect(root.size).toBe(18);
+    expect(root.size).toBe(20);
     const values: Readonly<Record<string, number>> = MOTION;
     for (const [name, ms] of root) expect(values[twin(name)], name).toBe(ms);
   });

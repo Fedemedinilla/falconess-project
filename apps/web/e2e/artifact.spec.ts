@@ -3,7 +3,14 @@ import { fileURLToPath } from "node:url";
 import { type BrowserContext, expect, type Frame, type Page, test } from "@playwright/test";
 import { ARTIFACT_TITLE, artifactProblems, VIEWPORT_FIT_META } from "../scripts/artifact";
 import { isFontUrl, t, watchErrors } from "./fixtures";
-import { passStartCard, pickParents, seedTestBoxes, TEST_BOXES } from "./mobile-helpers";
+import {
+  openSheet,
+  passStartCard,
+  pickParents,
+  seedTestBoxes,
+  TEST_BOXES,
+  toHeirs,
+} from "./mobile-helpers";
 
 /**
  * The published page (`build:artifact`): one HTML fragment the host wraps in its own document.
@@ -149,14 +156,17 @@ test("the phone game is the default view: art inlined, a week trained, only font
   await page.goto(ORIGIN);
   await page.click("#m-titulo");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
-  // the chibis are inlined: every image has loaded (the three runners, and a portrait on each box
-  // of the parents' grid since the redesign R2)
+  // the art is inlined: every image has loaded (the three runners' splash in the slices, R3)
   const images = page.locator("img");
-  await expect(images).toHaveCount(3 + TEST_BOXES.length);
-  expect(
-    await images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
-  ).toBe(true);
-  await page.click("#m-elegir-peregrina");
+  const loaded = () =>
+    images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0));
+  await expect(images).toHaveCount(3);
+  expect(await loaded()).toBe(true);
+  // and in the inheritance: her bust and a portrait on each box of the parents' grid (R2)
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
+  await expect(images).toHaveCount(1 + TEST_BOXES.length);
+  expect(await loaded()).toBe(true);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // her prologue first (owner 2026-11-12)
