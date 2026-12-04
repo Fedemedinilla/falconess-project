@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import {
   continueRun,
+  openSheet,
   raceWeekNow,
   settle,
   test,
@@ -399,7 +400,7 @@ test("a whole season on Rápido at 390 × 844: the title, every week tapped to t
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
   const boxes = page.locator("#m-herencia button[data-box]");
   await expect(boxes).toHaveCount(1);
-  await page.click("#m-elegir-cernicala");
+  await openSheet(page, "cernicala");
   await boxes.first().click();
   await page.click("#m-empezar");
   const card = page.locator("#m-inspiracion");

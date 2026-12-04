@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { stubFonts, t, textPattern } from "./fixtures";
 import {
   continueRun,
+  openSheet,
   passStartCard,
   pastTitle,
   pickParents,
@@ -14,6 +15,7 @@ import {
   skipScene,
   startMobile,
   test,
+  toHeirs,
   toPosition,
   toResult,
   unseenScenes,
@@ -522,7 +524,7 @@ async function startWithParent(page: Page): Promise<void> {
   await page.goto("./");
   await pastTitle(page);
   await page.click('[data-box="b1"]');
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
   await page.click("#m-empezar");
 }
 
@@ -947,7 +949,8 @@ test("a skipped scene leaves no notice: the prologue's exit lands on a clean men
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
@@ -985,7 +988,8 @@ test("a scene seen in an earlier season is passed by with nothing shown, and «H
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // no scene, and nothing in its place: the inheritance card, then the first week is hers

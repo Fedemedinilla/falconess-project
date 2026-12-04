@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import {
   continueRun,
   openPlan,
+  openSheet,
   pastTitle,
   pickParents,
   seedRun,
@@ -12,6 +13,7 @@ import {
   skipScene,
   startMobile,
   shotTest as test,
+  toHeirs,
   toPosition,
   toResult,
   week,
@@ -390,7 +392,8 @@ const inheritance: Flow = async (page, m) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // the season's start: her prologue first (D2), skipped onto the card
@@ -411,7 +414,8 @@ const inheritanceTap: Flow = async (page, m) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await skipScene(page);
@@ -429,7 +433,8 @@ const sceneLeave: Flow = async (page, m) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
@@ -446,7 +451,8 @@ const digest: Flow = async (page, m) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await m.hold();
   await page.click("#m-empezar");
@@ -461,7 +467,8 @@ const sceneIntro: Flow = async (page, m) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await m.hold();
   await page.click("#m-empezar");
@@ -476,7 +483,8 @@ const sceneHurry: Flow = async (page, m) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await m.hold();
   await page.click("#m-empezar");

@@ -1,5 +1,12 @@
 import { expect, t, test } from "./fixtures";
-import { passStartCard, pastTitle, pickParents, seedTestBoxes } from "./mobile-helpers";
+import {
+  openSheet,
+  passStartCard,
+  pastTitle,
+  pickParents,
+  seedTestBoxes,
+  toHeirs,
+} from "./mobile-helpers";
 
 /**
  * The game-master build (`vite build --mode gm`, owner 2026-12-01): its panel on the select screen
@@ -16,7 +23,7 @@ test("energy gates a season, a bottle brings it back, and a box made to order ca
     t("ui.gm.energy", { points: 100, max: 100, bottles: 0 }),
   );
   // empty: no season starts, and the button says why
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
   await page.click("#m-gm-vaciar");
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await expect(page.locator("#m-empezar")).toHaveText(
@@ -72,7 +79,7 @@ test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", asy
   await expect(page.locator("#m-herencia [data-box]")).toHaveCount(20);
   await page.click("#m-gm-caja-crear");
   await expect(page.locator("#m-inventario-lleno")).toBeVisible();
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
   await expect(page.locator("#m-empezar")).toBeDisabled();
   // everything back to a new account
   await page.click("#m-gm-borrar-todo");
@@ -93,7 +100,8 @@ test("the game-master build offers the SR, and an SR's season starts (sr-tempora
   await pastTitle(page);
   for (const sr of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
     await expect(page.locator(`#m-elegir-${sr}`)).toBeVisible();
-  await page.click("#m-elegir-chimanga");
+  await openSheet(page, "chimanga");
+  await toHeirs(page);
   await pickParents(page, "chimanga");
   await page.click("#m-empezar");
   await passStartCard(page);

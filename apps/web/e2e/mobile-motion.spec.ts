@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import {
   continueRun,
+  openSheet,
   passStartCard,
   pastTitle,
   pickParents,
@@ -12,6 +13,7 @@ import {
   seedTestBoxes,
   startMobile,
   test,
+  toHeirs,
   toPosition,
   toResult,
   unseenScenes,
@@ -327,7 +329,8 @@ test("a scene's «Registro» closed by keyboard gives the focus back to the stag
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
@@ -476,7 +479,8 @@ test("the screen under a scene's exit is live: a tap away during it opens the ne
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo")).toBeVisible();
@@ -1131,7 +1135,8 @@ test("the wide screen resized: the week's effects stay inside the column, frame 
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await page.click("#m-capitulo-saltar");
@@ -1231,7 +1236,8 @@ async function toPrologue(page: Page): Promise<void> {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await holdClock(page);
   await page.click("#m-empezar");
@@ -1776,7 +1782,8 @@ test("1024×768: inside the tablet's frame the title's name and a scene's chapte
       .locator("#m-titulo [class*='word']")
       .evaluate((el) => getComputedStyle(el).fontSize);
     await pastTitle(page);
-    await page.click("#m-elegir-peregrina");
+    await openSheet(page, "peregrina");
+    await toHeirs(page);
     await pickParents(page, "peregrina");
     await page.click("#m-empezar");
     const card = page.locator("#m-capitulo [data-card] strong");

@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { pastTitle, seedTestBoxes, TEST_BOXES, test } from "./mobile-helpers";
+import { openSheet, pastTitle, seedTestBoxes, TEST_BOXES, test } from "./mobile-helpers";
 
 /**
  * The home outside a season (owner 2026-12-03, design «E · Velocidad»): a tab bar with «Inicio» in
@@ -83,9 +83,9 @@ test("the colors follow the team of the Falconess picked; Boneyard goes green", 
   const accent = () =>
     page.locator("[data-home]").evaluate((el) => getComputedStyle(el).getPropertyValue("--h-acc"));
   expect(await accent()).toBe("#e2402f"); // Peregrina's Kōryū, before any pick
-  await page.click("#m-elegir-cernicala");
+  await openSheet(page, "cernicala");
   expect(await accent()).toBe("#2ec4f1");
-  await page.click("#m-elegir-caracara");
+  await openSheet(page, "caracara");
   expect(await accent()).toBe("#8fa04a");
   await page.click("#m-pestana-boxes");
   await expect(page.locator("#m-cajas")).toContainText("Corres con Caracara");

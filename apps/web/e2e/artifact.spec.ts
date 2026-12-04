@@ -3,7 +3,14 @@ import { fileURLToPath } from "node:url";
 import { type BrowserContext, expect, type Frame, type Page, test } from "@playwright/test";
 import { ARTIFACT_TITLE, artifactProblems, VIEWPORT_FIT_META } from "../scripts/artifact";
 import { isFontUrl, t, watchErrors } from "./fixtures";
-import { passStartCard, pickParents, seedTestBoxes, TEST_BOXES } from "./mobile-helpers";
+import {
+  openSheet,
+  passStartCard,
+  pickParents,
+  seedTestBoxes,
+  TEST_BOXES,
+  toHeirs,
+} from "./mobile-helpers";
 
 /**
  * The published page (`build:artifact`): one HTML fragment the host wraps in its own document.
@@ -156,7 +163,8 @@ test("the phone game is the default view: art inlined, a week trained, only font
   expect(
     await images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
   ).toBe(true);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // her prologue first (owner 2026-11-12)

@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
 import {
   continueRun,
+  openSheet,
   pastTitle,
   pickParents,
   seedRun,
@@ -11,6 +12,7 @@ import {
   skipScene,
   startMobile,
   test,
+  toHeirs,
   toResult,
   week,
 } from "./mobile-helpers";
@@ -194,7 +196,8 @@ test("the prologue, a cinematic, stands still: its bars, glow and backdrop at re
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");

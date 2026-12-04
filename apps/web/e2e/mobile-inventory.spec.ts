@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, t, test } from "./fixtures";
-import { continueRun, pastTitle, seedRun } from "./mobile-helpers";
+import { continueRun, openSheet, pastTitle, seedRun } from "./mobile-helpers";
 
 /** The content's dismantling rate for a grade-B box, per charge left (ADR-0021). */
 const B_PER_CHARGE: number = JSON.parse(
@@ -49,7 +49,7 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   );
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
 
   const full = page.locator("#m-inventario-lleno");
   await expect(full).toContainText(t("ui.m.inv.full.sub", { n: 20, max: 20 }));

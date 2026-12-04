@@ -344,6 +344,25 @@ export async function pickParents(page: Page, falconessId: string): Promise<void
   }
 }
 
+/**
+ * The start's steps 1 and 2 (owner 2026-12-04): open `falconessId`'s slice of the triptych, then
+ * her sheet. A tap on the slice that is already open opens the sheet by itself.
+ */
+export async function openSheet(page: Page, falconessId: string): Promise<void> {
+  const slice = page.locator(`#m-elegir-${falconessId}`);
+  await slice.click();
+  await expect(slice).toHaveAttribute("aria-pressed", "true");
+  const steps = page.locator("#m-elegir");
+  if ((await steps.getAttribute("data-stage")) === "pick") await page.click("#m-ver");
+  await expect(steps).toHaveAttribute("data-stage", "sheet");
+}
+
+/** From her sheet to the inheritance (step 3), for a player with boxes. */
+export async function toHeirs(page: Page): Promise<void> {
+  await page.click("#m-ficha-empezar");
+  await expect(page.locator("#m-herencia-paso")).toBeVisible();
+}
+
 /** The inheritance card that opens a season with parents (after a prologue): «Continuar». */
 export async function passStartCard(page: Page): Promise<void> {
   const card = page.locator("#m-inspiracion");
@@ -361,11 +380,12 @@ export async function startMobile(
   await page.goto("./");
   await pastTitle(page);
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
-  await expect(page.locator("#m-empezar")).toBeDisabled();
-  await page.click(`#m-elegir-${falconessId}`);
-  await expect(page.locator(`#m-elegir-${falconessId}`)).toHaveAttribute("aria-pressed", "true");
-  if (parents > 0) await pickParents(page, falconessId);
-  await page.click("#m-empezar");
+  await openSheet(page, falconessId);
+  if (parents > 0) {
+    await toHeirs(page);
+    await pickParents(page, falconessId);
+    await page.click("#m-empezar");
+  } else await page.click("#m-ficha-empezar");
   await expect(page.locator("#m-semana")).toHaveAttribute(
     "aria-label",
     t("ui.m.week.aria", { turn: 1, turns: 48, left: 47 }),

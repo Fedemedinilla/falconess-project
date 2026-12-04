@@ -5,6 +5,7 @@ import { t } from "./fixtures";
 import {
   fingerDrag,
   openPlan,
+  openSheet,
   passStartCard,
   pastTitle,
   pickParents,
@@ -18,6 +19,7 @@ import {
   swipeUp,
   TEST_BOXES,
   test,
+  toHeirs,
   toPosition,
   toResult,
   watchCues,
@@ -468,7 +470,8 @@ test("difficulty: Normal by default, Exigente shows its chip and its harder ladd
   await expect(page.locator("#m-dificultad-normal")).toHaveAttribute("aria-pressed", "true");
   await page.click("#m-dificultad-exigente");
   await expect(page.locator("#m-dificultad-exigente")).toHaveAttribute("aria-pressed", "true");
-  await page.click("#m-elegir-cernicala");
+  await openSheet(page, "cernicala");
+  await toHeirs(page);
   await pickParents(page, "cernicala");
   await page.click("#m-empezar");
   await passStartCard(page);
@@ -523,7 +526,7 @@ test("inheritance: up to two of this browser's black boxes go into the new seaso
   await page.click('[data-box="b2"]');
   await expect(page.locator('[data-box="b3"]')).toBeEnabled();
   await page.click('[data-box="b3"]');
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
   await page.click("#m-empezar");
   // her prologue first (D2), then the inheritance card: what each box gave at the start
   await skipPrologue(page);
@@ -566,7 +569,8 @@ test("export: the run in play, and every season this browser played", async ({ p
   await page.click("#m-grupo-partida");
   await page.click("#m-nueva");
   await page.click("#m-nueva-si");
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toBeVisible();
@@ -627,7 +631,8 @@ test("language: the menu switches to English and a whole short season reads in E
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("#m-idioma-inicio")).toHaveAttribute("data-lang", "en");
   expect(await spanishLines(page)).toEqual([]);
-  await page.click("#m-elegir-caracara");
+  await openSheet(page, "caracara");
+  await toHeirs(page);
   await pickParents(page, "caracara");
   await page.click("#m-empezar");
   await passStartCard(page);
@@ -762,7 +767,8 @@ test("music: the title theme from the title's tap, the menu theme in the season,
   await expect.poll(music).toBe("title");
   await pastTitle(page);
   expect(await plays()).toBeGreaterThan(0);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   await expect.poll(music).toBe("menu");
@@ -789,7 +795,8 @@ test("story: Peregrina's prologue in the cinematic, skipped; «Historia» plays 
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");
@@ -1062,7 +1069,8 @@ test("a scene seen in an earlier season is passed by, saying nothing; «Historia
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   // no prologue: the inheritance card at once
@@ -1084,7 +1092,8 @@ test("Rápido: a first scene passes by itself as a digest; «Historia» plays it
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await pickParents(page, "peregrina");
   await page.click("#m-empezar");
   const scene = page.locator("#m-capitulo");

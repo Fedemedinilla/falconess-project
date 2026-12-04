@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { pastTitle } from "./mobile-helpers";
+import { openSheet, pastTitle } from "./mobile-helpers";
 
 test("the demo has no game-master panel, and energy never stops a season", async ({ page }) => {
   await page.goto("./");
@@ -14,6 +14,6 @@ test("the demo has no game-master panel, and energy never stops a season", async
       JSON.stringify({ points: 0, at: Date.now(), bottles: 0 }),
     ),
   );
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
   await expect(page.locator("#m-empezar")).toBeEnabled();
 });
