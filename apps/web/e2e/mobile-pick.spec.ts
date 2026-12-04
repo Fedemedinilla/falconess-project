@@ -30,15 +30,18 @@ test("pick, sheet and back: the slices open and fold, and the heading follows", 
   // her sheet: the plates pass, her name is the heading and holds the focus
   await page.click("#m-ver");
   await expect(steps(page)).toHaveAttribute("data-stage", "sheet");
-  // CSS modules suffix the keyframes' names
-  const names = await page.evaluate(() =>
-    document.getAnimations().map((a) => (a as CSSAnimation).animationName ?? ""),
+  // both plates move (transitions, so a turn mid-way goes back from where they are)
+  const moving = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a as CSSTransition).transitionProperty === "transform")
+      .map(
+        (a) => ((a.effect as KeyframeEffect | null)?.target as HTMLElement | null)?.dataset.plate,
+      )
+      .filter(Boolean)
+      .sort(),
   );
-  for (const name of ["plateOutLeft", "plateInRight"])
-    expect(
-      names.some((n) => n.includes(name)),
-      name,
-    ).toBe(true);
+  expect(moving).toEqual(["pick", "sheet"]);
   await expect(page.getByRole("heading", { name: "Caracara" })).toBeFocused();
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toHaveCount(0);
   await expect(page.locator("#m-ficha-frase")).toHaveText(`«${t("ui.m.pick.quote.caracara")}»`);

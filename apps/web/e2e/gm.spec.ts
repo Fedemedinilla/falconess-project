@@ -138,3 +138,30 @@ test("«Cajas de prueba» leaves the six test boxes of Agility ★★★ in plac
   ]);
   await expect(page.locator("#m-herencia [data-box]")).toHaveCount(6);
 });
+
+test("with more Falconess than fit, the open slice ends whole in the middle of the row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  for (const id of ["chimanga", "mixta", "caracara", "lanaria"]) {
+    // a tap where she shows (no scrolling her into view first, as Playwright's click would)
+    await page.evaluate((q) => document.getElementById(q)?.click(), `m-elegir-${id}`);
+    await expect
+      .poll(
+        () =>
+          page.evaluate((q) => {
+            const open = document.getElementById(q)?.getBoundingClientRect();
+            const row = document.getElementById(q)?.parentElement?.getBoundingClientRect();
+            if (!open || !row) return "missing";
+            const left = open.left - row.left;
+            const right = row.right - open.right;
+            if (left < -0.5 || right < -0.5) return `cut: ${left}, ${right}`;
+            return Math.abs(left - right) <= 2 ? "middle" : `off the middle: ${left}, ${right}`;
+          }, `m-elegir-${id}`),
+        { message: id },
+      )
+      .toBe("middle");
+  }
+});
