@@ -137,6 +137,10 @@ export function PickSteps({
         <p className={p.aiPick} aria-hidden={sheet}>
           {ui("ui.m.aiArt")}
         </p>
+        {/* on her sheet, over her art: the sheet keeps its room for her line */}
+        <p className={p.aiSheet} aria-hidden={!sheet}>
+          {ui("ui.m.aiArt")}
+        </p>
         <section
           className={p.sheet}
           id="m-ficha"
@@ -145,37 +149,40 @@ export function PickSteps({
           aria-hidden={!sheet}
         >
           <div className={p.spec}>
-            <Field label={ui("ui.m.pick.sheet.team")}>
-              <b className={p.team}>{gameText(team.textKey)}</b>
-            </Field>
-            <Field label={ui("ui.m.pick.sheet.position")}>
-              <Letters
-                rows={POSITIONS.map((k) => [gameText(`position.${k}`), f.positionAptitude[k]])}
-              />
-            </Field>
-            {f.distanceAptitude && (
-              <Field label={ui("ui.m.pick.sheet.distance")}>
+            {/* her data gives way (it scrolls) before her skill and her line do, whatever the font */}
+            <div className={p.data} data-sheet-data>
+              <Field label={ui("ui.m.pick.sheet.team")}>
+                <b className={p.team}>{gameText(team.textKey)}</b>
+              </Field>
+              <Field label={ui("ui.m.pick.sheet.position")}>
                 <Letters
-                  rows={DISTANCES.map((k) => [
-                    ui(`ui.flight.distance.${k}`),
-                    f.distanceAptitude?.[k] ?? "",
-                  ])}
+                  rows={POSITIONS.map((k) => [gameText(`position.${k}`), f.positionAptitude[k]])}
                 />
               </Field>
-            )}
-            <Field label={ui("ui.m.pick.sheet.stats")}>
-              <div className={p.stats}>
-                {STATS.map((k) => (
-                  <div className={p.stat} key={k}>
-                    <span className={p.statK}>{ui(`ui.stat.abbr.${k}`)}</span>
-                    <span className={p.statBar}>
-                      <span style={{ width: `${(f.baseStats[k] / STAT_FULL) * 100}%` }} />
-                    </span>
-                    <span className={p.statV}>{f.baseStats[k]}</span>
-                  </div>
-                ))}
-              </div>
-            </Field>
+              {f.distanceAptitude && (
+                <Field label={ui("ui.m.pick.sheet.distance")}>
+                  <Letters
+                    rows={DISTANCES.map((k) => [
+                      ui(`ui.flight.distance.${k}`),
+                      f.distanceAptitude?.[k] ?? "",
+                    ])}
+                  />
+                </Field>
+              )}
+              <Field label={ui("ui.m.pick.sheet.stats")}>
+                <div className={p.stats}>
+                  {STATS.map((k) => (
+                    <div className={p.stat} key={k}>
+                      <span className={p.statK}>{ui(`ui.stat.abbr.${k}`)}</span>
+                      <span className={p.statBar}>
+                        <span style={{ width: `${(f.baseStats[k] / STAT_FULL) * 100}%` }} />
+                      </span>
+                      <span className={p.statV}>{f.baseStats[k]}</span>
+                    </div>
+                  ))}
+                </div>
+              </Field>
+            </div>
             {unique !== undefined && (
               <p className={p.unique} id="m-ficha-unica">
                 {ui("ui.m.pick.unique", { name: gameText(content.getSkill(unique).textKey) })}
@@ -184,7 +191,6 @@ export function PickSteps({
             <blockquote className={p.quote} id="m-ficha-frase">
               «{quote}»
             </blockquote>
-            <p className={p.ai}>{ui("ui.m.aiArt")}</p>
           </div>
         </section>
       </div>

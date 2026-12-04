@@ -447,6 +447,25 @@
 .pick[data-stage="sheet"] .aiPick {
   opacity: 0;
 }
+.aiSheet {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 34%;
+  margin: 0;
+  padding: 2px 6px;
+  background: rgb(7 9 13 / 0.8);
+  font-size: 10px;
+  line-height: 1.25;
+  color: #8a96a6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--m-dur-pick) var(--m-ease-std);
+}
+.pick[data-stage="sheet"] .aiSheet {
+  opacity: 1;
+  transition-delay: var(--m-dur-pick-lag);
+}
 
 /* the sheet: her data at the right of the art */
 .sheet {
@@ -455,8 +474,7 @@
   right: 0;
   bottom: 0;
   width: 56%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   opacity: 0;
   transform: translateX(28px);
   transition:
@@ -471,8 +489,23 @@
 .spec {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  max-height: 100%;
   gap: 9px;
-  padding: 10px 12px 12px 0;
+  padding: 10px 12px 6px 0;
+}
+/* her data: shrinks and scrolls when a wide font leaves no room, so her skill and line show whole */
+.data {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.spec > :not(.data) {
+  flex: none;
 }
 .field {
   display: flex;
@@ -578,11 +611,6 @@
   font-style: italic;
   line-height: 1.2;
   color: #ffffff;
-}
-.ai {
-  margin: 0;
-  font-size: 10px;
-  color: #8a96a6;
 }
 
 /* ---- the foot: «Ver a …» in step 1, the difficulty and «Empezar temporada» in step 2 ---- */
@@ -766,13 +794,14 @@
     font-size: 26px;
   }
   .spec {
-    gap: 6px;
-    padding-top: 8px;
+    gap: 5px;
+    padding-top: 4px;
+    padding-bottom: 8px;
   }
   .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3px 8px;
+    gap: 2px 8px;
   }
   .statK {
     width: 24px;
@@ -797,7 +826,7 @@
     width: 62%;
   }
   /* her team is on step 1's bar and on the inheritance: the sheet keeps the room for her line */
-  .spec > .field:first-child {
+  .data > .field:first-child {
     display: none;
   }
   .team {

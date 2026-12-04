@@ -100,14 +100,26 @@ test("reduced motion: the sheet is there at once, with no plate passing", async 
   await expect(page.locator("#m-ficha")).toBeInViewport();
 });
 
-for (const [w, h] of [
-  [360, 640],
-  [390, 844],
+/**
+ * The tests stub the web fonts out, so the text falls back to the machine's own (the CI's sans is
+ * wider than a dev container's): `wide` puts every text in DejaVu Sans, wider than both, so the
+ * sheet is measured at its worst on any machine.
+ */
+const WIDE = `*, *::before, *::after { font-family: "DejaVu Sans" !important; }`;
+
+for (const [w, h, font] of [
+  [360, 640, "fallback"],
+  [390, 844, "fallback"],
+  [360, 640, "wide"],
+  [390, 844, "wide"],
 ] as const)
-  test(`${w}×${h}: every face shows in her slice and every line on her sheet`, async ({ page }) => {
+  test(`${w}×${h}, ${font} font: every face shows in her slice and every line on her sheet`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("./");
+    if (font === "wide") await page.addStyleTag({ content: WIDE });
     await pastTitle(page);
     for (const id of RUNNERS) {
       // her face: the point (fx, fy) of her splash, inside the top of her open slice and of each
@@ -143,14 +155,32 @@ for (const [w, h] of [
         expect(face.y, `${other} face y`).toBeLessThan(face.box.top + face.box.height * 0.4);
         expect(face.underName, `${other} name over her face`).toBe(false);
       }
-      // her line, whole, inside the sheet without scrolling it
+      // her skill and her line, whole, inside the sheet, which never scrolls; her data above them
+      // gives way to a wide font by scrolling, never by being cut
       await page.click("#m-ver");
-      const fits = await page.evaluate(() => {
-        const sheet = document.querySelector("#m-ficha")?.getBoundingClientRect();
-        const line = document.querySelector("#m-ficha-frase")?.getBoundingClientRect();
-        return sheet && line ? line.bottom <= sheet.bottom + 0.5 : false;
+      const sheet = await page.evaluate(() => {
+        const box = document.querySelector<HTMLElement>("#m-ficha");
+        const data = box?.querySelector<HTMLElement>("[data-sheet-data]");
+        const whole = (sel: string) => {
+          const r = document.querySelector(sel)?.getBoundingClientRect();
+          const b = box?.getBoundingClientRect();
+          return r && b ? r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5 : false;
+        };
+        return {
+          line: whole("#m-ficha-frase"),
+          unique: whole("#m-ficha-unica"),
+          still: box ? box.scrollHeight <= box.clientHeight : false,
+          dataReachable: data
+            ? data.scrollHeight <= data.clientHeight || getComputedStyle(data).overflowY === "auto"
+            : false,
+        };
       });
-      expect(fits, `${id}'s line on her sheet`).toBe(true);
+      expect(sheet, `${id}'s sheet`).toEqual({
+        line: true,
+        unique: true,
+        still: true,
+        dataReachable: true,
+      });
       await page.click("#m-ficha-volver");
     }
   });
