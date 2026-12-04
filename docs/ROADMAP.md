@@ -98,10 +98,9 @@ Pasos, en orden:
      estrellas (PR #60);
    - 🟡 el nivel de una SR (copias y temporadas jugadas): el plan está aprobado (PR B, en
      `docs/traspaso/2026-12-03-parentesco-plan-esquema.md`) y falta implementarlo.
-Los pasos 4 a 8 van sobre el rediseño de la interfaz (§11).
-
-4. ⬜ **La elección de la inicial:** animación y tres cartas con stats, única y su historia. El texto
-   sigue las dos biblias de escritura.
+4. ⬜ **La elección de la inicial** (este paso y los que siguen van sobre el rediseño, §11):
+   animación y tres cartas con stats, única y su historia. El texto sigue las dos biblias de
+   escritura.
 5. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
    pasan.
 6. ⬜ **La colección:** copias, niveles cosméticos de las SSR y niveles de las SR.
