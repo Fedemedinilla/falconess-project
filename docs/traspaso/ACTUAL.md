@@ -1,87 +1,89 @@
-# Traspaso: texto sobre las rayas de la home, y el traspaso visible desde `main` (2026-12-04)
+# Traspaso: elegir → ficha en la build de GM, sin salto y volviendo a donde estaba (2026-12-04)
 
 ## Objetivo
 
-Que ningún texto de las pestañas de la home quede sobre las rayas de velocidad (pedido pendiente de
-R3), y que una sesión nueva, que clona `main`, encuentre el traspaso vigente.
+Arreglar el bug que reportó el dueño en el paso elegir → ficha de la build de GM (10 franjas que
+scrollean): la franja abierta daba un paso atrás antes de irse, y «Volver» no dejaba la fila como estaba.
 
 ## Estado
 
-**Hecho** (mergeado, con CI en verde donde corre):
+**Hecho** (mergeado en `playtest-ui`, con CI en verde):
 
-| PR  | Base          | Qué                                                                                |
-| --- | ------------- | ---------------------------------------------------------------------------------- |
-| #74 | `playtest-ui` | Placas oscuras en Cajas, Historia, Colección y Gacha; fichas oscuras; e2e de rayas |
-| #75 | `main`        | `docs/traspaso/ACTUAL.md` en `main`: un puntero al traspaso de `playtest-ui`       |
-| #76 | `playtest-ui` | El traspaso de R3 actualizado con #74 y #75                                        |
+| PR  | Qué                                                                                       |
+| --- | ----------------------------------------------------------------------------------------- |
+| #77 | Cierre de la sesión de las rayas (#74-#76)                                                |
+| #78 | Lecciones de las rayas y del puntero en `CLAUDE.md`                                       |
+| #79 | Elegir → ficha en GM: las franjas se deslizan con el plegado; «Volver» restaura el scroll |
 
 **En curso:** nada. Ninguna rama tiene trabajo sin subir. Este traspaso va en
-`claude/cierre-rayas`.
+`claude/cierre-pick-gm`.
 
 **No empezado** (viene del traspaso de R3, `docs/traspaso/2026-12-04-r3-inicio-en-pasos.md`):
 - la aprobación de las frases en inglés del PR #71;
 - PR B (nivel de SR en la temporada);
 - R4 (Colección);
-- las lecciones de R3 para `CLAUDE.md`.
+- las lecciones de R3 para `CLAUDE.md` (no están escritas en ningún lado: hay que redactarlas).
 
 ## Decisiones tomadas en esta sesión
 
 **Del dueño:**
-1. **Colección y Gacha:** la frase va dentro de la placa, como subtítulo. Así se lee como el «Paso
-   1 de 3» de Pick.
-2. **Las fichas de plumas y botellas también se oscurecen,** aunque no estaban en el pedido. El «0»
-   blanco se perdía igual sobre la raya grande.
-3. **El traspaso tiene que poder leerse desde `main`** (#75), porque las sesiones nuevas clonan
-   `main` y `docs/traspaso/` solo existe en `playtest-ui`.
+1. **El bug va antes que el PR B,** porque el dueño lo vio jugando en la build de GM.
 
 **Mías:**
-4. **La placa de la home copia la de Pick, quieta** (`.plate` y `.plateLine`,
-`apps/web/src/mobile/home/Home.module.css:139`, `:149`). No toqué Pick, para no arriesgar lo de
-#71 y #72.
-5. **Las fichas** (`.res`, `Home.module.css:62`) llevan el fondo de «Volver»:
-`rgb(7 9 13 / 0.85)` con borde `white/0.3`.
-6. **El e2e mide píxeles, no colores calculados** (`apps/web/e2e/mobile-bands.spec.ts`). Captura
-cada línea de texto con las rayas, sin ellas y otra vez con ellas; solo cuentan los píxeles
-estables, y falla si alguno cambia más de 40 (`:15`). La placa al 90 % deja pasar ≈ 21 y el
-texto directo sobre una raya hasta 210, así que una sombra de texto sola no alcanza. Inicio
-entra como guardia.
-7. **El `ACTUAL.md` de `main` es un puntero, no una copia,** para que no quede viejo. Cuando
-`playtest-ui` se mergee a `main`, el conflicto se resuelve quedándose con el de `playtest-ui`.
-8. **#73 ya estaba mergeado cuando el dueño pidió actualizarlo:** la actualización fue un PR nuevo
-(#76).
+2. **El scroll ya no persigue al plegado.** Al tocar «Ver a …», el scroll pasa a 0 y las franjas se
+deslizan esa distancia con una animación de `translate` de la misma duración y curva que el
+plegado (`slide`, `apps/web/src/mobile/home/Pick.tsx:395`; el cambio en `:135`). Porque el
+navegador recortaba el scroll cuando la fila se achicaba, y eso hacía que la franja saltara a la
+derecha.
+3. **Descarté mover el scroll cuadro a cuadro con `requestAnimationFrame`.** Arreglaba la
+dirección, pero dejaba saltos de un cuadro (23 → 12 → 20 px): el JS va un cuadro detrás de la
+transición CSS.
+4. **«Volver» desliza las franjas hasta donde estaba la fila** (`stood`, `Pick.tsx:118`). Al final,
+ese desplazamiento vuelve a ser el scroll en el mismo cuadro (`settle`, `:150`). El final se
+mira con un timer y `playState` (`timeLeft`, `:415`), no con `finished`, que prohíbe
+`no-animationend.test.ts`. Antes, el efecto veía una fila que todavía no desbordaba y dejaba el
+scroll en 0.
+5. **Dar la vuelta a mitad de camino** sigue desde el desplazamiento que se ve en ese momento
+(`slidX`, `:407`), sin saltar al principio.
 
 ## Archivos tocados
 
-- `apps/web/src/mobile/home/Home.module.css`: `.plate`, `.plateLine`, `.res`
-- `apps/web/src/mobile/home/Home.tsx`: placas en Cajas y en `SoonTab`
-- `apps/web/src/mobile/home/StoryTab.tsx`: placa en Historia
-- `apps/web/e2e/mobile-bands.spec.ts` (nuevo)
-- `docs/traspaso/ACTUAL.md`: en `main` (#75, puntero) y en `playtest-ui` (#76)
-- `docs/traspaso/2026-12-04-rayas-placas.md` (este archivo)
+- `apps/web/src/mobile/home/Pick.tsx`: el efecto del scroll, `slide`, `slidX`, `timeLeft`
+- `apps/web/e2e/gm.spec.ts`: `traceOpen` (`:174`) y el test nuevo (`:194`)
+- `docs/traspaso/2026-12-04-pick-gm-scroll.md` (este archivo) y `ACTUAL.md`
 
 ## Verificación
 
-- **#74:**
-  - `mobile-bands` sobre el código viejo: 4 de 4 fallan. Con las placas, `--repeat-each 5`: 20 de
-    20 pasan.
-  - `pnpm typecheck`: 0 errores. `pnpm lint`: 0 errores. `pnpm test`: 2017 pasan, 45 saltados.
-  - e2e local, primera corrida: 312 pasan, 2 saltados, 2 fallan (`mobile-bands`, por una imagen
-    que se decodificaba entre capturas, arreglado en `810ab66`; y `mobile-pick:219`).
-  - e2e local, segunda corrida: 313 pasan, 2 saltados, 1 falla (`mobile-menu:277`, timeout).
-  - Solos: `mobile-pick:219` 20 de 20 y `mobile-menu:277` 10 de 10.
-  - CI en verde (corrida 47304210171).
-- **#76:** `biome format --write` sobre ese archivo solo; `pnpm lint`: 0 errores.
-- **#75 y #76:** después de cada merge, `git show origin/<rama>:docs/traspaso/ACTUAL.md` muestra la
-  versión nueva.
+- **El test nuevo** (`gm.spec.ts:194`, Caracara, Eleonora y Peregrina a 390×844) revisa dos cosas:
+  que en ningún cuadro de la ida la franja vaya a la derecha, y que después de «Volver» el scroll
+  sea el de antes (±2 px).
+  - Sobre `playtest-ui` (commit `68e866f`) falló en las tres corredoras y en las dos cosas.
+  - Con el arreglo, `--repeat-each 5`: 10 de 10, junto con «ends whole in the middle».
+- **Trazado cuadro a cuadro**, con el CPU normal y frenado ×4: ningún cuadro va en sentido
+  contrario, ni a la ida ni a la vuelta. La fila vuelve a su scroll: 42, 209 y 361 px.
+
+  | Caso      | Ida, antes        | Ida, después | Vuelta, antes       | Vuelta, después      |
+  | --------- | ----------------- | ------------ | ------------------- | -------------------- |
+  | Caracara  | 81 → 19 → 49 → 12 | 81 → 12      | 12 → 123 (scroll 0) | 12 → 81 (scroll 42)  |
+  | Eleonora  | 81 → 6 → 107 → 12 | 81 → 12      | scroll 0            | 12 → 81 (scroll 209) |
+  | Peregrina | 95 → 171 → 12     | 95 → 12      | scroll 0            | 12 → 95 (scroll 361) |
+
+- **Typecheck y lint:** `pnpm typecheck` y `pnpm lint` dan 0 errores.
+  - El aviso de `noDescendingSpecificity` en `.heirHead > .back` ya estaba en la base.
+- **Unit tests:** `pnpm test` pasa 2017 y salta 45.
+- **e2e local completo:** 313 pasan, 2 saltados y 2 fallan con toda la suite junta.
+  - `mobile-pick:219` falla con el mismo 113,49 px que antes del cambio. Solo da 20 de 20.
+  - `mobile-season:303` cortó por tiempo en `#m-resultado-seguir`. Solo pasa.
+- **CI del #79:** en verde (corrida 47409250160). El e2e tardó 16 min 36 s.
 
 ## Próximos pasos
 
-1. **Que el dueño apruebe las frases en inglés** (tabla del PR #71).
-   - Listo cuando: el dueño las aprueba o las cambia, y `en.json` queda igual a lo aprobado.
-2. **PR B, nivel de SR en la temporada:** plan del traspaso del 2026-12-03
+1. **PR B, nivel de SR en la temporada:** plan del traspaso del 2026-12-03
    (`docs/traspaso/2026-12-03-parentesco-plan-esquema.md`).
    - Listo cuando: `docs/formulas.md` está escrito, el test que falla pasa, existen `start.srLevel`
      y la validación en `newSeason`, y el PR lleva el reporte de `pnpm balance:sr --level`.
+2. **Que el dueño apruebe las frases en inglés** (tabla del PR #71).
+   - Listo cuando: el dueño las aprueba o las cambia, y `en.json` queda igual a lo aprobado.
 3. **R4, Colección,** sobre `owned`, `srLevel` y `ssrCosmeticLevel`.
    - Listo cuando: hay mocks aprobados por el dueño, la pestaña está implementada con e2e (también
      con `mobile-bands` en verde y la fuente ancha) y el CI está en verde.
@@ -90,21 +92,17 @@ entra como guardia.
 
 ## Riesgos y dudas abiertas
 
-- **Dos e2e inestables bajo carga:** `mobile-pick.spec.ts:219` (un cartel a 113 px de donde estaba)
-  y `mobile-menu.spec.ts:277` (timeout en `#m-menu-cerrar`). Solos pasan; el CI salió en verde.
-- **El e2e del CI tarda unos 15 minutos de 25.** `mobile-bands` suma 4 tests de unos 5 s cada uno.
-- **Toda pestaña nueva de la home** (Colección y Gacha de verdad, R4) tiene que pasar
-  `mobile-bands`: texto sobre placa o debajo de las rayas.
-- **Los restos del build de `playtest-ui`** (`apps/web/.tsbuild`, `dist-gm`, `dist-artifact`,
-  `.work/`) aparecen como sin seguir si el checkout vuelve a `main`. El hook de cierre pide
-  commitearlos: no hay que hacerlo; volver a una rama de `playtest-ui`.
-- **El hook de push a `main` mira el texto del comando:** un mensaje de commit que dice «main» en
-  el mismo comando que un `git push` se bloquea aunque la rama sea otra.
+- **Tres e2e inestables bajo carga:** `mobile-pick.spec.ts:219`, `mobile-menu.spec.ts:277` y
+  `mobile-season.spec.ts:303`. Solos pasan y el CI salió en verde, pero en local fallan uno o dos
+  por corrida de la suite completa.
+- **El e2e del CI tardó 16 min 36 s de 25,** y sigue creciendo.
+- **La animación de las franjas usa WAAPI con `fill: "forwards"`:** queda retenida hasta el próximo
+  cambio de paso. Si algún día otro código mueve `translate` en `.slice`, va a chocar con ella.
+- **Toda pestaña nueva de la home** tiene que pasar `mobile-bands`.
 
 ## Afirmaciones sin verificar
 
-- [SIN VERIFICAR] Las lecciones de R3 «propuestas abajo» que cita el traspaso de R3 no están en
-  ningún archivo: hay que volver a escribirlas.
-- [SIN VERIFICAR] Cómo se ven las placas en el panel ancho de escritorio (`DESK_QUERY`): no saqué
-  capturas.
+- [SIN VERIFICAR] La sensación en un celular real: lo medí con Chromium, no en un aparato.
+- [SIN VERIFICAR] Cómo se ve el paso en el panel ancho de escritorio (`DESK_QUERY`) de la build de
+  GM: no saqué capturas.
 - [SIN VERIFICAR] Que el dueño aprobó las frases en inglés del #71.
