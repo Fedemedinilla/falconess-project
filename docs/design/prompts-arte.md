@@ -34,7 +34,7 @@ Las Falconess no comparten figura (dueño, 2026-12-02, por lo que dijeron los te
   - La despreocupada, abierto hasta la mitad del esternón.
 - **El techo es el mismo para todas** (pilar 1):
   - nunca más abajo de la mitad del esternón;
-  - nunca un escote profundo ni una abertura en el escote;
+  - nunca un escote profundo;
   - nunca piernas al aire, látex ni poses insinuantes;
   - nunca nada que las haga parecer menores.
 
@@ -119,8 +119,7 @@ figure but looks like real sports gear, never like latex or vinyl. It covers her
 including both legs completely; it is never a leotard, swimsuit or shorts, and the legs are never bare. A
 racing belt or harness sits on her hips over a structured front panel, so the fabric never clings at the
 crotch. How far the front zip is open is given in her character sheet ("Neckline") and must be followed
-exactly; it is never open further than the middle of the sternum, never a deep plunge and never a cleavage
-window. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
+exactly; it is never open further than the middle of the sternum, never a deep plunge. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
 
 WINGS. A mechanical wing frame is mounted on her back through a compact backpack harness with two shoulder
 straps: two rigid mechanical wings, half spread behind her shoulders and symmetric. Each wing has only four
@@ -147,7 +146,7 @@ round bokeh lights from the floodlights; plain asphalt with a simple white start
 no people, no cars, no screens, no flags and no buildings in focus.
 
 THE IMAGE MUST NOT CONTAIN: any text, letters, numbers, logos or sponsor names anywhere, including on the
-asphalt, the helmet and the suit; nudity, lingerie, a leotard, bare legs, a deep plunge or a cleavage window;
+asphalt, the helmet and the suit; nudity, lingerie, a leotard, bare legs, a deep plunge;
 shiny latex or vinyl fabric; fabric clinging at the crotch; a camera angle aimed at the chest or hips;
 suggestive or sexual poses; a childlike face or body; a semi-realistic or western face, realistic lips,
 lipstick or a modeled nose; thick black or bold outlines, flat cartoon coloring; a hazy, washed-out look;
@@ -384,3 +383,325 @@ del borde de cada imagen y el borde blanco queda, como en las otras chibi.
   traje, mejor pedir fondo magenta (#FF00FF).
 - Pendiente de edición: la mano y el casco de Peregrina en el splash; las plumas reales en la coleta
   de Caracara (la ficha pide un broche de metal).
+
+## Las SR en v7.5: Lanaria, Primilla y Chimanga (2026-12-03)
+
+Las fichas de `docs/design/roster-sr.md` (3.1 a 3.3) eran de la v7.4: llevaban la línea _Wings_ y
+dejaban a Gemini el cuerpo, los ojos y la pose. Estas las reemplazan para el splash:
+
+- **Sin alas,** con el bloque A v7.5 armado entero abajo.
+- **Cuerpo línea por línea:** hombros, busto, cintura, cadera y piernas.
+- **Ojos propios:** forma, color e iris de cada una.
+- **Pose con cada pie y cada mano** en su lugar, y su grieta a la vista.
+
+**Ojos: ninguna repite color.** Cinco Falconess ya tienen ojos ámbar, dorados u oro:
+
+| Falconess | Ojos      |
+| --------- | --------- |
+| Peregrina | `#E8892B` |
+| Caracara  | `#D9922B` |
+| Eleonora  | `#C99A3E` |
+| Mixta     | `#B5651D` |
+| Lanaria   | `#9A5B1E` |
+
+Además, Azora y Alcotana comparten el rojo anaranjado. Las tres nuevas salen del ámbar y del cian
+de Altair, y cada una tiene un iris con dibujo propio:
+
+| Falconess | Color de ojos                          | Iris                                                            |
+| --------- | -------------------------------------- | --------------------------------------------------------------- |
+| Lanaria   | violeta amatista `#7B5EA7`             | degradé de ciruela arriba a lila abajo, anillo dorado fino      |
+| Primilla  | azul aciano `#4F86E8`                  | estrella de rayos celestes, borde navy, chispas                 |
+| Chimanga  | verde jade `#3E9E74`                   | anillo miel alrededor de la pupila (heterocromía central)       |
+
+**[PROPUESTA]** cambiar también los de Azora o Alcotana y los de Mixta cuando se hagan sus fichas.
+
+**Cambios frente a la v7.4:**
+- **Lanaria:** pasa a traje marfil con paneles carmesí, así no queda en el mismo rojo que Peregrina
+  («la SR como copia barata», `roster-sr.md:65`). Además, la pose muestra su cábala.
+- **Primilla:** la mano libre enreda el cordón del walkie-talkie, sus nervios.
+- **Chimanga:** va sobre magenta, porque su traje tiene oliva (la lección de Caracara).
+
+### Bloque A v7.5 (armado)
+
+```text
+STYLE. A modern Japanese anime illustration in the style of a high-end Japanese mobile gacha game's
+character splash art. Anime rendering: crisp, clean-edged cel shadows (two shadow tones with hard edges)
+layered with soft gradient light overlays, rim light and gentle bloom; rich, saturated colors. Clean, fine
+anime line art in dark tones of each area's color, with a thin and even line weight everywhere: the outer
+silhouette line is as thin as the inner lines, never a thick or bold outline. Hair drawn in defined anime
+locks with sharp, band-shaped glossy highlights. Metal parts with crisp anime reflections.
+
+ANIME FACE (important). A Japanese anime face, not a semi-realistic or western one: large eyes that take a
+prominent part of the face, with layered glossy irises, two bright catchlights and bold dark upper lashes;
+thin, simple eyebrows; a very small nose drawn as a tiny shadow or a single short stroke, with no nostrils
+and no nose volume; a small mouth drawn with a simple line, with no defined lips and no lipstick; a soft,
+smooth face with almost no shading, a gently tapered jaw and a small chin; light blush on the cheeks. No
+realistic facial anatomy, no makeup look. Her eye shape, eye color and iris pattern are given in her
+character sheet and must differ from other racers.
+
+BODY AND AGE. She is clearly an adult woman in her mid-twenties, with a mature anime face (not childlike),
+always feminine and graceful. Her height and head-to-body ratio (between 7 and 8.5 heads tall) are given in
+her character sheet and must show: a petite racer is short with fully adult proportions, a tall racer has
+long limbs. Her body type, shoulders, bust, waist and hips come from her racing role and are also given in
+her sheet; follow them exactly. Racers differ from each other in height, build, shoulders, hips and bust:
+never give every character the same figure.
+
+OUTFIT RULES. Her base layer is a full-length racing bodysuit made of matte satin technical fabric with
+visible seams, stitched panels, light padding on the shoulders and the sides, and small zips; it fits her
+figure but looks like real sports gear, never like latex or vinyl. It covers her from neck to ankles,
+including both legs completely; it is never a leotard, swimsuit or shorts, and the legs are never bare. A
+racing belt or harness sits on her hips over a structured front panel, so the fabric never clings at the
+crotch. How far the front zip is open is given in her character sheet ("Neckline") and must be followed
+exactly; it is never open further than the middle of the sternum, never a deep plunge. Her outer layer, signature pieces, gloves and boots are given in her character sheet.
+
+NO WINGS. She wears NO wings and NO wing frame of any kind: nothing rises above or spreads beside her
+shoulders. Wings are added later as a separate layer. On her back there are only two slim shoulder straps
+that meet at a small, flat, low-profile round mounting plate between her shoulder blades, mostly hidden by
+her body. Her full silhouette (hair, arms, ribbons) must be clear of anything behind her.
+
+POSE. A natural, dynamic pose with a clear contrapposto: the weight on one leg, the hips and shoulders tilted
+in opposite directions, the body slightly turned. Never stiff, never perfectly symmetric, never a frontal
+stance with the feet apart. Use exactly the pose described in her character sheet and nothing else: no hand
+in her hair unless the sheet says so.
+
+COMPOSITION. Vertical 9:16. Full body from the top of the head to the soles of the boots, both feet fully
+visible, character centered and filling about 85 % of the image height, camera at her chest height, with a
+slight 3/4 turn of the body.
+
+LIGHTING. Warm golden-hour light on her: a strong warm orange rim light from behind outlines her hair,
+shoulders and hips; a soft warm front fill keeps her face bright and readable. The light is only on her:
+no sky, no sun, no bloom particles in the background.
+
+BACKGROUND. A perfectly flat, uniform, solid chroma-key [GREEN (#00FF00) / MAGENTA (#FF00FF)] background,
+the same exact color everywhere, with no gradient, no texture, no floor, no ground shadow, no horizon, no
+light particles and no bokeh. No [green / magenta or pink] anywhere on the character.
+
+THE IMAGE MUST NOT CONTAIN: any text, letters, numbers, logos or sponsor names anywhere, including on the
+helmet and the suit; wings, wing frames or anything spreading behind her; any background other than the
+flat chroma-key color; nudity, lingerie, a leotard, bare legs, a deep plunge; shiny
+latex or vinyl fabric; fabric clinging at the crotch; a camera angle aimed at the chest or hips; suggestive
+or sexual poses; a childlike face or body; a semi-realistic or western face, realistic lips, lipstick or a
+modeled nose; thick black or bold outlines, flat cartoon coloring; a hazy, washed-out look; extra fingers
+or limbs; cropped feet.
+```
+
+### Lanaria · halcón lanario · Kōryū · Remate · Sprint (fondo verde)
+
+```text
+CHARACTER: LANARIA, a lanner-falcon racer. Formal, meticulous, composed and secretly superstitious; a
+sprinter who strikes from behind.
+Personality keywords: formal, perfectionist, polite, rigid, superstitious; they show in her expression,
+posture and body language.
+Eye shape: narrow, sharply cut almond eyes with a straight, level upper lid and a slight upward tilt at
+the outer corners; a polite, controlled, attentive gaze, never relaxed and never teasing.
+Body language: upright and stiff like a cadet on parade: shoulders squared and pulled back, a long straight
+neck, chin level, elbows close to her body, fingers neat and together; nothing about her is casual.
+Height: 170 cm, about 7.5 heads tall: slightly tall, and her perfect posture makes her look taller.
+Build: a lean, light sprinter's build with straight lines: shoulders of average width, squared and held
+back; a small bust; a defined slim waist; narrow hips; long, slender, toned legs. Her figure reads straight
+and tidy, less curvy than a distance runner.
+Neckline: neat and formal: the zip is fully closed up to her throat and the high collar is fastened; no
+collarbones and no cleavage show.
+Hair: long, straight cream-blonde (#EFE0B9) hair with a warm rufous-orange (#C8743A) crown on top of her
+head, like a lanner falcon's rufous cap; a straight, even fringe cut exactly at the eyebrows; the rest
+tied in one tight, tidy braid that falls over her right shoulder to her waist, ending in a small gold clasp.
+Not a single strand out of place.
+Eyes: both eyes violet-amethyst (#7B5EA7). Iris: a deep plum (#4B3470) band at the top under the lashes,
+fading to a pale lilac (#B9A3D9) at the bottom, with a fine thin gold ring around a small round pupil and
+two neat, small catchlights. Never red, brown, amber or blue.
+Face markings: one thin, short dark charcoal vertical stripe under each eye, finer and shorter than a
+peregrine's mark; the rest of the face clean.
+Skin: fair, porcelain skin with a warm undertone.
+Bodysuit: ivory white (#F2EEE6) with racing-crimson (#C0392B) panels down the sides of the torso and the
+outer legs, and thin gold (#F1C40F) piping along every seam; dark grey (#3A3F44) knee pads; a black racing
+belt with a square gold buckle, perfectly centered.
+Outer layer: a fitted crimson (#C0392B) long-sleeved racing jacket worn CLOSED and zipped to the throat
+like a formal uniform, with a gold mandarin collar, gold cuffs and a short tailored hem at the waist.
+Signature pieces: a small red-and-white paper good-luck charm with a short red tassel, tied to her left
+wrist; a gold armband on her right upper arm; a pair of slim dark racing goggles hanging neatly at the
+front of her collar.
+Gloves and boots: white full-finger racing gloves, spotless; tall, polished crimson racing boots with gold
+trim and dark grey armor plates.
+Prop: a crimson full-face racing helmet with a single gold stripe over the top and a dark visor, tucked
+under her right arm against her right hip.
+Pose: standing very straight in a formal stance: her weight on her right leg, so her right hip sits a
+little higher and her shoulders tilt the other way; her left foot slightly in front, its toe turned out and
+its heel near the instep of her right foot. The helmet is tucked under her right arm. Her left hand is
+raised to the center of her chest and closes around the paper charm on her wrist, pressing it over her
+heart like a small private ritual before a race. Her body is turned 3/4 to her right, her head straight.
+Expression: a calm, polite, faint closed-mouth smile; her eyes are calm but determined; she looks at the
+viewer.
+```
+
+### Primilla · cernícalo primilla · Altair · Acecho · Media (fondo verde)
+
+```text
+CHARACTER: PRIMILLA, a lesser-kestrel racer. Chatty, sociable, quick-witted and team-minded; a
+mid-distance racer who reads the pack.
+Personality keywords: chatty, sociable, energetic, loyal, nervous; they show in her expression, posture
+and body language.
+Eye shape: big, round, wide-open eyes whose outer corners droop very slightly, lively and quick to light
+up; a curious, friendly look that also shows a little nervous energy.
+Body language: bouncy and open, leaning toward people, big gestures, mouth caught mid-word; her free hand
+always fidgets with something; she is never still.
+Height: 154 cm, about 7 heads tall: petite, the shortest racer, with fully adult proportions, a mature
+face and an adult woman's figure, never childlike.
+Build: compact and athletic: small, rounded shoulders; a medium bust; a slim, soft waist; rounded hips;
+strong, springy thighs and calves. She looks quick and light on her feet, shorter but not slighter than
+the others.
+Neckline: casual: the zip is open just to the collarbone, her collarbones showing, with no cleavage.
+Hair: a short, wavy, chin-length bob in soft blue-grey (#8C9BB0) with warm rufous-orange (#C8743A) tips,
+lively flyaway strands, and a small short side ponytail above her left ear tied with a cyan band.
+Eyes: both eyes cornflower blue (#4F86E8). Iris: a starburst pattern of lighter sky-blue (#9CC8FF) rays
+radiating from the pupil, a dark navy rim, one big catchlight and three tiny star-shaped sparkles. Never
+cyan, teal, green or grey.
+Face markings: one short, thin dark vertical stripe under each eye, softer than a kestrel's full pattern;
+the rest of the face clean.
+Skin: light skin with a warm peach undertone and a light rosy blush.
+Bodysuit: deep navy (#1B2A49) with wide cyan (#2EC4F1) side panels and small white (#E8EEF2) diamond
+patterns on the shoulders; a navy harness belt with cyan clips.
+Outer layer: an oversized, cropped white (#E8EEF2) racing hoodie with cyan trim, worn open, the hood down
+and the sleeves pushed up to her forearms.
+Signature pieces: a small cyan earpiece in her left ear; a row of colorful enamel team pins on the left
+chest of the hoodie; a tiny walkie-talkie on a navy lanyard clipped to her belt.
+Gloves and boots: white fingerless gloves; navy high-top racing boots with cyan laces and white armor
+plates.
+Prop: the walkie-talkie's lanyard, wound around the fingers of her left hand.
+Pose: mid-wave: her right arm raised high above her head, waving with fingers spread toward someone off to
+her left. Her weight is on her left leg; her right foot is kicked up behind her, knee bent, the sole of
+the boot showing. Her shoulders tilt with the wave (right shoulder up) and her torso leans a little toward
+it. Her left hand rests at her waist, fidgeting with the lanyard wound around her fingers. Both feet fully
+visible.
+Expression: a wide, open, talkative smile, mouth slightly open as if calling a name, eyebrows raised; she
+glances at the viewer.
+```
+
+### Chimanga · chimango · Boneyard · Pelotón · Larga (fondo magenta)
+
+```text
+CHARACTER: CHIMANGA, a chimango-caracara racer. Sarcastic, street-smart, resourceful and secretly generous;
+a long-distance racer who rides the pack.
+Personality keywords: sarcastic, mischievous, distrustful, resourceful, secretly generous; they show in
+her expression, posture and body language.
+Eye shape: narrow, half-lidded, upturned eyes with a skeptical, sizing-you-up look; the lids stay heavy
+even when she smiles.
+Body language: slouched and lazy on purpose: weight dropped on one hip, shoulders loose and uneven, head
+tilted, chin a little down, one eyebrow cocked; she looks unimpressed, but her hands are always busy.
+Height: 160 cm, about 7 heads tall: short and compact, wiry rather than small, with adult proportions.
+Build: a wiry, tough endurance build: shoulders a little broad for her size and squared; defined, sinewy
+arms; a moderate bust; a narrow, hard waist with a flat stomach; straight, athletic hips; strong legs. Less
+curvy than a full endurance build, all lean muscle.
+Neckline: careless: the zip is open a little below the collarbone, showing a small, modest hint of
+cleavage, never lower.
+Hair: a shaggy, messy wolf-cut in warm brown (#6B4A32) with sandy-blonde (#C9A66B) streaks, longer at the
+nape and choppy on top, one long strand falling over her right eye.
+Eyes: both eyes jade green (#3E9E74). Iris: a honey-amber (#D49A2A) ring around the pupil fading out into
+the jade (central heterochromia), a darker green rim, slightly narrow oval pupils and one sharp catchlight.
+Never fully yellow, brown or blue.
+Face markings: a thin pale cream line above each eye like a bird's eyebrow stripe; a small dark smudge of
+grease on her left cheek.
+Skin: olive, warm medium skin tone.
+Bodysuit: rust-brown (#8B4513) with olive-green (#6B7B3A) side panels and patched sections in sand
+(#C9B48A), sewn on with visible stitching; a tool harness with many small pockets across her hips.
+Outer layer: a sleeveless olive work vest full of pockets, worn open.
+Signature pieces: a welding visor pushed up on top of her head; a necklace of a few small metal washers on
+a dark cord; a rolled rust-red bandana tied around her right upper arm.
+Gloves and boots: cut-off brown work gloves with metal knuckle plates; scuffed brown work boots with steel
+toe caps.
+Prop: a big adjustable wrench resting on her right shoulder, held loosely by the end of its handle; with
+her left thumb she flips a small hex nut into the air, the nut a little above her left hand.
+Pose: leaning lazily with her weight dropped on her left hip, her right foot crossed in front of the left
+with only its toe resting on the ground; her shoulders tilt the opposite way to her hips, the wrench on
+her right shoulder; her left hand at chest height, mid-flip, the nut in the air; her head tilted slightly
+to her right, chin down.
+Expression: a crooked, mocking half-smile with one eyebrow raised and the eye under the strand narrowed;
+she looks at the viewer.
+```
+
+### Chibi de las SR (2026-12-04)
+
+- **Cómo se arma:** el prompt es el bloque C más la ficha chibi de cada una, sin imagen de
+  referencia, en formato 1:1.
+- **Qué fija el bloque C:** las reglas de la v7.5 para el chibi (sección «Chibi»): sticker de
+  gacha, 2,5 cabezas, línea fina, dos tonos de sombra y cierre cerrado hasta el cuello.
+- **Sin alas:** como las chibi del juego. La mochila plegada de `alas-y-arte.md` §9 sigue como
+  propuesta.
+- **Qué lleva cada ficha:**
+  - lo que la reconoce en chico: pelo, color e iris de los ojos, marcas, colores del traje y una
+    o dos prendas;
+  - una pose de su grieta.
+
+Bloque C (fijo):
+
+```text
+A chibi SD character sticker for a Japanese mobile gacha game: one adult woman racer drawn in super-
+deformed proportions, about 2.5 heads tall, full body, slightly turned in 3/4 view, centered and filling
+about 85 % of the image height, both feet fully visible.
+Style: clean, fine anime line art with an even thin line weight, two-tone cel shading with crisp edges,
+soft highlights, vivid matte colors. A big head with large anime eyes that keep her exact eye color and
+iris pattern, a tiny nose, a small simple mouth; a short body with small hands and feet.
+She is an adult: only the proportions are chibi; her expression, hairstyle and outfit stay those of a
+grown woman, never a child's face or a baby look.
+Outfit: her racing outfit from the sheet, simplified into a few clear shapes, the same colors; the front
+zip is CLOSED up to the neck; the legs fully covered.
+No wings, no wing frame, no backpack.
+The background is a perfectly flat, uniform, solid chroma-key [GREEN (#00FF00) / MAGENTA (#FF00FF)]
+everywhere, with no gradient, no floor, no shadow, no particles and no white sticker border; no
+[green / magenta or pink] anywhere on the character.
+The image must not contain any text, letters, numbers or logos, speech bubbles, extra characters,
+wings, a busy background, extra fingers or limbs, or cropped feet.
+```
+
+Lanaria (fondo verde):
+
+```text
+CHARACTER: LANARIA, a formal, perfectionist lanner-falcon racer.
+Look: long straight cream-blonde (#EFE0B9) hair with a rufous-orange (#C8743A) crown, a straight fringe at
+the eyebrows and one tidy braid over her right shoulder with a gold clasp; narrow almond eyes, violet-
+amethyst (#7B5EA7) fading from plum at the top to lilac at the bottom with a thin gold ring around the
+pupil; one thin dark stripe under each eye; fair porcelain skin.
+Outfit: ivory (#F2EEE6) bodysuit with crimson (#C0392B) side panels and gold piping; a crimson jacket
+closed to the throat with a gold mandarin collar; white gloves; tall crimson boots with gold trim; a small
+red-and-white paper charm with a red tassel on her left wrist.
+Pose (her superstition): standing very straight with her heels together, eyes shut tight, head bowed a
+little, both hands pressed together in front of her face holding the paper charm between her palms like a
+tiny pre-race ritual; her crimson helmet with a gold stripe set neatly on the ground beside her right foot;
+one small drop of nervous sweat at her temple.
+Expression: lips pressed in a serious, concentrated line.
+```
+
+Primilla (fondo verde):
+
+```text
+CHARACTER: PRIMILLA, a chatty, energetic lesser-kestrel racer, the shortest of all.
+Look: a short wavy blue-grey (#8C9BB0) bob with rufous-orange (#C8743A) tips and a small side ponytail
+above her left ear tied with a cyan band; big round eyes, cornflower blue (#4F86E8) with a starburst of
+sky-blue rays and tiny star sparkles; one short thin stripe under each eye; light warm-peach skin.
+Outfit: navy (#1B2A49) bodysuit with cyan (#2EC4F1) side panels; an oversized cropped white hoodie with
+cyan trim, open, hood down, with a row of colorful pins; navy high-top boots with cyan laces; a cyan
+earpiece in her left ear.
+Pose (talking through her nerves): bouncing on her left foot with the right foot kicked up behind her,
+holding a tiny walkie-talkie up to her mouth with her left hand and waving her right arm wide as she talks
+non-stop; two small motion lines beside the waving hand and one small drop of nervous sweat at her
+temple.
+Expression: mouth wide open mid-sentence in an excited grin, eyebrows high.
+```
+
+Chimanga (fondo magenta):
+
+```text
+CHARACTER: CHIMANGA, a sarcastic, secretly generous chimango-caracara racer.
+Look: a shaggy messy brown (#6B4A32) wolf-cut with sandy-blonde streaks and one strand over her right
+eye; a welding visor pushed up on her head; narrow half-lidded eyes, jade green (#3E9E74) with a honey-
+amber ring around the pupil; a thin cream line above each eye and a small grease smudge on her left
+cheek; olive, warm medium skin.
+Outfit: rust-brown (#8B4513) bodysuit with olive (#6B7B3A) side panels and sand-colored patches; an open
+sleeveless olive vest full of pockets; a necklace of small metal washers; a rust-red bandana on her right
+upper arm; cut-off work gloves; scuffed brown work boots.
+Pose (she helps but won't be thanked): standing with her weight on one hip, her face turned away to her
+left with her nose in the air, while her right arm stretches out toward the viewer, holding out a small
+freshly repaired metal part, as if saying "here, take it, whatever"; a big adjustable wrench hangs from
+her left hand at her side.
+Expression: a sulky, scoffing pout with a faint blush on her cheeks, one eye peeking sideways at the
+viewer.
+```

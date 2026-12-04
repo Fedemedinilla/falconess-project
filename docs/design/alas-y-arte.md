@@ -632,6 +632,225 @@ The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere,
 texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
 ```
 
+**Shiden Kaminari v3, Mule Carancho v3 y Belle Époque v1 (2026-12-03).** La v3 de Kaminari aplica
+los cuatro problemas de la v2 (sección 13). Mule Carancho v2 no llegó a probarse, pero tenía el mismo
+problema que Kaminari: oliva y óxido sobre un traje oliva y óxido (`prompts-arte.md:284`). Belle
+Époque, el ala de cabecera de Eleonora (8.2 y 8.3), tenía el mismo riesgo: crema y oro sobre un traje
+crema y oro (`docs/design/roster-sr.md:439-440`). Las tres toman el color del dorso del ave y dejan
+el de la escudería en los bordes y los acentos:
+
+- **Shiden Kaminari:**
+  - **Color:** gris pizarra, el dorso del peregrino. El amarillo queda en el borde de ataque, el
+    rojo solo en las costuras y los canards, y el rayo pasa a crema, su acento de estela (sección 7).
+  - **Forma:** la raíz baja desde la placa sin nada que suba (fuera los «cuernos») y termina en una
+    sola punta, como el halcón (fuera las garras de murciélago).
+  - **Propulsión:** el cohete sigue siendo uno, pero suma dos tomas que suben por encima de los
+    hombros y deja la tobera bajo la cintura.
+- **Mule Carancho:**
+  - **Color:** acero pardo oscuro, el dorso del carancho, con parches desparejos de oliva y óxido.
+    La mancha clara cerca de los dedos es la «ventana» blanca de sus primarias.
+  - **Forma:** la jaula de la turbina asoma sobre los hombros.
+- **Belle Époque:**
+  - **Vitrales:** paneles opacos de esmalte entre marcos dorados, sin membrana (sección 2, punto 11).
+  - **Color:** los vitrales van de chocolate en la raíz a crema en la punta, las dos formas del
+    halcón de Eleonor.
+  - **Placa de la raíz:** de acero liso y gastado, su origen.
+  - **Plegada:** en la plegada, cada ala va atada con un nudo de marinera, su grieta.
+
+Shiden Kaminari · Peregrina · abierta, v3 (fondo verde, 16:9):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis. The wings are fully spread and fill about 90 % of the image
+width. It reads at once as a fighter jet crossed with a peregrine falcon; never as an insect, a bat
+or a demon.
+Mount: a flat rounded dark grey back plate centered at 50 % across and 45 % down, with one short,
+visible pivot arm on each side.
+Wing shape: each wing is ONE solid, continuous, opaque wing with no gaps or holes, shaped like a
+peregrine falcon's wing and a swept fighter-jet wing. The wing root is deep, as tall as the back
+plate, and joins its side along its full height. The top edge of the root starts level with the top
+of the plate and slopes DOWN and outward from there: nothing at the root points up, no spikes, no
+horns beside the plate. A thick armored leading edge sweeps back from the root in one smooth curve
+and ends in ONE single long, sharp, pointed tip like a scimitar, the way a falcon's wing ends; the
+tip is not split, with no fingers and no claws. The trailing edge is broad near the body and
+narrows smoothly toward the tip. Three large overlapping armor plates step down slightly from front
+to back and show only as panel seams on the one surface; a bright bevel highlight along the leading
+edge shows its thickness.
+Second layer, closed: 2 small triangular canard fins on each side, folded flat along the leading edge
+near the root, pointing outward and back, never up.
+Propulsion: ONE large central rocket behind the plate. Two short air-intake scoops branch up from
+it, one on each side of the center, and rise clearly above the top of the plate, high enough to show
+above a woman's shoulders. The nozzle, a cone of overlapping petal-shaped metal flaps, slightly open
+with a faint amber-orange glow, sits well below the plate, below waist height, ringed by a thin red
+band.
+Design language: a Japanese racing team; sharp triangles, clean fast lines; sporty and premium.
+Colors: the wing surface is slate blue-grey (#5E6E7E) with darker slate (#3E4A56) shading, like a
+peregrine falcon's back; a bright yellow (#F1C40F) leading edge along the whole front edge; a thin
+racing-red (#C0392B) line along each panel seam, and red canards; one cream (#F6E7B8) zigzag
+lightning mark near each tip; dark grey (#3A3F44) plate, pivot arms and hinges; amber-orange
+(#E8892B) glow. The wings are mostly slate grey, never mostly red.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with no
+gradient, no texture, no floor, no shadow and no particles; that green appears nowhere on the pack.
+```
+
+Shiden Kaminari · Peregrina · plegada, v3 (fondo verde, 1:1):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground. It reads as a falcon with its wings folded, never as an insect, a
+bat or a demon.
+Mount: a flat rounded dark grey back plate centered at 50 % across and 35 % down, with one short,
+visible pivot arm on each side.
+Folded shape: each wing is ONE solid, continuous, opaque slate-grey wing with a thick yellow leading
+edge on its outer side, folded back and down close along the back like a falcon's folded wing at
+rest: one long tapering shape that starts at the top of the plate, never above it, and runs down
+and slightly inward, so the two single sharp tips nearly meet below the hips in a slim V. The folded
+pack is no wider than about 1.2 times a woman's shoulder width. The small red canard fins lie flat
+along each wing's outer edge, pointing down.
+Propulsion: ONE central rocket. Its two short intake scoops rise clearly ABOVE the top of the plate,
+one on each side of the center, high enough to show above a woman's shoulders; its petal-shaped
+nozzle sits closed below the plate, with a tiny warm amber glow.
+Colors: slate blue-grey (#5E6E7E) with darker slate (#3E4A56) shading, yellow (#F1C40F) leading
+edges, thin racing-red (#C0392B) seam lines and canards, one cream (#F6E7B8) zigzag lightning mark
+per wing, dark grey (#3A3F44) plate and hinges.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with no
+gradient, no texture, no floor, no shadow and no particles; that green appears nowhere on the pack.
+```
+
+Mule Carancho · Caracara · abierta, v3 (fondo magenta, 16:9):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis. The wings are spread wide and fill about 85 % of the image
+width. It reads at once as a rally car's rear wing crossed with a caracara's broad wing; never as an
+insect or a bat.
+Mount: a thick riveted dark steel back plate centered at 50 % across and 45 % down, with one heavy,
+visible pivot arm on each side.
+Wing shape: each wing is ONE solid, continuous, opaque, broad rectangular wing with no gaps or holes,
+like a rally spoiler or an open barn door: the wing root is as tall as the whole back plate and
+joins it along its full height with a heavy hinge, and the wing stays nearly as deep as the root all
+the way out. It is built from 4 big riveted metal plates that overlap like roof tiles into the one
+surface, with brass rivets along the seams and a few neat welded repair seams. Only at the outer end
+does the wing split into exactly 4 short, square-ended metal fingers, like a caracara's wingtip. On
+each wing, 1 extra spare plate is strapped across the surface with two brown canvas straps and
+buckles.
+Second layer, closed: one tubular roll bar arching above the plate like a bird's crest, with 2 small
+flat spoilers folded down against it.
+Propulsion: ONE large ducted-fan turbine behind the plate, inside a round shroud with a protective
+metal cage over its front. The caged top of the shroud rises clearly above the top of the plate,
+high enough to show above a woman's shoulders; its exhaust pipe sits below the plate, below waist
+height, with a warm orange glow inside.
+Design language: a scrapyard rally workshop; rugged, patched and reliable; scratched paint; no gears,
+no loose cables.
+Colors: the wing is mostly dark weathered brown steel (#4A3B30) with lighter worn edges, like a
+caracara's dark back; the 4 plates are mismatched salvaged parts: one faded olive (#6B7B3A), one
+rust orange (#C0612B), two dark brown steel; a pale cream-white (#EDE3CF) band across each wing just
+before the fingers, like the pale patch in a caracara's wingtip; bare steel (#9AA3A8) leading edge;
+the strapped spare plate is faded olive; dark brown (#8B4513) straps, brass rivets, warm orange
+(#E67E22) glow. The wings are mostly dark brown, never mostly olive green.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
+```
+
+Mule Carancho · Caracara · plegada, v3 (fondo magenta, 1:1):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground. It reads as a sturdy folded wing pack, never as an insect.
+Mount: a thick riveted dark steel back plate centered at 50 % across and 35 % down, with one heavy,
+visible pivot arm on each side.
+Folded shape: each wing is ONE solid, continuous, broad rectangular wing of 4 overlapping riveted
+plates, swung back and down beside the body like a closed barn door: one solid slab hanging almost
+straight down from its heavy hinge, the pale cream-white band and the 4 square metal fingers at the
+bottom, the strapped spare plate on the outside. The folded pack is no wider than about 1.3 times a
+woman's shoulder width. A tubular roll bar arches above the plate like a crest, spoilers folded.
+Propulsion: ONE large ducted-fan turbine with a protective metal cage stays fully visible: the caged
+top of its round shroud stands clearly ABOVE the top of the plate, high enough to show above a
+woman's shoulders, and its exhaust sits below the plate, with a faint warm orange glow.
+Colors: mostly dark weathered brown steel (#4A3B30) with mismatched faded olive (#6B7B3A) and rust
+orange (#C0612B) plates, a pale cream-white (#EDE3CF) band before the fingers, bare steel (#9AA3A8)
+edges, dark brown (#8B4513) straps, brass rivets.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid magenta (#FF00FF) everywhere, with no gradient, no
+texture, no floor, no shadow and no particles; no magenta or pink anywhere on the pack.
+```
+
+Belle Époque · Eleonora · abierta, v1 (fondo verde, 16:9):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical left
+and right along a vertical center axis. The wings are fully spread, very long and slender, and fill
+about 95 % of the image width. It reads at once as an elegant sailplane crossed with a long-winged
+falcon; never as an insect, a butterfly or an angel.
+Mount: a flat rounded back plate centered at 50 % across and 45 % down, with one slim, visible pivot
+arm on each side. The plate itself is plain, flat, scuffed and unpainted bare steel with a few old
+rivets, like a worn training part: the only plain, humble piece in an otherwise refined design.
+Wing shape: each wing is ONE solid, continuous, opaque wing with no gaps or holes, long like a
+sailplane's, in the shape of a long crescent with an elegant art-nouveau whiplash curve: the leading
+edge rises gently from the root, dips once in a soft S-curve and sweeps out to ONE single long, sharp,
+pointed tip, like a falcon's. The wing root is deep, about two thirds of the plate's height, and
+joins its side along its full depth. The surface is divided into exactly 4 large opaque enamel panes,
+separated by raised gold frame lines that follow the curve of the wing, like a stained-glass window
+seen in daylight with no light behind it; minimal filigree only along the frame lines.
+Propulsion: TWO ornate gold lantern emitters, one on each side, on the pivot arms beside where a
+woman's hips would be, below the plate and below waist height, each with an ornamental gold ring and
+a soft warm gold glow. Above them, one small gold ring intake on top of each pivot arm rises clearly
+above the top of the plate, high enough to show above a woman's shoulders.
+Design language: a French luxury atelier; art nouveau curves, gold frames, calm and graceful; no
+gears, no cables.
+Colors: the panes shade from deep chocolate brown (#3B2A24) at the root to warm cream (#F5F0E1) at
+the tip, like the dark and light forms of Eleonora's falcon; gold (#C9A227) frame lines and leading
+edge; bare scuffed steel (#8E9499) back plate; soft gold (#E8C35A) glow.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows, no motion blur.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts, no membranes, no glowing glass. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with no
+gradient, no texture, no floor, no shadow and no particles; that green appears nowhere on the pack.
+```
+
+Belle Époque · Eleonora · plegada, v1 (fondo verde, 1:1):
+
+```text
+A mechanical racing wing pack, shown alone, in strict front view, perfectly mirror-symmetrical,
+FOLDED for walking on the ground. It reads as an elegant folded sailplane wing, never as an insect.
+Mount: a flat rounded back plate of plain, scuffed, unpainted bare steel with a few old rivets,
+centered at 50 % across and 35 % down, with one slim, visible pivot arm on each side.
+Folded shape: each long wing is ONE solid, continuous, opaque wing folded in three sections like a
+carpenter's folding ruler, the sections stacked flat on each other so the folded wing stands upright
+beside the back as one slim, tall panel; its top is level with the top of the plate and its single
+sharp cream tip points down at the bottom. Its visible face shows the gold frame lines and the
+chocolate-to-cream enamel panes. Each folded wing is tied to its pivot arm with a short piece of thin
+navy rope in one neat sailor's knot. The folded pack is no wider than about 1.2 times a woman's
+shoulder width.
+Propulsion: TWO ornate gold lanterns below the plate, one on each side, below waist height, with a
+faint warm gold glow; one small gold ring intake on each pivot arm stands clearly ABOVE the top of
+the plate, high enough to show above a woman's shoulders.
+Colors: deep chocolate brown (#3B2A24) to warm cream (#F5F0E1) panes, gold (#C9A227) frames, bare
+scuffed steel (#8E9499) plate, navy (#1B2A49) rope, soft gold (#E8C35A) glow.
+Clean cel-shaded anime illustration for a mobile game, crisp fine even line art, vivid matte colors,
+crisp shadow edges with soft gradients on top, flat even lighting, no cast shadows.
+Only the wing pack: no person, no body, no straps across a chest, no digits, letters, logos or text,
+no feathers, no translucent parts, no membranes, no glowing glass. Perfectly mirror-symmetrical.
+The background is a perfectly flat, uniform, solid chroma-key green (#00FF00) everywhere, with no
+gradient, no texture, no floor, no shadow and no particles; that green appears nowhere on the pack.
+```
+
 Correcciones típicas (una por edición, terminando con «Keep everything else exactly the same»):
 
 - «Fill the gaps between the parts of each wing so it becomes one solid surface.»
@@ -761,6 +980,9 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
 - **2026-12-03 (dueño).** Nimbus Vigil v2 «se ve muy básica»: se lee como dron, y en navy se
   funde con el traje de Cernícala. Prompts v3 en 10.6: blanco perla, quiebre de cernícalo, cola en
   abanico y retícula.
+- **2026-12-03.** Prompts de Shiden Kaminari v3, Mule Carancho v3 y Belle Époque v1 (10.6): el
+  ala toma el color del dorso del ave para no fundirse con el traje, una sola punta en los halcones
+  y las tomas por encima de los hombros.
 
 ## 14. Decisiones pendientes del dueño
 
