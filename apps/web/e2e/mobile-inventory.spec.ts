@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, t, test } from "./fixtures";
-import { continueRun, pastTitle, seedRun } from "./mobile-helpers";
+import { continueRun, openSheet, pastTitle, seedRun, toHeirs } from "./mobile-helpers";
 
 /** The content's dismantling rate for a grade-B box, per charge left (ADR-0021). */
 const B_PER_CHARGE: number = JSON.parse(
@@ -49,7 +49,8 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   );
   await page.goto("./");
   await pastTitle(page);
-  await page.click("#m-elegir-peregrina");
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
 
   const full = page.locator("#m-inventario-lleno");
   await expect(full).toContainText(t("ui.m.inv.full.sub", { n: 20, max: 20 }));
@@ -57,6 +58,10 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await expect(page.locator("#m-empezar")).toHaveText(t("ui.m.inv.blocked"));
   await expect(full.locator('[data-new="true"]')).toHaveCount(1);
+  // design E: each box a row with its tile (grade seal, chips), the new one first and marked
+  await expect(full.locator("[data-box]").first()).toHaveAttribute("data-box", "new-one");
+  await expect(full.locator('[data-box="kept-3"] [data-chip="stat"]')).toBeVisible();
+  await expect(full.locator('[data-box="kept-3"] [data-seal]')).toHaveText("B");
 
   // dismantling a kept B box with two charges pays twice its grade's rate and lets the new box in
   await full.locator('[data-box="kept-3"] [data-action="dismantle"]').click();
@@ -69,6 +74,8 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
   // and it holds after a reload
   await page.reload();
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await expect(page.locator("#m-cuenta")).toContainText(AFTER);
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
 });
@@ -86,6 +93,8 @@ test("breaking the new box keeps the twenty and pays nothing", async ({ page }) 
   );
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await page.locator('[data-box="new-one"] [data-action="break"]').click();
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
   await expect(page.locator("#m-cuenta")).toContainText(
@@ -136,6 +145,8 @@ test("«Borrar todas las cajas» asks first, and a double tap never deletes (own
   );
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   const clear = page.locator("#m-cajas-borrar");
   // a double tap only asks
   await clear.dblclick();

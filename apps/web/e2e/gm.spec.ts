@@ -1,5 +1,13 @@
+import type { Page } from "@playwright/test";
 import { expect, t, test } from "./fixtures";
-import { passStartCard, pastTitle, pickParents, seedTestBoxes } from "./mobile-helpers";
+import {
+  openSheet,
+  passStartCard,
+  pastTitle,
+  pickParents,
+  seedTestBoxes,
+  toHeirs,
+} from "./mobile-helpers";
 
 /**
  * The game-master build (`vite build --mode gm`, owner 2026-12-01): its panel on the select screen
@@ -11,12 +19,14 @@ test("energy gates a season, a bottle brings it back, and a box made to order ca
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await pastTitle(page);
+  // its panel is on step 3, which the game-master build always shows
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await page.click("#m-gm summary");
   await expect(page.locator("#m-gm-energia")).toHaveText(
     t("ui.gm.energy", { points: 100, max: 100, bottles: 0 }),
   );
   // empty: no season starts, and the button says why
-  await page.click("#m-elegir-peregrina");
   await page.click("#m-gm-vaciar");
   await expect(page.locator("#m-empezar")).toBeDisabled();
   await expect(page.locator("#m-empezar")).toHaveText(
@@ -50,6 +60,8 @@ test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await page.click("#m-gm summary");
   // silver feathers by hand, never below zero
   await page.click("#m-gm-plumas-mas");
@@ -72,7 +84,6 @@ test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", asy
   await expect(page.locator("#m-herencia [data-box]")).toHaveCount(20);
   await page.click("#m-gm-caja-crear");
   await expect(page.locator("#m-inventario-lleno")).toBeVisible();
-  await page.click("#m-elegir-peregrina");
   await expect(page.locator("#m-empezar")).toBeDisabled();
   // everything back to a new account
   await page.click("#m-gm-borrar-todo");
@@ -93,7 +104,8 @@ test("the game-master build offers the SR, and an SR's season starts (sr-tempora
   await pastTitle(page);
   for (const sr of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
     await expect(page.locator(`#m-elegir-${sr}`)).toBeVisible();
-  await page.click("#m-elegir-chimanga");
+  await openSheet(page, "chimanga");
+  await toHeirs(page);
   await pickParents(page, "chimanga");
   await page.click("#m-empezar");
   await passStartCard(page);
@@ -106,6 +118,8 @@ test("«Cajas de prueba» leaves the six test boxes of Agility ★★★ in plac
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
   await page.click("#m-gm summary");
   // a box made to order first: the test boxes take its place
   await page.click("#m-gm-caja-crear");
@@ -124,4 +138,86 @@ test("«Cajas de prueba» leaves the six test boxes of Agility ★★★ in plac
     "peregrina",
   ]);
   await expect(page.locator("#m-herencia [data-box]")).toHaveCount(6);
+});
+
+test("with more Falconess than fit, the open slice ends whole in the middle of the row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  for (const id of ["chimanga", "mixta", "caracara", "lanaria"]) {
+    // a tap where she shows (no scrolling her into view first, as Playwright's click would)
+    await page.evaluate((q) => document.getElementById(q)?.click(), `m-elegir-${id}`);
+    await expect
+      .poll(
+        () =>
+          page.evaluate((q) => {
+            const open = document.getElementById(q)?.getBoundingClientRect();
+            const row = document.getElementById(q)?.parentElement?.getBoundingClientRect();
+            if (!open || !row) return "missing";
+            const left = open.left - row.left;
+            const right = row.right - open.right;
+            if (left < -0.5 || right < -0.5) return `cut: ${left}, ${right}`;
+            return Math.abs(left - right) <= 2 ? "middle" : `off the middle: ${left}, ${right}`;
+          }, `m-elegir-${id}`),
+        { message: id },
+      )
+      .toBe("middle");
+  }
+});
+
+/**
+ * The open slice's left edge on every frame for `ms`, from a tap on `selector`, and the row's
+ * scroll at the end.
+ */
+function traceOpen(page: Page, selector: string, ms: number) {
+  return page.evaluate(
+    ({ selector, ms }) =>
+      new Promise<{ lefts: number[]; scroll: number }>((done) => {
+        const lefts: number[] = [];
+        const open = () => document.querySelector<HTMLElement>("#m-elegir [aria-pressed='true']");
+        const t0 = performance.now();
+        const tick = () => {
+          const el = open();
+          if (el) lefts.push(el.getBoundingClientRect().left);
+          if (performance.now() - t0 < ms) requestAnimationFrame(tick);
+          else done({ lefts, scroll: el?.parentElement?.scrollLeft ?? -1 });
+        };
+        document.querySelector<HTMLElement>(selector)?.click();
+        requestAnimationFrame(tick);
+      }),
+    { selector, ms },
+  );
+}
+
+test("a slice in the middle of the row goes straight to the sheet's left, and comes back to the middle", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  for (const id of ["caracara", "eleonora", "peregrina"]) {
+    await page.evaluate((q) => document.getElementById(q)?.click(), `m-elegir-${id}`);
+    const slice = page.locator(`#m-elegir-${id}`);
+    await expect(slice).toHaveAttribute("aria-pressed", "true");
+    // wait until the row has settled with her in it
+    await page.waitForTimeout(1200);
+    const before = await page.evaluate(
+      (q) => document.getElementById(q)?.parentElement?.scrollLeft ?? -1,
+      `m-elegir-${id}`,
+    );
+    // to her sheet: her slice only ever moves left (it never steps back right first)
+    const to = await traceOpen(page, "#m-ver", 1200);
+    const back = to.lefts.flatMap((x, i) => (i > 0 && x > (to.lefts[i - 1] ?? x) + 1 ? [x] : []));
+    expect
+      .soft(back, `${id}: steps right on the way to her sheet (${to.lefts.map(Math.round)})`)
+      .toEqual([]);
+    await expect(page.locator("#m-elegir")).toHaveAttribute("data-stage", "sheet");
+    // back to the slices: the row is where it was, her slice in the middle
+    const from = await traceOpen(page, "#m-ficha-volver", 1200);
+    expect
+      .soft(Math.abs(from.scroll - before), `${id}: the row's scroll after «Volver»`)
+      .toBeLessThanOrEqual(2);
+  }
 });

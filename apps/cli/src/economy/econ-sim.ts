@@ -16,7 +16,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSeasonContent } from "@falconess/content";
 import type { AccountEconomy, Economy, Grade } from "@falconess/schema";
-import { topRarity } from "@falconess/sim";
+import { rarityOfContent, topRarity } from "@falconess/sim";
 import { argString, parseArgs } from "../args.js";
 import {
   type EconParams,
@@ -73,6 +73,7 @@ export function paramsFrom(args: Record<string, string | true>, seasonMinutes: n
       featured: [argString(args, "featured", "peregrina")],
       featuredSharePm: num(args, "featured-share", 500),
     },
+    rarityOf: rarityOfContent(content),
     grades,
     // the principals the players farm: the SSR (ADR-0022; the SR have no grade fixture yet)
     falconess: [...content.falconess.values()]

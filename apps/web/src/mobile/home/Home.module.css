@@ -1,0 +1,557 @@
+/*
+ * The home outside a season (owner 2026-12-03, design «E · Velocidad»): a dark ground, diagonal
+ * speed bands in the runner's team color (--h-*, theme.ts), chips with a bright border and the tab
+ * bar with «Inicio» lit in the middle. The app's padding and gap give way to the shell's own.
+ */
+.home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--h-bg);
+  color: #e8edf2;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bands > span {
+  position: absolute;
+  left: -80px;
+  right: -80px;
+  transform: skewY(-14deg);
+  transform-origin: top left;
+}
+.band1 {
+  top: 40px;
+  height: 60px;
+  background: var(--h-acc);
+}
+.band2 {
+  top: 112px;
+  height: 10px;
+  background: var(--h-acc);
+  opacity: 0.8;
+}
+.band3 {
+  top: 132px;
+  height: 4px;
+  background: var(--h-thin);
+  opacity: 0.7;
+}
+.band4 {
+  top: 150px;
+  height: 2px;
+  background: #ffffff;
+  opacity: 0.25;
+}
+
+.strip {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px 4px;
+}
+.res {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  /* dark, as «Volver» on «Inicio»: the chips sit over the big band */
+  background: rgb(7 9 13 / 0.85);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 10px;
+}
+/*
+ * «Inicio» keeps the season's selection as it is until its own redesign (R3): its light tokens are
+ * turned dark here so it sits on the home's ground.
+ */
+.mainHome {
+  --sky1: transparent;
+  --sky2: transparent;
+  --sky3: transparent;
+  --white: #17202c;
+  --soft: #1f2a38;
+  --line: #334255;
+  --ui: #8ea3c4;
+  --tx: #e8edf2;
+  --tx2: #b4c0cf;
+  --ink: #e8edf2;
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+  color: var(--tx);
+  padding-top: 8px;
+}
+/* the heading sits over the speed bands: a shadow keeps it legible on any team color */
+.mainHome :is(h1, h1 + p) {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.85);
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px 14px;
+}
+.title {
+  margin: 0;
+  font-family: var(--cn);
+  font-size: 32px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--h-sub);
+}
+/*
+ * Text never sits on the speed bands (owner 2026-12-04): a tab's heading and its line go on a dark
+ * plate, the look of «Inicio»'s (Pick.module.css), standing still.
+ */
+.plate {
+  align-self: flex-start;
+  min-width: 0;
+  max-width: calc(100% - 4px);
+  padding: 8px 28px 9px 14px;
+  background: rgb(7 9 13 / 0.9);
+  border-left: 5px solid var(--h-acc);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  color: #ffffff;
+}
+.plateLine {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c6d1de;
+}
+.soon {
+  margin: 12px 4px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #c6d1de;
+}
+
+.panelBox {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 8px;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.12);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 6px;
+}
+/* five tiles leave a chip ≈ 58 px at 360 px, short of «REM A ★★★»: four under 400 px */
+@media (max-width: 400px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+:where(.home) .tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.tilePic {
+  position: relative;
+  display: block;
+}
+.pic {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid var(--h-acc);
+  background: var(--pc);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.pic img {
+  width: 118%;
+  height: 118%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  margin: -4% 0 0 -9%;
+}
+.head .pic {
+  width: 60px;
+  height: 60px;
+  border-width: 3px;
+}
+.picInitial {
+  font-weight: 800;
+  font-size: 22px;
+  color: #ffffff;
+}
+.seal {
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%);
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  font-size: 12px;
+  font-weight: 900;
+}
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.chip_stat {
+  background: rgb(77 141 255 / 0.18);
+  color: #a9c8ff;
+  border: 1px solid #4d8dff;
+}
+.chip_apt {
+  background: rgb(255 92 160 / 0.18);
+  color: #ffb0d2;
+  border: 1px solid #ff5ca0;
+}
+.chip_uni {
+  background: rgb(46 214 140 / 0.18);
+  color: #93f0c4;
+  border: 1px solid #2ed68c;
+}
+.chipStars {
+  letter-spacing: -1px;
+}
+.chipOff {
+  opacity: 0.3;
+}
+
+.countRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px 0;
+}
+.count {
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 700;
+}
+:where(.home) .pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  font-size: 13px;
+  font-weight: 700;
+}
+.filters {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46%;
+  overflow-y: auto;
+  padding: 10px;
+  background: #0b0f15;
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+.frow {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.flabel {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b4c0cf;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fsegs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+:where(.home) .seg {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  font-size: 13px;
+  font-weight: 700;
+}
+:where(.home) .seg[aria-pressed="true"] {
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  border-color: var(--h-fill);
+}
+:where(.home) .link {
+  align-self: flex-start;
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* the tab bar: icon and word on each, «Inicio» raised and lit in the team's color */
+.tabs {
+  position: relative;
+  flex: none;
+  display: flex;
+  height: 68px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #07090d;
+  border-top: 1px solid #262c35;
+}
+:where(.home) .tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #9aa6b5;
+}
+:where(.home) .tab[aria-current="page"] {
+  color: var(--h-acc);
+}
+:where(.home) .tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--h-acc);
+}
+.tabIcon {
+  display: flex;
+}
+.tabLabel {
+  font-size: 11px;
+  font-weight: 700;
+}
+:where(.home) .tabHome {
+  justify-content: flex-end;
+  padding-bottom: 8px;
+}
+.tabHome .tabIcon {
+  position: absolute;
+  top: -24px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: var(--h-acc);
+  color: #0e1726;
+  border: 3px solid #07090d;
+  box-shadow: 0 0 14px rgb(var(--h-acc-rgb) / 0.6);
+  box-sizing: border-box;
+}
+:where(.home) .tabHome[aria-current="page"]::before {
+  display: none;
+}
+:where(.home) .tabHome[aria-current="page"] {
+  color: #e8edf2;
+}
+:where(.home) .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 14px;
+  margin-top: 18px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-left: 4px solid var(--h-acc);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+:where(.home) .row > span {
+  flex: 1;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the parents' grid on «Inicio» (R2): the order of each chosen parent, a lock on a box that may not go */
+:where(.home) .parent {
+  position: relative;
+  padding: 4px 0 2px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+}
+:where(.home) .parent[aria-pressed="true"] {
+  border-color: var(--h-acc);
+  background: rgb(var(--h-acc-rgb) / 0.14);
+}
+:where(.home) .parent:disabled > :not(.lock) {
+  opacity: 0.35;
+}
+.order,
+.lock {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+.order {
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  box-shadow: 0 0 0 2px var(--h-bg);
+}
+.lock {
+  background: #2a3442;
+  box-shadow: 0 0 0 2px var(--h-bg);
+}
+.legend {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #b4c0cf;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend li > svg {
+  flex-shrink: 0;
+}
+
+/* the full inventory (R2): one row per box, its tile on the left and what to do with it */
+.invRow {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+.invRow[data-new] {
+  border-color: var(--h-acc);
+  background: rgb(var(--h-acc-rgb) / 0.12);
+}
+.invFace {
+  flex: none;
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.invSide {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.invName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--cn);
+  font-size: 17px;
+  font-weight: 700;
+}
+.invNew {
+  padding: 1px 8px;
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+.invActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -47,6 +47,14 @@ const PATHS = {
   water: "M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
   curves: "M5 20c10 0 10-8 7-8s-3-8 7-8",
   canyon: "M3 5h18M3 19h18M7 12h10",
+  // the home's tab bar and strip (owner 2026-12-03, design E)
+  home: "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  spark: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z",
+  filter: "M4 6h16M7 12h10M10 18h4",
+  feather: "M20 4C11 4 6 9 5 19M5 19l6-6M9 15h5c3 0 6-4 6-11",
+  bottle: "M10 3h4v4l2 3v10H8V10l2-3z",
+  lock: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z",
 } as const;
 
 export type GlyphName = keyof typeof PATHS;

@@ -1,0 +1,770 @@
+/*
+ * The start's first two steps (owner 2026-12-04): the triptych and the sheet it opens into, in one
+ * screen. Every change between the two is a transition of the same elements (the open slice
+ * narrows into the sheet's art, the others fold) and the plates': the heading leaves to
+ * the left like a car passing and her name comes in from the right. Durations come from
+ * motion.css, so reduced motion makes it all instant. Text never sits on the speed bands: it goes
+ * on dark plates.
+ */
+.pick {
+  /* the plates: backs up a little, then speeds off; and comes in slow, fast, a little past */
+  --m-ease-plate-out: cubic-bezier(0.5, -0.2, 0.85, 0.45);
+  --m-ease-plate-in: cubic-bezier(0.55, 0, 0.25, 1.12);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- the heading: two plates in one place, and «Volver» ---- */
+.head {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  min-height: 64px;
+}
+.back {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(7 9 13 / 0.85);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    opacity var(--m-dur-pick) var(--m-ease-out),
+    transform var(--m-dur-pick) var(--m-ease-out);
+}
+.pick[data-stage="sheet"] .back {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.plates {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+}
+.plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: calc(100% - 4px);
+  padding: 8px 28px 9px 14px;
+  background: rgb(7 9 13 / 0.9);
+  border-left: 5px solid var(--h-acc);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  color: #ffffff;
+  will-change: transform, filter;
+  transition:
+    transform calc(var(--m-dur-pick) + var(--m-dur-pick-lag)) var(--m-ease-plate-in),
+    filter calc(var(--m-dur-pick) + var(--m-dur-pick-lag)) var(--m-ease-plate-in),
+    visibility 0s;
+}
+.plateSheet {
+  left: 48px;
+  max-width: calc(100% - 52px);
+}
+/*
+ * A car passing (owner 2026-12-04): the heading leaves to the left, backing up a little first and
+ * speeding off leaning and blurred; her name comes in from outside the column on the right, starts
+ * slow (the lag), arrives fast and brakes past its place. Transitions, not keyframes: turned around
+ * mid-way, each plate goes back from where it stands (a keyframe restarts from its first frame).
+ * Coming in, a plate shows at once (still outside the column); going out, it hides at the end.
+ */
+.pick[data-stage="sheet"] .platePick,
+.pick:not([data-stage="sheet"]) .plateSheet {
+  visibility: hidden;
+  filter: blur(5px);
+  transition:
+    transform var(--m-dur-pick) var(--m-ease-plate-out),
+    filter var(--m-dur-pick) var(--m-ease-in),
+    visibility 0s linear var(--m-dur-pick);
+}
+.pick[data-stage="sheet"] .platePick {
+  transform: translateX(-100vw) skewX(-18deg) scaleX(1.15);
+}
+.pick:not([data-stage="sheet"]) .plateSheet {
+  transform: translateX(100vw) skewX(18deg) scaleX(1.15);
+}
+/* ---- step 1's extras: «Continuar» over the slices, the «⋯» menu on her name's bar ---- */
+.top {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  max-height: 60px;
+  transition:
+    max-height var(--m-dur-pick) var(--m-ease-std),
+    opacity var(--m-dur-pick) var(--m-ease-std);
+}
+.pick[data-stage="sheet"] .top {
+  max-height: 0;
+  opacity: 0;
+}
+.resume {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--h-acc);
+  background: rgb(7 9 13 / 0.88);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+.resume > :last-child {
+  margin-left: auto;
+  color: var(--h-acc);
+}
+.moreWrap {
+  position: relative;
+  flex: none;
+  align-self: center;
+  margin: -4px -6px -4px 0;
+}
+.moreBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(7 9 13 / 0.85);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+.moreMenu {
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  z-index: 5;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: #0d1218;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+}
+.moreMenu[hidden] {
+  display: none;
+}
+.moreMenu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #e8edf2;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.moreMenu > button:hover,
+.moreMenu > button:focus-visible {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* ---- the slices and the sheet: one stage ---- */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+/* the sheet's ground comes in under the open slice */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(7 9 13 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-top: 4px solid var(--h-acc);
+  opacity: 0;
+  transition: opacity var(--m-dur-pick) var(--m-ease-std);
+}
+.pick[data-stage="sheet"] .stage::before {
+  opacity: 1;
+}
+.triWrap {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tri {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.tri::-webkit-scrollbar {
+  display: none;
+}
+.pick[data-stage="sheet"] .tri {
+  overflow-x: hidden;
+}
+.slice {
+  position: relative;
+  flex: 0 0 max(19%, 64px);
+  min-width: 0;
+  height: 100%;
+  margin: 0 0 0 -14px;
+  padding: 0;
+  border: 0;
+  border-top: 4px solid var(--sl-acc);
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(var(--sl-rgb) / 0.35), #07090d 70%);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  container-type: size;
+  color: #ffffff;
+  transition:
+    flex-basis var(--m-dur-pick) var(--m-ease-std),
+    flex-grow var(--m-dur-pick) var(--m-ease-std),
+    margin var(--m-dur-pick) var(--m-ease-std),
+    opacity var(--m-dur-pick) var(--m-ease-std),
+    clip-path var(--m-dur-pick) var(--m-ease-std);
+}
+.slice:first-child {
+  margin-left: 0;
+}
+.sliceOn {
+  flex-basis: 62%;
+  flex-grow: 1;
+}
+/*
+ * Her splash from the head down: 1.5 times the stage's full height (`--pick-stage-h`: the stage with
+ * «Continuar»'s row, the same through the sheet's change, so the art moves and never zooms), the
+ * top of her head a little under
+ * the slice's top and her face on its middle (the feet are cut, the face never). `--sl-fy` is her
+ * face's height in the image, `--sl-fx` its center, `--sl-ar` the image's width over its height.
+ */
+.art {
+  --sh: var(--pick-stage-h, 100cqh);
+  position: absolute;
+  top: calc(0.05 * var(--sh) - (var(--sl-fy) - 0.07) * 1.5 * var(--sh));
+  left: calc(50% - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
+  height: calc(1.5 * var(--sh));
+  width: auto;
+  max-width: none;
+  filter: grayscale(0.75) brightness(0.55);
+  pointer-events: none;
+  user-select: none;
+  transition:
+    filter var(--m-dur-pick) var(--m-ease-std),
+    left var(--m-dur-pick) var(--m-ease-std);
+}
+.sliceOn .art {
+  filter: none;
+}
+.initial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cn);
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--sl-acc);
+}
+/* a closed slice's name, on its side over her legs */
+.sliceN {
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: 92px;
+  transform: translateX(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  padding: 8px 3px;
+  background: rgb(7 9 13 / 0.85);
+  border-right: 3px solid var(--sl-acc);
+  font-family: var(--cn);
+  font-size: 19px;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity var(--m-dur-fast) var(--m-ease-std);
+}
+.sliceOn .sliceN {
+  opacity: 0;
+}
+.pick[data-stage="sheet"] .slice:not(.sliceOn) {
+  flex-basis: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+.pick[data-stage="sheet"] .sliceOn {
+  flex-basis: 44%;
+  flex-grow: 0;
+  margin-left: 0;
+  border-top-color: transparent;
+  background: linear-gradient(160deg, rgb(var(--sl-rgb) / 0.35), transparent 60%);
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
+}
+.pick[data-stage="sheet"] .sliceOn .art {
+  left: calc(42% - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
+}
+
+/* the open one's name over «Ver a …», in step 1 */
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgb(7 9 13 / 0.9);
+  border-left: 5px solid var(--h-acc);
+}
+.barN {
+  font-family: var(--cn);
+  font-size: 26px;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.barS {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--h-sub);
+  text-align: right;
+}
+
+/* the art is declared as AI-made wherever it shows (T15): over the slices, then in the sheet */
+.aiPick {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 2px 6px;
+  background: rgb(7 9 13 / 0.8);
+  font-size: 10px;
+  color: #8a96a6;
+  pointer-events: none;
+  transition: opacity var(--m-dur-pick) var(--m-ease-std);
+}
+.pick[data-stage="sheet"] .aiPick {
+  opacity: 0;
+}
+.aiSheet {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 34%;
+  margin: 0;
+  padding: 2px 6px;
+  background: rgb(7 9 13 / 0.8);
+  font-size: 10px;
+  line-height: 1.25;
+  color: #8a96a6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--m-dur-pick) var(--m-ease-std);
+}
+.pick[data-stage="sheet"] .aiSheet {
+  opacity: 1;
+  transition-delay: var(--m-dur-pick-lag);
+}
+
+/* the sheet: her data at the right of the art */
+.sheet {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(28px);
+  transition:
+    opacity var(--m-dur-pick) var(--m-ease-out),
+    transform var(--m-dur-pick) var(--m-ease-out);
+}
+.pick[data-stage="sheet"] .sheet {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--m-dur-pick-lag);
+}
+.spec {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 100%;
+  gap: 9px;
+  padding: 10px 12px 6px 0;
+}
+/* her data: shrinks and scrolls when a wide font leaves no room, so her skill and line show whole */
+.data {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.spec > :not(.data) {
+  flex: none;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fieldL {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--h-sub);
+}
+.team {
+  font-size: 15px;
+}
+.letters {
+  display: flex;
+  gap: 2px;
+}
+.letter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.letterL {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  color: #9aa6b5;
+}
+.letter > b {
+  font-family: var(--cn);
+  font-size: 20px;
+  line-height: 1;
+  color: #b4b4c8;
+}
+.letter > b:is([data-grade="S"], [data-grade="A"]) {
+  color: #ff7a45;
+}
+.letter > b[data-grade="B"] {
+  color: #f5c542;
+}
+.letter > b[data-grade="C"] {
+  color: #7fd17f;
+}
+.letter > b[data-grade="D"] {
+  color: #7fb7ff;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c6d1de;
+}
+.statK {
+  width: 28px;
+}
+.statBar {
+  flex: 1;
+  height: 6px;
+  background: rgb(255 255 255 / 0.1);
+}
+.statBar > span {
+  display: block;
+  height: 6px;
+  background: var(--h-acc);
+}
+.statV {
+  width: 24px;
+  text-align: right;
+  color: #ffffff;
+}
+.unique {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #2ed68c;
+  background: rgb(46 214 140 / 0.14);
+  color: #93f0c4;
+  font-size: 12px;
+  font-weight: 700;
+}
+.quote {
+  margin: 2px 0 0;
+  padding: 2px 0 0 10px;
+  border-left: 3px solid var(--h-acc);
+  font-family: var(--cn);
+  font-size: 19px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+/* ---- the foot: «Ver a …» in step 1, the difficulty and «Empezar temporada» in step 2 ---- */
+/* the tab bar's raised «Inicio» reaches 24 px over the bar: the foot leaves it room */
+.foot {
+  flex: none;
+  display: grid;
+  padding-bottom: 18px;
+}
+.foot > * {
+  grid-area: 1 / 1;
+  align-self: end;
+  transition:
+    opacity var(--m-dur-pick) var(--m-ease-std),
+    transform var(--m-dur-pick) var(--m-ease-std);
+}
+.footPick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.footSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+.pick[data-stage="sheet"] .footPick {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+.pick[data-stage="sheet"] .footSheet {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.go {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  background: var(--h-acc);
+  color: var(--h-fill-fg);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  font-family: var(--cn);
+  font-size: 21px;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.go:disabled {
+  background: #3a4350;
+  color: #9aa6b5;
+}
+.goSub {
+  display: block;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+.seg {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.segB {
+  flex: 1;
+  min-height: 36px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(7 9 13 / 0.75);
+  color: #e8edf2;
+  font-size: 14px;
+  font-weight: 800;
+}
+.segB[aria-pressed="true"] {
+  border-color: var(--h-acc);
+  background: var(--h-acc);
+  color: var(--h-fill-fg);
+}
+.segLine {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #c6d1de;
+}
+
+/* ---- step 3: the inheritance, its own screen ---- */
+.heirs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.heirHead {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.heirHead > .back {
+  position: static;
+  flex: none;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.heirHead > .plate {
+  position: relative;
+  max-width: none;
+  min-width: 0;
+}
+.runner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgb(7 9 13 / 0.85);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.runner small {
+  font-size: 12px;
+  color: #9aa6b5;
+}
+.bust {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--h-acc);
+  overflow: hidden;
+  position: relative;
+  background: #07090d;
+}
+.runner .bust > img {
+  position: absolute;
+  height: 130px;
+  width: auto;
+  max-width: none;
+  top: calc((0.06 - var(--sl-fy)) * 130px + 2px);
+  left: calc(50% - var(--sl-fx) * var(--sl-ar) * 130px);
+}
+.heirBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+.heirBody > * {
+  flex-shrink: 0;
+}
+.heirs > .go {
+  flex: none;
+  margin-bottom: 18px;
+}
+
+/* a short screen (a 640 px phone): the sheet tightens so her line still shows */
+@media (max-height: 720px) {
+  .head {
+    min-height: 58px;
+  }
+  .plateT {
+    font-size: 26px;
+  }
+  .spec {
+    gap: 5px;
+    padding-top: 4px;
+    padding-bottom: 8px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+  }
+  .statK {
+    width: 24px;
+  }
+  .statV {
+    width: 20px;
+  }
+  .letter > b {
+    font-size: 17px;
+  }
+  .quote {
+    font-size: 15px;
+  }
+  .unique {
+    font-size: 11px;
+  }
+  /* her art narrows so her data and her line get the room */
+  .pick[data-stage="sheet"] .sliceOn {
+    flex-basis: 38%;
+  }
+  .sheet {
+    width: 62%;
+  }
+  /* her team is on step 1's bar and on the inheritance: the sheet keeps the room for her line */
+  .data > .field:first-child {
+    display: none;
+  }
+  .team {
+    font-size: 13px;
+  }
+  .segLine,
+  .goSub {
+    display: none;
+  }
+  .segB {
+    min-height: 32px;
+  }
+  .go {
+    min-height: 48px;
+  }
+}

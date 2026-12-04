@@ -1,7 +1,7 @@
 import type { BlackBox, Difficulty } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
 import { dismantleValue } from "@falconess/sim";
-import { useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { addFeathers, readAccount } from "../game/account";
 import { clearBoxes, MAX_BOXES, readBoxes, readPending, removeBox } from "../game/boxes";
 import { readEnergy, SEASON_COST, spendForSeason, writeEnergy } from "../game/energy";
@@ -15,27 +15,47 @@ import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
 import { runnerArt } from "./art";
-import { BoxFactors } from "./BoxCard";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
 import { Glyph } from "./Glyph";
 import { GmPanel } from "./GmPanel";
+import { TileFace, tileLabel } from "./home/Home";
+import h from "./home/Home.module.css";
+import { type PickStage, PickSteps } from "./home/Pick";
+import p from "./home/Pick.module.css";
 import { LangButton } from "./LangButton";
 import s from "./Mobile.module.css";
 import { ErrorNotice } from "./NoticeHost";
 
 /**
- * Character select: the three Falconess with their art, her school and wings' style and one line
- * of who she is. «Empezar» starts a season on the current ruleset with the default hangar and a
- * random seed (the test view keeps the full setup: seed and hangar). A run in storage can be
- * continued; one that no longer loads says so (`snap.error`, critic b).
+ * The start of a season in three steps (owner 2026-12-04, R3): pick her in the triptych, read her
+ * sheet and the difficulty (the open slice becomes the sheet, `PickSteps`), then the inheritance,
+ * a screen of its own. A new player without boxes starts from the sheet. «Empezar» starts a season
+ * on the current ruleset with the default hangar and a random seed (the test view keeps the full
+ * setup: seed and hangar). A run in storage can be continued from step 1; one that no longer loads
+ * says so (`snap.error`, critic b).
  */
-export function SelectScreen({ onTests }: { onTests: () => void }) {
+export function SelectScreen({
+  runner,
+  onTests,
+  onPick,
+}: {
+  /** The Falconess the slices open on: the last one picked, or the saved season's. */
+  runner?: string;
+  onTests: () => void;
+  /** The Falconess picked: the home's theme follows her team. */
+  onPick?: (falconessId: string) => void;
+}) {
   const { game, snap } = useGame();
   const ctx = game.newRunContext();
   const content = ctx.content;
   // ADR-0022: SR come from the gacha; until it exists only the game-master build offers them
   const roster = [...content.falconess.values()].filter((f) => GM || f.rarity !== "SR");
-  const [picked, setPicked] = useState<string | undefined>();
+  const [picked, setPicked] = useState<string>(() =>
+    roster.some((f) => f.id === runner) ? (runner as string) : (roster[0]?.id ?? "peregrina"),
+  );
+  // owner 2026-12-04: pick (the slices), her sheet (the open slice becomes it), the inheritance
+  const [stage, setStage] = useState<PickStage | "heirs">("pick");
+  const [dir, setDir] = useState<"in" | "out">();
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [exporting, setExporting] = useState<ExportItem>();
@@ -71,6 +91,7 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   const ownerOf = (id: string) => boxes.find((b) => b.id === id)?.falconessId;
   const pick = (id: string) => {
     setPicked(id);
+    onPick?.(id);
     const kept = parents.filter((p) => ownerOf(p) !== id);
     setDropped(kept.length < parents.length ? id : undefined);
     setParents(kept);
@@ -94,7 +115,7 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
   })();
 
   const start = () => {
-    if (!picked || full) return;
+    if (full) return;
     if (GM) {
       const spent = spendForSeason(readEnergy(browserStore(), Date.now()), Date.now());
       if (!spent) return;
@@ -111,75 +132,251 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
     );
   };
 
-  return (
-    <div className={s.screen}>
-      <div className={s.body}>
-        <h1 className={s.title}>{ui("ui.m.pick.title")}</h1>
-        <p className={s.sub}>
+  const name = (id: string) => gameText(content.getFalconess(id).textKey);
+  // the game-master build always shows step 3: its panel lives there, and it makes the boxes
+  const hasBoxes = boxes.length > 0 || full || GM;
+  const steps = hasBoxes ? 3 : 2;
+  const toSheet = () => {
+    setStage("sheet");
+    setDir("in");
+  };
+  const toPick = () => {
+    setStage("pick");
+    setDir("out");
+  };
+  // «Volver» and Escape go one step back; the inheritance comes back to a still sheet
+  const back = () => {
+    if (stage === "sheet") toPick();
+    else if (stage === "heirs") {
+      setStage("sheet");
+      setDir(undefined);
+    }
+  };
+  useEffect(() => {
+    if (stage === "pick") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      if (stage === "sheet") {
+        setStage("pick");
+        setDir("out");
+      } else {
+        setStage("sheet");
+        setDir(undefined);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [stage]);
+  const diffLabel = hasExigente ? ui(`ui.m.difficulty.${difficulty}`) : undefined;
+  const sheetFoot = (
+    <>
+      {hasExigente && (
+        <fieldset className={p.seg} id="m-dificultad" aria-label={ui("ui.m.difficulty")}>
+          {(["normal", "exigente"] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={difficulty === d}
+              id={`m-dificultad-${d}`}
+              className={p.segB}
+              onClick={() => setDifficulty(d)}
+            >
+              {ui(`ui.m.difficulty.${d}`)}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      {hasExigente && <p className={p.segLine}>{ui(`ui.m.difficulty.${difficulty}.line`)}</p>}
+      {/* without boxes there is no step 3: the power Exigente asks for reads here */}
+      {hasExigente && difficulty === "exigente" && !hasBoxes && (
+        <RankAdvice rec={rankRecommendation(picked, [])} />
+      )}
+      <button
+        type="button"
+        className={p.go}
+        id="m-ficha-empezar"
+        disabled={!hasBoxes && short}
+        onClick={(e) => {
+          if (isRepeatTap(e)) return;
+          if (hasBoxes) setStage("heirs");
+          else start();
+        }}
+      >
+        {!hasBoxes && short
+          ? ui("ui.gm.energy.short", { cost: SEASON_COST, points: energy.points })
+          : ui("ui.m.pick.season")}{" "}
+        <span aria-hidden="true">▸</span>
+        <span className={p.goSub}>
           {ui("ui.m.pick.sub", {
             turns: ctx.ruleset.season.turns,
             goals:
               (difficulty === "exigente"
-                ? roster[0]?.exigenteGoals?.length
-                : roster[0]?.seasonGoals.length) ?? 0,
+                ? content.getFalconess(picked).exigenteGoals?.length
+                : content.getFalconess(picked).seasonGoals.length) ?? 0,
           })}
-        </p>
-        {/* a notice (a «Continuar» that cannot load) sits just over the choices: on the heading */}
-        <div className={s.pickList} data-toast-anchor>
-          {roster.map((f) => {
-            const art = runnerArt(f.id);
-            const sponsor = content.getManufacturer(f.sponsor);
-            const position = f.preferredPosition;
-            const on = picked === f.id;
-            return (
+        </span>
+      </button>
+    </>
+  );
+  const sheets = (
+    <>
+      <HistorySheet
+        open={historyOpen}
+        entries={historyOpen ? game.history() : []}
+        onExport={(e) => {
+          setHistoryOpen(false);
+          setExporting(entryItem(e));
+        }}
+        onClose={() => setHistoryOpen(false)}
+      />
+      <ExportSheet item={exporting} onClose={() => setExporting(undefined)} />
+      <ErrorNotice error={snap.error} onClose={() => game.clearError()} />
+    </>
+  );
+
+  if (stage !== "heirs")
+    return (
+      <div className={s.screen}>
+        <PickSteps
+          ctx={ctx}
+          roster={roster}
+          picked={picked}
+          stage={stage}
+          dir={dir}
+          steps={steps}
+          onPick={(id, repeat) => {
+            // a tap on the open slice opens her sheet; a double tap's second click does not (it
+            // lands on the slice its first click opened: one gesture, one step)
+            if (id !== picked) pick(id);
+            else if (stage === "pick" && !repeat) toSheet();
+          }}
+          onSee={toSheet}
+          onBack={back}
+          top={
+            saved &&
+            savedName && (
               <button
-                key={f.id}
                 type="button"
-                aria-pressed={on}
-                id={`m-elegir-${f.id}`}
-                className={cx(s.pickc, on && s.pickOn)}
-                style={{ "--c": sponsor.palette.primary }}
-                onClick={() => pick(f.id)}
+                className={p.resume}
+                id="m-continuar"
+                onClick={() => game.continueSaved()}
               >
-                <span className={s.pickSw} aria-hidden="true" />
-                <span className={s.pickPic} aria-hidden="true">
-                  {art && <img src={art.chibi} alt="" draggable={false} />}
-                </span>
-                <span className={s.pickT}>
-                  <span className={s.pickN}>{gameText(f.textKey)}</span>
-                  <span className={s.pickS}>
-                    {gameText(sponsor.textKey)}
-                    {` · ${gameText(`position.${position}`)}`}
-                  </span>
-                  <span className={s.pickP}>{ui(`ui.m.pick.line.${f.id}`)}</span>
-                </span>
-                {on && (
-                  <span className={s.check} aria-hidden="true">
-                    <Glyph name="check" size={16} color="#1d1704" weight={3} />
-                  </span>
-                )}
+                {ui("ui.m.pick.continue", { name: savedName })}
+                <span aria-hidden="true">▸</span>
               </button>
-            );
-          })}
+            )
+          }
+          more={<MoreMenu onHistory={() => setHistoryOpen(true)} onTests={onTests} />}
+          sheetFoot={sheetFoot}
+        />
+        {sheets}
+      </div>
+    );
+
+  const runnerArtOf = runnerArt(picked);
+  const team = content.getManufacturer(content.getFalconess(picked).sponsor);
+  return (
+    <div className={cx(s.screen, p.heirs)} id="m-herencia-paso">
+      <div className={p.heirHead}>
+        <button
+          type="button"
+          className={p.back}
+          id="m-herencia-volver"
+          aria-label={ui("ui.m.heir.back")}
+          onClick={back}
+        >
+          <Glyph name="back" size={20} />
+        </button>
+        <div className={p.plate}>
+          <h1 className={p.plateT}>{ui("ui.m.box.title")}</h1>
+          <p className={p.plateS}>
+            {ui("ui.m.pick.step", { n: 3, of: 3 })} · {ui("ui.m.heir.hint")}
+          </p>
         </div>
-        {hasExigente && (
-          <fieldset className={s.diff} id="m-dificultad" aria-label={ui("ui.m.difficulty")}>
-            {(["normal", "exigente"] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={difficulty === d}
-                id={`m-dificultad-${d}`}
-                className={cx(s.diffB, difficulty === d && s.diffOn)}
-                onClick={() => setDifficulty(d)}
-              >
-                <span className={s.diffN}>{ui(`ui.m.difficulty.${d}`)}</span>
-                <span className={s.diffS}>{ui(`ui.m.difficulty.${d}.line`)}</span>
-              </button>
-            ))}
+      </div>
+      <p className={p.runner} id="m-herencia-corredora">
+        <span
+          className={p.bust}
+          aria-hidden="true"
+          style={
+            {
+              "--sl-ar": runnerArtOf?.ar ?? 0.5,
+              "--sl-fx": runnerArtOf?.fx ?? runnerArtOf?.cx ?? 0.5,
+              "--sl-fy": runnerArtOf?.fy ?? 0.12,
+            } as CSSProperties
+          }
+        >
+          {runnerArtOf && <img src={runnerArtOf.splash} alt="" draggable={false} />}
+        </span>
+        <span>
+          {ui("ui.m.heir.runner", { name: name(picked), team: gameText(team.textKey) })}
+          {diffLabel && (
+            <>
+              <br />
+              <small>{diffLabel}</small>
+            </>
+          )}
+        </span>
+      </p>
+      <div className={p.heirBody}>
+        {full && (
+          <InventoryFull
+            ctx={ctx}
+            boxes={boxes}
+            pending={pending}
+            slots={slots}
+            onTakeOut={takeOut}
+          />
+        )}
+        {boxes.length > 0 && !full && (
+          <fieldset className={s.heir} id="m-herencia" aria-label={ui("ui.m.box.title")}>
+            <p className={s.heirT}>{ui("ui.m.box.sub", { n: parents.length })}</p>
+            {dropped !== undefined && (
+              <p className={s.heirNote} id="m-herencia-aviso" role="status">
+                {ui("ui.m.box.kin.dropped", { name: nameOf(dropped) })}
+              </p>
+            )}
+            <div className={h.grid}>
+              {boxes.map((b) => {
+                const on = parents.includes(b.id);
+                const kin = kinOf(b);
+                const why =
+                  kin === undefined
+                    ? undefined
+                    : ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) });
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={why ? `${tileLabel(ctx, b)}. ${why}` : tileLabel(ctx, b)}
+                    className={cx(h.tile, h.parent)}
+                    data-box={b.id}
+                    data-kin={kin}
+                    disabled={!on && (parents.length >= 2 || kin !== undefined)}
+                    onClick={() => toggleParent(b.id)}
+                  >
+                    <TileFace ctx={ctx} box={b} />
+                    {on && (
+                      <span className={h.order} data-order aria-hidden="true">
+                        {parents.indexOf(b.id) + 1}
+                      </span>
+                    )}
+                    {kin !== undefined && (
+                      <span className={h.lock} data-lock aria-hidden="true">
+                        <Glyph name="lock" size={14} color="#e8edf2" weight={2.5} />
+                      </span>
+                    )}
+                    {why && <span className={h.vh}>{why}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <KinLegend lines={kinLines(boxes, kinOf, nameOf)} />
           </fieldset>
         )}
-        {hasExigente && difficulty === "exigente" && picked && (
+        {hasExigente && difficulty === "exigente" && (
           <RankAdvice
             rec={rankRecommendation(
               picked,
@@ -192,53 +389,6 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
             {ui("ui.m.account", { feathers: account.feathers, bottles: energy.bottles })}
           </p>
         )}
-        {full && (
-          <InventoryFull
-            ctx={ctx}
-            boxes={boxes}
-            pending={pending}
-            slots={slots}
-            onTakeOut={takeOut}
-          />
-        )}
-        {boxes.length > 0 && !full && (
-          <fieldset className={s.heir} id="m-herencia" aria-label={ui("ui.m.box.title")}>
-            <p className={s.heirT}>
-              <b>{ui("ui.m.box.title")}</b> {ui("ui.m.box.sub", { n: parents.length })}
-            </p>
-            {dropped !== undefined && (
-              <p className={s.heirNote} id="m-herencia-aviso" role="status">
-                {ui("ui.m.box.kin.dropped", { name: nameOf(dropped) })}
-              </p>
-            )}
-            {boxes.map((b) => {
-              const on = parents.includes(b.id);
-              const kin = kinOf(b);
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  aria-pressed={on}
-                  className={cx(s.heirB, on && s.diffOn)}
-                  data-box={b.id}
-                  data-kin={kin}
-                  disabled={!on && (parents.length >= 2 || kin !== undefined)}
-                  onClick={() => toggleParent(b.id)}
-                >
-                  <span className={s.heirN}>
-                    {nameOf(b.falconessId)} · {b.grade}
-                  </span>
-                  <BoxFactors box={b} />
-                  {kin !== undefined && (
-                    <span className={s.heirWhy}>
-                      {ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) })}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </fieldset>
-        )}
         {boxes.length + pending.length > 0 && (
           <ClearBoxes
             count={boxes.length + pending.length}
@@ -249,59 +399,116 @@ export function SelectScreen({ onTests }: { onTests: () => void }) {
           />
         )}
         {GM && <GmPanel ctx={ctx} energy={energy} onEnergy={setEnergy} onBoxes={refreshBoxes} />}
-        <p className={s.aitag}>{ui("ui.m.aiArt")}</p>
-        {saved && savedName && (
-          <button
-            type="button"
-            className={cx(s.btn, s.btnWide)}
-            id="m-continuar"
-            onClick={() => game.continueSaved()}
-          >
-            {ui("ui.m.pick.continue", { name: savedName })}
-          </button>
+      </div>
+      <button
+        type="button"
+        className={p.go}
+        id="m-empezar"
+        disabled={short || full}
+        onClick={(e) => {
+          if (!isRepeatTap(e)) start();
+        }}
+      >
+        {full
+          ? ui("ui.m.inv.blocked")
+          : short
+            ? ui("ui.gm.energy.short", { cost: SEASON_COST, points: energy.points })
+            : ui("ui.m.pick.start", { name: name(picked) })}{" "}
+        {!full && !short && <span aria-hidden="true">▸</span>}
+        {!full && !short && (
+          <span className={p.goSub}>
+            {ui("ui.m.heir.sub", { n: parents.length })}
+            {diffLabel ? ` · ${diffLabel}` : ""}
+          </span>
         )}
+      </button>
+      {sheets}
+    </div>
+  );
+}
+
+/** Step 1's «⋯» (owner 2026-12-04): the seasons played, the language and the test view. */
+function MoreMenu({ onHistory, onTests }: { onHistory: () => void; onTests: () => void }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div className={p.moreWrap} ref={wrap}>
+      <button
+        type="button"
+        className={p.moreBtn}
+        id="m-mas"
+        aria-label={ui("ui.m.more")}
+        aria-expanded={open}
+        aria-controls="m-mas-menu"
+        onClick={() => setOpen((o) => !o)}
+      >
+        ⋯
+      </button>
+      <div className={p.moreMenu} id="m-mas-menu" hidden={!open}>
         <button
           type="button"
-          className={s.linkBtn}
           id="m-temporadas-inicio"
-          onClick={() => setHistoryOpen(true)}
+          onClick={() => {
+            setOpen(false);
+            onHistory();
+          }}
         >
           {ui("ui.m.history.title")}
         </button>
-        <HistorySheet
-          open={historyOpen}
-          entries={historyOpen ? game.history() : []}
-          onExport={(e) => {
-            setHistoryOpen(false);
-            setExporting(entryItem(e));
-          }}
-          onClose={() => setHistoryOpen(false)}
-        />
-        <ExportSheet item={exporting} onClose={() => setExporting(undefined)} />
-        <LangButton className={s.linkBtn} id="m-idioma-inicio" />
-        <button type="button" className={s.linkBtn} id="m-pruebas-inicio" onClick={onTests}>
+        <LangButton id="m-idioma-inicio" />
+        <button type="button" id="m-pruebas-inicio" onClick={onTests}>
           {ui("ui.m.tests")}
         </button>
       </div>
-      <div className={s.foot}>
-        <button
-          type="button"
-          className={cx(s.btn, s.btnMain)}
-          id="m-empezar"
-          disabled={!picked || short || full}
-          onClick={start}
-        >
-          {full
-            ? ui("ui.m.inv.blocked")
-            : short
-              ? ui("ui.gm.energy.short", { cost: SEASON_COST, points: energy.points })
-              : picked
-                ? ui("ui.m.pick.start", { name: gameText(content.getFalconess(picked).textKey) })
-                : ui("ui.m.pick.none")}
-        </button>
-      </div>
-      <ErrorNotice error={snap.error} onClose={() => game.clearError()} />
     </div>
+  );
+}
+
+/**
+ * Why the locked boxes may not go (ADR-0022 §5), one line per reason and Falconess: the tiles only
+ * show a lock, so the reasons read under the grid.
+ */
+function kinLines(
+  boxes: readonly BlackBox[],
+  kinOf: (b: BlackBox) => "self" | "twin" | undefined,
+  nameOf: (falconessId: string) => string,
+): string[] {
+  const lines: string[] = [];
+  for (const b of boxes) {
+    const kin = kinOf(b);
+    if (kin === undefined) continue;
+    const line = ui(`ui.m.box.kin.${kin}`, { name: nameOf(b.falconessId) });
+    if (!lines.includes(line)) lines.push(line);
+  }
+  return lines;
+}
+
+function KinLegend({ lines }: { lines: readonly string[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <ul className={h.legend} id="m-herencia-leyenda">
+      {lines.map((l) => (
+        <li key={l}>
+          <Glyph name="lock" size={13} color="#b4c0cf" weight={2.5} />
+          {l}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -367,31 +574,38 @@ function InventoryFull({
     const f = ctx.content.falconess.get(b.falconessId);
     const value = econ ? dismantleValue(econ, b) : 0;
     return (
-      <div key={b.id} className={s.heirB} data-box={b.id} data-new={isNew || undefined}>
-        <span className={s.heirN}>
-          {isNew && `${ui("ui.m.inv.new")} · `}
-          {f ? gameText(f.textKey) : b.falconessId} · {b.grade}
+      <fieldset key={b.id} className={h.invRow} data-box={b.id} data-new={isNew || undefined}>
+        <legend className={h.vh}>
+          {isNew ? `${ui("ui.m.inv.new")} · ${tileLabel(ctx, b)}` : tileLabel(ctx, b)}
+        </legend>
+        <span className={h.invFace}>
+          <TileFace ctx={ctx} box={b} />
         </span>
-        <BoxFactors box={b} />
-        <span className={s.diff}>
-          <button
-            type="button"
-            className={s.diffB}
-            data-action="dismantle"
-            onClick={() => onTakeOut(b.id, true)}
-          >
-            {ui("ui.m.inv.dismantle", { n: value })}
-          </button>
-          <button
-            type="button"
-            className={s.diffB}
-            data-action="break"
-            onClick={() => onTakeOut(b.id, false)}
-          >
-            {ui("ui.m.inv.break")}
-          </button>
+        <span className={h.invSide}>
+          <span className={h.invName}>
+            {isNew && <span className={h.invNew}>{ui("ui.m.inv.new")}</span>}
+            {f ? gameText(f.textKey) : b.falconessId}
+          </span>
+          <span className={h.invActs}>
+            <button
+              type="button"
+              className={h.pill}
+              data-action="dismantle"
+              onClick={() => onTakeOut(b.id, true)}
+            >
+              {ui("ui.m.inv.dismantle", { n: value })}
+            </button>
+            <button
+              type="button"
+              className={h.pill}
+              data-action="break"
+              onClick={() => onTakeOut(b.id, false)}
+            >
+              {ui("ui.m.inv.break")}
+            </button>
+          </span>
         </span>
-      </div>
+      </fieldset>
     );
   };
   return (

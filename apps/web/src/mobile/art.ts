@@ -41,6 +41,8 @@ export type RunnerArt = {
   readonly ar: number;
   readonly fy: number;
   readonly cx: number;
+  /** Horizontal center of her face (fraction of the width), where it differs from `cx`. */
+  readonly fx?: number;
   /**
    * Size of the splash in the menu, relative to the others (1 by default; owner 2026-12-03): a
    * slim Falconess with small folded wings is drawn larger so she fills the hero as much as one
@@ -79,7 +81,14 @@ const ART: Readonly<Record<string, RunnerArt>> = {
     cx: 0.52,
     scale: 1.22,
   },
-  caracara: { splash: caracaraSplash, chibi: caracaraChibi, ar: 0.457, fy: 0.15, cx: 0.38 },
+  caracara: {
+    splash: caracaraSplash,
+    chibi: caracaraChibi,
+    ar: 0.457,
+    fy: 0.15,
+    cx: 0.38,
+    fx: 0.43,
+  },
   /** SR (owner 2026-12-02): body and wings drawn apart on a green key, the wings pasted behind her. */
   eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.569, fy: 0.1, cx: 0.52 },
 };

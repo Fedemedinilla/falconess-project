@@ -496,4 +496,29 @@ describe("buildContentIndex", () => {
     };
     expect(() => buildContentIndex(raw)).toThrow(/never in gacha/);
   });
+
+  it("a Falconess pool has a Falconess of every rarity it can pull (ADR-0022: no empty pulls)", () => {
+    const raw = minimal();
+    const pool = {
+      id: "falconess-std",
+      version: 1,
+      kind: "falconess",
+      rates: { SSR: 30, SR: 970, R: 0 },
+      pity: 150,
+      items: ["peregrina"],
+    };
+    const economy = {
+      version: 1,
+      pullCost: 150,
+      premiumEnabled: false,
+      feathersByGrade: { G: 0, F: 1, E: 2, D: 3, C: 4, B: 5, A: 6, S: 7, SS: 8 },
+      rerollBaseScrap: 50,
+      pools: [pool],
+    };
+    raw.economy = economy;
+    // peregrina has no rarity, so she is SSR: no SR in a pool that pulls SR 970 ‰
+    expect(() => buildContentIndex(raw)).toThrow(/pulls SR but has no SR Falconess/);
+    raw.economy = { ...economy, pools: [{ ...pool, rates: { SSR: 1000, SR: 0, R: 0 } }] };
+    expect(() => buildContentIndex(raw)).not.toThrow();
+  });
 });

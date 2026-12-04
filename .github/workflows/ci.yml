@@ -124,7 +124,9 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 25, not 15 (2026-12-03): the suite takes ≈ 13-14 min on the slow runner, and on PR #65/#66 the
+    # apt mirror took 10-11 min for Chromium's system libraries, so 15 cut runs with no test failed
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -137,7 +139,21 @@ jobs:
       # bench), and the timing gates read differently on each (PR #15: the AMD EPYC 7763 is the slow one)
       - name: Runner CPU
         run: echo "Runner CPU · $(lscpu | sed -n 's/^Model name:[[:space:]]*//p') · $(nproc) CPU" | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: pnpm --filter @falconess/web exec playwright install --with-deps chromium
+      # the Chromium build is cached by Playwright's version (the lockfile pins it); its system
+      # libraries come from apt every run, on a hit with `install-deps` alone
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter @falconess/web exec playwright --version | sed 's/^Version //')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright's Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @falconess/web exec playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @falconess/web exec playwright install-deps chromium
       - run: pnpm --filter @falconess/web test:e2e
       - if: failure()
         uses: actions/upload-artifact@v4
