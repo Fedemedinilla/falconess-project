@@ -113,10 +113,12 @@ function TabBar({ tab, onTab }: { tab: HomeTab; onTab: (tab: HomeTab) => void })
 export function SoonTab({ what }: { what: "collection" | "gacha" }) {
   return (
     <div className={h.page}>
-      <h1 className={h.title}>{ui(`ui.m.tab.${what}`)}</h1>
-      <p className={h.soon} id={`m-pronto-${what}`}>
-        {ui(`ui.m.soon.${what}`)}
-      </p>
+      <div className={h.plate}>
+        <h1 className={h.title}>{ui(`ui.m.tab.${what}`)}</h1>
+        <p className={h.plateLine} id={`m-pronto-${what}`}>
+          {ui(`ui.m.soon.${what}`)}
+        </p>
+      </div>
     </div>
   );
 }
@@ -254,7 +256,7 @@ export function BoxesTab({
     <div className={h.page} id="m-cajas">
       <div className={h.head}>
         <Portrait ctx={ctx} falconessId={runner} />
-        <div>
+        <div className={h.plate}>
           <h1 className={h.title}>{ui("ui.m.boxes.title")}</h1>
           <p className={h.sub}>{ui("ui.m.boxes.with", { name: nameOf(runner), team })}</p>
         </div>

@@ -65,8 +65,9 @@
   gap: 4px;
   padding: 4px 10px 4px 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.18);
+  /* dark, as «Volver» on «Inicio»: the chips sit over the big band */
+  background: rgb(7 9 13 / 0.85);
+  border: 1px solid rgb(255 255 255 / 0.3);
   font-size: 13px;
   font-weight: 700;
 }
@@ -130,6 +131,26 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--h-sub);
+}
+/*
+ * Text never sits on the speed bands (owner 2026-12-04): a tab's heading and its line go on a dark
+ * plate, the look of «Inicio»'s (Pick.module.css), standing still.
+ */
+.plate {
+  align-self: flex-start;
+  min-width: 0;
+  max-width: calc(100% - 4px);
+  padding: 8px 28px 9px 14px;
+  background: rgb(7 9 13 / 0.9);
+  border-left: 5px solid var(--h-acc);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  color: #ffffff;
+}
+.plateLine {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c6d1de;
 }
 .soon {
   margin: 12px 4px;

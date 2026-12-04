@@ -15,7 +15,9 @@ export function StoryTab() {
   const [exporting, setExporting] = useState<ExportItem>();
   return (
     <div className={h.page} id="m-historia-pestana">
-      <h1 className={h.title}>{ui("ui.m.tab.story")}</h1>
+      <div className={h.plate}>
+        <h1 className={h.title}>{ui("ui.m.tab.story")}</h1>
+      </div>
       <button
         type="button"
         className={h.row}
