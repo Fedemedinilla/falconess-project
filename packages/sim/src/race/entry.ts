@@ -16,6 +16,20 @@ import { distanceOfLength, flightOf } from "./flight.js";
 import { compileTraits, statDeltas } from "./modifiers.js";
 
 /**
+ * ADR-0020 §4: the id a skill races as for `falconessId`. Another Falconess's unique runs as its
+ * inherited version (`inheritOf`, 60 % of the effect, docs/formulas.md); her own unique, a generic
+ * skill, an inherited version, a unique without one, or any skill of a runner without a
+ * Falconess (a neutral fixture) stay as they are.
+ */
+export function raceSkillId(content: ContentIndex, falconessId: string | null, id: Slug): Slug {
+  const skill = content.getSkill(id);
+  if (falconessId === null || skill.uniqueTo === undefined || skill.uniqueTo === falconessId)
+    return id;
+  for (const s of content.skills.values()) if (s.inheritOf === id) return s.id;
+  return id;
+}
+
+/**
  * Freeze one active skill for the race (docs/race-engine.md 3.2). Content decimals become ‰ or
  * milli-units here, with `toPermille` as the only rounding: `positionRange` → ‰; `heatAbove`,
  * `energyBelow`, `energyRefund`, `heatCool` × 1000; `speed` m/s → mm/s; `accel` m/s² → mm/s²;
@@ -126,15 +140,19 @@ export function freezeEntry(
   // 3. falconess-stat deltas after step 2, clamped to [1, maxEffectiveStat]
   const stats = addStatDeltas(ruleset, eff, statDeltas(fb.modifiers));
 
-  // 4. skills: actives only, uniqueTo must match, deduplicated, id order, at most maxSkills
-  const ids = [...new Set(input.learnedSkills)].sort(compareIds);
+  // 4. skills: actives only, uniqueTo must match (another's unique runs as its inherited
+  // version, ADR-0020 §4), deduplicated, id order, at most maxSkills
+  const ids = [
+    ...new Set(input.learnedSkills.map((id) => raceSkillId(content, input.falconessId, id))),
+  ].sort(compareIds);
   if (ids.length > ruleset.race.maxSkills)
     throw new Error(
       `${input.runnerId}: ${ids.length} actives, at most ${ruleset.race.maxSkills} per race`,
     );
   const skills = ids.map((id) => {
     const s = freezeSkill(content, id);
-    if (s.uniqueTo !== null && s.uniqueTo !== input.falconessId)
+    const inherited = content.getSkill(id).inheritOf !== undefined;
+    if (s.uniqueTo !== null && s.uniqueTo !== input.falconessId && !inherited)
       throw new Error(`${input.runnerId}: skill "${id}" is unique to "${s.uniqueTo}"`);
     return s;
   });

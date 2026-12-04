@@ -24,9 +24,9 @@ function active(id: string): ActiveSkill {
 }
 
 describe("a unique skill learned from a box (ADR-0020 §4)", () => {
-  it("the owner's season goes on: Cernícala trains Courage on her goal week", () => {
+  it("the owner's season goes on: Cernícala trains Courage (risk flight) on her goal week", () => {
     const state = before();
-    expect(() => advanceSeason(ctx, state, { kind: "train:courage" })).not.toThrow();
+    expect(() => advanceSeason(ctx, state, { kind: "train:risk-flight" })).not.toThrow();
   });
 
   it("she learns the inherited version, not Peregrina's own", () => {
@@ -43,9 +43,9 @@ describe("a unique skill learned from a box (ADR-0020 §4)", () => {
         id === "stoop-strike-inherited" ? "stoop-strike" : id,
       ),
     };
-    expect(() => advanceSeason(ctx, old, { kind: "train:courage" })).not.toThrow();
-    const a = advanceSeason(ctx, state, { kind: "train:courage" });
-    const b = advanceSeason(ctx, old, { kind: "train:courage" });
+    expect(() => advanceSeason(ctx, old, { kind: "train:risk-flight" })).not.toThrow();
+    const a = advanceSeason(ctx, state, { kind: "train:risk-flight" });
+    const b = advanceSeason(ctx, old, { kind: "train:risk-flight" });
     expect(b.raceResults).toEqual(a.raceResults);
   });
 

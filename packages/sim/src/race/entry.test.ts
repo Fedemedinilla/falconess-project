@@ -84,7 +84,8 @@ describe("freezeSkill (docs/race-engine.md 3.2)", () => {
   const actives = [...content.skills.values()].filter((s) => s.kind === "active");
 
   it("freezes every active skill in content into a valid RaceSkill", () => {
-    expect(actives).toHaveLength(15);
+    // 15 plus the inherited versions of the three uniques (ADR-0020 §4)
+    expect(actives).toHaveLength(18);
     for (const s of actives) {
       const frozen = freezeSkill(content, s.id);
       expect(RaceSkill.parse(frozen)).toEqual(frozen);
@@ -309,15 +310,16 @@ describe("freezeEntry details", () => {
         0,
       ),
     ).toThrow(/passive/);
-    expect(() =>
+    // another's unique runs as its inherited version (ADR-0020 §4), never as itself
+    expect(
       freezeEntry(
         R,
         content,
         inputFor("cernicala", "nimbus", { learnedSkills: ["stoop-strike"] }),
         sprint,
         0,
-      ),
-    ).toThrow(/unique/);
+      ).skills.map((k) => k.id),
+    ).toEqual(["stoop-strike-inherited"]);
     expect(() =>
       freezeEntry(
         R,

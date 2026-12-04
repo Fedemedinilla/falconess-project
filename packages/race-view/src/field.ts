@@ -73,7 +73,11 @@ export function signatureFrameOf(content: ContentIndex, falconessId: string): st
 export function learnableSkills(content: ContentIndex, falconessId: string): string[] {
   const out: string[] = [];
   for (const skill of content.skills.values())
-    if (skill.kind === "active" && (skill.uniqueTo === undefined || skill.uniqueTo === falconessId))
+    if (
+      skill.kind === "active" &&
+      skill.inheritOf === undefined &&
+      (skill.uniqueTo === undefined || skill.uniqueTo === falconessId)
+    )
       out.push(skill.id);
   return out;
 }

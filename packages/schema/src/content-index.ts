@@ -175,9 +175,26 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
     needText(p.textKey, w);
   }
   for (const q of quirks.values()) needText(q.textKey, `quirks/${q.id}`);
+  const inheritedBy = new Map<string, string>();
   for (const s of skills.values()) {
     const w = `skills/${s.id}`;
     if (s.uniqueTo !== undefined) need(falconess, s.uniqueTo, w, "falconess");
+    if (s.inheritOf !== undefined) {
+      // ADR-0020 §4: the inherited version of a unique, of the same owner and kind
+      const og = skills.get(s.inheritOf);
+      if (og === undefined) need(skills, s.inheritOf, w, "skill");
+      else if (og.uniqueTo === undefined || og.uniqueTo !== s.uniqueTo || og.kind !== s.kind)
+        problems.push(
+          `${w}: inherits "${og.id}", which is not a unique of the same owner and kind`,
+        );
+      else if (og.inheritOf !== undefined)
+        problems.push(`${w}: inherits "${og.id}", itself an inherited version`);
+      // one inherited version per unique, or which one races would hang on the load order
+      const other = inheritedBy.get(s.inheritOf);
+      if (other !== undefined)
+        problems.push(`${w}: "${s.inheritOf}" already has an inherited version, "${other}"`);
+      else inheritedBy.set(s.inheritOf, s.id);
+    }
     needText(s.textKey, w);
   }
   for (const e of events.values()) {

@@ -153,7 +153,8 @@ export function buildCatalog(content: ContentIndex): Catalog {
   const s4Cells: S4Cell[] = [];
   const skills = [...content.skills.values()].sort(byId);
   for (const s of skills) {
-    if (s.kind !== "active") continue;
+    // an inherited version (ADR-0020 §4) is its unique at 60 %: the original's cells measure it
+    if (s.kind !== "active" || s.inheritOf !== undefined) continue;
     for (const c of courses)
       if (staticTriggerPossible(c, s.trigger.phase, s.trigger.segment))
         s4Cells.push({ skillId: s.id, courseId: c.id });

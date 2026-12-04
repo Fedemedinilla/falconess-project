@@ -443,6 +443,32 @@ describe("buildContentIndex", () => {
     }
   });
 
+  it("an inherited version follows a unique of the same owner, one per unique (ADR-0020 §4)", () => {
+    const skill = (id: string, extra: Record<string, unknown>) => ({
+      id,
+      version: 1,
+      kind: "active",
+      textKey: "falconess.peregrina",
+      ...extra,
+    });
+    const build = (skills: unknown[]) => {
+      const raw = minimal();
+      (raw as { skills: unknown[] }).skills = skills;
+      return () => buildContentIndex(raw);
+    };
+    const og = skill("dive", { uniqueTo: "peregrina" });
+    const inh = (id: string, extra: Record<string, unknown> = {}) =>
+      skill(id, { uniqueTo: "peregrina", inheritOf: "dive", ...extra });
+    expect(build([og, inh("dive-inherited")])).not.toThrow();
+    expect(build([inh("dive-inherited")])).toThrow(/unknown skill "dive"/);
+    expect(build([skill("dive", {}), inh("dive-inherited", { uniqueTo: undefined })])).toThrow(
+      /not a unique of the same owner/,
+    );
+    expect(build([og, inh("dive-inherited"), inh("dive-inherited-2")])).toThrow(
+      /already has an inherited version/,
+    );
+  });
+
   it("requires sponsor lists to agree in both directions", () => {
     const raw = minimal();
     (raw.manufacturers[0] as { sponsors: string[] }).sponsors = [];

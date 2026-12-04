@@ -33,6 +33,11 @@ const SkillBase = {
   cost: z.number().int().min(0).max(400).default(0),
   /** Set when only one Falconess can learn it. */
   uniqueTo: Slug.optional(),
+  /**
+   * ADR-0020 §4: the unique skill this is the inherited version of (same `uniqueTo`, 60 % of its
+   * effect). Learned only through the original's id, by another Falconess a box brought it to.
+   */
+  inheritOf: Slug.optional(),
   textKey: TextKey,
 };
 
