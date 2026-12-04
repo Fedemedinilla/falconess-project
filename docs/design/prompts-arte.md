@@ -619,3 +619,91 @@ to her right, chin down.
 Expression: a crooked, mocking half-smile with one eyebrow raised and the eye under the strand narrowed;
 she looks at the viewer.
 ```
+
+### Chibi de las SR (2026-12-04)
+
+- **Cómo se arma:** el prompt es el bloque C más la ficha chibi de cada una, sin imagen de
+  referencia, en formato 1:1.
+- **Qué fija el bloque C:** las reglas de la v7.5 para el chibi (sección «Chibi»): sticker de
+  gacha, 2,5 cabezas, línea fina, dos tonos de sombra y cierre cerrado hasta el cuello.
+- **Sin alas:** como las chibi del juego. La mochila plegada de `alas-y-arte.md` §9 sigue como
+  propuesta.
+- **Qué lleva cada ficha:**
+  - lo que la reconoce en chico: pelo, color e iris de los ojos, marcas, colores del traje y una
+    o dos prendas;
+  - una pose de su grieta.
+
+Bloque C (fijo):
+
+```text
+A chibi SD character sticker for a Japanese mobile gacha game: one adult woman racer drawn in super-
+deformed proportions, about 2.5 heads tall, full body, slightly turned in 3/4 view, centered and filling
+about 85 % of the image height, both feet fully visible.
+Style: clean, fine anime line art with an even thin line weight, two-tone cel shading with crisp edges,
+soft highlights, vivid matte colors. A big head with large anime eyes that keep her exact eye color and
+iris pattern, a tiny nose, a small simple mouth; a short body with small hands and feet.
+She is an adult: only the proportions are chibi; her expression, hairstyle and outfit stay those of a
+grown woman, never a child's face or a baby look.
+Outfit: her racing outfit from the sheet, simplified into a few clear shapes, the same colors; the front
+zip is CLOSED up to the neck; the legs fully covered.
+No wings, no wing frame, no backpack.
+The background is a perfectly flat, uniform, solid chroma-key [GREEN (#00FF00) / MAGENTA (#FF00FF)]
+everywhere, with no gradient, no floor, no shadow, no particles and no white sticker border; no
+[green / magenta or pink] anywhere on the character.
+The image must not contain any text, letters, numbers or logos, speech bubbles, extra characters,
+wings, a busy background, extra fingers or limbs, or cropped feet.
+```
+
+Lanaria (fondo verde):
+
+```text
+CHARACTER: LANARIA, a formal, perfectionist lanner-falcon racer.
+Look: long straight cream-blonde (#EFE0B9) hair with a rufous-orange (#C8743A) crown, a straight fringe at
+the eyebrows and one tidy braid over her right shoulder with a gold clasp; narrow almond eyes, violet-
+amethyst (#7B5EA7) fading from plum at the top to lilac at the bottom with a thin gold ring around the
+pupil; one thin dark stripe under each eye; fair porcelain skin.
+Outfit: ivory (#F2EEE6) bodysuit with crimson (#C0392B) side panels and gold piping; a crimson jacket
+closed to the throat with a gold mandarin collar; white gloves; tall crimson boots with gold trim; a small
+red-and-white paper charm with a red tassel on her left wrist.
+Pose (her superstition): standing very straight with her heels together, eyes shut tight, head bowed a
+little, both hands pressed together in front of her face holding the paper charm between her palms like a
+tiny pre-race ritual; her crimson helmet with a gold stripe set neatly on the ground beside her right foot;
+one small drop of nervous sweat at her temple.
+Expression: lips pressed in a serious, concentrated line.
+```
+
+Primilla (fondo verde):
+
+```text
+CHARACTER: PRIMILLA, a chatty, energetic lesser-kestrel racer, the shortest of all.
+Look: a short wavy blue-grey (#8C9BB0) bob with rufous-orange (#C8743A) tips and a small side ponytail
+above her left ear tied with a cyan band; big round eyes, cornflower blue (#4F86E8) with a starburst of
+sky-blue rays and tiny star sparkles; one short thin stripe under each eye; light warm-peach skin.
+Outfit: navy (#1B2A49) bodysuit with cyan (#2EC4F1) side panels; an oversized cropped white hoodie with
+cyan trim, open, hood down, with a row of colorful pins; navy high-top boots with cyan laces; a cyan
+earpiece in her left ear.
+Pose (talking through her nerves): bouncing on her left foot with the right foot kicked up behind her,
+holding a tiny walkie-talkie up to her mouth with her left hand and waving her right arm wide as she talks
+non-stop; two small motion lines beside the waving hand and one small drop of nervous sweat at her
+temple.
+Expression: mouth wide open mid-sentence in an excited grin, eyebrows high.
+```
+
+Chimanga (fondo magenta):
+
+```text
+CHARACTER: CHIMANGA, a sarcastic, secretly generous chimango-caracara racer.
+Look: a shaggy messy brown (#6B4A32) wolf-cut with sandy-blonde streaks and one strand over her right
+eye; a welding visor pushed up on her head; narrow half-lidded eyes, jade green (#3E9E74) with a honey-
+amber ring around the pupil; a thin cream line above each eye and a small grease smudge on her left
+cheek; olive, warm medium skin.
+Outfit: rust-brown (#8B4513) bodysuit with olive (#6B7B3A) side panels and sand-colored patches; an open
+sleeveless olive vest full of pockets; a necklace of small metal washers; a rust-red bandana on her right
+upper arm; cut-off work gloves; scuffed brown work boots.
+Pose (she helps but won't be thanked): standing with her weight on one hip, her face turned away to her
+left with her nose in the air, while her right arm stretches out toward the viewer, holding out a small
+freshly repaired metal part, as if saying "here, take it, whatever"; a big adjustable wrench hangs from
+her left hand at her side.
+Expression: a sulky, scoffing pout with a faint blush on her cheeks, one eye peeking sideways at the
+viewer.
+```
