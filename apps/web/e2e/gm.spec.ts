@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, t, test } from "./fixtures";
 import {
   openSheet,
@@ -163,5 +164,60 @@ test("with more Falconess than fit, the open slice ends whole in the middle of t
         { message: id },
       )
       .toBe("middle");
+  }
+});
+
+/**
+ * The open slice's left edge on every frame for `ms`, from a tap on `selector`, and the row's
+ * scroll at the end.
+ */
+function traceOpen(page: Page, selector: string, ms: number) {
+  return page.evaluate(
+    ({ selector, ms }) =>
+      new Promise<{ lefts: number[]; scroll: number }>((done) => {
+        const lefts: number[] = [];
+        const open = () => document.querySelector<HTMLElement>("#m-elegir [aria-pressed='true']");
+        const t0 = performance.now();
+        const tick = () => {
+          const el = open();
+          if (el) lefts.push(el.getBoundingClientRect().left);
+          if (performance.now() - t0 < ms) requestAnimationFrame(tick);
+          else done({ lefts, scroll: el?.parentElement?.scrollLeft ?? -1 });
+        };
+        document.querySelector<HTMLElement>(selector)?.click();
+        requestAnimationFrame(tick);
+      }),
+    { selector, ms },
+  );
+}
+
+test("a slice in the middle of the row goes straight to the sheet's left, and comes back to the middle", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  for (const id of ["caracara", "eleonora", "peregrina"]) {
+    await page.evaluate((q) => document.getElementById(q)?.click(), `m-elegir-${id}`);
+    const slice = page.locator(`#m-elegir-${id}`);
+    await expect(slice).toHaveAttribute("aria-pressed", "true");
+    // wait until the row has settled with her in it
+    await page.waitForTimeout(1200);
+    const before = await page.evaluate(
+      (q) => document.getElementById(q)?.parentElement?.scrollLeft ?? -1,
+      `m-elegir-${id}`,
+    );
+    // to her sheet: her slice only ever moves left (it never steps back right first)
+    const to = await traceOpen(page, "#m-ver", 1200);
+    const back = to.lefts.flatMap((x, i) => (i > 0 && x > (to.lefts[i - 1] ?? x) + 1 ? [x] : []));
+    expect
+      .soft(back, `${id}: steps right on the way to her sheet (${to.lefts.map(Math.round)})`)
+      .toEqual([]);
+    await expect(page.locator("#m-elegir")).toHaveAttribute("data-stage", "sheet");
+    // back to the slices: the row is where it was, her slice in the middle
+    const from = await traceOpen(page, "#m-ficha-volver", 1200);
+    expect
+      .soft(Math.abs(from.scroll - before), `${id}: the row's scroll after «Volver»`)
+      .toBeLessThanOrEqual(2);
   }
 });
