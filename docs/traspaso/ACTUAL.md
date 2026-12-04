@@ -64,7 +64,7 @@ después de cada deploy, sin errores de consola:
   Los mocks están en el artefacto de diseño
   (https://claude.ai/artifact/XYJjiVkXCNhhu2jJXPAD56).
 - **Los colores siguen a la escudería** de la Falconess elegida, y **Boneyard va en verde**
-  (`#8fa04a`), no en cobre (`apps/web/src/mobile/home/theme.ts:45`).
+  (`#8fa04a`), no en cobre (`apps/web/src/mobile/home/theme.ts:46`).
 - **Las pestañas son Cajas · Historia · Inicio · Colección · Gacha.**
 
 **Mías:**
@@ -72,7 +72,7 @@ después de cada deploy, sin errores de consola:
   (`.mainHome` en `apps/web/src/mobile/home/Home.module.css`), hasta R3. Así los e2e que arrancan
   una temporada no cambiaron.
 - **La grilla tiene 5 columnas, y 4 bajo 400 px de ancho**
-  (`apps/web/src/mobile/home/Home.module.css:156`): con 5, «REM A ★★★» se cortaba a 360 px. Un e2e
+  (`apps/web/src/mobile/home/Home.module.css:152`, `:158`): con 5, «REM A ★★★» se cortaba a 360 px. Un e2e
   lo mide.
 - **La cara de una ficha** (`TileFace`, `apps/web/src/mobile/home/Home.tsx:165`) es la misma en
   Cajas, en la herencia y en el inventario lleno.
