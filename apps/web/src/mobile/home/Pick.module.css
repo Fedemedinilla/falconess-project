@@ -1,12 +1,15 @@
 /*
  * The start's first two steps (owner 2026-12-04): the triptych and the sheet it opens into, in one
  * screen. Every change between the two is a transition of the same elements (the open slice
- * narrows into the sheet's art, the others fold) or the plates' keyframes: the heading leaves to
+ * narrows into the sheet's art, the others fold) and the plates': the heading leaves to
  * the left like a car passing and her name comes in from the right. Durations come from
  * motion.css, so reduced motion makes it all instant. Text never sits on the speed bands: it goes
  * on dark plates.
  */
 .pick {
+  /* the plates: backs up a little, then speeds off; and comes in slow, fast, a little past */
+  --m-ease-plate-out: cubic-bezier(0.5, -0.2, 0.85, 0.45);
+  --m-ease-plate-in: cubic-bezier(0.55, 0, 0.25, 1.12);
   position: relative;
   flex: 1;
   min-height: 0;
@@ -66,119 +69,38 @@
   border-left: 5px solid var(--h-acc);
   clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
   color: #ffffff;
+  will-change: transform, filter;
+  transition:
+    transform calc(var(--m-dur-pick) + var(--m-dur-pick-lag)) var(--m-ease-plate-in),
+    filter calc(var(--m-dur-pick) + var(--m-dur-pick-lag)) var(--m-ease-plate-in),
+    visibility 0s;
 }
 .plateSheet {
   left: 48px;
   max-width: calc(100% - 52px);
+}
+/*
+ * A car passing (owner 2026-12-04): the heading leaves to the left, backing up a little first and
+ * speeding off leaning and blurred; her name comes in from outside the column on the right, starts
+ * slow (the lag), arrives fast and brakes past its place. Transitions, not keyframes: turned around
+ * mid-way, each plate goes back from where it stands (a keyframe restarts from its first frame).
+ * Coming in, a plate shows at once (still outside the column); going out, it hides at the end.
+ */
+.pick[data-stage="sheet"] .platePick,
+.pick:not([data-stage="sheet"]) .plateSheet {
   visibility: hidden;
-  transform: translateX(140%);
+  filter: blur(5px);
+  transition:
+    transform var(--m-dur-pick) var(--m-ease-plate-out),
+    filter var(--m-dur-pick) var(--m-ease-in),
+    visibility 0s linear var(--m-dur-pick);
 }
 .pick[data-stage="sheet"] .platePick {
-  visibility: hidden;
-  transform: translateX(-140%);
+  transform: translateX(-100vw) skewX(-18deg) scaleX(1.15);
 }
-.pick[data-stage="sheet"] .plateSheet {
-  visibility: visible;
-  transform: none;
+.pick:not([data-stage="sheet"]) .plateSheet {
+  transform: translateX(100vw) skewX(18deg) scaleX(1.15);
 }
-.plateT {
-  margin: 0;
-  font-family: var(--cn);
-  font-size: 30px;
-  font-weight: 700;
-  font-style: italic;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  outline: none;
-}
-.plateS {
-  margin: 3px 0 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: #c6d1de;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* a car leaving: it speeds up, leans and blurs; the next one comes in fast and brakes */
-.pick[data-dir="in"] .platePick {
-  animation: plateOutLeft var(--m-dur-pick) var(--m-ease-in) both;
-}
-.pick[data-dir="in"] .plateSheet {
-  animation: plateInRight var(--m-dur-pick) var(--m-ease-out) var(--m-dur-pick-lag) both;
-}
-.pick[data-dir="out"] .plateSheet {
-  animation: plateOutRight var(--m-dur-pick) var(--m-ease-in) both;
-}
-.pick[data-dir="out"] .platePick {
-  animation: plateInLeft var(--m-dur-pick) var(--m-ease-out) var(--m-dur-pick-lag) both;
-}
-@keyframes plateOutLeft {
-  0% {
-    visibility: visible;
-    transform: none;
-    filter: none;
-  }
-  25% {
-    transform: translateX(6%) skewX(6deg);
-  }
-  100% {
-    visibility: hidden;
-    transform: translateX(-140%) skewX(-18deg) scaleX(1.15);
-    filter: blur(5px);
-  }
-}
-@keyframes plateInRight {
-  0% {
-    visibility: visible;
-    transform: translateX(140%) skewX(-18deg) scaleX(1.15);
-    filter: blur(5px);
-  }
-  70% {
-    transform: translateX(-4%) skewX(5deg);
-    filter: none;
-  }
-  100% {
-    visibility: visible;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes plateOutRight {
-  0% {
-    visibility: visible;
-    transform: none;
-    filter: none;
-  }
-  25% {
-    transform: translateX(-6%) skewX(-6deg);
-  }
-  100% {
-    visibility: hidden;
-    transform: translateX(140%) skewX(18deg) scaleX(1.15);
-    filter: blur(5px);
-  }
-}
-@keyframes plateInLeft {
-  0% {
-    visibility: visible;
-    transform: translateX(-140%) skewX(18deg) scaleX(1.15);
-    filter: blur(5px);
-  }
-  70% {
-    transform: translateX(4%) skewX(-5deg);
-    filter: none;
-  }
-  100% {
-    visibility: visible;
-    transform: none;
-    filter: none;
-  }
-}
-
 /* ---- step 1's extras: «Continuar» over the slices, the «⋯» menu on her name's bar ---- */
 .top {
   flex: none;
@@ -335,15 +257,18 @@
   flex-grow: 1;
 }
 /*
- * Her splash from the head down: 1.5 times the slice's height, the top of her head a little under
+ * Her splash from the head down: 1.5 times the stage's full height (`--pick-stage-h`: the stage with
+ * «Continuar»'s row, the same through the sheet's change, so the art moves and never zooms), the
+ * top of her head a little under
  * the slice's top and her face on its middle (the feet are cut, the face never). `--sl-fy` is her
  * face's height in the image, `--sl-fx` its center, `--sl-ar` the image's width over its height.
  */
 .art {
+  --sh: var(--pick-stage-h, 100cqh);
   position: absolute;
-  top: calc(5cqh - (var(--sl-fy) - 0.07) * 150cqh);
-  left: calc(50% - var(--sl-fx) * var(--sl-ar) * 150cqh);
-  height: 150cqh;
+  top: calc(0.05 * var(--sh) - (var(--sl-fy) - 0.07) * 1.5 * var(--sh));
+  left: calc(50% - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
+  height: calc(1.5 * var(--sh));
   width: auto;
   max-width: none;
   filter: grayscale(0.75) brightness(0.55);
@@ -402,7 +327,7 @@
   clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
 }
 .pick[data-stage="sheet"] .sliceOn .art {
-  left: calc(42% - var(--sl-fx) * var(--sl-ar) * 150cqh);
+  left: calc(42% - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
 }
 
 /* the open one's name over «Ver a …», in step 1 */

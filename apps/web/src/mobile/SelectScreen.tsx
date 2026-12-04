@@ -245,7 +245,12 @@ export function SelectScreen({
           stage={stage}
           dir={dir}
           steps={steps}
-          onPick={(id) => (id === picked && stage === "pick" ? toSheet() : pick(id))}
+          onPick={(id, repeat) => {
+            // a tap on the open slice opens her sheet; a double tap's second click does not (it
+            // lands on the slice its first click opened: one gesture, one step)
+            if (id !== picked) pick(id);
+            else if (stage === "pick" && !repeat) toSheet();
+          }}
           onSee={toSheet}
           onBack={back}
           top={

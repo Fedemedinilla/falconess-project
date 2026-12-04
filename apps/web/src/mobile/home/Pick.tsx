@@ -1,11 +1,14 @@
 import type { Falconess } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { rawText } from "../../content/load";
 import { gameText, ui } from "../../text/ui";
 import { cx } from "../../ui/cx";
+import { isRepeatTap } from "../../ui/tap";
+import { useReducedMotion } from "../../ui/useMedia";
 import { runnerArt } from "../art";
 import { Glyph } from "../Glyph";
+import { MOTION } from "../motion";
 import h from "./Home.module.css";
 import p from "./Pick.module.css";
 import { themeFor } from "./theme";
@@ -48,7 +51,8 @@ export function PickSteps({
   dir: "in" | "out" | undefined;
   /** How many steps the start has: 3 with boxes to choose from, 2 without. */
   steps: number;
-  onPick: (id: string) => void;
+  /** A slice tapped; `repeat` is a double tap's second click (`isRepeatTap`). */
+  onPick: (id: string, repeat: boolean) => void;
   onSee: () => void;
   onBack: () => void;
   /** Over the slices in step 1: «Continuar» a saved season. */
@@ -69,24 +73,80 @@ export function PickSteps({
   const sheetTitle = useRef<HTMLHeadingElement>(null);
   const pickTitle = useRef<HTMLHeadingElement>(null);
   const tri = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const topRow = useRef<HTMLDivElement>(null);
+  const stageBox = useRef<HTMLDivElement>(null);
+  // the art's size: the stage's height with «Continuar»'s row, which stays the same while the row
+  // folds into the sheet (one grows as the other shrinks), so her art moves with the slice and
+  // never zooms
+  const hasTop = Boolean(top);
+  useLayoutEffect(() => {
+    const el = root.current;
+    const stageEl = stageBox.current;
+    if (!el || !stageEl) return;
+    // a slice's own height (its content box: the slices fill the stage, less their top border)
+    const slice = () => stageEl.querySelector<HTMLElement>("button[aria-pressed]");
+    // whole pixels, set only when they change: a sub-pixel wobble while the row folds would
+    // restyle every slice's art on each frame of it
+    let last = Number.NaN;
+    const measure = () => {
+      const one = slice();
+      const inner = one ? one.clientHeight : stageEl.getBoundingClientRect().height;
+      const row = hasTop ? (topRow.current?.getBoundingClientRect().height ?? 0) : 0;
+      const h = Math.round(inner + row);
+      if (Math.abs(h - last) < 2) return;
+      last = h;
+      el.style.setProperty("--pick-stage-h", `${h}px`);
+    };
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(stageEl);
+    if (topRow.current) resized.observe(topRow.current);
+    return () => resized.disconnect();
+  }, [hasTop]);
   // the button that was tapped goes inert: the focus moves to the heading that took its place
   useEffect(() => {
     if (dir === undefined) return;
     (sheet ? sheetTitle : pickTitle).current?.focus({ preventScroll: true });
   }, [sheet, dir]);
-  // with more Falconess than fit (the game-master build), the open slice scrolls into view
+  // with more Falconess than fit (the game-master build), the open slice comes to the middle: the
+  // scroll follows her slice while the slices change width (a target taken at the tap is where
+  // she was, not where she ends), and ends exactly on her
+  const reduced = useReducedMotion();
+  const placed = useRef(false);
   useEffect(() => {
     const row = tri.current;
     const open = row?.querySelector<HTMLElement>(`#m-elegir-${picked}`);
-    if (!row || !open || sheet) return;
-    const left = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
-    row.scrollTo({ left: Math.max(0, left), behavior: dir === undefined ? "auto" : "smooth" });
-  }, [picked, sheet, dir]);
+    if (!row || !open || sheet || row.scrollWidth <= row.clientWidth) return;
+    const target = () =>
+      Math.min(
+        Math.max(0, open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2),
+        row.scrollWidth - row.clientWidth,
+      );
+    if (reduced || !placed.current) {
+      placed.current = true;
+      row.scrollLeft = target();
+      return;
+    }
+    const end = performance.now() + MOTION.pick + MOTION.pickLag;
+    let frame = 0;
+    const follow = () => {
+      const at = target();
+      if (performance.now() >= end) {
+        row.scrollLeft = at;
+        return;
+      }
+      row.scrollLeft += (at - row.scrollLeft) * 0.3;
+      frame = requestAnimationFrame(follow);
+    };
+    frame = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(frame);
+  }, [picked, sheet, reduced]);
   const quote = rawText(`ui.m.pick.quote.${f.id}`) ?? ui(`ui.m.pick.line.${f.id}`);
   const unique = f.uniqueSkills[0];
 
   return (
-    <div className={p.pick} data-stage={stage} data-dir={dir} id="m-elegir">
+    <div className={p.pick} data-stage={stage} data-dir={dir} id="m-elegir" ref={root}>
       <div className={p.head}>
         <button
           type="button"
@@ -100,7 +160,7 @@ export function PickSteps({
           <Glyph name="back" size={20} />
         </button>
         <div className={p.plates}>
-          <div className={cx(p.plate, p.platePick)} aria-hidden={sheet}>
+          <div className={cx(p.plate, p.platePick)} aria-hidden={sheet} data-plate="pick">
             <h1 className={p.plateT} ref={pickTitle} tabIndex={-1}>
               {ui("ui.m.pick.title")}
             </h1>
@@ -108,7 +168,7 @@ export function PickSteps({
               {ui("ui.m.pick.step", { n: 1, of: steps })} · {ui("ui.m.pick.hint")}
             </p>
           </div>
-          <div className={cx(p.plate, p.plateSheet)} aria-hidden={!sheet}>
+          <div className={cx(p.plate, p.plateSheet)} aria-hidden={!sheet} data-plate="sheet">
             <h1 className={p.plateT} ref={sheetTitle} tabIndex={-1} id="m-ficha-nombre">
               {name}
             </h1>
@@ -119,13 +179,13 @@ export function PickSteps({
         </div>
       </div>
       {top && (
-        <div className={p.top} inert={sheet} data-toast-anchor>
+        <div className={p.top} inert={sheet} data-toast-anchor ref={topRow}>
           {top}
         </div>
       )}
       {/* a notice (a «Continuar» that cannot load) sits on the heading, over what comes first
           under it: «Continuar», or the slices */}
-      <div className={p.stage} data-toast-anchor={top ? undefined : true}>
+      <div className={p.stage} data-toast-anchor={top ? undefined : true} ref={stageBox}>
         <fieldset className={p.triWrap} inert={sheet}>
           <legend className={h.vh}>{ui("ui.m.pick.title")}</legend>
           <div className={p.tri} ref={tri}>
@@ -219,7 +279,15 @@ export function PickSteps({
  * One slice of the triptych: her splash from the head down (the feet may go, the face never), her
  * face on the slice's middle. A closed slice is grey with her name on its side.
  */
-function Slice({ f, on, onPick }: { f: Falconess; on: boolean; onPick: (id: string) => void }) {
+function Slice({
+  f,
+  on,
+  onPick,
+}: {
+  f: Falconess;
+  on: boolean;
+  onPick: (id: string, repeat: boolean) => void;
+}) {
   const art = runnerArt(f.id);
   const theme = themeFor(f.sponsor);
   const name = gameText(f.textKey);
@@ -238,7 +306,7 @@ function Slice({ f, on, onPick }: { f: Falconess; on: boolean; onPick: (id: stri
       id={`m-elegir-${f.id}`}
       className={cx(p.slice, on && p.sliceOn)}
       style={style}
-      onClick={() => onPick(f.id)}
+      onClick={(e) => onPick(f.id, isRepeatTap(e))}
     >
       {art ? (
         <img className={p.art} src={art.splash} alt="" draggable={false} />
