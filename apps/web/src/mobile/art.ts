@@ -95,3 +95,16 @@ const ART: Readonly<Record<string, RunnerArt>> = {
 export function runnerArt(falconessId: string): RunnerArt | undefined {
   return ART[falconessId];
 }
+
+/**
+ * Every image of the Falconess' art, in the order the screens need it: the splashes (the pick,
+ * the week menu), the chibis (the boxes, training), then the training scenes (`preload.ts`).
+ */
+export function artUrls(): string[] {
+  const all = Object.values(ART);
+  return [
+    ...all.map((a) => a.splash),
+    ...all.flatMap((a) => (a.chibi ? [a.chibi] : [])),
+    ...all.flatMap((a) => Object.values(a.training ?? {}).map((t) => t.src)),
+  ];
+}

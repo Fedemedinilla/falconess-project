@@ -8,8 +8,10 @@ import { restoreTheme } from "./app/theme";
 import { seasonContent } from "./content/load";
 import { GameController } from "./game/controller";
 import { browserStore } from "./game/storage";
+import { artUrls } from "./mobile/art";
 import { WeekStore } from "./mobile/flow/decidedWeek";
 import { InspirationStore, savedRun } from "./mobile/flow/inspirations";
+import { preloadImages } from "./mobile/preload";
 import { FlowStoresContext } from "./mobile/useFlow";
 import { lang, onLangChange } from "./text/lang";
 
@@ -52,3 +54,5 @@ if (root)
       </CrashBoundary>
     </StrictMode>,
   );
+// the art is fetched and decoded while the title screen waits for its tap (`preload.ts`)
+preloadImages(artUrls());
