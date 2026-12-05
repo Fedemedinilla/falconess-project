@@ -1419,3 +1419,75 @@ empapado, con el charco y sin chorros ni arco iris nuevos. Así salió bien.
 
 **Primera temporada:** cinco fondos de pantalla (dueño): Peregrina, Cernícala y Caracara hechos;
 faltan Eleonora y Alcotana.
+
+### Eleonora · «Gala, puerta de atrás»
+
+Eleonora es la dama de Lumière que viene en secreto de una isla de pescadores (`roster-sr.md:402`).
+En plena gala de su escudería se escapa por la puerta de servicio de la cocina y, sentada en un cajón
+de pescado con el vestido de noche, come pescado frito de un cucurucho de papel con los dedos. Lo
+comparte con un gato callejero y es feliz.
+
+El dueño la quiere curvilínea, muy elegante y sensual por naturaleza, haciendo algo simpático y del
+todo casual. Para quedar dentro del techo del ADR-0024:
+- **Escote:** el vestido lleva escote en V hasta el pecho, nunca más abajo de la mitad del esternón.
+- **Espalda descubierta y falda larga** que le cubre las piernas.
+- **Sin pose insinuante:** lo sensual sale de cómo se sostiene, no de la pose.
+- **No mira al jugador:** come con los ojos cerrados, feliz, así no repite la cara de «descubierta»
+  del desayuno con Cernícala.
+
+Se adjunta su splash.
+
+```text
+CHARACTER (keep from the reference): ELEONORA, an Eleonora's-falcon racer, 178 cm, about 8.5 heads
+tall, very tall with very long legs and a model's silhouette; a curvy, elegant hourglass figure with a
+slim waist, rounded hips and a full bust; graceful and sensual by nature, in the way she holds herself,
+never in a posed or suggestive way. Long, sleek, glossy dark chocolate-brown hair, almost black, with a
+deep side part, in soft waves; long, elegant almond eyes with long lashes, warm hazel-gold (#C99A3E)
+with bright highlights; under her right eye, one small dark TEARDROP-shaped mark, rounded at the bottom
+and pointed at the top like a single painted tear, never a round mole or dot; small gold earrings
+shaped like seashells; warm, golden-olive Mediterranean skin. Elegant, refined, self-assured, proud,
+secretly humble: a fisher-island girl who taught herself her perfect manners.
+
+SCENE: "Gala, back door". A warm summer night. Inside a grand hotel, the Lumiere team's gala is in full
+swing, but Eleonora has slipped out through the kitchen's service door into the quiet back alley.
+Sitting on an upturned wooden fish crate in her evening gown, she eats fried fish from a paper cone
+with her fingers, completely happy, sharing bites with a stray cat that came begging. It is a small,
+candid, sweet moment she thinks nobody sees.
+
+SCALE AND PLACEMENT (important): a horizontal 16:9 frame. Eleonora sits on the RIGHT third of the
+frame, close to the camera and large in the frame, seen from head to bare feet. She is very tall:
+seated on the low crate, her long legs reach far forward under the gown, her knees well above the
+crate, and her head is about level with the middle of the open service door.
+
+OUTFIT (evening wear, no racing suit, no wings): a long, floor-length midnight-navy satin evening gown
+that follows her curves, with thin straps, an elegant V neckline to the upper chest that never goes
+lower than mid-sternum, and an open back to the waist; the long skirt pools softly on the crate and
+over the cobblestones and covers her legs. A fine gold chain necklace, her gold seashell earrings and a
+thin gold bracelet. Her hair is swept over her left shoulder in glossy waves, leaving her bare back and
+right shoulder visible. Her elegant gold high heels stand neatly side by side on the crate next to her,
+and she is barefoot, her bare toes peeking out from under the hem on the warm cobblestones. No logos
+and no text on anything.
+
+POSE: sitting sideways on the crate, her back straight and graceful even now, her body turned 3/4
+toward the camera so her open back and shoulder catch the light. On her lap, her left hand holds a
+paper cone (no text) of golden fried fish and lemon wedges. Her right hand, with the pinkie still
+raised out of habit, lowers a small piece of fried fish toward a scruffy little tabby cat sitting up on
+its hind legs beside her skirt, one paw reaching for it.
+
+EXPRESSION: pure, unguarded happiness: her eyes softly closed, her head tilted a little back, a wide,
+genuine, contented smile while she chews, a light blush; a tiny crumb at the corner of her mouth. She
+does not look at the viewer.
+
+SETTING: the back alley of the grand hotel at night: the service door wide open on the left of the
+frame, spilling warm golden kitchen light and a little steam onto the wet cobblestones; above, tall
+arched ballroom windows glowing with chandelier light, blurred and without visible people; stacked
+wooden crates, a coiled navy rope tied in a neat sailor's knot hanging on a hook by the door, an old
+brick wall with climbing jasmine, a single iron wall lamp; puddles reflecting the warm light; a deep
+blue night sky with a few stars and a crescent moon between the rooftops.
+
+CAMERA: a horizontal shot at a low seated eye level, from slightly to her front left, about a 35 mm
+lens; Eleonora, the paper cone and the cat sharp; the alley and the glowing windows softly out of focus
+with warm bokeh. Warm golden light from the kitchen door rims her bare back, her shoulder and her hair
+from behind, glints on the satin, the gold jewelry and the cat's whiskers; a cool, soft blue moonlight
+fills her face and the alley, a gentle warm-and-cool contrast.
+```
