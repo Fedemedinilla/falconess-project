@@ -1504,3 +1504,79 @@ el azul es el de su soga.
 3. Remove the coiled navy rope hanging on the hook on the brick wall at the far left of the image, and the hook with it; show plain brick wall there. Keep everything else exactly the same.
 4. (optional) Add a fine gold art-nouveau embroidery along the edges of Eleonora's navy gown (the woman on the right): thin, flowing gold lines along the neckline, the straps and the hem. Keep the gown's color, shape and everything else exactly the same.
 ```
+
+**Cierre de Eleonora (2026-12-05):** el dueño la aprobó con los tres arreglos, sin el bordado
+opcional.
+
+### Alcotana · «La libélula»
+
+Alcotana es impaciente y temeraria, y nunca se queda quieta (`roster-sr.md`, 3.4). El alcotán caza
+libélulas en pleno vuelo, y ella lleva un aro con forma de libélula. Salió a correr y una libélula se
+le posó en la punta de la nariz. Por primera vez en su vida se quedó congelada a mitad de un paso, sin
+respirar, para no espantarla. La que nunca espera por fin atrapó una, esperando.
+
+- **Ropa:** de correr. Las calzas llevan paneles rojizos en los muslos, como los «pantalones» del
+  alcotán, y en la mano tiene la lista de marcador.
+- **Escala:** fijada desde el principio. Está en el tercio izquierdo y el estanque se abre a la
+  derecha.
+- **Alas:** el bloque W prohíbe alas, así que el prompt aclara que las únicas alas son las de las
+  libélulas.
+
+Se adjunta su splash. En el bloque W, la línea LIMITS dice «Clothes as described in the scene».
+
+```text
+CHARACTER (keep from the reference): ALCOTANA, a Eurasian-hobby racer, 158 cm, about 7 heads tall:
+short and light, all legs and energy, with fully adult proportions and a mature face, never childlike.
+A light, wiry sprinter's build: narrow, compact shoulders, a small bust, a flat toned stomach, a slim
+waist, narrow hips and long, quick legs for her height with defined calves. A short charcoal-black
+(#22262B) pixie cut with a cool blue sheen, an undercut on her left side and the long right side swept
+forward over her forehead in sharp, wind-blown points; sharp, narrow, upturned eyes, ice silver-grey
+(#B8C4CF) with sharp radial streaks like speed lines, a dark slate (#3E4A56) rim and a thin bright
+orange-red (#E2552D) ring around a small pupil, never blue, brown or red overall; one bold dark
+charcoal stripe slanting down under each eye; light, sun-touched skin; a single small silver earring
+shaped like a dragonfly. Impatient, reckless, blunt, restless, tomboyish: she has never stood still in
+her life.
+
+SCENE: "The dragonfly". A summer evening by a quiet pond outside town. Alcotana was out on a run, as
+fast as always, when a dragonfly landed right on the tip of her nose. For the first time in her life
+she has stopped dead and is holding perfectly still, frozen mid-stride, not even breathing, so it will
+not fly away. More dragonflies dance around her in the golden light. The hobby falcon hunts
+dragonflies; she has finally caught one, by waiting.
+
+SCALE AND PLACEMENT (important): a horizontal 16:9 frame. Alcotana stands on the dirt path along the
+pond on the LEFT third of the frame, close to the camera and large in the frame, seen from head to
+running shoes; the pond, the reeds and the sunset open up on the right. She is short and light, but
+long-legged, with adult proportions.
+
+OUTFIT (casual running clothes, no racing suit, no wings): a sleeveless slate-grey (#4A5A6A) running
+tank with thin rufous-orange (#C1502E) trim at the armholes and a modest crew neck; full-length black
+running tights with a rufous-orange panel on each thigh like a hobby's red "trousers"; light
+silver-and-orange running shoes; a slim black sports watch on her left wrist; on the back of her left
+hand, a few faint short lines of marker scribbles like a checklist, not readable. No logos and no text
+on anything.
+
+POSE: frozen mid-stride like a statue: her weight on her bent left leg, her right foot lifted behind
+her with only the toe of the shoe touching the path, as if stopped in the middle of a step; both arms
+stiff and stretched out to the sides for balance, fingers spread and rigid; her shoulders up, her neck
+stiff, her chin pulled in. A dragonfly sits on the very tip of her nose, its tiny wings spread.
+
+EXPRESSION: comically intense concentration: both eyes crossed, staring at the dragonfly on her nose;
+eyebrows raised high; lips pressed tight and cheeks slightly puffed from holding her breath; a single
+small sweat drop on her temple; a faint blush. Funny and sweet, never ugly.
+
+SETTING: a quiet pond at golden hour: tall reeds and cattails glowing at the water's edge, water
+lilies, wildflowers along the dirt path; the low sun near the horizon over the water, a sky from warm
+gold to soft peach with a few pink clouds; the still water mirroring the sky; six or seven more
+dragonflies hovering and darting around her, their thin translucent wings glittering like glass in the
+backlight, one hovering right beside her dragonfly earring as if comparing; tiny glowing insects and
+floating seeds drifting in the light; a light breeze moving the reeds and her bangs.
+
+WINGS NOTE: the only wings in the picture are the dragonflies' own tiny natural wings. She has no wings
+or wing frames of any kind.
+
+CAMERA: a horizontal shot from a low angle on the path, slightly to her front right, about a 50 mm
+lens; Alcotana and the dragonfly on her nose sharp, the pond, the reeds and the sunset softly out of
+focus with warm bokeh. Strong golden backlight from the low sun behind her and to the right, a bright
+golden rim on her hair, her stiff arms and her legs, the dragonfly wings sparkling; a soft warm fill on
+her face.
+```
