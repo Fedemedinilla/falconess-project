@@ -38,7 +38,13 @@ describe("barandas: the verdict rules", () => {
       B8: "PASA",
       E1: "FRÁGIL",
     });
-    expect(v).toEqual({ pass: true, exitCode: 0, blocking: [], fragile: ["B2", "B3", "B6", "E1"] });
+    expect(v).toEqual({
+      pass: true,
+      exitCode: 0,
+      blocking: [],
+      fragile: ["B2", "B3", "B6", "E1"],
+      reportOnly: [],
+    });
   });
 
   it("a fail is a fail even when marked fragile; a fail, an unmeasured or a missing guardrail blocks", () => {
@@ -56,6 +62,24 @@ describe("barandas: the verdict rules", () => {
     expect(guardrailVerdict(seven).blocking).toEqual(["B8"]);
     const { E1: _e1, ...eight } = all;
     expect(guardrailVerdict(eight).blocking).toEqual(["E1"]);
+  });
+
+  it("a report-only guardrail (B7 on CI's runners, ADR-0023) fails without blocking, but still needs data", () => {
+    const all = Object.fromEntries(ALL_GUARDRAIL_IDS.map((id) => [id, "PASA" as const]));
+    expect(guardrailVerdict({ ...all, B7: "FALLA" }, ["B7"])).toEqual({
+      pass: true,
+      exitCode: 0,
+      blocking: [],
+      fragile: [],
+      reportOnly: ["B7"],
+    });
+    expect(guardrailVerdict({ ...all, B7: "PASA" }, ["B7"]).reportOnly).toEqual([]);
+    expect(guardrailVerdict({ ...all, B7: "SIN DATOS" }, ["B7"]).blocking).toEqual(["B7"]);
+    expect(guardrailVerdict({ ...all, B4: "FALLA", B7: "FALLA" }, ["B7"])).toMatchObject({
+      pass: false,
+      blocking: ["B4"],
+      reportOnly: ["B7"],
+    });
   });
 
   it("an interval crosses a floor or a ceiling; Wilson brackets the share", () => {
