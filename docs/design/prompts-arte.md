@@ -1405,3 +1405,10 @@ Arreglos opcionales sobre Caracara:
 2. Caracara's tank top (the woman on the right) looks see-through where it is wet. Make it an opaque plain white ribbed tank top, damp and clinging but never translucent, with no skin showing through the fabric. Keep everything else exactly the same.
 3. The grease smudge on Caracara's nose (the woman on the right) covers her whole nose and looks like a dark nose. Make it one small, thin dark streak of grease across the bridge of her nose, with her nose otherwise the same skin tone as her face. Keep everything else exactly the same.
 ```
+
+**Chimanga, segunda edición (dueño):** salió enojada, pero no se entendía por qué. Se pide empapada
+de forma exagerada, con un charco a los pies y el chorro de la manguera pegándole.
+
+```text
+4. Make Chimanga (the small angry woman in the background by the hangar door) dramatically, comically SOAKED, so it is obvious why she is angry: the spray from the hose on the ground now arcs up and splashes straight onto her, with the small rainbow in its spray; her hair hangs flat and plastered over her face, pouring water; her T-shirt, vest and pants are dark and heavy with water and stuck to her; streams of water run off her elbows, her fingertips, the edge of her welding visor and her vest pockets, and a little jet squirts out of the top of one boot; she stands in a big, wide puddle with splashes around her feet. Keep her furious expression, the anger vein, the rain cloud and the steam puff, Caracara and everything else exactly the same.
+```
