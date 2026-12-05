@@ -1,9 +1,12 @@
 import type { BlackBox } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
+import { getContent } from "../content/load";
 import { ACCOUNT_KEY, addFeathers, readAccount } from "./account";
 import { addBox, BOXES_KEY, readBoxes } from "./boxes";
+import { GameController } from "./controller";
+import { HISTORY_KEY, readHistory } from "./history";
 import type { KeyValueStore } from "./storage";
-import { readUnreadable, UNREADABLE_KEY } from "./storage";
+import { RUN_KEY, readUnreadable, UNREADABLE_KEY } from "./storage";
 
 function memory(): KeyValueStore & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -66,5 +69,22 @@ describe("an unreadable stored value is kept apart", () => {
     addBox(box("a"), clean);
     readBoxes(clean);
     expect(clean.data.has(UNREADABLE_KEY)).toBe(false);
+  });
+
+  it("a season in play that does not parse is copied before it can be written over", () => {
+    const store = memory();
+    const old = JSON.stringify({ schemaVersion: 1, rulesetVersion: "v3", seed: "s", inputs: 7 });
+    store.data.set(RUN_KEY, old);
+    const game = new GameController(getContent(), store);
+    expect(game.savedRun()).toBeUndefined();
+    expect(readUnreadable(store)[RUN_KEY]).toBe(old);
+  });
+
+  it("a history with an entry that does not parse is copied whole", () => {
+    const store = memory();
+    const old = JSON.stringify([{ seed: "x" }]);
+    store.data.set(HISTORY_KEY, old);
+    expect(readHistory(store)).toEqual([]);
+    expect(readUnreadable(store)[HISTORY_KEY]).toBe(old);
   });
 });
