@@ -8,7 +8,6 @@ import { isRepeatTap } from "../../ui/tap";
 import { useReducedMotion } from "../../ui/useMedia";
 import { runnerArt } from "../art";
 import { Glyph } from "../Glyph";
-import { MOTION } from "../motion";
 import h from "./Home.module.css";
 import p from "./Pick.module.css";
 import { themeFor } from "./theme";
@@ -76,27 +75,29 @@ export function PickSteps({
   const root = useRef<HTMLDivElement>(null);
   const topRow = useRef<HTMLDivElement>(null);
   const stageBox = useRef<HTMLDivElement>(null);
-  // the art's size: the stage's height with «Continuar»'s row, which stays the same while the row
-  // folds into the sheet (one grows as the other shrinks), so her art moves with the slice and
-  // never zooms
   const hasTop = Boolean(top);
+  // the art's size: the stage's height, which «Continuar»'s row overlays in step 1 and which never
+  // changes between the steps, so her art moves with her slice and never zooms. The row's height
+  // (with the gap under it) is how far the slices sit under it in step 1.
   useLayoutEffect(() => {
     const el = root.current;
     const stageEl = stageBox.current;
     if (!el || !stageEl) return;
-    // a slice's own height (its content box: the slices fill the stage, less their top border)
-    const slice = () => stageEl.querySelector<HTMLElement>("button[aria-pressed]");
-    // whole pixels, set only when they change: a sub-pixel wobble while the row folds would
-    // restyle every slice's art on each frame of it
-    let last = Number.NaN;
+    // whole pixels, set only when they change: a sub-pixel wobble would restyle every slice's art
+    let lastH = Number.NaN;
+    let lastRow = Number.NaN;
     const measure = () => {
-      const one = slice();
-      const inner = one ? one.clientHeight : stageEl.getBoundingClientRect().height;
-      const row = hasTop ? (topRow.current?.getBoundingClientRect().height ?? 0) : 0;
-      const h = Math.round(inner + row);
-      if (Math.abs(h - last) < 2) return;
-      last = h;
-      el.style.setProperty("--pick-stage-h", `${h}px`);
+      const h = Math.round(stageEl.getBoundingClientRect().height);
+      if (!(Math.abs(h - lastH) < 2)) {
+        lastH = h;
+        el.style.setProperty("--pick-stage-h", `${h}px`);
+      }
+      const rowEl = hasTop ? topRow.current : null;
+      const row = rowEl ? Math.round(rowEl.getBoundingClientRect().height) + 8 : 0;
+      if (row !== lastRow) {
+        lastRow = row;
+        el.style.setProperty("--pick-row-h", `${row}px`);
+      }
     };
     measure();
     const resized = new ResizeObserver(measure);
@@ -109,82 +110,33 @@ export function PickSteps({
     if (dir === undefined) return;
     (sheet ? sheetTitle : pickTitle).current?.focus({ preventScroll: true });
   }, [sheet, dir]);
-  // with more Falconess than fit (the game-master build), the open slice comes to the middle: the
-  // scroll follows her slice while the slices change width (a target taken at the tap is where
-  // she was, not where she ends), and ends exactly on her
+  // with more Falconess than fit (the game-master build) the row scrolls. Opening her sheet never
+  // scrolls it: her slice slides to the sheet's left over the row's scroll (`--pick-sx`), so the
+  // row is where it was when she comes back. A slice picked comes to the middle of the row.
   const reduced = useReducedMotion();
   const placed = useRef(false);
-  /** Where the row stood when her sheet opened: her slice and its scroll. */
-  const stood = useRef<{ id: string; scroll: number }>(undefined);
-  /** The slices' slide between the row's scroll and the sheet (see `slide`). */
-  const sliding = useRef<Animation[]>([]);
   useLayoutEffect(() => {
     const row = tri.current;
-    const open = row?.querySelector<HTMLElement>(`#m-elegir-${picked}`);
-    if (!row || !open) return;
-    // how far the slices show shifted now: the scroll, less a slide under way (turned around)
-    const shown = row.scrollLeft - slidX(row);
-    for (const a of sliding.current) a.cancel();
-    sliding.current = [];
+    if (!row) return;
     if (sheet) {
-      // to her sheet the row's scroll goes back to its start as the slices fold. A scroll that
-      // follows them frame by frame stepped her slice right (the browser clamps the scroll as the
-      // row shrinks, owner 2026-12-04), so the scroll goes to 0 at once and the slices slide that
-      // same way with the fold, same length and curve: her slice only ever travels left
-      stood.current = { id: picked, scroll: shown };
-      row.scrollLeft = 0;
-      if (!reduced && shown !== 0) sliding.current = slide(row, -shown, 0);
+      root.current?.style.setProperty("--pick-sx", `${row.scrollLeft}px`);
       return;
-    }
-    // back from her sheet, the same way out: the slices slide to where the row stood as they
-    // unfold, and at the end the slide becomes the row's scroll again
-    const was = stood.current;
-    stood.current = undefined;
-    if (was && was.id === picked && placed.current) {
-      if (reduced || was.scroll === 0) {
-        row.scrollLeft = was.scroll;
-        return;
-      }
-      sliding.current = slide(row, -shown, -was.scroll);
-      let timer = 0;
-      const settle = () => {
-        const left = Math.max(0, ...sliding.current.map(timeLeft));
-        if (left > 0) {
-          timer = window.setTimeout(settle, left);
-          return;
-        }
-        for (const a of sliding.current) a.cancel();
-        sliding.current = [];
-        row.scrollLeft = was.scroll;
-      };
-      timer = window.setTimeout(settle, MOTION.pick);
-      return () => window.clearTimeout(timer);
     }
     if (row.scrollWidth <= row.clientWidth) return;
-    const target = () =>
-      Math.min(
-        Math.max(0, open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2),
-        row.scrollWidth - row.clientWidth,
-      );
-    if (reduced || !placed.current) {
-      placed.current = true;
-      row.scrollLeft = target();
-      return;
-    }
-    const end = performance.now() + MOTION.pick + MOTION.pickLag;
-    let frame = 0;
-    const follow = () => {
-      const at = target();
-      if (performance.now() >= end) {
-        row.scrollLeft = at;
-        return;
-      }
-      row.scrollLeft += (at - row.scrollLeft) * 0.3;
-      frame = requestAnimationFrame(follow);
-    };
-    frame = requestAnimationFrame(follow);
-    return () => cancelAnimationFrame(frame);
-  }, [picked, sheet, reduced]);
+    const at = row.querySelector<HTMLElement>(`#m-elegir-${picked}`);
+    const strip = row.querySelector<HTMLElement>('[aria-pressed="false"]')?.offsetWidth ?? 0;
+    const index = roster.findIndex((r) => r.id === picked);
+    if (!at || index < 0) return;
+    const left = index * strip;
+    const target = Math.min(
+      Math.max(0, left - (row.clientWidth - at.offsetWidth) / 2),
+      row.scrollWidth - row.clientWidth,
+    );
+    if (Math.abs(row.scrollLeft - target) < 1) return;
+    row.scrollTo({ left: target, behavior: reduced || !placed.current ? "instant" : "smooth" });
+    placed.current = true;
+  }, [picked, sheet, reduced, roster]);
+  const openIndex = roster.findIndex((r) => r.id === picked);
   const quote = rawText(`ui.m.pick.quote.${f.id}`) ?? ui(`ui.m.pick.line.${f.id}`);
   const unique = f.uniqueSkills[0];
 
@@ -221,81 +173,104 @@ export function PickSteps({
           </div>
         </div>
       </div>
-      {top && (
-        <div className={p.top} inert={sheet} data-toast-anchor ref={topRow}>
-          {top}
-        </div>
-      )}
-      {/* a notice (a «Continuar» that cannot load) sits on the heading, over what comes first
-          under it: «Continuar», or the slices */}
-      <div className={p.stage} data-toast-anchor={top ? undefined : true} ref={stageBox}>
-        <fieldset className={p.triWrap} inert={sheet}>
-          <legend className={h.vh}>{ui("ui.m.pick.title")}</legend>
-          <div className={p.tri} ref={tri}>
-            {roster.map((r) => (
-              <Slice key={r.id} f={r} on={r.id === picked} onPick={onPick} />
-            ))}
+      <div className={p.body}>
+        {top && (
+          <div className={p.top} inert={sheet} data-toast-anchor ref={topRow}>
+            {top}
           </div>
-        </fieldset>
-        <p className={p.aiPick} aria-hidden={sheet}>
-          {ui("ui.m.aiArt")}
-        </p>
-        {/* on her sheet, over her art: the sheet keeps its room for her line */}
-        <p className={p.aiSheet} aria-hidden={!sheet}>
-          {ui("ui.m.aiArt")}
-        </p>
-        <section
-          className={p.sheet}
-          id="m-ficha"
-          aria-labelledby="m-ficha-nombre"
-          inert={!sheet}
-          aria-hidden={!sheet}
-        >
-          <div className={p.spec}>
-            {/* her data gives way (it scrolls) before her skill and her line do, whatever the font */}
-            <div className={p.data} data-sheet-data>
-              <Field label={ui("ui.m.pick.sheet.team")}>
-                <b className={p.team}>{gameText(team.textKey)}</b>
-              </Field>
-              <Field label={ui("ui.m.pick.sheet.position")}>
-                <Letters
-                  rows={POSITIONS.map((k) => [gameText(`position.${k}`), f.positionAptitude[k]])}
-                />
-              </Field>
-              {f.distanceAptitude && (
-                <Field label={ui("ui.m.pick.sheet.distance")}>
+        )}
+        {/* a notice (a «Continuar» that cannot load) sits on the heading, over what comes first
+          under it: «Continuar», or the slices */}
+        <div className={p.stage} data-toast-anchor={top ? undefined : true} ref={stageBox}>
+          <fieldset className={p.triWrap} inert={sheet}>
+            <legend className={h.vh}>{ui("ui.m.pick.title")}</legend>
+            <div
+              className={p.tri}
+              ref={tri}
+              data-pick-row
+              // five fit in a phone's width on 48 px strips; a row that scrolls anyway (the
+              // game-master build) keeps wider strips, so most slices can come to its middle
+              style={
+                {
+                  "--n": roster.length,
+                  "--strip-min": roster.length > 5 ? "64px" : "48px",
+                } as CSSProperties
+              }
+            >
+              <div className={p.track}>
+                {roster.map((r, i) => (
+                  <Slice
+                    key={r.id}
+                    f={r}
+                    index={i}
+                    after={i > openIndex}
+                    on={r.id === picked}
+                    onPick={onPick}
+                  />
+                ))}
+              </div>
+            </div>
+          </fieldset>
+          <p className={p.aiPick} aria-hidden={sheet}>
+            {ui("ui.m.aiArt")}
+          </p>
+          {/* on her sheet, over her art: the sheet keeps its room for her line */}
+          <p className={p.aiSheet} aria-hidden={!sheet}>
+            {ui("ui.m.aiArt")}
+          </p>
+          <section
+            className={p.sheet}
+            id="m-ficha"
+            aria-labelledby="m-ficha-nombre"
+            inert={!sheet}
+            aria-hidden={!sheet}
+          >
+            <div className={p.spec}>
+              {/* her data gives way (it scrolls) before her skill and her line do, whatever the font */}
+              <div className={p.data} data-sheet-data>
+                <Field label={ui("ui.m.pick.sheet.team")}>
+                  <b className={p.team}>{gameText(team.textKey)}</b>
+                </Field>
+                <Field label={ui("ui.m.pick.sheet.position")}>
                   <Letters
-                    rows={DISTANCES.map((k) => [
-                      ui(`ui.flight.distance.${k}`),
-                      f.distanceAptitude?.[k] ?? "",
-                    ])}
+                    rows={POSITIONS.map((k) => [gameText(`position.${k}`), f.positionAptitude[k]])}
                   />
                 </Field>
+                {f.distanceAptitude && (
+                  <Field label={ui("ui.m.pick.sheet.distance")}>
+                    <Letters
+                      rows={DISTANCES.map((k) => [
+                        ui(`ui.flight.distance.${k}`),
+                        f.distanceAptitude?.[k] ?? "",
+                      ])}
+                    />
+                  </Field>
+                )}
+                <Field label={ui("ui.m.pick.sheet.stats")}>
+                  <div className={p.stats}>
+                    {STATS.map((k) => (
+                      <div className={p.stat} key={k}>
+                        <span className={p.statK}>{ui(`ui.stat.abbr.${k}`)}</span>
+                        <span className={p.statBar}>
+                          <span style={{ width: `${(f.baseStats[k] / STAT_FULL) * 100}%` }} />
+                        </span>
+                        <span className={p.statV}>{f.baseStats[k]}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Field>
+              </div>
+              {unique !== undefined && (
+                <p className={p.unique} id="m-ficha-unica">
+                  {ui("ui.m.pick.unique", { name: gameText(content.getSkill(unique).textKey) })}
+                </p>
               )}
-              <Field label={ui("ui.m.pick.sheet.stats")}>
-                <div className={p.stats}>
-                  {STATS.map((k) => (
-                    <div className={p.stat} key={k}>
-                      <span className={p.statK}>{ui(`ui.stat.abbr.${k}`)}</span>
-                      <span className={p.statBar}>
-                        <span style={{ width: `${(f.baseStats[k] / STAT_FULL) * 100}%` }} />
-                      </span>
-                      <span className={p.statV}>{f.baseStats[k]}</span>
-                    </div>
-                  ))}
-                </div>
-              </Field>
+              <blockquote className={p.quote} id="m-ficha-frase">
+                «{quote}»
+              </blockquote>
             </div>
-            {unique !== undefined && (
-              <p className={p.unique} id="m-ficha-unica">
-                {ui("ui.m.pick.unique", { name: gameText(content.getSkill(unique).textKey) })}
-              </p>
-            )}
-            <blockquote className={p.quote} id="m-ficha-frase">
-              «{quote}»
-            </blockquote>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
       <div className={p.foot}>
         <div className={p.footPick} inert={sheet}>
@@ -321,13 +296,24 @@ export function PickSteps({
 /**
  * One slice of the triptych: her splash from the head down (the feet may go, the face never), her
  * face on the slice's middle. A closed slice is grey with her name on its side.
+ *
+ * The slices are a deck (owner 2026-12-05, smooth on a phone): every card is as wide as the open
+ * slice and as her sheet's art, each covers the one on its left, and a closed one shows a strip.
+ * Picking, opening her sheet and coming back only move cards and fade layers (`translate`,
+ * `opacity`): nothing changes size or is painted again while it moves. The button is the part
+ * that shows (a strip, or the whole card when open), so a tap lands on the card it hits.
  */
 function Slice({
   f,
+  index,
+  after,
   on,
   onPick,
 }: {
   f: Falconess;
+  index: number;
+  /** She is right of the open slice. */
+  after: boolean;
   on: boolean;
   onPick: (id: string, repeat: boolean) => void;
 }) {
@@ -335,6 +321,8 @@ function Slice({
   const theme = themeFor(f.sponsor);
   const name = gameText(f.textKey);
   const style = {
+    "--i": index,
+    "--after": after ? 1 : 0,
     "--sl-acc": theme.accent,
     "--sl-rgb": theme.accentRgb,
     "--sl-ar": art?.ar ?? 0.5,
@@ -351,16 +339,21 @@ function Slice({
       style={style}
       onClick={(e) => onPick(f.id, isRepeatTap(e))}
     >
-      {art ? (
-        <img className={p.art} src={art.splash} alt="" draggable={false} />
-      ) : (
-        <span className={p.initial} aria-hidden="true">
-          {name[0]}
+      <div className={p.card}>
+        {art ? (
+          <div className={p.artBox}>
+            <img className={p.art} src={art.splash} alt="" draggable={false} />
+            <img className={p.artGrey} src={art.splash} alt="" draggable={false} />
+          </div>
+        ) : (
+          <span className={p.initial} aria-hidden="true">
+            {name[0]}
+          </span>
+        )}
+        <span className={p.sliceN} aria-hidden="true">
+          {name}
         </span>
-      )}
-      <span className={p.sliceN} aria-hidden="true">
-        {name}
-      </span>
+      </div>
     </button>
   );
 }
@@ -385,36 +378,4 @@ function Letters({ rows }: { rows: readonly (readonly [string, string])[] }) {
       ))}
     </div>
   );
-}
-
-/**
- * The slices of `row` slide sideways from `from` to `to` px, with the slices' own fold (same
- * length and curve, `--m-dur-pick` and `--m-ease-std`), held at `to` until cancelled. A CSS
- * transition the browser runs with the fold, where a scroll moved from script lags it a frame.
- */
-function slide(row: HTMLElement, from: number, to: number): Animation[] {
-  const easing = getComputedStyle(row).getPropertyValue("--m-ease-std").trim() || "ease";
-  return [...row.children].map((el) =>
-    el.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], {
-      duration: MOTION.pick,
-      easing,
-      fill: "forwards",
-    }),
-  );
-}
-
-/** The slide the slices of `row` show now, in px (0 with none). */
-function slidX(row: HTMLElement): number {
-  const first = row.firstElementChild;
-  if (!first) return 0;
-  const x = Number.parseFloat(getComputedStyle(first).translate);
-  return Number.isFinite(x) ? x : 0;
-}
-
-/** The ms an animation has left; one that has not started yet has its whole length left. */
-function timeLeft(a: Animation): number {
-  if (a.playState === "finished" || a.playState === "idle") return 0;
-  const end = a.effect?.getComputedTiming().endTime;
-  const now = a.currentTime ?? 0;
-  return typeof end === "number" && typeof now === "number" ? Math.max(0, Math.ceil(end - now)) : 0;
 }
