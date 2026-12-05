@@ -466,7 +466,9 @@ describe("buildContentIndex", () => {
     );
     expect(build([og, inh("dive-inherited"), inh("dive-inherited-2")])).toThrow(
       /already has an inherited version/,
-    );
+    );    // a unique without one breaks the entry of whoever inherits it from a box (the owner's
+    // Cernícala, PR #83): the content has to bring it with the unique
+    expect(build([og])).toThrow(/"dive" has no inherited version/);
   });
 
   it("requires sponsor lists to agree in both directions", () => {
