@@ -1,11 +1,18 @@
 import { BlackBox } from "@falconess/schema";
-import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "./storage";
+import {
+  browserStore,
+  type KeyValueStore,
+  keepUnreadable,
+  readKey,
+  removeKey,
+  writeKey,
+} from "./storage";
 
 /**
  * The black boxes this browser's seasons left (ADR-0013): the newest first, at most `slots`
  * (`MAX_BOXES` unless the economy says, ADR-0021), one per box id. A finished season adds its own;
  * the character select offers them as parents. Anything stored that is not a valid box is dropped
- * on read.
+ * on read, after the list's text is kept apart (`keepUnreadable`).
  *
  * With the inventory full a new box waits apart (`PENDING_KEY`, ADR-0021 §5) until the player
  * dismantles or breaks one: none is dropped without asking.
@@ -32,14 +39,19 @@ function readList(store: KeyValueStore | undefined, key: string): BlackBox[] {
   try {
     list = JSON.parse(raw);
   } catch {
+    list = undefined;
+  }
+  if (!Array.isArray(list)) {
+    keepUnreadable(store, key, raw);
     return [];
   }
-  if (!Array.isArray(list)) return [];
   const out: BlackBox[] = [];
   for (const item of list) {
     const parsed = BlackBox.safeParse(item);
     if (parsed.success) out.push(parsed.data);
   }
+  // a box dropped here is gone at the next write: keep the whole list's text first
+  if (out.length < list.length) keepUnreadable(store, key, raw);
   return out;
 }
 

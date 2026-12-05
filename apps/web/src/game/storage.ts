@@ -81,3 +81,32 @@ export function removeKey(store: KeyValueStore | undefined, key: string): void {
     // nothing to do: the key stays, and the next write replaces it
   }
 }
+
+/**
+ * The text of stored values the game could not read (`{ [key]: text }`), kept so a format change
+ * without a migration does not lose what a player kept: the reader falls back to a new value and
+ * the next write would erase the old one. Only the first copy of each key is kept.
+ */
+export const UNREADABLE_KEY = "falconess.juego.ilegible";
+
+/** The unreadable values kept so far, by key. */
+export function readUnreadable(store: KeyValueStore | undefined): Record<string, string> {
+  const raw = readKey(store, UNREADABLE_KEY);
+  if (raw === undefined) return {};
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return {};
+    const out: Record<string, string> = {};
+    for (const [k, s] of Object.entries(v)) if (typeof s === "string") out[k] = s;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Keep `text`, the value stored under `key` that could not be read, unless one is kept already. */
+export function keepUnreadable(store: KeyValueStore | undefined, key: string, text: string): void {
+  const kept = readUnreadable(store);
+  if (kept[key] !== undefined) return;
+  writeKey(store, UNREADABLE_KEY, JSON.stringify({ ...kept, [key]: text }));
+}
