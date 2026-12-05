@@ -90,13 +90,14 @@ describe("CI workflow", () => {
 
   it("keeps the balance workflow", () => {
     expect(existsSync(join(ROOT, ".github/workflows/balance.yml"))).toBe(true);
-    expect(read(".github/workflows/balance.yml")).toContain("pnpm sim:batch");
+    expect(read(".github/workflows/balance.yml")).toContain("pnpm balance:barandas");
   });
 });
 
-describe("balance workflow (docs/race-engine.md 24.4, 25.2.1)", () => {
+describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
   const balance = read(".github/workflows/balance.yml");
   const lines = balance.split("\n");
+  const runs = [...jobRuns(balance).values()].flat();
 
   /** The `paths:` entries of one trigger (`pull_request` or `push`). */
   function paths(trigger: string): string[] {
@@ -110,39 +111,60 @@ describe("balance workflow (docs/race-engine.md 24.4, 25.2.1)", () => {
     return out;
   }
 
-  it("runs on every PR and main push that touches an input of the metrics", () => {
+  it("runs on every PR and push that touches an input of the guardrails, on the PRs' base too", () => {
     const inputs = [
       "packages/sim/**",
       "packages/content/**",
       "packages/rng/**",
       "packages/schema/src/**",
-      "apps/cli/src/sim-batch.ts",
-      "apps/cli/src/batch/**",
+      "apps/cli/src/balance/**",
+      "apps/cli/src/balance-barandas.ts",
       "apps/cli/src/policy.ts",
-      "apps/cli/src/goal-rate.ts",
+      ".github/workflows/balance.yml",
     ];
     for (const trigger of ["pull_request", "push"])
       expect(paths(trigger)).toEqual(expect.arrayContaining(inputs));
     expect(paths("push")).toEqual(paths("pull_request"));
+    expect(balance).toMatch(/branches: \[[^\]]*playtest-ui[^\]]*\]/);
   });
 
-  it("holds the 10 000-race batch to its 60-s budget", () => {
-    expect(balance).toMatch(/args=\(--runs 10000 [^)]*--max-wall-ms 60000\)/);
+  it("skips a change to text, scenes or chat alone: no guardrail reads them", () => {
+    for (const dir of ["text", "story", "chat"]) {
+      expect(existsSync(join(ROOT, "packages/content", dir))).toBe(true);
+      for (const trigger of ["pull_request", "push"]) {
+        const list = paths(trigger);
+        // a negative pattern only excludes what a positive one before it matched
+        expect(list.indexOf(`!packages/content/${dir}/**`)).toBeGreaterThan(
+          list.indexOf("packages/content/**"),
+        );
+        expect(list.indexOf("packages/content/**")).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 
-  it("applies the verdict gate to pull requests only, with an ADR label that lifts it", () => {
-    const pr = lines.findIndex((l) => l.includes('[ "$EVENT" = "pull_request" ]'));
-    const fail = lines.findIndex((l) => l.includes("args+=(--fail-on-verdict)"));
-    expect(pr).toBeGreaterThan(0);
-    expect(fail).toBeGreaterThan(pr);
-    expect(lines.filter((l) => l.includes("--fail-on-verdict"))).toHaveLength(1);
+  it("measures the guardrails in full, not the old S1-S8 metrics, and fails when one fails", () => {
+    const cmd = runs.filter((r) => r.startsWith("pnpm balance:barandas"));
+    expect(cmd.length).toBeGreaterThan(0);
+    for (const c of cmd) expect(c).not.toContain("--quick");
+    expect(runs.some((r) => r.startsWith("pnpm sim:batch"))).toBe(false);
+    expect(balance).not.toContain("--fail-on-verdict");
+    expect(balance).not.toContain("continue-on-error: true\n        run: pnpm balance:barandas");
+  });
+
+  it("reports B7 without gating it: CI's runners are not a quiet machine (ADR-0023)", () => {
+    for (const c of runs.filter((r) => r.startsWith("pnpm balance:barandas")))
+      expect(c).toMatch(/--report-only B7\b/);
+  });
+
+  it("lets the label balance-adr report without failing (an ADR moves a threshold)", () => {
     expect(balance).toContain("contains(github.event.pull_request.labels.*.name, 'balance-adr')");
     expect(balance).toMatch(/types: \[[^\]]*labeled[^\]]*unlabeled/);
   });
 
-  it("takes the newest main report as the baseline whatever the run's conclusion, and names it", () => {
-    expect(balance).not.toContain("--status success");
-    expect(balance).toContain("--status completed");
-    expect(balance).toContain('--baseline-from "$BASELINE_FROM"');
+  it("keeps the measurement cache between runs and names the runner's CPU", () => {
+    expect(balance).toContain("actions/cache/restore@v4");
+    expect(balance).toContain("actions/cache/save@v4");
+    expect(balance).toContain("out/barandas/cache");
+    expect(runs.some((cmd) => cmd.startsWith(RUNNER_CPU))).toBe(true);
   });
 });
