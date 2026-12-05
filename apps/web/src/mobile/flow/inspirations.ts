@@ -6,7 +6,7 @@
 import type { ContentIndex, SeasonState } from "@falconess/schema";
 import { z } from "zod";
 import { GameController, type Step } from "../../game/controller";
-import { type KeyValueStore, readKey, writeKey } from "../../game/storage";
+import { type KeyValueStore, keepUnreadable, readKey, writeKey } from "../../game/storage";
 import { cardKeys, stepCardKey } from "../inspirationScene";
 
 export const CARDS_KEY = "falconess.juego.herencia";
@@ -52,15 +52,18 @@ export function savedRun(
   return run && { seed: run.seed, state: run.state, step: lastStep, stepSeen: lastStepSeen };
 }
 
-function decode(raw: string): Map<string, readonly string[]> {
+/** The stored cards; a text that is not of this shape is kept apart first (`keepUnreadable`). */
+function decode(kv: KeyValueStore | undefined, raw: string): Map<string, readonly string[]> {
   let data: unknown;
   try {
     data = JSON.parse(raw);
   } catch {
-    return new Map();
+    data = undefined;
   }
   const parsed = Stored.safeParse(data);
-  return new Map(parsed.success ? parsed.data.seeds : []);
+  if (parsed.success) return new Map(parsed.data.seeds);
+  keepUnreadable(kv, CARDS_KEY, raw);
+  return new Map();
 }
 
 /**
@@ -86,7 +89,7 @@ export class InspirationStore {
     this.#kv = kv;
     const raw = readKey(kv, CARDS_KEY);
     this.#stored = raw;
-    this.#seeds = raw === undefined ? new Map() : decode(raw);
+    this.#seeds = raw === undefined ? new Map() : decode(kv, raw);
     if (raw !== undefined) return;
     const run = saved?.();
     if (run) {
@@ -154,7 +157,7 @@ export class InspirationStore {
     const raw = readKey(this.#kv, CARDS_KEY);
     if (raw === this.#stored) return;
     this.#stored = raw;
-    const stored = raw === undefined ? new Map<string, readonly string[]>() : decode(raw);
+    const stored = raw === undefined ? new Map<string, readonly string[]>() : decode(this.#kv, raw);
     const merged = new Map([...this.#seeds].filter(([s]) => !stored.has(s)));
     for (const [s, theirs] of stored) {
       const mine = this.#seeds.get(s) ?? [];

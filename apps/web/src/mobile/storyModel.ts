@@ -4,7 +4,13 @@
  */
 import type { ChatTopic, SeasonState, StoryTrigger } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
-import { browserStore, type KeyValueStore, readKey, writeKey } from "../game/storage";
+import {
+  browserStore,
+  type KeyValueStore,
+  keepUnreadable,
+  readKey,
+  writeKey,
+} from "../game/storage";
 import { goalStatuses } from "../screens/model/goals";
 
 /** Whether a trigger holds for the season now. */
@@ -105,19 +111,25 @@ function parse(raw: string | undefined): unknown {
   }
 }
 
-/** The stored scenes, or nothing seen when the value is missing or not of this shape. */
-function decodeSeen(raw: string | undefined): Seen {
+/**
+ * The stored scenes, or nothing seen when the value is missing or not of this shape; `whole` is
+ * false when a stored value was dropped (the text could not be read, or part of it).
+ */
+function decodeSeen(raw: string | undefined): { seen: Seen; whole: boolean } {
+  if (raw === undefined) return { seen: { runs: {}, ever: [] }, whole: true };
   const v = parse(raw);
   if (typeof v !== "object" || v === null || !("runs" in v) || !("ever" in v))
-    return { runs: {}, ever: [] };
+    return { seen: { runs: {}, ever: [] }, whole: false };
   const ever = strings(v.ever);
+  let whole = ever !== undefined && typeof v.runs === "object" && v.runs !== null;
   const runs: Record<string, readonly string[]> = {};
   if (typeof v.runs === "object" && v.runs !== null)
     for (const [seed, ids] of Object.entries(v.runs)) {
       const list = strings(ids);
       if (list) runs[seed] = list;
+      else whole = false;
     }
-  return { runs, ever: ever ?? [] };
+  return { seen: { runs, ever: ever ?? [] }, whole };
 }
 
 /** `theirs`, then what `mine` adds to it, in each one's order. */
@@ -163,7 +175,9 @@ export function createStoryStore(kv: KeyValueStore | undefined): StoryStore {
     const raw = readKey(kv, STORY_KEY);
     if (seen !== undefined && raw === storedSeen) return seen;
     storedSeen = raw;
-    const stored = decodeSeen(raw);
+    const { seen: stored, whole } = decodeSeen(raw);
+    // what was dropped is gone at the next mark: keep the stored text first
+    if (!whole && raw !== undefined) keepUnreadable(kv, STORY_KEY, raw);
     if (seen === undefined) {
       seen = stored;
       return seen;
@@ -185,7 +199,9 @@ export function createStoryStore(kv: KeyValueStore | undefined): StoryStore {
     const raw = readKey(kv, CHAT_KEY);
     if (read !== undefined && raw === storedRead) return read;
     storedRead = raw;
-    const stored = strings(parse(raw)) ?? [];
+    const decoded = raw === undefined ? [] : strings(parse(raw));
+    if (decoded === undefined && raw !== undefined) keepUnreadable(kv, CHAT_KEY, raw);
+    const stored = decoded ?? [];
     if (read === undefined) {
       read = new Set(stored);
       return read;
