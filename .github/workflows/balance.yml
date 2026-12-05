@@ -3,7 +3,8 @@
 # - Pull requests and pushes to playtest-ui or main that touch an input of the guardrails (sim,
 #   content, rng, schema, the harness, the reference policy) run `pnpm balance:barandas` in full:
 #   B1-B8 and E1 on both seed bases. A guardrail that fails, or has no data, fails the job
-#   (ADR-0010: "CI falla si alguna no pasa"); FRÁGIL passes.
+#   (ADR-0010: "CI falla si alguna no pasa"); FRÁGIL passes. A change to text, scenes or chat alone
+#   (packages/content/text, story, chat) does not run it: no race or season reads them.
 # - B7 (speed) is reported here, not gated: GitHub's runners come in two speeds ×1.8 apart and are
 #   not the quiet machine B7 measures on; the `bench` job of ci.yml gates speed with CI's margin
 #   (ADR-0023).
@@ -25,6 +26,9 @@ on:
     paths:
       - "packages/sim/**"
       - "packages/content/**"
+      - "!packages/content/text/**"
+      - "!packages/content/story/**"
+      - "!packages/content/chat/**"
       - "packages/rng/**"
       - "packages/schema/src/**"
       - "apps/cli/src/balance/**"
@@ -37,6 +41,9 @@ on:
     paths:
       - "packages/sim/**"
       - "packages/content/**"
+      - "!packages/content/text/**"
+      - "!packages/content/story/**"
+      - "!packages/content/chat/**"
       - "packages/rng/**"
       - "packages/schema/src/**"
       - "apps/cli/src/balance/**"
@@ -57,7 +64,9 @@ jobs:
   barandas:
     name: barandas (B1-B8, E1)
     runs-on: ubuntu-latest
-    # ≈ 10-15 min on the 4-vCPU runners without cache (measured on 4 cores: see docs/commands.md)
+    # without cache: 18 min on the fast 4-vCPU runner (AMD EPYC 9V45, PR #98); the slow one (EPYC
+    # 7763, ×1.8 in the bench) should take ≈ 33 min (not measured yet). With every job cached, only
+    # B7 and B8 run: about a minute.
     timeout-minutes: 90
     permissions:
       contents: read
@@ -81,7 +90,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: out/barandas/cache
-          key: barandas-${{ hashFiles('packages/sim/src/**', 'packages/schema/src/**', 'packages/rng/src/**', 'packages/content/**', 'apps/cli/src/balance/**', 'apps/cli/src/policy.ts') }}
+          key: barandas-${{ hashFiles('packages/sim/src/**', 'packages/schema/src/**', 'packages/rng/src/**', 'packages/content/**', '!packages/content/text/**', '!packages/content/story/**', '!packages/content/chat/**', 'apps/cli/src/balance/**', 'apps/cli/src/policy.ts') }}
           restore-keys: barandas-
 
       # exits 1 if a guardrail fails or has no data; B7 is report only (ADR-0023)
@@ -136,4 +145,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: out/barandas/cache
-          key: barandas-${{ hashFiles('packages/sim/src/**', 'packages/schema/src/**', 'packages/rng/src/**', 'packages/content/**', 'apps/cli/src/balance/**', 'apps/cli/src/policy.ts') }}
+          key: barandas-${{ hashFiles('packages/sim/src/**', 'packages/schema/src/**', 'packages/rng/src/**', 'packages/content/**', '!packages/content/text/**', '!packages/content/story/**', '!packages/content/chat/**', 'apps/cli/src/balance/**', 'apps/cli/src/policy.ts') }}
