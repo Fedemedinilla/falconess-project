@@ -51,3 +51,12 @@ describe("golden scripts", () => {
     expect(existsSync(join(ROOT, "apps/cli/src/golden-update.ts"))).toBe(true);
   });
 });
+
+describe("docs/commands.md line references", () => {
+  it("cites the line of ci.yml that runs the batch smoke (a workflow edit moves it)", () => {
+    const refs = [...doc.matchAll(/`\.github\/workflows\/ci\.yml:(\d+)`/g)];
+    expect(refs.length).toBeGreaterThan(0);
+    const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8").split("\n");
+    for (const [ref, n] of refs) expect(ci[Number(n) - 1], ref).toContain("pnpm sim:batch");
+  });
+});
