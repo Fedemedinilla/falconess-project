@@ -57,7 +57,7 @@ export const AccountLevels = z
       .refine(rising, { message: "rises" }),
     /**
      * The growth ‰ an SR's level adds to every stat in a season, level 1 first (always 0):
-     * `[0, 10, 20, 30, 40]` (docs/formulas.md, «Nivel de una SR»). Missing: levels add nothing.
+     * `[0, 8, 15, 23, 30]` (docs/formulas.md, «Nivel de una SR»). Missing: levels add nothing.
      */
     srGrowthPm: z
       .array(z.number().int().min(0).max(300))

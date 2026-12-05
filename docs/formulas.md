@@ -40,11 +40,12 @@ el estado (`SeasonState.srLevel`), así la partida se repite exacta. El bono se 
 dentro del mismo producto, con un solo redondeo:
 `gain = floor(base × (1000 + Σ crewBonus) × m_mood × (1000 + growth + srGrowthPm[srLevel − 1]) / 10^9)`.
 `srGrowthPm` está en el contenido (`gacha.json`, `account.levels.srGrowthPm`), una entrada por
-nivel de `srPoints`, empezando en 0: inicial `[0, 10, 20, 30, 40]` ‰. Sin `srLevel`, o con 1, suma 0
+nivel de `srPoints`, empezando en 0: `[0, 8, 15, 23, 30]` ‰ (la inicial `[0, 10, 20, 30, 40]` dejaba
+a Alcotana sobre Peregrina en Normal ≥ B en la base v3b, 80,6 % contra 79,5 %; reporte en el PR B). Sin `srLevel`, o con 1, suma 0
 (v1, v2, los golden y las partidas guardadas no cambian). `newSeason` rechaza un `srLevel` en una
 SSR (aunque sea 1) o mayor que el largo de la tabla; `startSeason` no valida, como con los padres.
-Rango: el nivel 5 suma hasta +4 % a cada ganancia antes de los rendimientos decrecientes
-(`growthBands`); con base 76 y crecimiento 100 ‰, 83 → 86 puntos crudos. Meta del reporte
+Rango: el nivel 5 suma hasta +3 % a cada ganancia antes de los rendimientos decrecientes
+(`growthBands`); con base 76 y crecimiento 100 ‰, 83 → 85 puntos crudos. Meta del reporte
 (`pnpm balance:sr --level 5`): cada SR sigue por debajo de su SSR en Normal ≥ B, Exigente
 completa, total de stats y estrellas de la caja, en las dos bases.
 

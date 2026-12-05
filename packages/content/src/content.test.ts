@@ -215,7 +215,7 @@ describe("MVP content", () => {
     expect(idx.economy?.account?.levels).toEqual({
       srPoints: [0, 2, 5, 10, 20],
       ssrExtraCopies: [1, 3, 5],
-      srGrowthPm: [0, 10, 20, 30, 40],
+      srGrowthPm: [0, 8, 15, 23, 30],
     });
   });
 

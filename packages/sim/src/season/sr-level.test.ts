@@ -37,7 +37,7 @@ describe("start.srLevel (schema)", () => {
 describe("srGrowthPm (content)", () => {
   it("is in the economy, one entry per SR level, starting at 0", () => {
     const levels = ctx.content.economy?.account?.levels;
-    expect(levels?.srGrowthPm).toEqual([0, 10, 20, 30, 40]);
+    expect(levels?.srGrowthPm).toEqual([0, 8, 15, 23, 30]);
     expect(levels?.srGrowthPm?.length).toBe(levels?.srPoints.length);
   });
 });
