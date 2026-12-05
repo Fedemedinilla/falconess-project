@@ -1,17 +1,53 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import type { Page } from "@playwright/test";
 import { expect, t, test, textPattern } from "./fixtures";
-import { closeWeek, decide, policyChoice, readTurn, startSeason, takeWeek, vigorOf } from "./play";
+import {
+  closeWeek,
+  decide,
+  policyChoice,
+  RUN_KEY,
+  readTurn,
+  startSeason,
+  takeWeek,
+  vigorOf,
+} from "./play";
 
 /**
  * «Lo que pasó»: after every input a modal says what happened (headline, changes with their
  * causes, notes), over an inert page, until the player reads it (Continuar, Enter, Esc, a click
- * outside). New seasons play ruleset v2, where a training at full vigor never fails: the failure
- * and the event are found by playing on (spam one training, or train and rest), so the scenes do
- * not hang on one seed's draws.
+ * outside). New seasons play ruleset v3, whose season is v2's (ADR-0011), where a training at full
+ * vigor never fails: the failure and the event are found by playing on (spam one training, or train
+ * and rest), so the scenes do not hang on one seed's draws. A scene that needs an event runs only
+ * while an event of its kind plays on the season's ruleset (`eventsOn`): the owner paused every
+ * event on v3 (2026-11-13), and those tests come back by themselves when one plays there again.
  */
 
 const DIALOG = "#semana-dialogo";
+
+/** The content's events that play on `ruleset` (no `rulesets`: every ruleset, ADR-0006 D8). */
+function eventsOn(ruleset: string): { auto: boolean }[] {
+  const dir = fileURLToPath(new URL("../../../packages/content/events/", import.meta.url));
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f): { auto?: boolean; rulesets?: string[] } =>
+      JSON.parse(readFileSync(`${dir}${f}`, "utf8")),
+    )
+    .filter((e) => e.rulesets === undefined || e.rulesets.includes(ruleset))
+    .map((e) => ({ auto: e.auto === true }));
+}
+
+/** The ruleset of the season the page plays (its save's `rulesetVersion`). */
+async function rulesetOf(page: Page): Promise<string> {
+  const v = await page.evaluate((key) => {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    return saved && typeof saved === "object" && "rulesetVersion" in saved
+      ? String(saved.rulesetVersion)
+      : "";
+  }, RUN_KEY);
+  expect(v, "the season's save names its ruleset").not.toBe("");
+  return v;
+}
 
 /** The texts of the content's luck events (`auto: true`), read from the event files. */
 function luckTexts(): Set<string> {
@@ -129,9 +165,13 @@ test("a failed training says so in red, with the mood it cost and why; the focus
 test("the week's result first, then its event; Esc and a click outside close them", async ({
   page,
 }) => {
-  // owner 2026-11-13: every event is paused in v3 (new seasons) until they are reworked
-  test.skip(true, "events paused in v3 (owner 2026-11-13)");
   await startSeason(page, "peregrina", "pt-e2e-semana-1");
+  // owner 2026-11-13: every event is paused on v3 (new seasons) until they are reworked
+  const ruleset = await rulesetOf(page);
+  test.skip(
+    !eventsOn(ruleset).some((e) => !e.auto),
+    `no event that waits for an answer plays on ${ruleset} (owner 2026-11-13: paused on v3)`,
+  );
   // train until a week leaves an event waiting (rest when vigor runs low)
   const week = page.locator(`${DIALOG}[open]`);
   let action = "";
@@ -190,10 +230,14 @@ test("an unread week opens again after a reload; once read, it does not", async 
 test("a luck event the week brought by itself: its text, what it did, good or bad news", async ({
   page,
 }) => {
-  // owner 2026-11-13: every event is paused in v3 (new seasons) until they are reworked
-  test.skip(true, "events paused in v3 (owner 2026-11-13)");
   // v2's luck events apply on their own (no dialog): «Lo que pasó» is where the player reads them
   await startSeason(page, "peregrina", "pt-e2e-suerte");
+  // owner 2026-11-13: every event is paused on v3 (new seasons) until they are reworked
+  const ruleset = await rulesetOf(page);
+  test.skip(
+    !eventsOn(ruleset).some((e) => e.auto),
+    `no luck event plays on ${ruleset} (owner 2026-11-13: paused on v3)`,
+  );
   const block = page.locator("#semana-dialogo[open] #semana-evento");
   let found = false;
   for (let i = 0; i < 30 && !found; i++) {
