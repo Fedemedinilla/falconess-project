@@ -444,14 +444,14 @@ En v0 no existe dinero real: el gacha se implementa completo (pools, tasas, pity
 | `falconess` | SSR (traje de liga) 0,8 % · SR (traje de taller) 6 % · R (traje base) 93,2 % | Garantía SSR a 90 | 50/50 con la Falconess del banner; segunda SSR garantizada es la del banner |          |
 | `frames`    | SSR 1,0 % · SR 10 % · R 89 %                                                 | Garantía SSR a 80 | Selector: el jugador marca 2 bastidores; la SSR garantizada es uno de ellos |          |
 
-Los repetidos de una Falconess SSR solo desbloquean cosméticos, nunca stats. Los de una SR, y sus temporadas completas, suben su nivel de 1 a 5, con un tope por debajo de su SSR (ADR-0022 §4, ADR-0025). Los repetidos de bastidor se desguazan por chatarra. Toda Falconess y todo bastidor entran a un pool permanente dos banners después de su estreno.
+Todas las Falconess son de una sola categoría (ADR-0026): su pozo tiene una sola tasa y toda tirada da una Falconess; las tasas de la tabla de arriba son las de ADR-0001 y las vigentes salen de `pnpm econ:sim`. Los repetidos de una Falconess solo desbloquean cosméticos, nunca stats (ADR-0026 §6). Los repetidos de bastidor se desguazan por chatarra. Toda Falconess y todo bastidor entran a un pool permanente dos banners después de su estreno.
 
 **Invariantes anti pay-to-win (tests en `packages/sim/tests/economy.test.ts`):**
 
 1. Ninguna `Part` ni `Quirk` aparece en `gacha.json`.
 2. Para cada Falconess con alas firma, la tasa de victoria del bastidor genérico de su estilo contra el firma, en cada pista y con stats iguales, está entre 0,85 y 0,90 del firma (simulador por lotes, 2000 carreras).
-3. Ningún objeto comprable modifica `FalconessStats`, `growth` ni `aptitudes`. La única excepción es el nivel de una SR, que también se sube jugando y tiene un tope por debajo de su SSR (ADR-0025).
-4. Las copias no aparecen en ninguna fórmula de la temporada ni de la carrera: las cuentan solo las reglas de la cuenta (`packages/sim/src/account/`), y el nivel de una SR entra a la temporada como `start.srLevel` (ADR-0025).
+3. Ningún objeto comprable modifica `FalconessStats`, `growth` ni `aptitudes`. Sin excepciones (ADR-0026).
+4. Las copias no aparecen en ninguna fórmula de la temporada ni de la carrera: las cuentan solo las reglas de la cuenta (`packages/sim/src/account/`), y la temporada no recibe ningún número que salga de ellas (ADR-0026).
 5. Existe la liga `scrap-class`: todas las entradas se re-simulan con el bastidor `mule` o `kite` según estilo, sin piezas ni peculiaridades.
 
 **Economía de referencia para el lote:** una temporada completa rinde entre 1.200 y 2.000 plumas según `grade`; una tirada cuesta 150; el jugador que completa dos temporadas por semana llega al pity de un banner cada 4 semanas sin pagar. Estos números se ajustan con telemetría, no con opinión.

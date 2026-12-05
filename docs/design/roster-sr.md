@@ -1,5 +1,8 @@
 # Las 7 Falconess SR (propuesta)
 
+> **Histórico.** ADR-0026 (2026-12-05) reemplazó las dos rarezas: no hay SR, todas las Falconess
+> son de una sola categoría y las copias dan solo cosméticos. Este documento queda como registro de
+> la propuesta; sus fichas y personajes siguen sirviendo, sus reglas de SR y sus números no.
 - **Estado:** propuesta para el dueño (2026-12-02). Nombres, roles, letras y fichas, todo a corregir.
 - **Base:**
   - ADR-0022 (gacha, SSR y SR);

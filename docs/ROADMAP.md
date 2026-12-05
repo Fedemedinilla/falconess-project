@@ -65,47 +65,34 @@ en los ADR 0001–0018.
 
 ## 3. La gacha y el roster ⬜ ← foco
 
-ADR-0022 (PR #39, mergeado). Decidido:
-- **SSR:** las tres de inicio más una destacada por banner. Sus copias dan cosméticos.
-- **SR:** 7, sin única. Sus copias suben su nivel, siempre por debajo de una SSR.
-- **La inicial a elección.**
+ADR-0022 (PR #39) y ADR-0026 (PR #88, que la reemplaza en parte). Decidido:
+- **Una sola categoría de Falconess:** todas con única, metas, historia y arte al nivel de las
+  principales. Sus copias dan solo cosméticos.
+- **Cinco al lanzamiento:** Peregrina, Cernícala, Caracara, Alcotana (milla, Punta) y Eleonora
+  (larga, Punta). Lanaria, Primilla, Chimanga, Azora y Mixta llegan por banner cuando estén completas.
+- **La inicial a elección** entre las tres principales (`gacha.json`, `account.starters`).
 - **Spark:** 150, con tope, y la mitad pasa al banner siguiente.
 - **Herencia:** sin parientes directos.
 
 Pasos, en orden:
-1. 🟡 👤 **Las 7 SR:**
-   - ✅ quiénes son (`docs/design/roster-sr.md`, PR #46): rol, ave, escudería, personalidad, altura,
-     cuerpo y ficha de arte;
-   - ✅ en el contenido, con su temporada (la de la SSR de su familia) y su balance medido
-     (`docs/design/sr-temporadas.md`, `pnpm balance:sr`, PR #51); se juegan en la versión GM;
-   - ⬜ 👤 el dueño aprueba las bandas y los números (`sr-temporadas.md`, «Estado»);
-   - ⬜ 👤 su arte: solo Eleonora tiene splash y chibi (`apps/web/src/mobile/art/`).
-2. ✅ **Esquema** (PR #65):
-   - en la cuenta: inicial, copias, temporadas por SR y spark por banner
-     (`packages/schema/src/account.ts:26-35`);
-   - el pozo de ADR-0022: SSR 30 ‰, SR 970 ‰, las 10 Falconess y spark de 150;
-   - las funciones de la cuenta: `grantPulls`, `srLevel`, `ssrCosmeticLevel` y `addSrSeason`
-     (`packages/sim/src/account/account.ts:94-131`);
-   - las copias se cuentan solo en `packages/sim/src/account/` (ADR-0025).
-3. 🟡 **Plan del motor de temporada** (CLAUDE.md, «Plan primero»):
-   - ✅ la regla de herencia sin parientes directos (PR #60):
-     - `kinProblems` y `newSeason` en `packages/sim/src/season/kin.ts:16` y `:33`;
-     - las temporadas nuevas pasan por `newSeason` en la web, la CLI y el arnés;
-     - las partidas guardadas se repiten sin validar, así cargan las viejas;
-     - el arnés de E1 usa padres de otras Falconess, y la temporada da igual (solo cambia la suerte de
-       la caja que deja);
-   - ✅ la selección explica por qué una caja no se puede elegir, y las cajas se leen por colores y
-     estrellas (PR #60);
-   - 🟡 el nivel de una SR (copias y temporadas jugadas): el plan está aprobado (PR B, en
-     `docs/traspaso/2026-12-03-parentesco-plan-esquema.md`) y falta implementarlo.
-4. ⬜ **La elección de la inicial** (este paso y los que siguen van sobre el rediseño, §11):
-   animación y tres cartas con stats, única y su historia. El texto sigue las dos biblias de
-   escritura.
-5. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
+1. ✅ **Esquema** (PR #65, ajustado por el PR de ADR-0026): en la cuenta, inicial, copias y spark
+   por banner (`packages/schema/src/account.ts`); las funciones de la cuenta `grantPulls` y
+   `ssrCosmeticLevel` (`packages/sim/src/account/account.ts`); las copias se cuentan solo en
+   `packages/sim/src/account/`.
+2. ✅ **Sin rareza ni nivel de SR** (ADR-0026): sale `rarity`, `srLevel`, `srSeasons`, `srPoints`,
+   `srGrowthPm` y `balance:sr`; el pozo tiene a las cinco con una tasa provisoria de 1000 ‰.
+3. ✅ **La regla de herencia sin parientes directos** (PR #60): `kinProblems` y `newSeason` en
+   `packages/sim/src/season/kin.ts`; las partidas guardadas se repiten sin validar.
+4. ⬜ 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
+   Alcotana baja a B), única, metas, historia y balance en B4. Falta el splash y el chibi de
+   Alcotana en `apps/web/src/mobile/art/` (sus hojas de arte están en el PR #82).
+5. ⬜ **La elección de la inicial** (sobre el rediseño, §11): animación y tres cartas con stats,
+   única y su historia. El texto sigue las dos biblias de escritura.
+6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
    pasan.
-6. ⬜ **La colección:** copias, niveles cosméticos de las SSR y niveles de las SR.
-7. ⬜ **Cada modo historia de una SSR se abre al tenerla.**
-8. ⬜ **`econ:sim`** con las tasas, las copias y el spark de ADR-0022.
+7. ⬜ **La colección (R4):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
+8. ⬜ **Cada modo historia se abre al tener a su Falconess.**
+9. ⬜ **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
 
 ## 4. La Falconess random ⬜
 
@@ -189,9 +176,9 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ splash con las alas plegadas de Peregrina (Shiden Kaminari) y de Cernícala (Nimbus Vigil v3),
     del mismo tamaño en el menú (PR #55, #56 y #58; los prompts de Nimbus Vigil v3 en #57);
   - ⬜ las alas de Caracara y el sistema de capas de alas (`alas-y-arte.md` §11);
-  - ⬜ los bastidores de las SR y el color de estela propio de cada SSR, que es un dato nuevo del
+  - ⬜ los bastidores de Alcotana y Eleonora y el color de estela propio de cada SSR, que es un dato nuevo del
     esquema (`alas-y-arte.md`, «El color es de la Falconess»);
-  - ⬜ 👤 elegir y corregir la imagen final de cada una (las tres SSR y las siete SR);
+  - ⬜ 👤 elegir y corregir la imagen final de cada una (las cinco del lanzamiento primero);
   - ⬜ decidir si es arte provisional o de lanzamiento.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
@@ -210,15 +197,15 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ R1: inicio con cinco pestañas (Cajas · Historia · Inicio · Colección · Gacha), la pestaña
     Cajas en grilla con filtros y orden, y los colores de la escudería elegida (PR #66);
   - ✅ R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco (PR #68);
-  - ⬜ R3: Inicio en tres pasos, con plan y capturas para el dueño antes del código;
-  - ⬜ R4: la pestaña Colección.
+  - ✅ R3: Inicio en tres pasos (PR #71 y #72);
+  - 🟡 R4: la pestaña Colección; los mocks están en un canvas y se ajustan a ADR-0026.
 
 ## Próximos pasos, en orden
 
-1. 👤 Elegir qué va primero: R3 (Inicio en pasos) o el PR B (el nivel de las SR en la temporada).
-2. El que no fue primero.
-3. R4, la colección, y los pasos 4 a 8 de la etapa 3 sobre el diseño nuevo.
-4. 👤 Aprobar los números de las SR (`sr-temporadas.md`) y generar su arte con el sistema v7.5.
-5. Arte: las alas de Caracara, el sistema de capas y los bastidores de las SR (§11).
-6. 👤 Medir cuánto dura una temporada repetida (etapa 2).
-7. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
+1. R4, la colección, sobre los mocks elegidos (cartas B y ficha A), con las cinco y sin rarezas.
+2. 👤 Alcotana y Eleonora: perfil, única, metas e historia (etapa 3, paso 4).
+3. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
+4. Arte: el splash y chibi de Alcotana, las alas de Caracara, el sistema de capas y los bastidores
+   (§11).
+5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
+6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
