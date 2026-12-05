@@ -205,7 +205,9 @@ Se trabaja en paralelo, sin cambiar el foco:
     Cajas en grilla con filtros y orden, y los colores de la escudería elegida (PR #66);
   - ✅ R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco (PR #68);
   - ✅ R3: Inicio en tres pasos (PR #71 y #72); elegir → ficha → volver fluido en el celular, con
-    las porciones como un mazo que solo se mueve en el compositor (PR #105);
+    las porciones como un mazo que solo se mueve en el compositor (PR #105); los nombres de las
+    porciones en Safari y la precarga del arte (PR #106); las reglas, la medición y la lista de
+    control en `docs/design/rendimiento-web.md`;
   - 🟡 R4: la pestaña Colección; los mocks están en un canvas y se ajustan a ADR-0026.
 
 ## Próximos pasos, en orden

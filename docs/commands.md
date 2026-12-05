@@ -98,3 +98,7 @@ scripts above are checked by `tests/repo/commands.test.ts`.
 - `test:e2e:dev`: the `app` project on the dev server, where React's warnings fail a test.
 - `test:e2e:shots`: `build`, then the screenshots for review (`shots` project, never in CI;
   `playwright.config.ts:13`).
+
+Not a script: `node apps/web/scripts/trace-motion.mjs <url> [--cpu 4] [--steps a,b,c]` traces what
+an animation costs on the compositor (frames dropped, paint and raster ms per tap) on a served
+build; see `docs/design/rendimiento-web.md` §4.
