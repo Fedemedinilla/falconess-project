@@ -1,6 +1,8 @@
 # ADR-0022 · La gacha: SSR, SR, la inicial a elección y las copias
 
-- **Estado:** aceptada por el dueño en lo conceptual (2026-12-02). Los números marcados como
+- **Estado:** reemplazada en parte por ADR-0026 (2026-12-05): ya no hay SSR ni SR, y las copias
+  solo dan cosméticos. Siguen vigentes el spark, la inicial a elección y la regla de parentesco.
+  Antes: aceptada por el dueño en lo conceptual (2026-12-02). Los números marcados como
   «a medir» se fijan con `pnpm econ:sim` y `pnpm balance:barandas` antes de ir al contenido.
 - **Alcance:** el pozo de Falconess, qué da cada tirada, qué hace una copia, con qué empieza una
   cuenta nueva y una regla de herencia. No toca el motor de carrera.
