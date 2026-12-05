@@ -41,20 +41,37 @@ const rising = (xs: readonly number[]) => xs.every((x, i) => i === 0 || x > (xs[
  * after the first plus her completed seasons; an SSR's copies after the first only unlock
  * cosmetics, never power.
  */
-export const AccountLevels = z.strictObject({
-  /** The points each SR level asks for, level 1 first (always 0): `[0, 2, 5, 10, 20]`. */
-  srPoints: z
-    .array(z.number().int().min(0))
-    .min(2)
-    .max(10)
-    .refine((xs) => xs[0] === 0 && rising(xs), { message: "starts at 0 and rises" }),
-  /** The extra copies each SSR cosmetic level asks for, level 2 first: `[1, 3, 5]`. */
-  ssrExtraCopies: z
-    .array(z.number().int().min(1))
-    .min(1)
-    .max(10)
-    .refine(rising, { message: "rises" }),
-});
+export const AccountLevels = z
+  .strictObject({
+    /** The points each SR level asks for, level 1 first (always 0): `[0, 2, 5, 10, 20]`. */
+    srPoints: z
+      .array(z.number().int().min(0))
+      .min(2)
+      .max(10)
+      .refine((xs) => xs[0] === 0 && rising(xs), { message: "starts at 0 and rises" }),
+    /** The extra copies each SSR cosmetic level asks for, level 2 first: `[1, 3, 5]`. */
+    ssrExtraCopies: z
+      .array(z.number().int().min(1))
+      .min(1)
+      .max(10)
+      .refine(rising, { message: "rises" }),
+    /**
+     * The growth ‰ an SR's level adds to every stat in a season, level 1 first (always 0):
+     * `[0, 10, 20, 30, 40]` (docs/formulas.md, «Nivel de una SR»). Missing: levels add nothing.
+     */
+    srGrowthPm: z
+      .array(z.number().int().min(0).max(300))
+      .min(2)
+      .max(10)
+      .refine((xs) => xs[0] === 0 && xs.every((x, i) => i === 0 || x >= (xs[i - 1] ?? 0)), {
+        message: "starts at 0 and never falls",
+      })
+      .optional(),
+  })
+  .refine((l) => l.srGrowthPm === undefined || l.srGrowthPm.length === l.srPoints.length, {
+    message: "srGrowthPm has one entry per SR level",
+    path: ["srGrowthPm"],
+  });
 export type AccountLevels = z.infer<typeof AccountLevels>;
 
 export const AccountEconomy = z.strictObject({
