@@ -913,9 +913,9 @@ Keep everything else exactly the same.»
 **Lo que se ve es lo que se equipa.** Las alas pasan a ser una capa aparte: el splash muestra el
 bastidor equipado, y por eso el arte de alas es modular y barato (pilar 1).
 
-1. **Splash sin alas para las diez Falconess.** Las SSR ya lo tienen (PR #53). Eleonora tiene las
-   alas pegadas en su imagen (`apps/web/src/mobile/art/eleonora-splash.webp`): hay que volver a
-   recortarla sin alas a partir de su original.
+1. **Splash sin alas para las diez Falconess.** Las cinco del lanzamiento ya lo tienen en el juego
+   (PR #105, originales en `docs/design/arte/splash/`); faltan Lanaria, Primilla, Chimanga, Azora y
+   Mixta.
 2. **Arte por bastidor** en `apps/web/src/mobile/art/frames/<frameId>-{plegada,abierta}.webp`, con su
    centro de montaje.
 3. **`art.ts` suma a cada Falconess su punto de montaje** (`mount: {x, y, scale}`), medido sobre la
