@@ -27,6 +27,19 @@ import s from "./Mobile.module.css";
 import { ErrorNotice } from "./NoticeHost";
 
 /**
+ * The Falconess the demo offers (owner 2026-12-05): the three principals of `economy.account.starters`
+ * (ADR-0026 §8) and the two SR with their art. Only the roster: the starters stay three for the
+ * account, the batch and the golden runs.
+ */
+const DEMO_ROSTER: ReadonlySet<string> = new Set([
+  "peregrina",
+  "cernicala",
+  "caracara",
+  "alcotana",
+  "eleonora",
+]);
+
+/**
  * The start of a season in three steps (owner 2026-12-04, R3): pick her in the triptych, read her
  * sheet and the difficulty (the open slice becomes the sheet, `PickSteps`), then the inheritance,
  * a screen of its own. A new player without boxes starts from the sheet. «Empezar» starts a season
@@ -48,10 +61,9 @@ export function SelectScreen({
   const { game, snap } = useGame();
   const ctx = game.newRunContext();
   const content = ctx.content;
-  // ADR-0026 §8: the principals; the others come from the gacha, and until it exists only the
-  // game-master build offers them
-  const starters: readonly string[] = content.economy?.account?.starters ?? [];
-  const roster = [...content.falconess.values()].filter((f) => GM || starters.includes(f.id));
+  // the demo offers the principals (ADR-0026 §8) and the two SR the owner already drew (owner
+  // 2026-12-05); the game-master build offers them all
+  const roster = [...content.falconess.values()].filter((f) => GM || DEMO_ROSTER.has(f.id));
   const [picked, setPicked] = useState<string>(() =>
     roster.some((f) => f.id === runner) ? (runner as string) : (roster[0]?.id ?? "peregrina"),
   );

@@ -983,6 +983,11 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
 - **2026-12-03.** Prompts de Shiden Kaminari v3, Mule Carancho v3 y Belle Époque v1 (10.6): el
   ala toma el color del dorso del ave para no fundirse con el traje, una sola punta en los halcones
   y las tomas por encima de los hombros.
+- **2026-12-05 (dueño).** Splash sin alas de las cinco de la demo (paso 1 de la sección 11):
+  Peregrina, Cernícala y Eleonora reemplazan a las que tenían alas pegadas, Alcotana entra (recortada
+  de verde con `recorte.py key`) y Caracara queda igual. Los originales, con el nombre de cada una,
+  están en `docs/design/arte/splash/`. El encuadre de cada splash (`fy`, `cx`, `fx`) se volvió a
+  medir en `apps/web/src/mobile/art.ts`.
 
 ## 14. Decisiones pendientes del dueño
 

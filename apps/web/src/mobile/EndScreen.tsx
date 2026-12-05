@@ -59,7 +59,7 @@ export function EndScreen({
     <div className={cx(s.screen, s.screenMajor)}>
       <div className={s.body} ref={body}>
         <div className={cx(s.panel, s.endc)} id="m-fin">
-          {art && <img className={s.endPic} src={art.chibi} alt="" draggable={false} />}
+          {art?.chibi && <img className={s.endPic} src={art.chibi} alt="" draggable={false} />}
           <p className={s.cap}>
             {summary.endReason === "completed"
               ? ui("ui.end.completed")

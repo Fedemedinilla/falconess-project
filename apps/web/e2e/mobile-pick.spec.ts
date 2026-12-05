@@ -11,7 +11,7 @@ import { freezeAt, holdNewAnimations } from "./motion";
  * shows whole on the sheet, and the heading's plates pass (the one leaving to the left, her name
  * coming in from the right).
  */
-const RUNNERS = ["peregrina", "cernicala", "caracara"] as const;
+const RUNNERS = ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"] as const;
 const steps = (page: Page) => page.locator("#m-elegir");
 
 test("pick, sheet and back: the slices open and fold, and the heading follows", async ({

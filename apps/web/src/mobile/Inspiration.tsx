@@ -73,7 +73,7 @@ export function InspirationOverlay({
     >
       <div className={s.stage} aria-hidden="true">
         <div className={s.rays} />
-        {art && <img className={s.art} src={art.chibi} alt="" draggable={false} />}
+        {art?.chibi && <img className={s.art} src={art.chibi} alt="" draggable={false} />}
         {Array.from({ length: 10 }, (_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative sparks
           <span key={i} className={s.spark} style={{ "--i": i }} />
