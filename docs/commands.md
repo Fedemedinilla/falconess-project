@@ -41,7 +41,8 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   `--course` also takes the catalogue tracks (steps, overlook, breakaway, circuit, open-sky,
   crossing) and a VUELO block lists each runner's gesture, takeoffs, dives, line fights, hp paid
   and the kick shortened on low hp (`pnpm play`'s race summary prints the player's line).
-- `pnpm sim:batch -- --runs 10000`: balance batch of BRIEF §12 (docs/balance-batch.md).
+- `pnpm sim:batch -- --runs 10000`: balance batch of BRIEF §12 (docs/balance-batch.md), with the
+  v1-era metrics S1-S8; CI no longer reports it (`balance.yml` runs the guardrails, ADR-0010).
   `--ruleset v1|v2|v3`, default `CURRENT_RULESET` (v3 since ADR-0011); S7 plays the ruleset's
   reference policy, so the default measures metric 7 with the careful policy and `--ruleset v1`
   with the lowest-stat one, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). `--max-wall-ms n`
@@ -60,7 +61,10 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   full, for every balance change** (paste the table in the PR). `-- --quick`: small samples, the CI
   gate on B8 (0 bytes) and on the harness, never a balance verdict. `--workers n`,
   `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
-  `--record-invariance` rewrites the B8 references (lead + ADR).
+  `--record-invariance` rewrites the B8 references (lead + ADR). `--report-only B7`: measured and
+  printed, but its FALLA does not fail the run (no data still does). CI runs the full guardrails
+  in `.github/workflows/balance.yml` with `--report-only B7` (ADR-0023: speed is gated on a quiet
+  machine and by the `bench` job) on every PR and push that touches their inputs.
 - `pnpm econ:sim`: the economy simulator of E0 (docs/design/economia-e0.md): five player profiles
   play 84 days with the energy, the account's rules and the gacha; per season length (`--durations
   10,20,30,40`) seasons and boxes, silver feathers earned and spent, days to the featured, Gini.

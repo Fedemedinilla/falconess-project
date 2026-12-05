@@ -192,33 +192,15 @@ Workers: jobs carry their own seed and results are merged by job index, so the r
 for any `--workers` (only `metadata.timing` differs). Workers start through `batch/worker-boot.mjs`,
 which registers tsx (the parent's TypeScript loader does not reach worker threads).
 
-## CI (`.github/workflows/balance.yml`)
+## CI
 
-- **Pull requests** touching an input of the metrics (`packages/sim/**`, `packages/content/**`,
-  `packages/rng/**`, `packages/schema/src/**`, the batch, the S7 reference policy
-  `apps/cli/src/policy.ts`, `apps/cli/src/goal-rate.ts` or the workflow; the push list is the
-  same): `pnpm sim:batch -- --runs 10000 --report out/balance.json --markdown out/balance.md
-  --max-wall-ms 60000` (ruleset v2, the default), with `--baseline` and `--baseline-from` when a baseline exists. The Markdown goes to the job summary and to one sticky PR
-  comment (the comment whose body starts with `<!-- falconess-balance-report -->` is edited, else
-  `gh pr comment` creates it; skipped for forks). The report is uploaded as `balance-pr`.
-- **Baseline:** every push to `main` that touches those paths runs the same job and uploads the
-  `balance-pr` artifact (90 days); a push run never fails on a verdict, since `main` produces the
-  baseline. A PR job walks the latest finished `balance.yml` runs on `main`
-  (`gh run list --branch main --status completed`, whatever their conclusion: a run can fail on a
-  DNF or the time budget after uploading its report) and downloads the first `balance-pr` it
-  finds with `gh run download` (needs `actions: read`); the diff header names that run and its
-  commit. No artifact yet: the report has no diff section. To refresh it by hand, dispatch the
-  workflow on `main` with `profile: pr`.
-- **Nightly `full`:** a schedule (and a manual dispatch with `profile: full`) runs
-  `--profile full` and uploads `balance-full`.
-- **Gate:** report only for now; metric verdicts never fail the job. The repository variable
-  `BALANCE_GATE=enforce` turns on §25.2.1's rule for pull requests: `--fail-on-verdict`, plus
-  `--gate-report` with the last `balance-full` of `main`, so a fail in the PR's report, or a gate
-  fail cell the PR neither fixes nor re-targets, fails the PR job. The label `balance-adr` (a PR
-  that attaches an ADR moving a target, BRIEF §12, or a fix the `pr` sample cannot show) runs the
-  job without `--fail-on-verdict`; adding or removing the label re-runs it.
-- **Time budget:** the PR job passes `--max-wall-ms 60000` (24.4); the 1000-race smoke under 6 s
-  is the `batch-smoke` job of `ci.yml`, on every push and pull request.
+Since 2026-12-05 `.github/workflows/balance.yml` no longer runs this batch: it runs the eight
+guardrails of race v3 in full (`pnpm balance:barandas`, ADR-0010, `.github/workflows/balance.yml:1`)
+and fails when one does not pass. S1-S8 were written for the v1 race and measured v3 with v1-era
+targets: every PR's report said FAIL on S2 and gated nothing. The batch stays as a command, and the
+`batch-smoke` job of `ci.yml` still runs 1000 races on every push and pull request (DNF and the
+time budget, ADR-0023).
+
 - Any DNF exits 1 and fails the job: it is an engine bug (§19), not balance. S7 counts the
   player's DNFs in its goal races (recorded with the course's `maxTicks`); the season keeps no
   rival results, so rival DNFs in goal races are not checked.
