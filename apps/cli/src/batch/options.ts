@@ -2,8 +2,14 @@
 import { type BalanceScenario, BalanceScenario as ScenarioEnum } from "@falconess/schema";
 import { CURRENT_RULESET, getRuleset } from "@falconess/sim";
 import { parseArgs } from "../args.js";
+import { referencePolicyKind } from "../policy.js";
 import { type BatchConfig, defaultScenarios, type Profile, resolveScenarios } from "./plan.js";
 import { defaultWorkers, type EngineChoice } from "./pool.js";
+
+/** The policy S7 plays on each ruleset, in the words of the help. */
+const S7_POLICIES = ["v1", "v2", "v3"]
+  .map((v) => `${v} ${referencePolicyKind(getRuleset(v)).replace("-", " ")}`)
+  .join(", ");
 
 export const USAGE = `pnpm sim:batch -- [options]
 
@@ -16,19 +22,17 @@ export const USAGE = `pnpm sim:batch -- [options]
   --markdown PATH      write the report as Markdown (PR comment)
   --workers N          worker threads (default min(4, cpus - 1)); 1 runs in process
   --engine real|fake   fake is a deterministic stand-in for development (default real)
-  --ruleset vN         ruleset of the batch (default: the one new runs start on, v2); S7 plays
-                       that ruleset's reference policy (v1 lowest stat, v2 careful; ADR-0006)
+  --ruleset vN         ruleset of the batch (default: the one new runs start on, ${CURRENT_RULESET.version}); S7 plays
+                       that ruleset's reference policy: ${S7_POLICIES}
   --fake-cost-ms MS    with --engine fake, busy-wait MS per 8-runner race (time the budget)
   --baseline-from TEXT where the baseline comes from (run id, commit), shown in the diff header
-  --fail-on-verdict    exit 1 when the report's verdict is fail
-  --gate-report PATH   with --fail-on-verdict, also exit 1 while a fail cell of that report (the
-                       last full of main) is neither passing nor re-targeted in this report
   --max-wall-ms MS     exit 1 when the batch's wall time reaches MS (the 24.4 budgets: 6000 for
                        --runs 1000, 60000 for --runs 10000)
   --help               this text
 
-Exit codes: 0 done, 1 verdict or gate fail (with --fail-on-verdict), DNF or over --max-wall-ms,
-2 engine not available, 64 usage. An unreadable --baseline or --gate-report is a warning.`;
+Exit codes: 0 done, 1 DNF or over --max-wall-ms, 2 engine not available, 64 usage. A fail verdict
+is only reported: CI's balance gate is pnpm balance:barandas (ADR-0010). An unreadable --baseline
+is a warning.`;
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -50,8 +54,6 @@ export type BatchOptions = {
   baselinePath: string | undefined;
   baselineFrom: string | undefined;
   markdownPath: string | undefined;
-  failOnVerdict: boolean;
-  gateReportPath: string | undefined;
   maxWallMs: number | undefined;
   help: boolean;
 };
@@ -69,8 +71,6 @@ const KNOWN = new Set([
   "engine",
   "ruleset",
   "fake-cost-ms",
-  "fail-on-verdict",
-  "gate-report",
   "max-wall-ms",
   "help",
 ]);
@@ -163,8 +163,6 @@ export function parseBatchArgs(argv: readonly string[]): BatchOptions {
     baselinePath: str("baseline"),
     baselineFrom: str("baseline-from"),
     markdownPath: str("markdown"),
-    failOnVerdict: flag("fail-on-verdict"),
-    gateReportPath: str("gate-report"),
     maxWallMs: wallArg === undefined ? undefined : positiveInt("max-wall-ms", wallArg),
     help: flag("help"),
   };
