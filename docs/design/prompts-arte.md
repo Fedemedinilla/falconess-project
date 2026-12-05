@@ -908,11 +908,11 @@ nunca su poder; el nivel 2 puede dar un fondo de pantalla (ADR-0022 §4).
 de todos los días, en las que su personalidad se lee en lo que hacen.
 
 **Diferencias con el splash:**
-- **Va con imagen de referencia:** su splash. El bloque W le dice a Gemini que tome de ahí solo la
+- **Va con imagen de referencia:** el splash de cada Falconess de la escena. El bloque W le dice a Gemini que tome de ahí solo la
   identidad (cara, pelo, ojos, marcas, cuerpo) y no copie la pose, la ropa ni el encuadre. Es el
   problema que anotó la tanda 3 (sección «Método»).
-- **Encuadre:** cámara cinematográfica, con ángulo, movimiento y fondo pintado, en 9:16 para el
-  celular, con aire arriba para el reloj.
+- **Encuadre:** una escena horizontal (16:9), con cámara cinematográfica, ángulo, movimiento y
+  fondo pintado. Las Falconess no van centradas y puede haber más de una (dueño).
 - **Sin el objeto del splash:** Peregrina va sin casco y Cernícala sin tablet (dueño).
 
 **El mismo techo (ADR-0024):** adultas, sin poses insinuantes y sin encuadres al busto o la cadera.
@@ -921,13 +921,18 @@ Las piernas van cubiertas también en ropa de calle.
 ### Bloque W (fijo, va primero)
 
 ```text
-REFERENCE. The attached image shows the character. Use it ONLY for her identity: her face, eye shape,
-eye color and iris, face markings, hair (cut, color, streaks), skin tone, height and body proportions.
-Do NOT copy its pose, its outfit, its props, its framing, its lighting or its flat background: all of
-those are new and described below. She must be instantly recognizable as the same woman.
-The reference is a standing, front-facing character-select pose: do not reuse its body position, its
-camera angle, its head tilt or any of its hand gestures. This picture has its own pose, described
-below; if anything is unclear, pose her differently from the reference, never like it.
+FORMAT. A HORIZONTAL 16:9 LANDSCAPE illustration, wider than tall: a wallpaper of a whole scene, not
+a character portrait and not a vertical splash. Do NOT copy the size, the vertical format or the framing
+of the attached images.
+
+REFERENCE. Each attached image shows one character, in the order given below. Use each image ONLY for
+that character's identity: her face, eye shape, eye color and iris, face markings, hair (cut, color,
+streaks), skin tone, height and body proportions. Never mix features between the characters. Do NOT copy
+their poses, outfits, props, framing, lighting or flat backgrounds: all of those are new and described
+below. Each must be instantly recognizable as the same woman.
+The references are standing, front-facing character-select poses: do not reuse their body positions,
+camera angles, head tilts or any of their hand gestures. This picture has its own poses, described
+below; if anything is unclear, pose them differently from the references, never like them.
 
 STYLE. A high-end Japanese anime illustration for a mobile gacha game's collectible wallpaper, like a
 key visual: cinematic, painterly backgrounds with depth, crisp clean-edged cel shadows (two tones with
@@ -943,69 +948,94 @@ shading, light blush. Her eye shape, colors and markings exactly as in the refer
 BODY AND AGE. She is clearly an adult woman in her mid-twenties with a mature anime face, feminine and
 graceful, with her own height and figure from the reference; never childlike.
 
-CAMERA. A cinematic shot, not a character-select pose: a deliberate camera angle and lens as described,
-a real environment with foreground, middle ground and background, depth of field, and a sense of a
-moment caught in motion (wind, steam, light, hair and fabric moving). Vertical 9:16 phone wallpaper:
-her face sits in the upper-middle third, and the top 12 % of the image is calm sky, wall or soft bokeh
-with no important detail, so a phone clock can sit there.
+CAMERA. A cinematic shot, like a frame from an anime film: a deliberate camera angle and lens as
+described, a real environment with foreground, middle ground and background that fills much of the
+frame, depth of field, and a sense of a moment caught in motion (wind, steam, light, hair and fabric
+moving). The characters are NOT centered: place them on the thirds of the frame as described, with
+room for the setting around them; they are part of the scene, at the size the description gives.
 
 LIMITS. Casual everyday clothes as described; legs fully covered; no nudity, no lingerie, no
 swimsuit, no suggestive pose, no camera aimed at the chest or hips.
 
 THE IMAGE MUST NOT CONTAIN: any readable text, letters, numbers, logos or brand names anywhere (signs,
-screens, packaging, clothes); wings or wing frames; other people in focus; a childlike face or body; a
+screens, packaging, clothes); wings or wing frames; any people other than the characters described; a
+vertical or portrait-format image; a childlike face or body; a
 semi-realistic or western face, realistic lips or a modeled nose; thick black outlines; flat cartoon
 coloring; a hazy, washed-out look; extra fingers or limbs.
 ```
 
-### Peregrina · «Congelamiento de cerebro»
+### Peregrina y Caracara · «Congelamiento de cerebro»
 
 Peregrina no sabe esperar (su comedia en `historia-peregrina.md:70`): muerde el helado en vez de
-chuparlo, y le duele la cabeza. Es una tarde de verano después del entrenamiento, en la vereda de un
-almacén, y la escena es canchera, impulsiva y divertida.
+chuparlo, y le duele la cabeza. Caracara, que es su compañera en la historia (`historia-peregrina.md:97`),
+se le ríe en la cara, con su propio helado chupado despacio. Es una tarde de verano después del
+entrenamiento, en la vereda de un almacén, y la escena es canchera, impulsiva y divertida.
 
-**Segunda versión (2026-12-05):** la primera tanda copió la pose del splash. La mano en la frente era
-su saludo de dos dedos, la cámara iba de frente y el guiño repetía su ceja levantada. Ahora las dos
-manos quedan abajo de los hombros, la cámara la toma de costado y cierra los dos ojos. El bloque W
-también prohíbe repetir los gestos de la referencia.
+**Versiones (2026-12-05):**
+- **v1:** copió la pose del splash. La mano en la frente era su saludo de dos dedos, la cámara iba de
+  frente y el guiño repetía su ceja levantada.
+- **v2:** las dos manos quedan abajo de los hombros, la cámara la toma de costado y cierra los dos ojos;
+  el bloque W prohíbe repetir los gestos de la referencia.
+- **v3 (dueño):** el fondo de pantalla es una escena horizontal (16:9), no un splash vertical. Las
+  Falconess no van centradas y puede haber más de una. Entra Caracara.
+
+Se adjuntan dos imágenes en este orden: el splash de Peregrina y el de Caracara.
 
 ```text
-CHARACTER (keep from the reference): PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light,
-long-limbed, a small bust and narrow hips. A short layered slate blue-grey bob to the jaw with one
-cream-blonde streak in the front left lock and a small gold hairpin shaped like a falcon's talon above
-it; sharp, slightly upturned eyes, bright amber-orange (#E8892B) with gold highlights; two short dark
-charcoal diagonal stripes under each eye; light, warm skin. Confident, competitive, cocky,
-charismatic, impulsive.
+CHARACTERS (keep from the references; image 1 is Peregrina, image 2 is Caracara):
+PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light, long-limbed, a small bust and narrow hips. A
+short layered slate blue-grey bob to the jaw with one cream-blonde streak in the front left lock and a
+small gold hairpin shaped like a falcon's talon above it; sharp, slightly upturned eyes, bright
+amber-orange (#E8892B) with gold highlights; two short dark charcoal diagonal stripes under each eye;
+light, warm skin. Confident, competitive, cocky, charismatic, impulsive.
+CARACARA, a crested-caracara racer, 176 cm, clearly taller and sturdier than Peregrina: broader shoulders,
+toned arms, wide hips, a full bust. Long glossy black hair in a high ponytail swept back like a bird's
+crest, with two cream-white streaks at the temples; big, round, bright eyes, warm golden-amber (#D9922B);
+a soft orange-red (#E0552B) blush-like mark on the upper cheeks under each eye, not crossing the nose;
+sun-kissed, warm golden-tan skin. Friendly, adventurous, outgoing, carefree, tomboyish.
 
-SCENE: "Brain freeze". A hot summer evening after training. She sits on the low concrete wall outside a
-small corner shop at the edge of a racing town. She has bitten into a red popsicle far too fast, like
-she does everything, and the brain freeze just hit: she winces and laughs at the same time.
+SCENE: "Brain freeze". A hot summer evening after training, outside a small corner shop at the edge of a
+racing town. Peregrina has bitten into a red popsicle far too fast, like she does everything, and the
+brain freeze just hit: she winces and laughs at the same time. Caracara, who is eating her own popsicle
+slowly and properly, is laughing at her out loud.
 
-OUTFIT (casual, no racing suit, no helmet): an oversized racing-red (#C0392B) hoodie with yellow
-(#F1C40F) drawstrings, hood down, sleeves pushed up to her elbows; underneath, a dark grey crew-neck
-T-shirt; slim black jogger pants with one thin yellow stripe down the side; red-and-white sneakers; a
-thin black sports watch. Her talon hairpin stays. No logos and no text on anything.
+OUTFITS (casual, no racing suits, no helmet):
+Peregrina: an oversized racing-red (#C0392B) hoodie with yellow (#F1C40F) drawstrings, hood down, sleeves
+pushed up to her elbows; underneath, a dark grey crew-neck T-shirt; slim black jogger pants with one thin
+yellow stripe down the side; red-and-white sneakers; a thin black sports watch; her talon hairpin.
+Caracara: an open rust-brown flannel shirt with the sleeves rolled to the elbows over a plain cream tank
+top with a modest scoop neck; loose olive (#7A8C3C) cargo pants; worn brown hiking boots; her amber-lensed
+aviator goggles pushed up on her head; cream grip tape wrapped around her left wrist.
+No logos and no text on anything.
 
-POSE (not the reference's salute pose): she sits sideways along the top of the wall, seen from her left
-side in profile turning to 3/4, curled forward over her knees. BOTH HANDS STAY BELOW HER SHOULDERS:
-no hand touches or goes near her face, forehead or head. Her right arm is stretched straight out in front
-of her, holding the half-bitten popsicle at arm's length as if it betrayed her, one red drip falling from
-it. Her left hand is a fist thumping her own left knee. Her shoulders are scrunched up to her ears, her
-chin tucked down, and both sneakers kick up off the wall in a little stomp.
+POSES:
+Peregrina, on the LEFT third of the frame: she sits sideways along the top of the low concrete wall,
+curled forward over her knees, turned 3/4 toward Caracara. BOTH HANDS STAY BELOW HER SHOULDERS: no hand
+touches or goes near her face, forehead or head. Her right arm is stretched straight out, holding the
+half-bitten red popsicle at arm's length as if it betrayed her, one red drip falling from it. Her left
+hand is a fist thumping her own knee. Her shoulders are scrunched up to her ears, her chin tucked, both
+sneakers kicking up off the wall in a little stomp.
+Caracara, on the RIGHT third of the frame: standing and leaning back against the glowing vending machine,
+one boot crossed over the other. She bends forward with laughter, her left hand pressed to her stomach;
+her right hand points a half-eaten blue popsicle at Peregrina. Her ponytail swings forward with the laugh.
 
-EXPRESSION: BOTH eyes squeezed tightly shut, her nose scrunched, a wide clenched-teeth grin, laughing
+EXPRESSIONS:
+Peregrina: BOTH eyes squeezed tightly shut, her nose scrunched, a wide clenched-teeth grin, laughing
 through the pain, as if saying "worth it". No wink and no raised eyebrow.
+Caracara: a huge open-mouthed laugh, eyes crinkled almost shut with tears of laughter at the corners,
+looking at Peregrina, not at the viewer.
 
-SETTING: behind her, the warm glowing window of the shop (no readable signs) and a vending machine with
-a blank glowing panel; overhead power lines; a sky from deep orange to violet with one long white
-contrail drawn diagonally across it like a speed line. A plastic shop bag beside her with a second
-popsicle and a bottle of water. A light evening wind lifts her hair and the hoodie strings.
+SETTING: between and behind them, the warm glowing window of the shop (no readable signs) and the vending
+machine with a blank glowing panel; overhead power lines crossing the frame; a wide sky from deep orange
+to violet with one long white contrail drawn diagonally across it like a speed line; the empty street
+fading into the sunset on the left. A plastic shop bag on the wall beside Peregrina with a bottle of
+water inside. A light evening wind lifts their hair, Peregrina's hoodie strings and Caracara's shirt.
 
-CAMERA: not a front view. A side shot from the sidewalk at her left, close to the wall and slightly
-below her, about a 28 mm lens, so the wall runs diagonally into the frame and her profile is set against
-the sunset sky; a gentle 5 degree dutch tilt for energy; the shop bag blurred in the near foreground at
-the lower edge; shallow depth of field with warm bokeh from the street lights; golden-hour backlight
-with an orange rim on her hair, her nose and her shoulders, and a soft warm fill on her face.
+CAMERA: a wide horizontal shot from across the narrow street, slightly below them, about a 24 mm lens,
+showing both women full-body at about half the frame height, with the shop and the sky around them; a
+gentle 5 degree dutch tilt for energy; a blurred street-sign pole (no text) in the near foreground at
+one edge; shallow depth of field with warm bokeh from the street lights; golden-hour backlight with an
+orange rim on their hair and shoulders and a soft warm fill on their faces. Both faces are sharp.
 ```
 
 ### Cernícala · «El café exacto»
@@ -1049,6 +1079,8 @@ rooftops and a pale blue sky outside, softly out of focus; the kestrel on the ra
 read as a kestrel (rufous back, grey head, dark eye stripe).
 
 CAMERA: an intimate eye-level shot from across the counter, about a 50 mm lens, with a blurred white
-coffee mug in the near foreground at the lower edge; focus on her face and hands; warm morning light
+coffee mug in the near foreground at the lower edge. She stands on the LEFT third of the frame; the tall
+window, the balcony railing with the kestrel and the rooftops fill the right side. Focus on her face and
+hands; warm morning light
 from the window behind her, a soft rim on her hair and sweater, gentle fill on her face.
 ```
