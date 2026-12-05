@@ -197,6 +197,11 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
     }
     needText(s.textKey, w);
   }
+  // ADR-0020 §4: a box can carry any unique to another Falconess, whose entry races its inherited
+  // version (`raceSkillId`); without one that entry fails (the owner's Cernícala, PR #83)
+  for (const s of skills.values())
+    if (s.uniqueTo !== undefined && s.inheritOf === undefined && !inheritedBy.has(s.id))
+      problems.push(`skills/${s.id}: unique "${s.id}" has no inherited version (ADR-0020 §4)`);
   for (const e of events.values()) {
     const w = `events/${e.id}`;
     needText(e.textKey, w);
