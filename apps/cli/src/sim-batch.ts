@@ -1,12 +1,12 @@
 /**
  * `pnpm sim:batch -- --runs 10000 [--profile pr|full] [--scenarios S1,S3] [--seed base]
  *   [--report out/balance.json] [--baseline out/baseline.json [--baseline-from TEXT]]
- *   [--markdown out/balance.md] [--workers N] [--fail-on-verdict [--gate-report PATH]]
- *   [--max-wall-ms MS] [--ruleset v1|v2]`
+ *   [--markdown out/balance.md] [--workers N] [--max-wall-ms MS] [--ruleset v1|v2|v3]`
  *
  * The balance batch of BRIEF §12 with the scenarios, run budget and verdicts of
  * docs/race-engine.md §25.2 (ADR-0003 D40, D47, D48, D49). The race engine sits behind the port
- * of `batch/engine-port.ts`, bound to `@falconess/sim` by `batch/engine-adapter.ts`.
+ * of `batch/engine-port.ts`, bound to `@falconess/sim` by `batch/engine-adapter.ts`. Its verdicts
+ * are a report: CI's balance gate is `pnpm balance:barandas` (ADR-0010).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -93,24 +93,7 @@ async function main(argv: readonly string[]): Promise<number> {
     }
   }
 
-  const gate =
-    opts.failOnVerdict && opts.gateReportPath !== undefined
-      ? readReport(opts.gateReportPath)
-      : undefined;
-  const decision = exitDecision(report, {
-    failOnVerdict: opts.failOnVerdict,
-    maxWallMs: opts.maxWallMs,
-    gate,
-    ...(opts.gateReportPath === undefined ? {} : { gatePath: opts.gateReportPath }),
-  });
-  if (gate !== undefined && !gate.ok)
-    notices.push(`Gate report ${opts.gateReportPath} skipped, ${gate.reason}.`);
-  if (decision.gate !== undefined && decision.gate.length > 0)
-    notices.push(
-      `Gate (fail cells of the last full report of main, §25.2.1): ${decision.gate
-        .map((g) => `${g.number}. ${g.metric} \`${g.cell}\` ${g.status} (${g.reason})`)
-        .join("; ")}.`,
-    );
+  const decision = exitDecision(report, { maxWallMs: opts.maxWallMs });
 
   if (opts.markdownPath !== undefined) {
     const md = renderMarkdown(report, {

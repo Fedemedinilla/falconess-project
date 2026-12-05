@@ -1,6 +1,7 @@
-import { CURRENT_RULESET } from "@falconess/sim";
+import { CURRENT_RULESET, getRuleset } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { parseBatchArgs, UsageError } from "./options.js";
+import { referencePolicyKind } from "../policy.js";
+import { parseBatchArgs, USAGE, UsageError } from "./options.js";
 
 describe("sim:batch command line", () => {
   it("defaults to the pr profile, 10 000 runs, every pr scenario and out/balance.json", () => {
@@ -15,7 +16,6 @@ describe("sim:batch command line", () => {
     expect(o.engine).toEqual({ kind: "real" });
     expect(o.workers).toBeGreaterThanOrEqual(1);
     expect(o.workers).toBeLessThanOrEqual(4);
-    expect(o.failOnVerdict).toBe(false);
     // the rules new runs play (ADR-0006 «Métrica 7»: S7 passes or is inconclusive under v2)
     expect(o.rulesetVersion).toBe(CURRENT_RULESET.version);
     expect(o.rulesetVersion).toBe("v3");
@@ -49,9 +49,6 @@ describe("sim:batch command line", () => {
       "3",
       "--engine",
       "fake",
-      "--fail-on-verdict",
-      "--gate-report",
-      "full.json",
       "--max-wall-ms",
       "6000",
       "--baseline-from",
@@ -69,14 +66,29 @@ describe("sim:batch command line", () => {
       markdownPath: "r.md",
       workers: 3,
       engine: { kind: "fake" },
-      failOnVerdict: true,
-      gateReportPath: "full.json",
       maxWallMs: 6000,
       baselineFrom: "run 42 (abc1234)",
     });
     expect(parseBatchArgs([]).maxWallMs).toBeUndefined();
     expect(() => parseBatchArgs(["--max-wall-ms", "0"])).toThrow(/positive integer/);
     expect(() => parseBatchArgs(["--max-wall-ms"])).toThrow(/needs a value/);
+  });
+
+  it("has no balance gate: the guardrails decide (ADR-0010), the batch only reports", () => {
+    expect(() => parseBatchArgs(["--fail-on-verdict"])).toThrow(/unknown option --fail-on-verdict/);
+    expect(() => parseBatchArgs(["--gate-report", "full.json"])).toThrow(
+      /unknown option --gate-report/,
+    );
+    expect(USAGE).not.toMatch(/fail-on-verdict|gate-report|verdict or gate/);
+  });
+
+  it("names in its help the default ruleset and the policy S7 plays on each", () => {
+    expect(USAGE).toContain(`(default: the one new runs start on, ${CURRENT_RULESET.version})`);
+    const words = { "lowest-stat": "lowest stat", careful: "careful", attentive: "attentive" };
+    const said = ["v1", "v2", "v3"]
+      .map((v) => `${v} ${words[referencePolicyKind(getRuleset(v))]}`)
+      .join(", ");
+    expect(USAGE).toContain(said);
   });
 
   it("passes --fake-cost-ms to the fake engine only", () => {

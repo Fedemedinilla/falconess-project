@@ -44,10 +44,11 @@ this list and the scripts in sync). Arguments after `--` go to the script.
 - `pnpm sim:batch -- --runs 10000`: balance batch of BRIEF §12 (docs/balance-batch.md), with the
   v1-era metrics S1-S8; CI no longer reports it (`balance.yml` runs the guardrails, ADR-0010).
   `--ruleset v1|v2|v3`, default `CURRENT_RULESET` (v3 since ADR-0011); S7 plays the ruleset's
-  reference policy, so the default measures metric 7 with the careful policy and `--ruleset v1`
-  with the lowest-stat one, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). `--max-wall-ms n`
-  exits 1 when the batch's wall time reaches n ms (`apps/cli/src/batch/gate.ts:131`; CI's
-  batch-smoke uses 6000, `.github/workflows/ci.yml:82`).
+  reference policy (`apps/cli/src/policy.ts:497-500`): attentive on v3, the default, careful on
+  v2, and lowest stat on v1, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). A fail verdict is
+  only reported: it exits 1 on a DNF or when the batch's wall time reaches `--max-wall-ms n`
+  (`apps/cli/src/batch/gate.ts:51-66`; CI's batch-smoke uses 12000, ADR-0023,
+  `.github/workflows/ci.yml:99`).
 - `pnpm sim:season-batch -- --runs 500`: seasons with the ruleset's reference policy (v2: careful,
   v1: lowest stat, byte for byte the v1 output of `5f0fd65` apart from the `ruleset v1` header
   line, until ADR-0007 removed biomes and wind), stat curve and grades, goal races won and by place, goal pass rates. `--ruleset` as in

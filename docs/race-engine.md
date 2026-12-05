@@ -2386,6 +2386,14 @@ interval of its sweep rates (ADR-0005 «Pasada 2»); for σ/mean, `σ × (1 ± 1
 
 #### 25.2.1 Run budget and verdicts (ADR-0003 D48)
 
+> **Since ADR-0010 (2026-12-05) this batch gates nothing.** CI gates balance on the eight
+> guardrails of race v3 (`pnpm balance:barandas`, `.github/workflows/balance.yml:1-12`; the
+> `balance-adr` label now lets an ADR that moves a guardrail threshold report without failing).
+> The batch still computes the verdicts below, but a fail no longer changes its exit code
+> (`apps/cli/src/batch/gate.ts:47-66`): the blocking rules of this section and the flags
+> `--fail-on-verdict` and `--gate-report` are gone, and no workflow runs the nightly `full`. The
+> rest of the section is the v1 record.
+
 Two profiles. **`pr`** (default) is the BRIEF §12 batch: `pnpm sim:batch -- --runs 10000`, 10 000
 races in < 60 s, run by CI on every PR that touches `sim` or `content`, report `out/balance.json`
 with the diff against `main`. Its counts scale with `--runs N` (each × N / 10 000, floored, at least
