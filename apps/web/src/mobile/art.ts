@@ -6,6 +6,7 @@
  * Artifact. The training scenes are older, from the approved phone prototype.
  */
 import type { TrainingKind } from "@falconess/schema";
+import alcotanaSplash from "./art/alcotana-splash.webp";
 import caracaraChibi from "./art/caracara-chibi.webp";
 import caracaraSplash from "./art/caracara-splash.webp";
 import cernicalaChibi from "./art/cernicala-chibi.webp";
@@ -36,7 +37,8 @@ export type TrainingArt = {
 
 export type RunnerArt = {
   readonly splash: string;
-  readonly chibi: string;
+  /** Her chibi, if she has one yet: without it the screens that show it show her initial or nothing. */
+  readonly chibi?: string;
   /** Framing of the splash: width/height, height of the face and horizontal axis (fractions). */
   readonly ar: number;
   readonly fy: number;
@@ -54,17 +56,18 @@ export type RunnerArt = {
 };
 
 const ART: Readonly<Record<string, RunnerArt>> = {
-  /**
-   * Provisional (owner 2026-12-03): the splash already carries her folded Shiden Kaminari wings,
-   * joined by Gemini (docs/design/alas-y-arte.md §10.7), until the wings become a layer of the
-   * equipped frame (sections 11 and 13).
+  /*
+   * The splashes have no wings (owner 2026-12-05): the wings become a layer of the equipped frame
+   * (docs/design/alas-y-arte.md, section 11). The originals are in docs/design/arte/splash/.
+   * `fy`, `cx` and `fx` were measured on each image.
    */
   peregrina: {
     splash: peregrinaSplash,
     chibi: peregrinaChibi,
-    ar: 0.628,
-    fy: 0.12,
-    cx: 0.52,
+    ar: 0.472,
+    fy: 0.1,
+    cx: 0.5,
+    fx: 0.52,
     training: {
       "train:agility": { src: peregrinaTrainAgility, w: 720, h: 1290, fx: 0.63, fy: 0.23 },
       "train:stamina": { src: peregrinaTrainStamina, w: 720, h: 1290, fx: 0.5, fy: 0.4 },
@@ -73,14 +76,7 @@ const ART: Readonly<Record<string, RunnerArt>> = {
       "train:simulator": { src: peregrinaTrainSimulator, w: 720, h: 1290, fx: 0.46, fy: 0.225 },
     },
   },
-  cernicala: {
-    splash: cernicalaSplash,
-    chibi: cernicalaChibi,
-    ar: 0.487,
-    fy: 0.11,
-    cx: 0.52,
-    scale: 1.22,
-  },
+  cernicala: { splash: cernicalaSplash, chibi: cernicalaChibi, ar: 0.315, fy: 0.11, cx: 0.47 },
   caracara: {
     splash: caracaraSplash,
     chibi: caracaraChibi,
@@ -89,8 +85,10 @@ const ART: Readonly<Record<string, RunnerArt>> = {
     cx: 0.38,
     fx: 0.43,
   },
-  /** SR (owner 2026-12-02): body and wings drawn apart on a green key, the wings pasted behind her. */
-  eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.569, fy: 0.1, cx: 0.52 },
+  /** SR (owner 2026-12-02). */
+  eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.337, fy: 0.11, cx: 0.49 },
+  /** SR (owner 2026-12-05): no chibi yet. */
+  alcotana: { splash: alcotanaSplash, ar: 0.538, fy: 0.12, cx: 0.46, fx: 0.45 },
 };
 
 /** Her art, if she has any yet. */

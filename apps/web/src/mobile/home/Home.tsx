@@ -130,7 +130,7 @@ function Portrait({ ctx, falconessId }: { ctx: SimContext; falconessId: string }
   const color = f ? ctx.content.getManufacturer(f.sponsor).palette.primary : "#4a5a6a";
   return (
     <span className={h.pic} style={{ "--pc": color } as CSSProperties} aria-hidden="true">
-      {art ? (
+      {art?.chibi ? (
         <img src={art.chibi} alt="" draggable={false} />
       ) : (
         <span className={h.picInitial}>{(f ? gameText(f.textKey) : falconessId).slice(0, 1)}</span>

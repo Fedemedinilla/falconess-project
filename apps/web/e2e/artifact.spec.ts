@@ -156,11 +156,12 @@ test("the phone game is the default view: art inlined, a week trained, only font
   await page.goto(ORIGIN);
   await page.click("#m-titulo");
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toBeVisible();
-  // the art is inlined: every image has loaded (the three runners' splash in the slices, R3)
+  // the art is inlined: every image has loaded (the five runners' splash in the slices, R3, each
+  // with its grey copy for a closed slice)
   const images = page.locator("img");
   const loaded = () =>
     images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0));
-  await expect(images).toHaveCount(3);
+  await expect(images).toHaveCount(5 * 2);
   expect(await loaded()).toBe(true);
   // and in the inheritance: her bust and a portrait on each box of the parents' grid (R2)
   await openSheet(page, "peregrina");

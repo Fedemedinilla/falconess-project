@@ -70,7 +70,10 @@ ADR-0022 (PR #39) y ADR-0026 (PR #88, que la reemplaza en parte). Decidido:
   principales. Sus copias dan solo cosméticos.
 - **Cinco al lanzamiento:** Peregrina, Cernícala, Caracara, Alcotana (milla, Punta) y Eleonora
   (larga, Punta). Lanaria, Primilla, Chimanga, Azora y Mixta llegan por banner cuando estén completas.
-- **La inicial a elección** entre las tres principales (`gacha.json`, `account.starters`).
+- **La inicial a elección** entre las tres principales (`gacha.json`, `account.starters`). La
+  demo normal ya muestra a las cinco en la elección (dueño, 2026-12-05, PR #105, `DEMO_ROSTER` en
+  `apps/web/src/mobile/SelectScreen.tsx`); `account.starters` sigue con tres porque lo leen el lote,
+  los golden y la simulación de economía.
 - **Spark:** 150, con tope, y la mitad pasa al banner siguiente.
 - **Herencia:** sin parientes directos.
 
@@ -84,8 +87,8 @@ Pasos, en orden:
 3. ✅ **La regla de herencia sin parientes directos** (PR #60): `kinProblems` y `newSeason` en
    `packages/sim/src/season/kin.ts`; las partidas guardadas se repiten sin validar.
 4. ⬜ 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
-   Alcotana baja a B), única, metas, historia y balance en B4. Falta el splash y el chibi de
-   Alcotana en `apps/web/src/mobile/art/` (sus hojas de arte están en el PR #82).
+   Alcotana baja a B), única, metas, historia y balance en B4. Su splash sin alas ya está (PR
+   #105); falta su chibi en `apps/web/src/mobile/art/` (sus hojas de arte están en el PR #82).
 5. ⬜ **La elección de la inicial** (sobre el rediseño, §11): animación y tres cartas con stats,
    única y su historia. El texto sigue las dos biblias de escritura.
 6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
@@ -175,6 +178,10 @@ Se trabaja en paralelo, sin cambiar el foco:
     PR #54);
   - ✅ splash con las alas plegadas de Peregrina (Shiden Kaminari) y de Cernícala (Nimbus Vigil v3),
     del mismo tamaño en el menú (PR #55, #56 y #58; los prompts de Nimbus Vigil v3 en #57);
+  - ✅ splash sin alas de las cinco del lanzamiento (PR #105, dueño 2026-12-05): reemplaza a los de
+    alas pegadas, primer paso del sistema de capas (`alas-y-arte.md` §11); los originales están en
+    `docs/design/arte/splash/`;
+  - ⬜ el chibi de Alcotana;
   - ⬜ las alas de Caracara y el sistema de capas de alas (`alas-y-arte.md` §11);
   - ⬜ los bastidores de Alcotana y Eleonora y el color de estela propio de cada SSR, que es un dato nuevo del
     esquema (`alas-y-arte.md`, «El color es de la Falconess»);
@@ -197,7 +204,8 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ R1: inicio con cinco pestañas (Cajas · Historia · Inicio · Colección · Gacha), la pestaña
     Cajas en grilla con filtros y orden, y los colores de la escudería elegida (PR #66);
   - ✅ R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco (PR #68);
-  - ✅ R3: Inicio en tres pasos (PR #71 y #72);
+  - ✅ R3: Inicio en tres pasos (PR #71 y #72); elegir → ficha → volver fluido en el celular, con
+    las porciones como un mazo que solo se mueve en el compositor (PR #105);
   - 🟡 R4: la pestaña Colección; los mocks están en un canvas y se ajustan a ADR-0026.
 
 ## Próximos pasos, en orden
@@ -205,7 +213,6 @@ Se trabaja en paralelo, sin cambiar el foco:
 1. R4, la colección, sobre los mocks elegidos (cartas B y ficha A), con las cinco y sin rarezas.
 2. 👤 Alcotana y Eleonora: perfil, única, metas e historia (etapa 3, paso 4).
 3. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
-4. Arte: el splash y chibi de Alcotana, las alas de Caracara, el sistema de capas y los bastidores
-   (§11).
+4. Arte: el chibi de Alcotana, las alas de Caracara, el sistema de capas y los bastidores (§11).
 5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
 6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.

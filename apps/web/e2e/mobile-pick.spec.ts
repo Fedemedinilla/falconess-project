@@ -11,7 +11,9 @@ import { freezeAt, holdNewAnimations } from "./motion";
  * shows whole on the sheet, and the heading's plates pass (the one leaving to the left, her name
  * coming in from the right).
  */
-const RUNNERS = ["peregrina", "cernicala", "caracara"] as const;
+const RUNNERS = ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"] as const;
+/** The SR have no unique skill yet: their sheet has no line for it. */
+const NO_UNIQUE: ReadonlySet<string> = new Set(["alcotana", "eleonora"]);
 const steps = (page: Page) => page.locator("#m-elegir");
 
 test("pick, sheet and back: the slices open and fold, and the heading follows", async ({
@@ -45,8 +47,12 @@ test("pick, sheet and back: the slices open and fold, and the heading follows", 
   await expect(page.getByRole("heading", { name: "Caracara" })).toBeFocused();
   await expect(page.getByRole("heading", { name: t("ui.m.pick.title") })).toHaveCount(0);
   await expect(page.locator("#m-ficha-frase")).toHaveText(`«${t("ui.m.pick.quote.caracara")}»`);
-  // the other slices fold away while the sheet shows
-  await expect(page.locator("#m-elegir-peregrina")).toHaveCSS("opacity", "0");
+  // the other slices fold away while the sheet shows (to a hair above 0, so they stay drawn)
+  await expect
+    .poll(() =>
+      page.locator("#m-elegir-peregrina").evaluate((el) => Number(getComputedStyle(el).opacity)),
+    )
+    .toBeLessThan(0.01);
   // «Volver», then Escape from a second sheet
   await page.click("#m-ficha-volver");
   await expect(steps(page)).toHaveAttribute("data-stage", "pick");
@@ -174,7 +180,7 @@ for (const [w, h, font] of [
         };
         return {
           line: whole("#m-ficha-frase"),
-          unique: whole("#m-ficha-unica"),
+          unique: document.querySelector("#m-ficha-unica") ? whole("#m-ficha-unica") : "none",
           still: box ? box.scrollHeight <= box.clientHeight : false,
           dataReachable: data
             ? data.scrollHeight <= data.clientHeight || getComputedStyle(data).overflowY === "auto"
@@ -183,7 +189,7 @@ for (const [w, h, font] of [
       });
       expect(sheet, `${id}'s sheet`).toEqual({
         line: true,
-        unique: true,
+        unique: NO_UNIQUE.has(id) ? "none" : true,
         still: true,
         dataReachable: true,
       });
@@ -274,6 +280,7 @@ test("with «Continuar» over the slices, her art keeps its size as her sheet op
   const art = () =>
     page
       .locator('#m-elegir [aria-pressed="true"] img')
+      .first()
       .evaluate((el) => el.getBoundingClientRect().height);
   const open = await art();
   await page.click("#m-ver");
