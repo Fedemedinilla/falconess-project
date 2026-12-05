@@ -33,7 +33,14 @@ import {
   type SavedRun,
   serializeRun,
 } from "./run";
-import { type KeyValueStore, RUN_KEY, readKey, SEEN_KEY, writeKey } from "./storage";
+import {
+  type KeyValueStore,
+  keepUnreadable,
+  RUN_KEY,
+  readKey,
+  SEEN_KEY,
+  writeKey,
+} from "./storage";
 
 /** What went wrong, for the screen: `ui.error.<kind>` names it, `detail` is the technical part. */
 export const GAME_ERROR_KINDS = [
@@ -269,12 +276,18 @@ export class GameController {
 
   // --- save, load, copy ------------------------------------------------------------------------
 
-  /** The run in storage, if there is a readable one (the state is not rebuilt). */
+  /**
+   * The run in storage, if there is a readable one (the state is not rebuilt); an unreadable one is
+   * kept apart (`keepUnreadable`).
+   */
   savedRun(): SavedRun | undefined {
     const text = readKey(this.#store, RUN_KEY);
     if (text === undefined) return undefined;
     const parsed = parseSavedRun(text, CLI_REPLAY_RULESET);
-    return parsed.ok ? parsed.run : undefined;
+    if (parsed.ok) return parsed.run;
+    // starting a season writes over it: keep the text of a run this version cannot read
+    keepUnreadable(this.#store, RUN_KEY, text);
+    return undefined;
   }
 
   /** Replay the stored run. */
