@@ -1180,3 +1180,12 @@ clearly in the lower right; focus on both faces, Cernicala's hands and the kettl
 and feet; strong warm morning backlight from the window, a golden rim on their hair and shoulders, gentle
 fill on their faces.
 ```
+
+**Segunda ronda de arreglos (dueño, 2026-12-05):** sobre el resultado de la primera ronda.
+
+```text
+1. Cernicala (the woman on the left in the cream sweater) looks too short and stubby next to Eleonora. Make her taller, with longer legs and an adult's proportions: 162 cm, about 7.5 heads tall, slim and elegant; standing, even while slouching against the counter, her head reaches clearly higher than the head of Eleonora seated on her stool. Keep her messy hair, her sleepy face, her pose, her outfit, Eleonora and everything else exactly the same.
+2. Eleonora (the woman on the right in the striped top) has a round mole under her right eye, but her mark is a teardrop. Replace the round dot with one small dark teardrop-shaped mark just under the outer corner of her right eye, rounded at the bottom and pointed at the top, like a single painted tear. Keep her eyes, her face, her expression and everything else exactly the same.
+3. Remove the blurred white coffee mug in the near foreground at the bottom center of the image, with its steam; show the edge of the counter and the kitchen behind it instead. Keep everything else exactly the same.
+4. Add a second real bird on the balcony railing, just to the right of the kestrel: a real Eleonora's falcon, slightly larger and slimmer than the kestrel, with long pointed wings folded past its tail, a dark slate-brown back, a cream-buff breast with dark streaks, white cheeks, a dark moustache stripe under the eye and a yellow ring around the eye. Like the kestrel, it is perched and looking into the kitchen, toward Eleonora. Both birds are drawn sharp and natural. Keep the kestrel, both women and everything else exactly the same.
+```
