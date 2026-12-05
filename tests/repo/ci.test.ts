@@ -128,6 +128,20 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
     expect(balance).toMatch(/branches: \[[^\]]*playtest-ui[^\]]*\]/);
   });
 
+  it("skips a change to text, scenes or chat alone: no guardrail reads them", () => {
+    for (const dir of ["text", "story", "chat"]) {
+      expect(existsSync(join(ROOT, "packages/content", dir))).toBe(true);
+      for (const trigger of ["pull_request", "push"]) {
+        const list = paths(trigger);
+        // a negative pattern only excludes what a positive one before it matched
+        expect(list.indexOf(`!packages/content/${dir}/**`)).toBeGreaterThan(
+          list.indexOf("packages/content/**"),
+        );
+        expect(list.indexOf("packages/content/**")).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
   it("measures the guardrails in full, not the old S1-S8 metrics, and fails when one fails", () => {
     const cmd = runs.filter((r) => r.startsWith("pnpm balance:barandas"));
     expect(cmd.length).toBeGreaterThan(0);
