@@ -7,6 +7,7 @@
  *
  *   pnpm balance:barandas [-- --quick] [--label <name>] [--workers 4] [--bench-runs 5]
  *                         [--skip-b8] [--out out/barandas] [--record-invariance]
+ *                         [--report-only B7]
  *
  * Prints the B1..B8 and E1 table (PASA / FALLA / FRÁGIL / SIN DATOS) and writes
  * `<out>/barandas-<label>.json` and `.md`. Full mode exits 1 if a guardrail fails or could not be
@@ -14,6 +15,9 @@
  * harness, never a verdict, and it exits 1 only if B8 moves a byte or a guardrail has no data.
  * Job results are cached in `<out>/cache/<engine key>`; the key hashes the sim, schema, rng and
  * content sources, the reference policy and this harness, so a new engine never reads old results.
+ * `--report-only <ids>` (comma-separated) measures and prints those guardrails but a FALLA of theirs
+ * does not fail the run (CI passes `B7`: speed is gated on a quiet machine, ADR-0023); with no data
+ * they still fail it.
  * `--record-invariance` rewrites `balance/invariance.json` from this checkout (leader only, with
  * an ADR: it moves the B8 references).
  */
@@ -46,6 +50,18 @@ const args = parseArgs(process.argv.slice(2));
 const QUICK = args.quick === true;
 const SKIP_B8 = args["skip-b8"] === true;
 const OUT = argPath(args, "out", "out/barandas", ROOT);
+const REPORT_ONLY = argString(args, "report-only", "")
+  .split(",")
+  .map((x) => x.trim())
+  .filter((x) => x !== "");
+const unknownIds = REPORT_ONLY.filter((x) => !ALL_GUARDRAIL_IDS.some((id) => id === x));
+if (unknownIds.length > 0) {
+  console.error(
+    `--report-only: unknown guardrail ${unknownIds.join(", ")} (${ALL_GUARDRAIL_IDS.join(", ")})`,
+  );
+  process.exit(2);
+}
+const REPORT_ONLY_IDS = ALL_GUARDRAIL_IDS.filter((id) => REPORT_ONLY.includes(id));
 const WORKERS = Number(
   argString(args, "workers", String(Math.max(1, Math.min(4, availableParallelism() - 1)))),
 );
@@ -334,9 +350,12 @@ const results = evaluateGuardrails({
   longest: LONGEST,
   quick: QUICK,
 });
-const verdict = guardrailVerdict(Object.fromEntries(results.map((r) => [r.id, r.status])));
+const verdict = guardrailVerdict(
+  Object.fromEntries(results.map((r) => [r.id, r.status])),
+  REPORT_ONLY_IDS,
+);
 const pad = (s: string, n: number) => s + " ".repeat(Math.max(0, n - s.length));
-const verdictLine = `${verdict.pass ? "PASA" : `FALLA (${verdict.blocking.join(", ")})`}${verdict.fragile.length ? ` · frágiles: ${verdict.fragile.join(", ")}` : ""}`;
+const verdictLine = `${verdict.pass ? "PASA" : `FALLA (${verdict.blocking.join(", ")})`}${verdict.fragile.length ? ` · frágiles: ${verdict.fragile.join(", ")}` : ""}${verdict.reportOnly.length ? ` · fallan sin bloquear (solo informe): ${verdict.reportOnly.join(", ")}` : ""}`;
 const table = [
   `Barandas ADR-0010 y E1 (ADR-0012) · ${LABEL} · motor ${ENGINE} · bases ${BASES.join(", ")}${QUICK ? " · RÁPIDO (humo, no veredicto)" : ""}`,
   ...ALL_GUARDRAIL_IDS.map((id) => {
@@ -348,7 +367,7 @@ const table = [
 const md = [
   `# Barandas de balance · ${LABEL}`,
   "",
-  `Commit \`${HEAD}\`${DIRTY ? " (con cambios sin commit)" : ""}, motor \`${ENGINE}\`. Medida según \`apps/cli/src/balance/barandas.json\` (ADR-0010): bases ${BASES.join(" y ")}, campo equal y default, niveles ${LEVELS.join(", ")}, ${CAT.length} pistas, ${N} carreras por celda, ${SEASONS} temporadas por Falconess y base, Wilson 95 %. Frágil = pasa pero el intervalo cruza el umbral (no bloquea).${QUICK ? " **Corrida rápida: humo, no es un veredicto.**" : ""}`,
+  `Commit \`${HEAD}\`${DIRTY ? " (con cambios sin commit)" : ""}, motor \`${ENGINE}\`. Medida según \`apps/cli/src/balance/barandas.json\` (ADR-0010): bases ${BASES.join(" y ")}, campo equal y default, niveles ${LEVELS.join(", ")}, ${CAT.length} pistas, ${N} carreras por celda, ${SEASONS} temporadas por Falconess y base, Wilson 95 %. Frágil = pasa pero el intervalo cruza el umbral (no bloquea).${REPORT_ONLY_IDS.length ? ` Solo informe en esta corrida (una FALLA no bloquea): ${REPORT_ONLY_IDS.join(", ")}.` : ""}${QUICK ? " **Corrida rápida: humo, no es un veredicto.**" : ""}`,
   "",
   "| # | Baranda | Estado | Número clave |",
   "|---|---|---|---|",

@@ -32,21 +32,33 @@ export function guardrailStatus(o: GuardrailOutcome): GuardrailStatus {
 /**
  * ADR-0010 §2: a change goes in only if the eight pass (and E1, ADR-0012). FRÁGIL passes (it is noted, not blocking);
  * FALLA blocks, and so does SIN DATOS (an unmeasured guardrail cannot be said to pass) or a
- * guardrail missing from the list.
+ * guardrail missing from the list. A `reportOnly` guardrail that fails is listed and does not block
+ * (B7 on CI's shared runners, ADR-0023: speed is gated on a quiet machine); with no data it blocks.
  */
-export function guardrailVerdict(statuses: Partial<Record<AnyGuardrailId, GuardrailStatus>>): {
+export function guardrailVerdict(
+  statuses: Partial<Record<AnyGuardrailId, GuardrailStatus>>,
+  reportOnly: readonly AnyGuardrailId[] = [],
+): {
   pass: boolean;
   exitCode: 0 | 1;
   blocking: AnyGuardrailId[];
   fragile: AnyGuardrailId[];
+  reportOnly: AnyGuardrailId[];
 } {
+  const lifted = (id: AnyGuardrailId) => reportOnly.includes(id) && statuses[id] === "FALLA";
   const blocking = ALL_GUARDRAIL_IDS.filter((id) => {
     const s = statuses[id];
-    return s === undefined || s === "FALLA" || s === "SIN DATOS";
+    return !lifted(id) && (s === undefined || s === "FALLA" || s === "SIN DATOS");
   });
   const fragile = ALL_GUARDRAIL_IDS.filter((id) => statuses[id] === "FRÁGIL");
   const pass = blocking.length === 0;
-  return { pass, exitCode: pass ? 0 : 1, blocking, fragile };
+  return {
+    pass,
+    exitCode: pass ? 0 : 1,
+    blocking,
+    fragile,
+    reportOnly: ALL_GUARDRAIL_IDS.filter(lifted),
+  };
 }
 
 /** Wilson 95 % interval of k successes in n, in percent. */
