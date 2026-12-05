@@ -48,7 +48,7 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   v2, and lowest stat on v1, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). A fail verdict is
   only reported: it exits 1 on a DNF or when the batch's wall time reaches `--max-wall-ms n`
   (`apps/cli/src/batch/gate.ts:51-66`; CI's batch-smoke uses 12000, ADR-0023,
-  `.github/workflows/ci.yml:99`).
+  `.github/workflows/ci.yml:102`).
 - `pnpm sim:season-batch -- --runs 500`: seasons with the ruleset's reference policy (v2: careful,
   v1: lowest stat, byte for byte the v1 output of `5f0fd65` apart from the `ruleset v1` header
   line, until ADR-0007 removed biomes and wind), stat curve and grades, goal races won and by place, goal pass rates. `--ruleset` as in
