@@ -981,6 +981,15 @@ entrenamiento, en la vereda de un almacén, y la escena es canchera, impulsiva y
 
 Se adjuntan dos imágenes en este orden: el splash de Peregrina y el de Caracara.
 
+**Arreglos sobre la v3 (2026-12-05):** la composición salió bien. Se corrigieron tres cosas, una por
+pedido:
+1. Peregrina tenía dos relojes.
+2. Su cara no se leía como sufrimiento gracioso. El dueño mandó ejemplos de anime con la misma
+   reacción: ojos «> <», boca en zigzag con los dientes apretados, líneas azules en la frente,
+   gotas de sudor y lágrimas en la punta de los ojos.
+3. Faltaba el efecto de congelamiento: escarcha azul en la frente, marcas de temblor y un pelo
+   erizado.
+
 ```text
 CHARACTERS (keep from the references; image 1 is Peregrina, image 2 is Caracara):
 PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light, long-limbed, a small bust and narrow hips. A
