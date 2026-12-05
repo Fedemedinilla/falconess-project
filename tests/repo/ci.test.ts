@@ -34,6 +34,18 @@ const CI = jobRuns(read(".github/workflows/ci.yml"));
 const RUNNER_CPU = 'echo "Runner CPU ·';
 
 describe("CI workflow", () => {
+  it("runs on pull requests and on every push to their base, playtest-ui, and to main", () => {
+    // a PR is checked against the base of its own run: PRs merged one after another were never
+    // checked together until a push run, and only the base's caches reach every PR (pnpm, Chromium)
+    const workflow = read(".github/workflows/ci.yml");
+    const on = workflow.slice(workflow.indexOf("\non:"), workflow.indexOf("\npermissions:"));
+    expect(on).toMatch(/\n {2}pull_request:/);
+    const branches = /\n {2}push:\n {4}branches: \[([^\]]*)\]/.exec(on)?.[1] ?? "";
+    expect(branches.split(",").map((b) => b.trim())).toEqual(
+      expect.arrayContaining(["main", "playtest-ui"]),
+    );
+  });
+
   it("runs lint, typecheck, test and content validation", () => {
     const verify = CI.get("verify") ?? [];
     for (const cmd of ["pnpm lint", "pnpm typecheck", "pnpm test", "pnpm content:validate"])
