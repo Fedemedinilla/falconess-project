@@ -1412,3 +1412,10 @@ de forma exagerada, con un charco a los pies y el chorro de la manguera pegándo
 ```text
 4. Make Chimanga (the small angry woman in the background by the hangar door) dramatically, comically SOAKED, so it is obvious why she is angry: the spray from the hose on the ground now arcs up and splashes straight onto her, with the small rainbow in its spray; her hair hangs flat and plastered over her face, pouring water; her T-shirt, vest and pants are dark and heavy with water and stuck to her; streams of water run off her elbows, her fingertips, the edge of her welding visor and her vest pockets, and a little jet squirts out of the top of one boot; she stands in a big, wide puddle with splashes around her feet. Keep her furious expression, the anger vein, the rain cloud and the steam puff, Caracara and everything else exactly the same.
 ```
+
+**Cierre (2026-12-05):** el dueño la aprobó. El chorro hacia Chimanga rompió la imagen: Gemini no
+logra que una trayectoria termine en una persona. Se volvió a la imagen anterior y se pidió solo lo
+empapado, con el charco y sin chorros ni arco iris nuevos. Así salió bien.
+
+**Primera temporada:** cinco fondos de pantalla (dueño): Peregrina, Cernícala y Caracara hechos;
+faltan Eleonora y Alcotana.
