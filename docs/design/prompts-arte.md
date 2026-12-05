@@ -898,3 +898,711 @@ plate across her lap, tightening a screw with a screwdriver, a small flashlight 
 light her work, a bandage on her knuckles; one small drop of sweat on her temple.
 Expression: tired but stubborn, eyes half-closed with concentration, cheeks puffed around the flashlight.
 ```
+
+## Fondos de pantalla de las SSR (2026-12-05)
+
+**Qué son:** cosméticos de copia de las SSR. Las copias de una SSR suben su nivel de cosméticos,
+nunca su poder; el nivel 2 puede dar un fondo de pantalla (ADR-0022 §4).
+
+**El tono:** lo cotidiano, para que el jugador se enamore. Son escenas fuera de la pista, con ropa
+de todos los días, en las que su personalidad se lee en lo que hacen.
+
+**Diferencias con el splash:**
+- **Va con imagen de referencia:** el splash de cada Falconess de la escena. El bloque W le dice a Gemini que tome de ahí solo la
+  identidad (cara, pelo, ojos, marcas, cuerpo) y no copie la pose, la ropa ni el encuadre. Es el
+  problema que anotó la tanda 3 (sección «Método»).
+- **Encuadre:** una escena horizontal (16:9), con cámara cinematográfica, ángulo, movimiento y
+  fondo pintado. Las Falconess no van centradas y puede haber más de una (dueño).
+- **Sin el objeto del splash:** Peregrina va sin casco y Cernícala sin tablet (dueño).
+
+**El mismo techo (ADR-0024):** adultas, sin poses insinuantes y sin encuadres al busto o la cadera.
+Las piernas van cubiertas también en ropa de calle.
+
+### Bloque W (fijo, va primero)
+
+```text
+FORMAT. A HORIZONTAL 16:9 LANDSCAPE illustration, wider than tall: a wallpaper of a whole scene, not
+a character portrait and not a vertical splash. Do NOT copy the size, the vertical format or the framing
+of the attached images.
+
+REFERENCE. Each attached image shows one character, in the order given below. Use each image ONLY for
+that character's identity: her face, eye shape, eye color and iris, face markings, hair (cut, color,
+streaks), skin tone, height and body proportions. Never mix features between the characters. Do NOT copy
+their poses, outfits, props, framing, lighting or flat backgrounds: all of those are new and described
+below. Each must be instantly recognizable as the same woman.
+The references are standing, front-facing character-select poses: do not reuse their body positions,
+camera angles, head tilts or any of their hand gestures. This picture has its own poses, described
+below; if anything is unclear, pose them differently from the references, never like them.
+
+STYLE. A high-end Japanese anime illustration for a mobile gacha game's collectible wallpaper, like a
+key visual: cinematic, painterly backgrounds with depth, crisp clean-edged cel shadows (two tones with
+hard edges) layered with soft gradient light overlays, rim light and gentle bloom; rich, saturated but
+natural colors. Clean, fine anime line art in dark tones of each area's color, thin and even, never a
+thick outline. Hair in defined anime locks with band-shaped glossy highlights.
+
+ANIME FACE (important). A Japanese anime face, not semi-realistic or western: large eyes with layered
+glossy irises and two catchlights, bold dark upper lashes, thin simple eyebrows, a very small nose as a
+tiny shadow, a small simple mouth with no defined lips and no lipstick, a soft face with almost no
+shading, light blush. Her eye shape, colors and markings exactly as in the reference and her sheet.
+
+BODY AND AGE. She is clearly an adult woman in her mid-twenties with a mature anime face, feminine and
+graceful, with her own height and figure from the reference; never childlike.
+
+CAMERA. A cinematic shot, like a frame from an anime film: a deliberate camera angle and lens as
+described, a real environment with foreground, middle ground and background that fills much of the
+frame, depth of field, and a sense of a moment caught in motion (wind, steam, light, hair and fabric
+moving). The characters are NOT centered: place them on the thirds of the frame as described, with
+room for the setting around them; they are part of the scene, at the size the description gives.
+
+LIMITS. Casual everyday clothes as described; legs fully covered; no nudity, no lingerie, no
+swimsuit, no suggestive pose, no camera aimed at the chest or hips.
+
+THE IMAGE MUST NOT CONTAIN: any readable text, letters, numbers, logos or brand names anywhere (signs,
+screens, packaging, clothes); wings or wing frames; any people other than the characters described; a
+vertical or portrait-format image; a childlike face or body; a
+semi-realistic or western face, realistic lips or a modeled nose; thick black outlines; flat cartoon
+coloring; a hazy, washed-out look; extra fingers or limbs.
+```
+
+### Peregrina y Caracara · «Congelamiento de cerebro»
+
+Peregrina no sabe esperar (su comedia en `historia-peregrina.md:70`): muerde el helado en vez de
+chuparlo, y le duele la cabeza. Caracara, que es su compañera en la historia (`historia-peregrina.md:97`),
+se le ríe en la cara, con su propio helado chupado despacio. Es una tarde de verano después del
+entrenamiento, en la vereda de un almacén, y la escena es canchera, impulsiva y divertida.
+
+**Versiones (2026-12-05):**
+- **v1:** copió la pose del splash. La mano en la frente era su saludo de dos dedos, la cámara iba de
+  frente y el guiño repetía su ceja levantada.
+- **v2:** las dos manos quedan abajo de los hombros, la cámara la toma de costado y cierra los dos ojos;
+  el bloque W prohíbe repetir los gestos de la referencia.
+- **v3 (dueño):** el fondo de pantalla es una escena horizontal (16:9), no un splash vertical. Las
+  Falconess no van centradas y puede haber más de una. Entra Caracara.
+
+Se adjuntan dos imágenes en este orden: el splash de Peregrina y el de Caracara.
+
+**Arreglos sobre la v3 (2026-12-05):** la composición salió bien. Se corrigieron tres cosas, una por
+pedido:
+1. Peregrina tenía dos relojes.
+2. Su cara no se leía como sufrimiento gracioso. El dueño mandó ejemplos de anime con la misma
+   reacción: ojos «> <», boca en zigzag con los dientes apretados, líneas azules en la frente,
+   gotas de sudor y lágrimas en la punta de los ojos.
+3. Faltaba el efecto de congelamiento: escarcha azul en la frente, marcas de temblor y un pelo
+   erizado.
+
+Con las tres ediciones (y la traba de Caracara pasada a una hoja de metal) el dueño la aprobó.
+
+**Lo que aprendimos para los próximos fondos:**
+- **Formato primero:** con la referencia adjunta, Gemini copia el formato vertical, la pose y el
+  encuadre del splash. El bloque W abre con el formato y prohíbe repetir los gestos de la referencia.
+- **Ningún gesto se parece al del splash:** una mano en la frente se lee como el saludo de Peregrina.
+- **Reacciones con recursos con nombre:** una cara de anime cómica sale bien si se le piden los
+  recursos con nombre: ojos «> <», boca en zigzag, líneas azules en la frente, gotas y marcas de
+  temblor.
+- **Un pedido por edición:** los arreglos van de a uno, sobre la última imagen buena.
+
+```text
+CHARACTERS (keep from the references; image 1 is Peregrina, image 2 is Caracara):
+PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light, long-limbed, a small bust and narrow hips. A
+short layered slate blue-grey bob to the jaw with one cream-blonde streak in the front left lock and a
+small gold hairpin shaped like a falcon's talon above it; sharp, slightly upturned eyes, bright
+amber-orange (#E8892B) with gold highlights; two short dark charcoal diagonal stripes under each eye;
+light, warm skin. Confident, competitive, cocky, charismatic, impulsive.
+CARACARA, a crested-caracara racer, 176 cm, clearly taller and sturdier than Peregrina: broader shoulders,
+toned arms, wide hips, a full bust. Long glossy black hair in a high ponytail swept back like a bird's
+crest, with two cream-white streaks at the temples; big, round, bright eyes, warm golden-amber (#D9922B);
+a soft orange-red (#E0552B) blush-like mark on the upper cheeks under each eye, not crossing the nose;
+sun-kissed, warm golden-tan skin. Friendly, adventurous, outgoing, carefree, tomboyish.
+
+SCENE: "Brain freeze". A hot summer evening after training, outside a small corner shop at the edge of a
+racing town. Peregrina has bitten into a red popsicle far too fast, like she does everything, and the
+brain freeze just hit: she winces and laughs at the same time. Caracara, who is eating her own popsicle
+slowly and properly, is laughing at her out loud.
+
+OUTFITS (casual, no racing suits, no helmet):
+Peregrina: an oversized racing-red (#C0392B) hoodie with yellow (#F1C40F) drawstrings, hood down, sleeves
+pushed up to her elbows; underneath, a dark grey crew-neck T-shirt; slim black jogger pants with one thin
+yellow stripe down the side; red-and-white sneakers; a thin black sports watch; her talon hairpin.
+Caracara: an open rust-brown flannel shirt with the sleeves rolled to the elbows over a plain cream tank
+top with a modest scoop neck; loose olive (#7A8C3C) cargo pants; worn brown hiking boots; her amber-lensed
+aviator goggles pushed up on her head; cream grip tape wrapped around her left wrist.
+No logos and no text on anything.
+
+POSES:
+Peregrina, on the LEFT third of the frame: she sits sideways along the top of the low concrete wall,
+curled forward over her knees, turned 3/4 toward Caracara. BOTH HANDS STAY BELOW HER SHOULDERS: no hand
+touches or goes near her face, forehead or head. Her right arm is stretched straight out, holding the
+half-bitten red popsicle at arm's length as if it betrayed her, one red drip falling from it. Her left
+hand is a fist thumping her own knee. Her shoulders are scrunched up to her ears, her chin tucked, both
+sneakers kicking up off the wall in a little stomp.
+Caracara, on the RIGHT third of the frame: standing and leaning back against the glowing vending machine,
+one boot crossed over the other. She bends forward with laughter, her left hand pressed to her stomach;
+her right hand points a half-eaten blue popsicle at Peregrina. Her ponytail swings forward with the laugh.
+
+EXPRESSIONS:
+Peregrina: BOTH eyes squeezed tightly shut, her nose scrunched, a wide clenched-teeth grin, laughing
+through the pain, as if saying "worth it". No wink and no raised eyebrow.
+Caracara: a huge open-mouthed laugh, eyes crinkled almost shut with tears of laughter at the corners,
+looking at Peregrina, not at the viewer.
+
+SETTING: between and behind them, the warm glowing window of the shop (no readable signs) and the vending
+machine with a blank glowing panel; overhead power lines crossing the frame; a wide sky from deep orange
+to violet with one long white contrail drawn diagonally across it like a speed line; the empty street
+fading into the sunset on the left. A plastic shop bag on the wall beside Peregrina with a bottle of
+water inside. A light evening wind lifts their hair, Peregrina's hoodie strings and Caracara's shirt.
+
+CAMERA: a wide horizontal shot from across the narrow street, slightly below them, about a 24 mm lens,
+showing both women full-body at about half the frame height, with the shop and the sky around them; a
+gentle 5 degree dutch tilt for energy; a blurred street-sign pole (no text) in the near foreground at
+one edge; shallow depth of field with warm bokeh from the street lights; golden-hour backlight with an
+orange rim on their hair and shoulders and a soft warm fill on their faces. Both faces are sharp.
+```
+
+### Cernícala y Eleonora · «El café exacto»
+
+Las dos son de exigencia alta, cada una a su manera. Eleonora es la dama de Lumière, que aprendió sola
+los modales y en el fondo come como en el puerto (`roster-sr.md:402`). Cernícala quiere ser tan fina
+como ella, pero sigue siendo una científica que trasnocha (dueño): despeinada, con ojeras, y aun así
+sirve el café con un hilo de agua perfecto. Su gesto de ave es quedarse quieta corrigiendo milímetros
+(`ev.cernicala-stillness`).
+
+Un sábado a la mañana, Eleonora vino a desayunar. Sostiene la taza de porcelana como una dama, pero se
+sacó los tacos y tiene una medialuna mordida en el platito. El jugador entra a la cocina y las dos lo
+miran. En el balcón, un cernícalo de verdad mira la escena.
+
+**Versiones (2026-12-05):**
+- **v1:** Cernícala sola, en vertical.
+- **v2 (dueño):** horizontal y con Eleonora. Salió bien en general, pero:
+  - Cernícala repitió la pose del splash: el peso en una pierna, la rodilla doblada y la cabeza
+    inclinada.
+  - La medialuna de Eleonora flotaba frente a su boca.
+  - Había dos cafeteras.
+- **v3 (dueño):**
+  - **Cernícala:** trasnochada, despeinada y con ojeras, sin lápiz ni anteojos, y con una pose
+    nueva.
+  - **Eleonora:** la medialuna va en el platito y toma la taza con más finura. Se mantienen la pose
+    y los pies descalzos. Sus pies van con más detalle y más luz: fanservice leve, elegante, dentro
+    del techo del ADR-0024.
+  - **La escena:** una sola cafetera, más polvo y más sol de mañana.
+
+Se adjuntan dos imágenes en este orden: el splash de Cernícala y el de Eleonora.
+
+**Arreglos sobre la imagen v2 (dueño, 2026-12-05):** en vez de generar la v3, el dueño eligió
+corregir la v2, que tenía a Eleonora perfecta. Van como ediciones de a una, en este orden, con la
+imagen adjunta:
+
+```text
+1. Remove the second coffee maker: the electric drip coffee machine with its glass pot on the counter at the far left edge of the image, behind Cernicala (the woman on the left in the cream sweater). Fill that spot with plain counter and wall. Keep only the pour-over dripper on the glass carafe in front of her. Keep everything else exactly the same.
+2. Remove the round glasses from Cernicala's face (the woman on the left in the cream sweater) and remove the pencil from behind her ear; show her eyes and her ear clearly. Keep her face, her eye color, her face markings and everything else exactly the same.
+3. Change only Cernicala's pose (the woman on the left in the cream sweater), because it repeats her character-select pose: now she slouches with her hip and her free forearm leaning heavily on the counter, her shoulders drooping and her head a little low, both feet flat on the floor, apart, with the toes turned slightly in; no bent knee and no lifted foot. Her other hand keeps pouring from the kettle into the dripper with a perfectly straight stream, and, copying Eleonora, she lifts her pinkie off the kettle handle. Keep her outfit, Eleonora and everything else exactly the same.
+4. Make Cernicala (the woman on the left in the cream sweater) look like a sleepless scientist who worked all night: her hair becomes a wild, messy bedhead, the navy claw clip barely holding a lopsided bun, big tufts and strands sticking out in all directions and one long lock falling over her eye; heavy half-closed sleepy eyes with soft dark circles under them, her teal eyes still clear; a sleepy, lopsided little smile, still looking at the viewer. Keep her face markings, her hair color with its small dark speckles, her pose and everything else exactly the same.
+5. Eleonora's croissant (the woman on the right in the striped top) is floating in front of her mouth. Put the croissant, with one big bite missing, resting on the small saucer she holds in her lower hand. Keep her cheek puffed full, the flake on her lip, her surprised face, her pose and everything else exactly the same.
+6. Make Eleonora's grip on the teacup more refined and classy (the woman on the right in the striped top): thumb and index finger lightly pinching the top of the cup's handle, the middle finger resting just under the handle, the ring finger and pinkie curled gracefully, her wrist soft and elegant, the cup near her lips. Keep everything else exactly the same.
+7. Give Eleonora's bare feet more presence and detail (the woman on the right in the striped top): the foot of her crossed leg hangs in a soft, relaxed point, lit by a warm sunbeam; slender, elegant feet with a high arch, neatly drawn toes and soft pale-gold polish on the toenails, and a delicate thin gold anklet on that ankle catching the light. Drawn with the same care as her hands and face; elegant and natural, never suggestive. Keep her pose, her heels on the floor and everything else exactly the same.
+8. Add much more morning sunlight and dust: strong, clear golden volumetric light shafts pouring through the tall window and cutting across the kitchen and through the coffee steam, many glowing dust motes floating in the beams everywhere, and warm light pooling on the counter and the floor. Keep both women, their faces, their poses and everything else exactly the same.
+```
+
+```text
+CHARACTERS (keep from the references; image 1 is Cernicala, image 2 is Eleonora):
+CERNICALA, a kestrel racer, 162 cm, slim and elegant, narrow shoulders, a slim waist, a moderate bust.
+Warm chestnut-rufous hair with a few small dark speckles only on the hair strands, never on her skin;
+softly rounded almond eyes, deep teal (#1FA4A8) with bright cyan highlights; two thin dark vertical
+stripes on each cheek, one under the eye and one in front of the ear; fair skin with a warm undertone.
+Calm, analytical, independent, intellectual, reserved.
+ELEONORA, an Eleonora's-falcon racer, 178 cm, very tall with very long legs and a model's silhouette, a
+slim waist and a moderately full bust; clearly taller than Cernicala even when seated. Long, sleek, glossy
+dark chocolate-brown hair, almost black, with a deep side part, falling in soft waves down her back, one
+side tucked behind her ear; long, elegant almond eyes with long lashes, warm hazel-gold (#C99A3E) with
+bright highlights; one small dark teardrop-shaped mark under her right eye; a small gold earring shaped
+like a seashell; warm, golden-olive Mediterranean skin. Elegant, refined, self-assured, proud, secretly
+humble.
+
+SCENE: "The exact coffee". A quiet Saturday morning in Cernicala's small apartment kitchen, by a tall
+window. Cernicala clearly worked all night and has not slept: she wants to look as classy as her friend,
+but she is a sleepless scientist. Still, she pours hot water from a slim gooseneck kettle in a slow,
+perfect spiral into a pour-over coffee dripper on a glass carafe, and the stream is flawless. Eleonora
+came over for breakfast and sits on a tall stool at the end of the counter, barefoot, a lady with her
+porcelain cup and a bitten croissant on her saucer. Someone (the viewer) has just walked into the
+kitchen, and both look up. On the balcony railing outside, a real small kestrel watches them.
+
+OUTFITS (casual, no racing suits, no headset, no tablet, no glasses, no pencil, no wings):
+Cernicala: an oversized cream knit sweater, a little rumpled, the sleeves falling over half her hands;
+loose navy (#1B2A49) lounge pants; mismatched socks, one grey wool and one navy. Her hair is a wild,
+messy bedhead: a navy claw clip barely holding a lopsided bun, big tufts and strands sticking out in all
+directions, a long lock falling over one eye.
+Eleonora: a navy-and-white striped boat-neck top with the sleeves pushed up to her elbows; high-waisted,
+wide-leg cream linen trousers that end at her ankles; a thin gold bracelet; a delicate thin gold anklet on
+her left ankle; her hair down. Her elegant cream heels lie kicked off on the floor under the stool, one
+tipped over.
+No logos and no text on anything.
+
+POSES:
+Cernicala, on the LEFT third of the frame (a new pose, nothing like her reference): she slouches with her
+left hip and her left forearm leaning heavily on the counter, her shoulders drooping, her head a little
+low, her feet apart and flat on the floor with the toes turned slightly in. Her right hand pours from the
+kettle with surprising precision, and, copying Eleonora, she raises her pinkie off the kettle handle. Her
+left hand, half hidden in the sweater sleeve, covers a yawn.
+Eleonora, on the RIGHT third of the frame: seated sideways on the tall stool, upright and graceful from
+the waist up, one long leg crossed over the other at the knee. In her right hand, a fine porcelain teacup
+held with refined etiquette: thumb and index finger lightly pinching the top of the handle, the middle
+finger resting under it, the ring finger and pinkie curled gracefully, the cup lifted near her lips. In
+her left hand, at chest height, the matching saucer, and on it the enormous flaky croissant with one big
+bite missing. A few flakes on her top and on the counter.
+
+FEET (important detail): Eleonora's bare feet are a clear, beautifully drawn detail of the picture. The
+crossed leg's foot hangs in the air in a soft, relaxed point, lit by a warm sunbeam; the other foot rests
+on the stool's footrest with the heel lifted. Slender, elegant feet with a high arch, neatly drawn toes
+and soft pale-gold polish on the toenails, the gold anklet catching the light. Drawn with the same care
+as her hands and face; elegant and natural, never suggestive.
+
+EXPRESSIONS:
+Cernicala: exhausted but proud of her pour: heavy half-closed eyes with soft dark circles under them, a
+sleepy, lopsided little smile behind her sleeve, looking at the viewer; her teal eyes still clear.
+Eleonora: caught mid-chew, looking at the viewer with wide eyes and raised eyebrows, one cheek puffed full
+of croissant, a flake on her lip, a light blush rising; still keeping her elegant posture. Funny and
+endearing, never ugly.
+
+SETTING: bright golden morning sun pouring through the tall window in strong, clear volumetric light
+shafts that cut across the kitchen, crossing the rising steam of the coffee; many glowing dust motes
+floating in the beams everywhere; warm light pooling on the counter and the floor. Only ONE coffee maker
+in the whole scene: the pour-over dripper on the glass carafe in front of Cernicala, no other coffee
+machine or carafe anywhere. Signs of her all-nighter: a few empty mugs by the sink and crumpled sticky
+notes with abstract pencil curves, no letters or numbers. On the counter, a paper bakery bag (no text)
+closed with a perfect little sailor's knot of navy string, and a small plate of more croissants. A small
+potted herb and a neat row of glass jars on a shelf; outside, city rooftops and a pale blue sky, softly
+out of focus; the kestrel on the balcony railing, in the middle of the frame between the two women, sharp
+enough to read as a kestrel (rufous back, grey head, dark eye stripe).
+
+CAMERA: a wide horizontal shot from the kitchen doorway, at standing eye level, about a 35 mm lens, with
+the counter running diagonally from the near foreground into the scene; a blurred white coffee mug in the
+near foreground at the lower edge; Eleonora's stool close enough that her crossed legs and bare feet read
+clearly in the lower right; focus on both faces, Cernicala's hands and the kettle, and Eleonora's hands
+and feet; strong warm morning backlight from the window, a golden rim on their hair and shoulders, gentle
+fill on their faces.
+```
+
+**Segunda ronda de arreglos (dueño, 2026-12-05):** sobre el resultado de la primera ronda.
+
+```text
+1. Cernicala (the woman on the left in the cream sweater) looks too short and stubby next to Eleonora. Make her taller, with longer legs and an adult's proportions: 162 cm, about 7.5 heads tall, slim and elegant; standing, even while slouching against the counter, her head reaches clearly higher than the head of Eleonora seated on her stool. Keep her messy hair, her sleepy face, her pose, her outfit, Eleonora and everything else exactly the same.
+2. Eleonora (the woman on the right in the striped top) has a round mole under her right eye, but her mark is a teardrop. Replace the round dot with one small dark teardrop-shaped mark just under the outer corner of her right eye, rounded at the bottom and pointed at the top, like a single painted tear. Keep her eyes, her face, her expression and everything else exactly the same.
+3. Remove the blurred white coffee mug in the near foreground at the bottom center of the image, with its steam; show the edge of the counter and the kitchen behind it instead. Keep everything else exactly the same.
+4. Add a second real bird on the balcony railing, just to the right of the kestrel: a real Eleonora's falcon, slightly larger and slimmer than the kestrel, with long pointed wings folded past its tail, a dark slate-brown back, a cream-buff breast with dark streaks, white cheeks, a dark moustache stripe under the eye and a yellow ring around the eye. Like the kestrel, it is perched and looking into the kitchen, toward Eleonora. Both birds are drawn sharp and natural. Keep the kestrel, both women and everything else exactly the same.
+```
+
+**Tercera ronda (dueño, 2026-12-05):**
+- **La altura de Cernícala no cambió.** Además, el pedido estaba mal planteado: en una banqueta
+  alta, Eleonora sentada queda casi a la altura de Cernícala parada, así que «más alta que Eleonora»
+  no podía cumplirse. Lo que se ve mal son las proporciones: cabeza grande y piernas cortas. Se
+  corrige dentro de la misma altura, con la cabeza más chica y las piernas más largas.
+- **El halcón de Eleonora salió atravesando la baranda.** Se pide parado sobre el pasamanos.
+
+```text
+1. Cernicala (the woman on the left in the cream sweater) still has stubby proportions: her head is too big and her legs are too short. Keep the top of her head and her feet exactly where they are, and redraw her proportions inside that same height: a head about 15 % smaller, a slightly longer neck and torso, and much longer, slimmer legs, with her knees higher and her hips higher on the counter, so she reads as a slim, elegant adult about 7.5 heads tall. Keep her messy hair, her sleepy face, her pose, her outfit, Eleonora and everything else exactly the same.
+2. The Eleonora's falcon (the darker bird on the balcony railing, next to Eleonora) is passing through the railing: the vertical bars cross its body. Move it up so it stands ON TOP of the top handrail, its yellow feet clearly gripping the rail, its whole body above the rail and in front of the sky, its long tail hanging down behind the rail; no bar passes through it. Keep its look, its size, the kestrel and everything else exactly the same.
+```
+
+**Cierre (2026-12-05):** el dueño la dio por terminada después de la tercera ronda. El halcón quedó
+sobre la baranda. La altura de Cernícala no cambió en cinco intentos: las ediciones de Gemini corrigen
+detalles, caras, poses y objetos, pero no cambian el tamaño de una figura ya dibujada. Para los
+próximos fondos de pantalla, la escala de cada una se fija en el prompt inicial, con medidas
+concretas de la escena (por ejemplo, «su cintura queda a la altura de la mesada»), y no se deja para
+un arreglo.
+
+**v4, desde cero (dueño, 2026-12-05):** junta en el prompt todo lo que se arregló en las tres rondas,
+y fija la escala de Cernícala con medidas de la escena. Va con el bloque W y los dos splashes
+(Cernícala primero).
+
+```text
+CHARACTERS (keep from the references; image 1 is Cernicala, image 2 is Eleonora):
+CERNICALA, a kestrel racer, 162 cm, about 7.5 heads tall, slim and elegant, with long slender legs that
+make up about half of her height, narrow shoulders, a slim waist and a moderate bust; an adult with a
+small head, never stubby or childlike. Warm chestnut-rufous hair with a few small dark speckles only on
+the hair strands, never on her skin; softly rounded almond eyes, deep teal (#1FA4A8) with bright cyan
+highlights, never grey or blue; two thin dark vertical stripes on each cheek, one under the eye and one
+in front of the ear; fair skin with a warm undertone. Calm, analytical, independent, intellectual,
+reserved.
+ELEONORA, an Eleonora's-falcon racer, 178 cm, about 8.5 heads tall, very tall with very long legs and a
+model's silhouette, a slim waist and a moderately full bust. Long, sleek, glossy dark chocolate-brown
+hair, almost black, with a deep side part, falling in soft waves down her back, one side tucked behind
+her ear; long, elegant almond eyes with long lashes, warm hazel-gold (#C99A3E) with bright highlights;
+under her right eye, one small dark TEARDROP-shaped mark, rounded at the bottom and pointed at the top
+like a single painted tear, never a round mole or dot; a small gold earring shaped like a seashell;
+warm, golden-olive Mediterranean skin. Elegant, refined, self-assured, proud, secretly humble.
+
+SCENE: "The exact coffee". A quiet Saturday morning in Cernicala's small apartment kitchen, by a tall
+window that opens onto a balcony. Cernicala clearly worked all night and has not slept: she wants to
+look as classy as her friend, but she is a sleepless scientist. Still, she pours hot water from a slim
+gooseneck kettle in a slow, perfect spiral into a pour-over coffee dripper on a glass carafe, and the
+stream is flawless. Eleonora came over for breakfast and sits on a tall stool at the end of the
+counter, barefoot, a lady with her porcelain cup and a bitten croissant on her saucer. Someone (the
+viewer) has just walked into the kitchen, and both look up. On the balcony handrail outside, two real
+birds watch them: a kestrel and an Eleonora's falcon, like their owners.
+
+SCALE AND PLACEMENT (important): Cernicala stands a step closer to the camera than Eleonora, so she is
+at least as large in the frame. Standing, with her hip leaning on the kitchen counter, the counter top
+reaches just below her waist, at the top of her hip bones, and her legs from the hip to the floor are
+long. The top of her head is level with the top of Eleonora's head, even though Eleonora is seated on a
+tall bar stool. Eleonora's long legs, crossed, reach almost to the floor from the stool.
+
+OUTFITS (casual, no racing suits, no headset, no tablet, no glasses, no pencil, no wings):
+Cernicala: an oversized cream knit sweater, a little rumpled, the sleeves falling over half her hands;
+loose navy (#1B2A49) lounge pants; thick grey wool socks. Her hair is a wild, messy bedhead: a navy
+claw clip barely holding a lopsided bun, big tufts and strands sticking out in all directions, one long
+lock falling over her eye.
+Eleonora: a navy-and-white striped boat-neck top with the sleeves pushed up to her elbows;
+high-waisted, wide-leg cream linen trousers that end at her ankles; a thin gold bracelet; a delicate
+thin gold anklet on the ankle of her crossed leg; her hair down. Her elegant cream high heels lie
+kicked off on the floor beside the stool, one tipped over.
+No logos and no text on anything.
+
+POSES:
+Cernicala, on the LEFT third of the frame (a new pose, nothing like her reference): she slouches with
+her hip and her free forearm leaning heavily on the counter, her shoulders drooping, her head a little
+low, both feet flat on the floor, apart, with the toes turned slightly in; no bent knee and no lifted
+foot. Her other hand pours from the kettle with surprising precision, the stream perfectly straight,
+and, copying Eleonora, she lifts her pinkie off the kettle handle.
+Eleonora, on the RIGHT third of the frame: seated sideways on the tall stool, upright and graceful from
+the waist up, one long leg crossed over the other at the knee. In her right hand, a fine porcelain
+teacup held with refined etiquette: thumb and index finger lightly pinching the top of the handle, the
+middle finger resting just under it, the ring finger and pinkie curled gracefully, her wrist soft, the
+cup near her lips. In her left hand, at chest height, the matching saucer, and resting ON the saucer
+the enormous flaky croissant with one big bite missing; nothing floats in the air. A few flakes on her
+top and on the counter.
+
+FEET (important detail): Eleonora's bare feet are a clear, beautifully drawn detail of the picture. The
+foot of her crossed leg hangs in the air in a soft, relaxed point, lit by a warm sunbeam; the other
+foot rests on the stool's footrest with the heel lifted. Slender, elegant feet with a high arch, neatly
+drawn toes and soft pale-gold polish on the toenails, the gold anklet catching the light. Drawn with
+the same care as her hands and face; elegant and natural, never suggestive.
+
+EXPRESSIONS:
+Cernicala: exhausted but proud of her pour: heavy half-closed sleepy eyes with soft dark circles under
+them, her teal eyes still clear, a sleepy, lopsided little smile, looking at the viewer.
+Eleonora: caught mid-chew, looking at the viewer with wide eyes and raised eyebrows, one cheek puffed
+full of croissant, a flake on her lip, a light blush rising; still keeping her elegant posture. Funny
+and endearing, never ugly.
+
+BIRDS: on the balcony, in the middle of the frame between the two women, two real birds stand ON TOP of
+the top handrail, their feet clearly gripping the rail, their whole bodies above the rail and in front
+of the sky, their tails hanging down behind it; no bar passes through them. Both look into the kitchen.
+On the left, a kestrel (rufous back with dark spots, blue-grey head, dark eye stripe), looking at
+Cernicala. On the right, an Eleonora's falcon, slightly larger and slimmer than the kestrel, with long
+pointed wings folded past its tail, a dark slate-brown back, a cream-buff breast with dark streaks,
+white cheeks, a dark moustache stripe under the eye and a yellow ring around the eye, looking at
+Eleonora. Both drawn sharp and natural.
+
+SETTING: bright golden morning sun pouring through the tall window in strong, clear volumetric light
+shafts that cut across the kitchen, crossing the rising steam of the coffee; many glowing dust motes
+floating in the beams everywhere; warm light pooling on the counter and the floor. Only ONE coffee
+maker in the whole scene: the pour-over dripper on the glass carafe in front of Cernicala, no electric
+coffee machine, no other carafe and no mug in the foreground. On the counter, a paper bakery bag (no
+text) closed with a perfect little sailor's knot of navy string, and a small plate of more croissants.
+On the wall by the window, a small shelf with a potted herb and a neat row of glass jars, and three
+small sticky notes with abstract pencil curves and arrows, no letters or numbers. Outside, city
+rooftops and a pale blue sky, softly out of focus.
+
+CAMERA: a wide horizontal shot from the kitchen doorway, at standing eye level, about a 35 mm lens,
+with the counter running diagonally into the scene; nothing blurred in the foreground; the full figures
+of both women visible from head to feet; focus on both faces, Cernicala's hands and the kettle, and
+Eleonora's hands and feet; strong warm morning backlight from the window, a golden rim on their hair
+and shoulders, gentle fill on their faces.
+```
+
+### Caracara · «Una fría después de la manguera»
+
+Caracara es compinche, aventurera y despreocupada, y es la mecánica de Boneyard. Su entrenador
+canon corre y entrena con ella y después se toman unas cervezas en el taller
+(`historia/personajes/caracara.md`). El dueño eligió juntar dos opciones: la manguera (fanservice y
+juego) y la cerveza en el taller (compinche).
+
+Lavaron su camioneta vieja, terminó en guerra de agua y ella ganó. Ahora, sentada en la caja,
+empapada, te pasa una botella fría para hacer las paces. La cámara es el punto de vista del jugador:
+se ve su mano chocando la botella.
+
+- **Sin ala:** lava la camioneta y no su ala, porque el bloque W prohíbe alas y bastidores (Gemini
+  se las pondría en la espalda).
+- **Escala:** fijada desde el prompt inicial (lección del café de Cernícala).
+- **Fanservice leve, dentro del ADR-0024:** musculosa húmeda pero opaca, gotas sobre la piel y la
+  cámara a la altura de los ojos.
+
+Se adjunta su splash.
+
+```text
+CHARACTER (keep from the reference): CARACARA, a crested-caracara racer, 176 cm, about 8 heads tall,
+tall and solid, the sturdiest of the racers: visibly broader shoulders, toned arms, a strong core, wide
+hips, powerful long legs and a full bust; feminine and graceful. Long glossy black hair tied in a high
+ponytail swept back like a bird's crest, with two cream-white streaks at the temples, and at the base
+of the ponytail a small hard dark-bronze metal hair clip shaped like a slim pointed blade, flat and
+shiny like jewelry; big, round, bright eyes, warm golden-amber (#D9922B) with bright highlights; a soft
+orange-red (#E0552B) blush-like mark on the upper cheeks just under each eye, not crossing the nose;
+sun-kissed, warm golden-tan skin. Friendly, adventurous, outgoing, carefree, tomboyish: everyone's best
+buddy.
+
+SCENE: "A cold one after the hose". A scorching summer afternoon in the yard of the Boneyard workshop,
+a cheerful junkyard garage. She and the viewer (her trainer) just washed her old pickup truck, and it
+turned into a water fight: she won, and the viewer got soaked. Now she sits on the open tailgate of the
+gleaming wet truck, still dripping, and hands the viewer a cold bottle to make peace: the two bottles
+clink right in front of the camera.
+
+SCALE AND PLACEMENT (important): a horizontal 16:9 frame. Caracara sits on the tailgate on the RIGHT
+third of the frame, close to the camera and large in the frame, seen from head to boots. She is tall:
+seated on the tailgate, her boots hang just above the wet ground, and her head is at the viewer's eye
+level. The clinking bottles are a little left of the center of the frame.
+
+OUTFIT (casual workwear, no racing suit, no wings): an olive (#7A8C3C) mechanic's coverall, unzipped
+and pulled down to the waist, its sleeves tied around her hips; a plain white ribbed tank top with a
+modest scoop neck, damp from the water fight and clinging to her body, opaque, never see-through; her
+left forearm wrapped in cream grip tape from the wrist to the elbow; amber-lensed aviator goggles
+pushed up on her head; worn brown leather work boots, wet; her brown fingerless gloves tucked into a
+coverall pocket; a small smudge of grease on her nose. No logos and no text on anything.
+
+POSE: sitting on the edge of the tailgate, leaning forward toward the viewer with her left forearm
+resting on her knee, her legs apart and relaxed, one boot swinging. Her right hand holds out a cold
+amber glass bottle (no label), clinking it against the viewer's bottle. Her left hand still loosely
+holds the garden hose nozzle, which drips onto the ground. Her wet ponytail hangs over one shoulder,
+dripping, and a few wet strands stick to her cheek and neck.
+
+THE VIEWER: only the viewer's forearm and hand are visible, entering the frame from the lower left, in
+a soaked grey work-shirt sleeve, holding a matching cold amber bottle (no label) that clinks against
+hers. Nobody else is in the scene.
+
+EXPRESSION: a huge, warm, teasing grin, one eye squinting because a drop of water is running down from
+her hair, looking straight at the viewer, as if saying "you had it coming, partner"; a light flush from
+the heat and the laughing.
+
+WATER AND FANSERVICE (light, playful, never suggestive): glittering water droplets on her shoulders,
+her toned arms and her collarbones, catching the sun; her damp skin with a soft glossy sheen; drops
+falling from her ponytail and her boots; condensation beading on the cold bottles; the camera at eye
+level, never aimed at her chest or hips.
+
+SETTING: behind her, the old rust-and-olive pickup truck, freshly washed, wet and gleaming, with a
+blank license plate; the open doors of a big corrugated-metal hangar with a half-repaired engine and
+shelves of tools inside, in warm shadow; stacks of scrap metal and old tires around the yard; puddles
+on the concrete reflecting the sky; the garden hose snaking across the ground, a last spray from it
+making a small rainbow in the air; a string of unlit bulb lights over the hangar door; a deep blue
+summer sky with a few big white clouds.
+
+CAMERA: a horizontal shot at eye level, from the viewer's point of view, slightly to her left, about a
+35 mm lens; the clinking bottles sharp in the near foreground, her face and body sharp, the hangar and
+the yard softly out of focus; strong late-afternoon golden sunlight from behind her and to the side, a
+bright golden rim on her wet hair, shoulders and arms, sparkling highlights on every drop, and warm
+bounce light from the wet ground on her face.
+```
+
+**Arreglos sobre la imagen (dueño, 2026-12-05):** salió bien al primer intento. Se suma a Chimanga de
+fondo, empapada y furiosa, en clave de comedia de anime: el dueño mandó ejemplos con cachetes
+inflados, la vena de enojo, los ojos «> <» y la boca abierta con dientes de tiburón. Para la edición
+se adjuntan el fondo (imagen 1) y el splash de Chimanga (imagen 2), en un pedido solo.
+
+```text
+1. Image 1 is the wallpaper to edit; image 2 is CHIMANGA, used ONLY for her identity (face, eyes, hair, markings, body); do not copy her pose, outfit or background. Add Chimanga in the background on the left, standing on the wet concrete just outside the open hangar door, between the hangar and the hose, small in the frame but full-body and in focus: 160 cm, about 7 heads tall, wiry and compact, clearly shorter than Caracara, with adult proportions. She is completely soaked from the water fight and furious about it, in an exaggerated, funny anime way: her shaggy warm-brown (#6B4A32) wolf-cut with sandy-blonde streaks is plastered flat and dripping over her face; jade-green (#3E9E74) eyes; a thin pale cream line above each eye; olive skin. She wears a soaked rust-brown T-shirt, a sleeveless olive work vest full of pockets, brown work pants and scuffed steel-toe boots, with her welding visor pushed up on her head, water pouring off its edge. Pose: stomping toward Caracara, both fists clenched and shaking at her sides, shoulders hunched up, one boot splashing in a puddle. Expression: a huge comic anime rage aimed at Caracara: eyebrows slashed down hard, wide glaring eyes with tiny pupils, red cheeks puffed with anger, her mouth wide open in a shout showing small pointed shark-like teeth, a red cross-shaped anger vein on her forehead, a little puff of angry steam from her head and a tiny dark rain cloud hovering over her. No text and no letters. Keep Caracara, the bottles, the viewer's hand and everything else exactly the same.
+```
+
+Arreglos opcionales sobre Caracara:
+
+```text
+2. Caracara's tank top (the woman on the right) looks see-through where it is wet. Make it an opaque plain white ribbed tank top, damp and clinging but never translucent, with no skin showing through the fabric. Keep everything else exactly the same.
+3. The grease smudge on Caracara's nose (the woman on the right) covers her whole nose and looks like a dark nose. Make it one small, thin dark streak of grease across the bridge of her nose, with her nose otherwise the same skin tone as her face. Keep everything else exactly the same.
+```
+
+**Chimanga, segunda edición (dueño):** salió enojada, pero no se entendía por qué. Se pide empapada
+de forma exagerada, con un charco a los pies y el chorro de la manguera pegándole.
+
+```text
+4. Make Chimanga (the small angry woman in the background by the hangar door) dramatically, comically SOAKED, so it is obvious why she is angry: the spray from the hose on the ground now arcs up and splashes straight onto her, with the small rainbow in its spray; her hair hangs flat and plastered over her face, pouring water; her T-shirt, vest and pants are dark and heavy with water and stuck to her; streams of water run off her elbows, her fingertips, the edge of her welding visor and her vest pockets, and a little jet squirts out of the top of one boot; she stands in a big, wide puddle with splashes around her feet. Keep her furious expression, the anger vein, the rain cloud and the steam puff, Caracara and everything else exactly the same.
+```
+
+**Cierre (2026-12-05):** el dueño la aprobó. El chorro hacia Chimanga rompió la imagen: Gemini no
+logra que una trayectoria termine en una persona. Se volvió a la imagen anterior y se pidió solo lo
+empapado, con el charco y sin chorros ni arco iris nuevos. Así salió bien.
+
+**Primera temporada:** cinco fondos de pantalla (dueño): Peregrina, Cernícala y Caracara hechos;
+faltan Eleonora y Alcotana.
+
+### Eleonora · «Gala, puerta de atrás»
+
+Eleonora es la dama de Lumière que viene en secreto de una isla de pescadores (`roster-sr.md:402`).
+En plena gala de su escudería se escapa por la puerta de servicio de la cocina y, sentada en un cajón
+de pescado con el vestido de noche, come pescado frito de un cucurucho de papel con los dedos. Lo
+comparte con un gato callejero y es feliz.
+
+El dueño la quiere curvilínea, muy elegante y sensual por naturaleza, haciendo algo simpático y del
+todo casual. Para quedar dentro del techo del ADR-0024:
+- **Escote:** el vestido lleva escote en V hasta el pecho, nunca más abajo de la mitad del esternón.
+- **Espalda descubierta y falda larga** que le cubre las piernas.
+- **Sin pose insinuante:** lo sensual sale de cómo se sostiene, no de la pose.
+- **No mira al jugador:** come con los ojos cerrados, feliz, así no repite la cara de «descubierta»
+  del desayuno con Cernícala.
+
+Se adjunta su splash.
+
+```text
+CHARACTER (keep from the reference): ELEONORA, an Eleonora's-falcon racer, 178 cm, about 8.5 heads
+tall, very tall with very long legs and a model's silhouette; a curvy, elegant hourglass figure with a
+slim waist, rounded hips and a full bust; graceful and sensual by nature, in the way she holds herself,
+never in a posed or suggestive way. Long, sleek, glossy dark chocolate-brown hair, almost black, with a
+deep side part, in soft waves; long, elegant almond eyes with long lashes, warm hazel-gold (#C99A3E)
+with bright highlights; under her right eye, one small dark TEARDROP-shaped mark, rounded at the bottom
+and pointed at the top like a single painted tear, never a round mole or dot; small gold earrings
+shaped like seashells; warm, golden-olive Mediterranean skin. Elegant, refined, self-assured, proud,
+secretly humble: a fisher-island girl who taught herself her perfect manners.
+
+SCENE: "Gala, back door". A warm summer night. Inside a grand hotel, the Lumiere team's gala is in full
+swing, but Eleonora has slipped out through the kitchen's service door into the quiet back alley.
+Sitting on an upturned wooden fish crate in her evening gown, she eats fried fish from a paper cone
+with her fingers, completely happy, sharing bites with a stray cat that came begging. It is a small,
+candid, sweet moment she thinks nobody sees.
+
+SCALE AND PLACEMENT (important): a horizontal 16:9 frame. Eleonora sits on the RIGHT third of the
+frame, close to the camera and large in the frame, seen from head to bare feet. She is very tall:
+seated on the low crate, her long legs reach far forward under the gown, her knees well above the
+crate, and her head is about level with the middle of the open service door.
+
+OUTFIT (evening wear, no racing suit, no wings): a long, floor-length midnight-navy satin evening gown
+that follows her curves, with thin straps, an elegant V neckline to the upper chest that never goes
+lower than mid-sternum, and an open back to the waist; the long skirt pools softly on the crate and
+over the cobblestones and covers her legs. A fine gold chain necklace, her gold seashell earrings and a
+thin gold bracelet. Her hair is swept over her left shoulder in glossy waves, leaving her bare back and
+right shoulder visible. Her elegant gold high heels stand neatly side by side on the crate next to her,
+and she is barefoot, her bare toes peeking out from under the hem on the warm cobblestones. No logos
+and no text on anything.
+
+POSE: sitting sideways on the crate, her back straight and graceful even now, her body turned 3/4
+toward the camera so her open back and shoulder catch the light. On her lap, her left hand holds a
+paper cone (no text) of golden fried fish and lemon wedges. Her right hand, with the pinkie still
+raised out of habit, lowers a small piece of fried fish toward a scruffy little tabby cat sitting up on
+its hind legs beside her skirt, one paw reaching for it.
+
+EXPRESSION: pure, unguarded happiness: her eyes softly closed, her head tilted a little back, a wide,
+genuine, contented smile while she chews, a light blush; a tiny crumb at the corner of her mouth. She
+does not look at the viewer.
+
+SETTING: the back alley of the grand hotel at night: the service door wide open on the left of the
+frame, spilling warm golden kitchen light and a little steam onto the wet cobblestones; above, tall
+arched ballroom windows glowing with chandelier light, blurred and without visible people; stacked
+wooden crates, a coiled navy rope tied in a neat sailor's knot hanging on a hook by the door, an old
+brick wall with climbing jasmine, a single iron wall lamp; puddles reflecting the warm light; a deep
+blue night sky with a few stars and a crescent moon between the rooftops.
+
+CAMERA: a horizontal shot at a low seated eye level, from slightly to her front left, about a 35 mm
+lens; Eleonora, the paper cone and the cat sharp; the alley and the glowing windows softly out of focus
+with warm bokeh. Warm golden light from the kitchen door rims her bare back, her shoulder and her hair
+from behind, glints on the satin, the gold jewelry and the cat's whiskers; a cool, soft blue moonlight
+fills her face and the alley, a gentle warm-and-cool contrast.
+```
+
+**Arreglos sobre la imagen (dueño, 2026-12-05):** salió bien. Las piernas quedaron raras: el prompt
+pedía que se estiraran «muy adelante» con las rodillas por encima del cajón, y eso no tiene una postura
+posible. Se corrige con la postura sentada concreta. Además se sacan la soga y la miga, y la marca se
+pasa a lágrima. El vestido azul noche queda: el dorado de Lumière ya está en las joyas y los tacos, y
+el azul es el de su soga.
+
+```text
+1. Fix Eleonora's legs (the woman in the navy gown on the right), which look twisted and too long: she sits normally on the crate, her thighs resting flat along the top of the crate, her knees bent at a natural right angle at the front edge of the crate, her shins going straight down, and both bare feet resting flat on the cobblestones just below her knees, ankles lightly crossed. The satin gown drapes over her thighs and knees and falls straight down to the ground, following the shape of her legs, her bare toes peeking out from under the hem. Keep her upper body, her face, her hands, the cat and everything else exactly the same.
+2. On Eleonora's face (the woman in the navy gown on the right): remove the crumb from her lip, and replace the round dark mole under her right eye with one small dark teardrop-shaped mark, rounded at the bottom and pointed at the top, like a single painted tear. Keep her closed eyes, her smile, her blush and everything else exactly the same.
+3. Remove the coiled navy rope hanging on the hook on the brick wall at the far left of the image, and the hook with it; show plain brick wall there. Keep everything else exactly the same.
+4. (optional) Add a fine gold art-nouveau embroidery along the edges of Eleonora's navy gown (the woman on the right): thin, flowing gold lines along the neckline, the straps and the hem. Keep the gown's color, shape and everything else exactly the same.
+```
+
+**Cierre de Eleonora (2026-12-05):** el dueño la aprobó con los tres arreglos, sin el bordado
+opcional.
+
+### Alcotana · «La libélula»
+
+Alcotana es impaciente y temeraria, y nunca se queda quieta (`roster-sr.md`, 3.4). El alcotán caza
+libélulas en pleno vuelo, y ella lleva un aro con forma de libélula. Salió a correr y una libélula se
+le posó en la punta de la nariz. Por primera vez en su vida se quedó congelada a mitad de un paso, sin
+respirar, para no espantarla. La que nunca espera por fin atrapó una, esperando.
+
+- **Ropa:** de correr. Las calzas llevan paneles rojizos en los muslos, como los «pantalones» del
+  alcotán, y en la mano tiene la lista de marcador.
+- **Escala:** fijada desde el principio. Está en el tercio izquierdo y el estanque se abre a la
+  derecha.
+- **Alas:** el bloque W prohíbe alas, así que el prompt aclara que las únicas alas son las de las
+  libélulas.
+
+Se adjunta su splash. En el bloque W, la línea LIMITS dice «Clothes as described in the scene».
+
+```text
+CHARACTER (keep from the reference): ALCOTANA, a Eurasian-hobby racer, 158 cm, about 7 heads tall:
+short and light, all legs and energy, with fully adult proportions and a mature face, never childlike.
+A light, wiry sprinter's build: narrow, compact shoulders, a small bust, a flat toned stomach, a slim
+waist, narrow hips and long, quick legs for her height with defined calves. A short charcoal-black
+(#22262B) pixie cut with a cool blue sheen, an undercut on her left side and the long right side swept
+forward over her forehead in sharp, wind-blown points; sharp, narrow, upturned eyes, ice silver-grey
+(#B8C4CF) with sharp radial streaks like speed lines, a dark slate (#3E4A56) rim and a thin bright
+orange-red (#E2552D) ring around a small pupil, never blue, brown or red overall; one bold dark
+charcoal stripe slanting down under each eye; light, sun-touched skin; a single small silver earring
+shaped like a dragonfly. Impatient, reckless, blunt, restless, tomboyish: she has never stood still in
+her life.
+
+SCENE: "The dragonfly". A summer evening by a quiet pond outside town. Alcotana was out on a run, as
+fast as always, when a dragonfly landed right on the tip of her nose. For the first time in her life
+she has stopped dead and is holding perfectly still, frozen mid-stride, not even breathing, so it will
+not fly away. More dragonflies dance around her in the golden light. The hobby falcon hunts
+dragonflies; she has finally caught one, by waiting.
+
+SCALE AND PLACEMENT (important): a horizontal 16:9 frame. Alcotana stands on the dirt path along the
+pond on the LEFT third of the frame, close to the camera and large in the frame, seen from head to
+running shoes; the pond, the reeds and the sunset open up on the right. She is short and light, but
+long-legged, with adult proportions.
+
+OUTFIT (casual running clothes, no racing suit, no wings): a sleeveless slate-grey (#4A5A6A) running
+tank with thin rufous-orange (#C1502E) trim at the armholes and a modest crew neck; full-length black
+running tights with a rufous-orange panel on each thigh like a hobby's red "trousers"; light
+silver-and-orange running shoes; a slim black sports watch on her left wrist; on the back of her left
+hand, a few faint short lines of marker scribbles like a checklist, not readable. No logos and no text
+on anything.
+
+POSE: frozen mid-stride like a statue: her weight on her bent left leg, her right foot lifted behind
+her with only the toe of the shoe touching the path, as if stopped in the middle of a step; both arms
+stiff and stretched out to the sides for balance, fingers spread and rigid; her shoulders up, her neck
+stiff, her chin pulled in. A dragonfly sits on the very tip of her nose, its tiny wings spread.
+
+EXPRESSION: comically intense concentration: both eyes crossed, staring at the dragonfly on her nose;
+eyebrows raised high; lips pressed tight and cheeks slightly puffed from holding her breath; a single
+small sweat drop on her temple; a faint blush. Funny and sweet, never ugly.
+
+SETTING: a quiet pond at golden hour: tall reeds and cattails glowing at the water's edge, water
+lilies, wildflowers along the dirt path; the low sun near the horizon over the water, a sky from warm
+gold to soft peach with a few pink clouds; the still water mirroring the sky; six or seven more
+dragonflies hovering and darting around her, their thin translucent wings glittering like glass in the
+backlight, one hovering right beside her dragonfly earring as if comparing; tiny glowing insects and
+floating seeds drifting in the light; a light breeze moving the reeds and her bangs.
+
+WINGS NOTE: the only wings in the picture are the dragonflies' own tiny natural wings. She has no wings
+or wing frames of any kind.
+
+CAMERA: a horizontal shot from a low angle on the path, slightly to her front right, about a 50 mm
+lens; Alcotana and the dragonfly on her nose sharp, the pond, the reeds and the sunset softly out of
+focus with warm bokeh. Strong golden backlight from the low sun behind her and to the right, a bright
+golden rim on her hair, her stiff arms and her legs, the dragonfly wings sparkling; a soft warm fill on
+her face.
+```
+
+**Arreglos (2026-12-05):** la primera imagen salió más lavada y plana que las otras cuatro. Gemini
+arregló las zapatillas (tenían una franja con forma de logo), pero no cambió el estilo, la cara ni el
+color con ediciones. Pasó lo mismo que con la escala de Cernícala: una edición no cambia el estilo de
+una imagen. La lista en el dorso de la mano tampoco salió, porque la mano mostraba la palma: el pedido
+estaba mal.
+
+Se regeneró en un chat nuevo con una segunda imagen como referencia de estilo, el fondo de Eleonora
+ya terminado, y este párrafo después del bloque W:
+
+```text
+STYLE REFERENCE. Image 2 is a finished wallpaper from the same game. Use it ONLY for the drawing
+style: the same high-end anime rendering, line weight, crisp cel shading, rich saturated colors,
+contrast and lighting quality. Do NOT copy its scene, its character, its pose, its setting or its
+colors palette of night and navy: this picture is a golden-hour scene by a pond, described below.
+Image 1 is Alcotana, used only for her identity.
+```
+
+Salió con más color, más contraste y la cara a 3/4. Para los próximos fondos, adjuntar siempre un
+fondo aprobado como referencia de estilo mantiene parejo el set.
+
+```text
+Alcotana's running shoes have a stripe that looks like a brand logo. Replace it with plain silver
+shoes with simple rufous-orange (#C1502E) soles and laces and no stripes, swooshes or logo-like
+shapes. Keep everything else exactly the same.
+```
