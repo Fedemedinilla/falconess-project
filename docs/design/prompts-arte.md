@@ -898,3 +898,145 @@ plate across her lap, tightening a screw with a screwdriver, a small flashlight 
 light her work, a bandage on her knuckles; one small drop of sweat on her temple.
 Expression: tired but stubborn, eyes half-closed with concentration, cheeks puffed around the flashlight.
 ```
+
+## Fondos de pantalla de las SSR (2026-12-05)
+
+**Qué son:** cosméticos de copia de las SSR. Las copias de una SSR suben su nivel de cosméticos,
+nunca su poder; el nivel 2 puede dar un fondo de pantalla (ADR-0022 §4).
+
+**El tono:** lo cotidiano, para que el jugador se enamore. Son escenas fuera de la pista, con ropa
+de todos los días, en las que su personalidad se lee en lo que hacen.
+
+**Diferencias con el splash:**
+- **Va con imagen de referencia:** su splash. El bloque W le dice a Gemini que tome de ahí solo la
+  identidad (cara, pelo, ojos, marcas, cuerpo) y no copie la pose, la ropa ni el encuadre. Es el
+  problema que anotó la tanda 3 (sección «Método»).
+- **Encuadre:** cámara cinematográfica, con ángulo, movimiento y fondo pintado, en 9:16 para el
+  celular, con aire arriba para el reloj.
+- **Sin el objeto del splash:** Peregrina va sin casco y Cernícala sin tablet (dueño).
+
+**El mismo techo (ADR-0024):** adultas, sin poses insinuantes y sin encuadres al busto o la cadera.
+Las piernas van cubiertas también en ropa de calle.
+
+### Bloque W (fijo, va primero)
+
+```text
+REFERENCE. The attached image shows the character. Use it ONLY for her identity: her face, eye shape,
+eye color and iris, face markings, hair (cut, color, streaks), skin tone, height and body proportions.
+Do NOT copy its pose, its outfit, its props, its framing, its lighting or its flat background: all of
+those are new and described below. She must be instantly recognizable as the same woman.
+
+STYLE. A high-end Japanese anime illustration for a mobile gacha game's collectible wallpaper, like a
+key visual: cinematic, painterly backgrounds with depth, crisp clean-edged cel shadows (two tones with
+hard edges) layered with soft gradient light overlays, rim light and gentle bloom; rich, saturated but
+natural colors. Clean, fine anime line art in dark tones of each area's color, thin and even, never a
+thick outline. Hair in defined anime locks with band-shaped glossy highlights.
+
+ANIME FACE (important). A Japanese anime face, not semi-realistic or western: large eyes with layered
+glossy irises and two catchlights, bold dark upper lashes, thin simple eyebrows, a very small nose as a
+tiny shadow, a small simple mouth with no defined lips and no lipstick, a soft face with almost no
+shading, light blush. Her eye shape, colors and markings exactly as in the reference and her sheet.
+
+BODY AND AGE. She is clearly an adult woman in her mid-twenties with a mature anime face, feminine and
+graceful, with her own height and figure from the reference; never childlike.
+
+CAMERA. A cinematic shot, not a character-select pose: a deliberate camera angle and lens as described,
+a real environment with foreground, middle ground and background, depth of field, and a sense of a
+moment caught in motion (wind, steam, light, hair and fabric moving). Vertical 9:16 phone wallpaper:
+her face sits in the upper-middle third, and the top 12 % of the image is calm sky, wall or soft bokeh
+with no important detail, so a phone clock can sit there.
+
+LIMITS. Casual everyday clothes as described; legs fully covered; no nudity, no lingerie, no
+swimsuit, no suggestive pose, no camera aimed at the chest or hips.
+
+THE IMAGE MUST NOT CONTAIN: any readable text, letters, numbers, logos or brand names anywhere (signs,
+screens, packaging, clothes); wings or wing frames; other people in focus; a childlike face or body; a
+semi-realistic or western face, realistic lips or a modeled nose; thick black outlines; flat cartoon
+coloring; a hazy, washed-out look; extra fingers or limbs.
+```
+
+### Peregrina · «Congelamiento de cerebro»
+
+Peregrina no sabe esperar (su comedia en `historia-peregrina.md:70`): muerde el helado en vez de
+chuparlo, y le duele la cabeza. Es una tarde de verano después del entrenamiento, en la vereda de un
+almacén, y la escena es canchera, impulsiva y divertida.
+
+```text
+CHARACTER (keep from the reference): PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light,
+long-limbed, a small bust and narrow hips. A short layered slate blue-grey bob to the jaw with one
+cream-blonde streak in the front left lock and a small gold hairpin shaped like a falcon's talon above
+it; sharp, slightly upturned eyes, bright amber-orange (#E8892B) with gold highlights; two short dark
+charcoal diagonal stripes under each eye; light, warm skin. Confident, competitive, cocky,
+charismatic, impulsive.
+
+SCENE: "Brain freeze". A hot summer evening after training. She sits on the low concrete wall outside a
+small corner shop at the edge of a racing town. She has bitten into a red popsicle far too fast, like
+she does everything, and the brain freeze just hit: she winces and laughs at the same time.
+
+OUTFIT (casual, no racing suit, no helmet): an oversized racing-red (#C0392B) hoodie with yellow
+(#F1C40F) drawstrings, hood down, sleeves pushed up to her elbows; underneath, a dark grey crew-neck
+T-shirt; slim black jogger pants with one thin yellow stripe down the side; red-and-white sneakers; a
+thin black sports watch. Her talon hairpin stays. No logos and no text on anything.
+
+POSE: sitting on the wall and leaning back on her left hand, her right sneaker pulled up flat on the
+wall with the knee bent high, her left leg hanging and swinging. Her right hand presses the heel of the
+hand to her forehead; the popsicle, half bitten, dangles from the fingers of that same hand, one red
+drip running down the stick. Her shoulders are lifted and her head is tilted back.
+
+EXPRESSION: one eye squeezed shut, the other half open and looking at the viewer, a wide wincing grin
+showing her teeth, as if saying "worth it".
+
+SETTING: behind her, the warm glowing window of the shop (no readable signs) and a vending machine with
+a blank glowing panel; overhead power lines; a sky from deep orange to violet with one long white
+contrail drawn diagonally across it like a speed line. A plastic shop bag beside her with a second
+popsicle and a bottle of water. A light evening wind lifts her hair and the hoodie strings.
+
+CAMERA: a low angle from the street, slightly to her right, about a 35 mm lens, with a gentle 5 degree
+dutch tilt for energy; shallow depth of field with warm bokeh from the street lights; golden-hour
+backlight with an orange rim on her hair and shoulders and a soft warm fill on her face.
+```
+
+### Cernícala · «El café exacto»
+
+Cernícala es calma y analítica, y su gesto de ave es quedarse quieta corrigiendo milímetros
+(`ev.cernicala-stillness`). Un sábado a la mañana sirve un café de filtro con un hilo de agua
+perfecto. En el balcón, un cernícalo de verdad la mira, y el jugador «entra a la cocina» justo cuando
+ella levanta la vista. La escena es íntima, cálida y silenciosa.
+
+```text
+CHARACTER (keep from the reference): CERNICALA, a kestrel racer, 162 cm, slim and elegant, narrow
+shoulders, a slim waist, a moderate bust. Straight warm chestnut-rufous hair with a soft side-swept
+fringe and a few small dark speckles only on the hair strands; calm, softly rounded almond eyes, deep
+teal (#1FA4A8) with bright cyan highlights; two thin dark vertical stripes on each cheek; fair skin
+with a warm undertone. Calm, analytical, independent, intellectual, reserved.
+
+SCENE: "The exact coffee". A quiet Saturday morning in her small, tidy apartment. She stands at the
+kitchen counter by a tall window, pouring hot water from a slim gooseneck kettle in a slow, perfect
+spiral into a pour-over coffee dripper set on a glass carafe. Outside, on the balcony railing, a real
+small kestrel is perched, watching her. She has just looked up because someone (the viewer) walked into
+the kitchen.
+
+OUTFIT (casual, no racing suit, no headset, no tablet): an oversized cream knit sweater with a round
+crew neck, the sleeves falling over half her hands; loose navy (#1B2A49) lounge pants; thick grey wool
+socks. Thin round gold-rimmed reading glasses, slipped a little down her nose. Her hair is loosely
+twisted up with a navy claw clip, a few strands falling around her face, and a pencil tucked behind her
+right ear.
+
+POSE: standing with her weight on one leg and one sock-foot resting on top of the other, her body turned
+3/4 to the counter. Her right hand holds the kettle steady at the height of her chest, the thin stream
+of water perfectly straight; her left hand rests flat on the counter beside the dripper. Her head turns
+toward the viewer and she looks over the top of her glasses.
+
+EXPRESSION: a soft, private, slightly surprised smile, as if caught in a quiet moment she did not mean
+to share; calm, warm eyes.
+
+SETTING: morning sun through the tall window, with soft light shafts through the rising steam and a few
+floating dust motes; on the window glass, three small sticky notes with abstract pencil curves and
+arrows, no letters or numbers; a small potted herb and a neat row of glass jars on a shelf; city
+rooftops and a pale blue sky outside, softly out of focus; the kestrel on the railing sharp enough to
+read as a kestrel (rufous back, grey head, dark eye stripe).
+
+CAMERA: an intimate eye-level shot from across the counter, about a 50 mm lens, with a blurred white
+coffee mug in the near foreground at the lower edge; focus on her face and hands; warm morning light
+from the window behind her, a soft rim on her hair and sweater, gentle fill on her face.
+```
