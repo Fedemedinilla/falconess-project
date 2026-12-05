@@ -14,24 +14,19 @@ pnpm sim:batch -- --runs 1000 --engine fake            # development stand-in, n
 pnpm sim:batch -- --engine fake --fake-cost-ms 5        # time the 60-s budget with a 5 ms engine
 ```
 
-Exit codes: 0 done; 1 on any DNF (an engine bug, §19), on a wall time at or over `--max-wall-ms`
-(the budgets of `docs/race-engine.md` 24.4: 6000 for the `--runs 1000` CI smoke, 60000 for
-`--runs 10000`) and, with `--fail-on-verdict`, on a fail verdict or a fail cell of
-`--gate-report` that this report neither passes nor re-targets; 64 usage error. A `--baseline` or
-`--gate-report` this revision cannot read (another `BalanceReport` schema, a damaged file) is a
-warning: the report and the Markdown are still written, without the diff (the Markdown says so)
-or without the gate. `--baseline-from TEXT` names the baseline's source (run, commit) in the diff
-header.
+Exit codes: 0 done; 1 on any DNF (an engine bug, §19) and on a wall time at or over
+`--max-wall-ms` (the budgets of `docs/race-engine.md` 24.4: 6000 for `--runs 1000`, 60000 for
+`--runs 10000`; CI's `batch-smoke` passes 12000, ADR-0023); 64 usage error
+(`apps/cli/src/batch/gate.ts:51-66`). A `--baseline` this revision cannot read (another
+`BalanceReport` schema, a damaged file) is a warning: the report and the Markdown are still
+written, without the diff (the Markdown says so). `--baseline-from TEXT` names the baseline's
+source (run, commit) in the diff header.
 
-**Gate report (§25.2.1, `batch/gate.ts`).** Each fail cell of the gate report (the last `full`
-of `main`) is matched to this report by metric id and cell id. It is lifted when this report's
-cell passes (the PR fixed the metric), when this report's target for it differs and the gate's
-interval no longer fails under that target (the PR moved the target, with its ADR), or when this
-report ran the scenario and no longer has the cell. An inconclusive cell does not lift it: every
-PR that leaves a marginal fail alone reads inconclusive at `pr` size. A fix the `pr` sample cannot
-show goes through the `balance-adr` label of `balance.yml`; for metric 3 that is every fix, since
-no `pr` cell passes at 150 samples (ADR-0005 «Pasada 2»). The Markdown lists every gate cell with
-its status.
+**No gate (ADR-0010).** The verdicts are a report: a fail does not change the exit code. CI's
+balance gate is the eight guardrails of race v3 (`pnpm balance:barandas`, see «CI» below), and the
+gate of §25.2.1 (`--fail-on-verdict`, and `--gate-report` with the last `full` report of `main`)
+was removed with it. The metric 3 and metric 7 notes below say how a `pr` fail is read; the
+`full` profile still decides what the `pr` sample cannot.
 
 ## Tests during a balance pass
 
@@ -135,9 +130,10 @@ Reference policy (`apps/cli/src/policy.ts`, shared by S7, `pnpm sim` and `sim:se
   Before `b3722b5` (the simulator cost 5 vigor) Cernícala pooled 56.1 % (fail), which kept CI on
   v1 (ADR-0006 «Consecuencias», «Métrica 7 en v2 y CI»).
 
-`--ruleset` picks the batch's ruleset. The default is `CURRENT_RULESET` (v2, the rules new runs
-start on), so CI measures v2: decided in ADR-0006 «Métrica 7 en v2 y CI» once S7 read pass or
-inconclusive on both `full` seed sets; no target moved. `--ruleset v1` measures the old rules (its
+`--ruleset` picks the batch's ruleset. The default is `CURRENT_RULESET`, the rules new runs start
+on: v2 when ADR-0006 «Métrica 7 en v2 y CI» moved CI's batch to it, once S7 read pass or
+inconclusive on both `full` seed sets (no target moved), and v3 since ADR-0011, whose S7 plays the
+attentive policy (`apps/cli/src/policy.ts:497-500`). `--ruleset v1` measures the old rules (its
 report equals `5f0fd65`'s apart from metadata). Only S7 depends on it: at `--runs 10000` every
 race metric of `--ruleset v2` is identical to v1's (same race engine; the fixtures race at mood 0
 and the v2 rival field only exists in the season's goal races). The workers receive the version
@@ -147,8 +143,7 @@ In the `pr` profile (60 seasons per Falconess) S7 under v2 is inconclusive: Cara
 Peregrina 88.3 % and Cernícala 48.3 % (29 of 60, Wilson 36.2-60.7 %), one season above a fail cell
 (28 of 60 gives 34.6-59.1 %); with `--seed alt1`, `alt2` and `alt3` the same `pr` gives her 71.7 /
 70.0 / 71.7 %. A change that re-draws her seasons can read a `pr` fail with no real change in the
-mean: with the gate on, such a PR carries the `balance-adr` label and a `--profile full --scenarios
-S7` run, and the nightly `full` decides. The first v2 report diffs against a v1 baseline of `main`:
+mean: a `--profile full --scenarios S7` run decides. The first v2 report diffs against a v1 baseline of `main`:
 the diff header warns «ruleset v1 → v2» and only S7 moves.
 
 Verdicts (§25.2.1): pass when the 95 % interval lies inside the target, fail when entirely outside,
@@ -175,10 +170,7 @@ most 2.7e-7 for any split of sweeps (1.2e-11 when the generic never sweeps, as m
 ≤ 44.7 %); at 15 samples (`--runs 1000`) it cannot fail. A `pr` cell whose 95 % interval alone lies
 outside the band reads inconclusive and says so in its note; a failing one keeps its 95 % interval
 and names its z = 5 interval in its note. The `full` profile (4000-8000 samples per cell, per-cell
-95 %) decides the rest, and its fails reach every PR through the gate report. No `pr` cell can pass
-at 150 samples, so the PR that fixes a `full` fail of metric 3 cannot lift the gate by itself: it
-carries the `balance-adr` label, with its ADR line and a `--profile full --scenarios S3` run. The
-`pr` budget is unchanged (150 samples per cell): no `pr` size inside 10 000 races resolves the
+95 %) decides the rest: no `pr` cell can pass at 150 samples. The `pr` budget is unchanged (150 samples per cell): no `pr` size inside 10 000 races resolves the
 band.
 
 Performance: `--engine fake --fake-cost-ms 5` busy-waits 5 ms per 8-runner race (scaled by runners
