@@ -1087,6 +1087,21 @@ miran. En el balcón, un cernícalo de verdad mira la escena.
 
 Se adjuntan dos imágenes en este orden: el splash de Cernícala y el de Eleonora.
 
+**Arreglos sobre la imagen v2 (dueño, 2026-12-05):** en vez de generar la v3, el dueño eligió
+corregir la v2, que tenía a Eleonora perfecta. Van como ediciones de a una, en este orden, con la
+imagen adjunta:
+
+```text
+1. Remove the second coffee maker: the electric drip coffee machine with its glass pot on the counter at the far left edge of the image, behind Cernicala (the woman on the left in the cream sweater). Fill that spot with plain counter and wall. Keep only the pour-over dripper on the glass carafe in front of her. Keep everything else exactly the same.
+2. Remove the round glasses from Cernicala's face (the woman on the left in the cream sweater) and remove the pencil from behind her ear; show her eyes and her ear clearly. Keep her face, her eye color, her face markings and everything else exactly the same.
+3. Change only Cernicala's pose (the woman on the left in the cream sweater), because it repeats her character-select pose: now she slouches with her hip and her free forearm leaning heavily on the counter, her shoulders drooping and her head a little low, both feet flat on the floor, apart, with the toes turned slightly in; no bent knee and no lifted foot. Her other hand keeps pouring from the kettle into the dripper with a perfectly straight stream, and, copying Eleonora, she lifts her pinkie off the kettle handle. Keep her outfit, Eleonora and everything else exactly the same.
+4. Make Cernicala (the woman on the left in the cream sweater) look like a sleepless scientist who worked all night: her hair becomes a wild, messy bedhead, the navy claw clip barely holding a lopsided bun, big tufts and strands sticking out in all directions and one long lock falling over her eye; heavy half-closed sleepy eyes with soft dark circles under them, her teal eyes still clear; a sleepy, lopsided little smile, still looking at the viewer. Keep her face markings, her hair color with its small dark speckles, her pose and everything else exactly the same.
+5. Eleonora's croissant (the woman on the right in the striped top) is floating in front of her mouth. Put the croissant, with one big bite missing, resting on the small saucer she holds in her lower hand. Keep her cheek puffed full, the flake on her lip, her surprised face, her pose and everything else exactly the same.
+6. Make Eleonora's grip on the teacup more refined and classy (the woman on the right in the striped top): thumb and index finger lightly pinching the top of the cup's handle, the middle finger resting just under the handle, the ring finger and pinkie curled gracefully, her wrist soft and elegant, the cup near her lips. Keep everything else exactly the same.
+7. Give Eleonora's bare feet more presence and detail (the woman on the right in the striped top): the foot of her crossed leg hangs in a soft, relaxed point, lit by a warm sunbeam; slender, elegant feet with a high arch, neatly drawn toes and soft pale-gold polish on the toenails, and a delicate thin gold anklet on that ankle catching the light. Drawn with the same care as her hands and face; elegant and natural, never suggestive. Keep her pose, her heels on the floor and everything else exactly the same.
+8. Add much more morning sunlight and dust: strong, clear golden volumetric light shafts pouring through the tall window and cutting across the kitchen and through the coffee steam, many glowing dust motes floating in the beams everywhere, and warm light pooling on the counter and the floor. Keep both women, their faces, their poses and everything else exactly the same.
+```
+
 ```text
 CHARACTERS (keep from the references; image 1 is Cernicala, image 2 is Eleonora):
 CERNICALA, a kestrel racer, 162 cm, slim and elegant, narrow shoulders, a slim waist, a moderate bust.
