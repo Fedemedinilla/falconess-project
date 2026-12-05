@@ -1308,3 +1308,84 @@ of both women visible from head to feet; focus on both faces, Cernicala's hands 
 Eleonora's hands and feet; strong warm morning backlight from the window, a golden rim on their hair
 and shoulders, gentle fill on their faces.
 ```
+
+### Caracara · «Una fría después de la manguera»
+
+Caracara es compinche, aventurera y despreocupada, y es la mecánica de Boneyard. Su entrenador
+canon corre y entrena con ella y después se toman unas cervezas en el taller
+(`historia/personajes/caracara.md`). El dueño eligió juntar dos opciones: la manguera (fanservice y
+juego) y la cerveza en el taller (compinche).
+
+Lavaron su camioneta vieja, terminó en guerra de agua y ella ganó. Ahora, sentada en la caja,
+empapada, te pasa una botella fría para hacer las paces. La cámara es el punto de vista del jugador:
+se ve su mano chocando la botella.
+
+- **Sin ala:** lava la camioneta y no su ala, porque el bloque W prohíbe alas y bastidores (Gemini
+  se las pondría en la espalda).
+- **Escala:** fijada desde el prompt inicial (lección del café de Cernícala).
+- **Fanservice leve, dentro del ADR-0024:** musculosa húmeda pero opaca, gotas sobre la piel y la
+  cámara a la altura de los ojos.
+
+Se adjunta su splash.
+
+```text
+CHARACTER (keep from the reference): CARACARA, a crested-caracara racer, 176 cm, about 8 heads tall,
+tall and solid, the sturdiest of the racers: visibly broader shoulders, toned arms, a strong core, wide
+hips, powerful long legs and a full bust; feminine and graceful. Long glossy black hair tied in a high
+ponytail swept back like a bird's crest, with two cream-white streaks at the temples, and at the base
+of the ponytail a small hard dark-bronze metal hair clip shaped like a slim pointed blade, flat and
+shiny like jewelry; big, round, bright eyes, warm golden-amber (#D9922B) with bright highlights; a soft
+orange-red (#E0552B) blush-like mark on the upper cheeks just under each eye, not crossing the nose;
+sun-kissed, warm golden-tan skin. Friendly, adventurous, outgoing, carefree, tomboyish: everyone's best
+buddy.
+
+SCENE: "A cold one after the hose". A scorching summer afternoon in the yard of the Boneyard workshop,
+a cheerful junkyard garage. She and the viewer (her trainer) just washed her old pickup truck, and it
+turned into a water fight: she won, and the viewer got soaked. Now she sits on the open tailgate of the
+gleaming wet truck, still dripping, and hands the viewer a cold bottle to make peace: the two bottles
+clink right in front of the camera.
+
+SCALE AND PLACEMENT (important): a horizontal 16:9 frame. Caracara sits on the tailgate on the RIGHT
+third of the frame, close to the camera and large in the frame, seen from head to boots. She is tall:
+seated on the tailgate, her boots hang just above the wet ground, and her head is at the viewer's eye
+level. The clinking bottles are a little left of the center of the frame.
+
+OUTFIT (casual workwear, no racing suit, no wings): an olive (#7A8C3C) mechanic's coverall, unzipped
+and pulled down to the waist, its sleeves tied around her hips; a plain white ribbed tank top with a
+modest scoop neck, damp from the water fight and clinging to her body, opaque, never see-through; her
+left forearm wrapped in cream grip tape from the wrist to the elbow; amber-lensed aviator goggles
+pushed up on her head; worn brown leather work boots, wet; her brown fingerless gloves tucked into a
+coverall pocket; a small smudge of grease on her nose. No logos and no text on anything.
+
+POSE: sitting on the edge of the tailgate, leaning forward toward the viewer with her left forearm
+resting on her knee, her legs apart and relaxed, one boot swinging. Her right hand holds out a cold
+amber glass bottle (no label), clinking it against the viewer's bottle. Her left hand still loosely
+holds the garden hose nozzle, which drips onto the ground. Her wet ponytail hangs over one shoulder,
+dripping, and a few wet strands stick to her cheek and neck.
+
+THE VIEWER: only the viewer's forearm and hand are visible, entering the frame from the lower left, in
+a soaked grey work-shirt sleeve, holding a matching cold amber bottle (no label) that clinks against
+hers. Nobody else is in the scene.
+
+EXPRESSION: a huge, warm, teasing grin, one eye squinting because a drop of water is running down from
+her hair, looking straight at the viewer, as if saying "you had it coming, partner"; a light flush from
+the heat and the laughing.
+
+WATER AND FANSERVICE (light, playful, never suggestive): glittering water droplets on her shoulders,
+her toned arms and her collarbones, catching the sun; her damp skin with a soft glossy sheen; drops
+falling from her ponytail and her boots; condensation beading on the cold bottles; the camera at eye
+level, never aimed at her chest or hips.
+
+SETTING: behind her, the old rust-and-olive pickup truck, freshly washed, wet and gleaming, with a
+blank license plate; the open doors of a big corrugated-metal hangar with a half-repaired engine and
+shelves of tools inside, in warm shadow; stacks of scrap metal and old tires around the yard; puddles
+on the concrete reflecting the sky; the garden hose snaking across the ground, a last spray from it
+making a small rainbow in the air; a string of unlit bulb lights over the hangar door; a deep blue
+summer sky with a few big white clouds.
+
+CAMERA: a horizontal shot at eye level, from the viewer's point of view, slightly to her left, about a
+35 mm lens; the clinking bottles sharp in the near foreground, her face and body sharp, the hangar and
+the yard softly out of focus; strong late-afternoon golden sunlight from behind her and to the side, a
+bright golden rim on her wet hair, shoulders and arms, sparkling highlights on every drop, and warm
+bounce light from the wet ground on her face.
+```
