@@ -1,6 +1,7 @@
 # ADR-0025 · Los invariantes anti pay-to-win con las copias de las SR
 
-- **Estado:** aceptada por el dueño (2026-12-03: «Dale con la ADR para que no haya choques entre
+- **Estado:** reemplazada por ADR-0026 (2026-12-05): sin nivel de SR, los invariantes 3 y 4 del
+  BRIEF vuelven a su forma estricta. Antes: aceptada por el dueño (2026-12-03: «Dale con la ADR para que no haya choques entre
   invariantes»).
 - **Alcance:** los invariantes 3 y 4 de `docs/BRIEF.md` §9 y su test,
   `packages/sim/tests/economy.test.ts`. No cambia ninguna regla de juego: pone por escrito lo que
