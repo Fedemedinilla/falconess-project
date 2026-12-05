@@ -1389,3 +1389,19 @@ the yard softly out of focus; strong late-afternoon golden sunlight from behind 
 bright golden rim on her wet hair, shoulders and arms, sparkling highlights on every drop, and warm
 bounce light from the wet ground on her face.
 ```
+
+**Arreglos sobre la imagen (dueño, 2026-12-05):** salió bien al primer intento. Se suma a Chimanga de
+fondo, empapada y furiosa, en clave de comedia de anime: el dueño mandó ejemplos con cachetes
+inflados, la vena de enojo, los ojos «> <» y la boca abierta con dientes de tiburón. Para la edición
+se adjuntan el fondo (imagen 1) y el splash de Chimanga (imagen 2), en un pedido solo.
+
+```text
+1. Image 1 is the wallpaper to edit; image 2 is CHIMANGA, used ONLY for her identity (face, eyes, hair, markings, body); do not copy her pose, outfit or background. Add Chimanga in the background on the left, standing on the wet concrete just outside the open hangar door, between the hangar and the hose, small in the frame but full-body and in focus: 160 cm, about 7 heads tall, wiry and compact, clearly shorter than Caracara, with adult proportions. She is completely soaked from the water fight and furious about it, in an exaggerated, funny anime way: her shaggy warm-brown (#6B4A32) wolf-cut with sandy-blonde streaks is plastered flat and dripping over her face; jade-green (#3E9E74) eyes; a thin pale cream line above each eye; olive skin. She wears a soaked rust-brown T-shirt, a sleeveless olive work vest full of pockets, brown work pants and scuffed steel-toe boots, with her welding visor pushed up on her head, water pouring off its edge. Pose: stomping toward Caracara, both fists clenched and shaking at her sides, shoulders hunched up, one boot splashing in a puddle. Expression: a huge comic anime rage aimed at Caracara: eyebrows slashed down hard, wide glaring eyes with tiny pupils, red cheeks puffed with anger, her mouth wide open in a shout showing small pointed shark-like teeth, a red cross-shaped anger vein on her forehead, a little puff of angry steam from her head and a tiny dark rain cloud hovering over her. No text and no letters. Keep Caracara, the bottles, the viewer's hand and everything else exactly the same.
+```
+
+Arreglos opcionales sobre Caracara:
+
+```text
+2. Caracara's tank top (the woman on the right) looks see-through where it is wet. Make it an opaque plain white ribbed tank top, damp and clinging but never translucent, with no skin showing through the fabric. Keep everything else exactly the same.
+3. The grease smudge on Caracara's nose (the woman on the right) covers her whole nose and looks like a dark nose. Make it one small, thin dark streak of grease across the bridge of her nose, with her nose otherwise the same skin tone as her face. Keep everything else exactly the same.
+```
