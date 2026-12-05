@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { loadSeasonContent } from "@falconess/content";
 import { CURRENT_RULESET, getRuleset, type Ruleset, type SimContext } from "@falconess/sim";
 
@@ -24,6 +25,19 @@ export function argString(
 ): string {
   const v = args[key];
   return typeof v === "string" ? v : fallback;
+}
+
+/**
+ * A path flag: an absolute path as given, a relative one (or the fallback) under `root`. Joining it
+ * to `root` instead sent `--out /tmp/x` to `<root>/tmp/x`, inside the repository.
+ */
+export function argPath(
+  args: Record<string, string | true>,
+  key: string,
+  fallback: string,
+  root: string,
+): string {
+  return resolve(root, argString(args, key, fallback));
 }
 
 /**

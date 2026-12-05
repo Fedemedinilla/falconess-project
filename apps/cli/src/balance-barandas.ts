@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { loadCalendar, loadSeasonContent } from "@falconess/content";
 import type { Difficulty, StatName } from "@falconess/schema";
-import { argString, parseArgs } from "./args.js";
+import { argPath, argString, parseArgs } from "./args.js";
 import { ALL_GUARDRAIL_IDS, guardrailVerdict } from "./balance/barandas.js";
 import {
   type B8Check,
@@ -45,7 +45,7 @@ const HERE = fileURLToPath(new URL("./balance/", import.meta.url));
 const args = parseArgs(process.argv.slice(2));
 const QUICK = args.quick === true;
 const SKIP_B8 = args["skip-b8"] === true;
-const OUT = join(ROOT, argString(args, "out", "out/barandas"));
+const OUT = argPath(args, "out", "out/barandas", ROOT);
 const WORKERS = Number(
   argString(args, "workers", String(Math.max(1, Math.min(4, availableParallelism() - 1)))),
 );
