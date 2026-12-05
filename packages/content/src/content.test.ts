@@ -3,22 +3,27 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "./node.js";
 
 const idx = loadContent();
-/** ADR-0022: the principals (SSR) and the cheaper, weaker SR. */
-const SSR = [...idx.falconess.values()].filter((f) => f.rarity !== "SR");
-const SR = [...idx.falconess.values()].filter((f) => f.rarity === "SR");
+/** ADR-0026 §8: the Falconess a new player chooses among. */
+const STARTERS = idx.economy?.account?.starters ?? [];
+const PRINCIPALS = STARTERS.map((id) => idx.getFalconess(id));
 
 describe("MVP content", () => {
   it("has the MVP roster", () => {
-    expect(SSR.map((f) => f.id).sort()).toEqual(["caracara", "cernicala", "peregrina"]);
-    expect(SR.map((f) => f.id).sort()).toEqual([
+    expect([...STARTERS].sort()).toEqual(["caracara", "cernicala", "peregrina"]);
+    expect([...idx.falconess.keys()].sort()).toEqual([
       "alcotana",
       "azora",
+      "caracara",
+      "cernicala",
       "chimanga",
       "eleonora",
       "lanaria",
       "mixta",
+      "peregrina",
       "primilla",
     ]);
+    // ADR-0026 §1: one category of Falconess, no rarity
+    for (const f of idx.falconess.values()) expect("rarity" in f, f.id).toBe(false);
     expect(idx.manufacturers.size).toBe(5);
     expect(idx.frames.size).toBe(13);
     expect(idx.parts.size).toBe(8);
@@ -49,8 +54,8 @@ describe("MVP content", () => {
       ).toBe(true);
   });
 
-  it("each SSR has a signature frame whose default is her preferred position, with identical stats to a generic", () => {
-    for (const f of SSR) {
+  it("each principal has a signature frame whose default is her preferred position, with identical stats to a generic", () => {
+    for (const f of PRINCIPALS) {
       const sig = [...idx.frames.values()].find((fr) => fr.signatureOf === f.id);
       expect(sig, f.id).toBeDefined();
       if (!sig) continue;
@@ -67,26 +72,13 @@ describe("MVP content", () => {
     }
   });
 
-  it("each SSR has exactly one unique active skill and an A in her preferred position", () => {
-    for (const f of SSR) {
+  it("each principal has exactly one unique active skill and an A in her preferred position", () => {
+    for (const f of PRINCIPALS) {
       expect(f.uniqueSkills.length).toBe(1);
       const sk = idx.getSkill(f.uniqueSkills[0] ?? "");
       expect(sk.kind).toBe("active");
       expect(sk.uniqueTo).toBe(f.id);
       expect(f.positionAptitude[f.preferredPosition]).toBe("A");
-    }
-  });
-
-  it("each SR is weaker by design: no unique skill, no passive, no signature frame, an A where she races (ADR-0022)", () => {
-    for (const f of SR) {
-      expect(f.uniqueSkills, f.id).toEqual([]);
-      expect(f.passive, f.id).toBeUndefined();
-      expect(
-        [...idx.frames.values()].some((fr) => fr.signatureOf === f.id),
-        f.id,
-      ).toBe(false);
-      expect(f.positionAptitude[f.preferredPosition], f.id).toBe("A");
-      expect(idx.getManufacturer(f.sponsor).sponsors, f.id).toContain(f.id);
     }
   });
 
@@ -123,8 +115,8 @@ describe("MVP content", () => {
     }
   });
 
-  it("handwritten story events exist for each SSR", () => {
-    for (const f of SSR) {
+  it("handwritten story events exist for each principal", () => {
+    for (const f of PRINCIPALS) {
       // her scenes with a choice; the luck events that name her (auto, ADR-0006) are not scenes
       const own = [...idx.events.values()].filter(
         (e) => e.source.kind === "falconess" && e.source.falconess === f.id && !e.auto,
@@ -199,24 +191,24 @@ describe("MVP content", () => {
     });
   });
 
-  it("the Falconess pool follows ADR-0022: SSR 30 ‰, SR 970 ‰, no R, every Falconess in it", () => {
+  it("the Falconess pool follows ADR-0026: one rate, every pull a Falconess, the five at launch", () => {
     const pool = idx.economy?.pools.find((p) => p.id === "falconess-standard");
-    expect(pool?.rates).toEqual({ SSR: 30, SR: 970, R: 0 });
+    expect(pool?.rates).toEqual({ SSR: 1000, SR: 0, R: 0 });
     expect(pool?.pity).toBe(150);
     expect(pool?.featured).toEqual([]);
     expect(pool?.featuredSharePm).toBe(500);
-    expect([...(pool?.items ?? [])].sort()).toEqual([...idx.falconess.keys()].sort());
-    const rarities = (pool?.items ?? []).map((id) => idx.getFalconess(id).rarity ?? "SSR");
-    expect(rarities.filter((r) => r === "SSR")).toHaveLength(3);
-    expect(rarities.filter((r) => r === "SR")).toHaveLength(7);
+    expect([...(pool?.items ?? [])].sort()).toEqual([
+      "alcotana",
+      "caracara",
+      "cernicala",
+      "eleonora",
+      "peregrina",
+    ]);
+    for (const id of STARTERS) expect(pool?.items, id).toContain(id);
   });
 
-  it("the account's level thresholds are the owner's (ADR-0022 §4, 2026-12-03)", () => {
-    expect(idx.economy?.account?.levels).toEqual({
-      srPoints: [0, 2, 5, 10, 20],
-      ssrExtraCopies: [1, 3, 5],
-      srGrowthPm: [0, 8, 15, 23, 30],
-    });
+  it("the account's level thresholds are the owner's: copies give cosmetics only (ADR-0026 §6)", () => {
+    expect(idx.economy?.account?.levels).toEqual({ ssrExtraCopies: [1, 3, 5] });
   });
 
   it("economy keeps the anti pay-to-win door: premium disabled, only falconess and frames in pools", () => {

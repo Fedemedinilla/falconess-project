@@ -264,7 +264,7 @@ describe("BRIEF §9 invariant 3: no purchasable item modifies FalconessStats, gr
   });
 });
 
-describe("BRIEF §9 invariant 4 (ADR-0025): copies appear in no season or race formula", () => {
+describe("BRIEF §9 invariant 4 (ADR-0026, strict): copies appear in no season or race formula", () => {
   /** camelCase, snake_case and kebab-case names split into lower-case words. */
   const words = (name: string) =>
     name
@@ -274,6 +274,11 @@ describe("BRIEF §9 invariant 4 (ADR-0025): copies appear in no season or race f
   const DUP = ["dup", "dupe", "dupes", "duplicate", "duplicates", "copies", "rango"];
   /** A field naming a rank or a duplicate count (no schema the sim reads has a `rank` today). */
   const rankField = (name: string) => words(name).some((w) => w === "rank" || DUP.includes(w));
+
+  it("a season takes no level of the account: no `srLevel` in its input or state", () => {
+    for (const [label, schema] of Object.entries({ SeasonState, RunInput }))
+      expect(fieldNames(schema), label).not.toContain("srLevel");
+  });
 
   it("no schema the sim reads, and no ruleset constant, has a duplicate-rank or copy-count field", () => {
     // A formula of packages/sim can only read its inputs: the ruleset, the content, the season
@@ -296,8 +301,8 @@ describe("BRIEF §9 invariant 4 (ADR-0025): copies appear in no season or race f
       expect(names.length, label).toBeGreaterThan(3);
       expect(names.filter(rankField), label).toEqual([]);
     }
-    // ADR-0025: in the economy, only the account's level thresholds name copies; only the account
-    // rules (src/account/) read them, and no season or race file imports those
+    // ADR-0026 §6: in the economy, only the account's cosmetic thresholds name copies; only the
+    // account rules (src/account/) read them, and no season or race file imports those
     const levels = new Set(fieldNames(AccountLevels));
     const ecoRank = fieldNames(Economy).filter(rankField);
     expect(ecoRank.length).toBeGreaterThan(0);
@@ -331,7 +336,8 @@ describe("BRIEF §9 invariant 4 (ADR-0025): copies appear in no season or race f
     };
     walkDir(root);
     expect(files.length).toBeGreaterThan(20);
-    // ADR-0025: the account rules count copies; nothing else in packages/sim may, nor import them
+    // ADR-0026 §6: the account rules count copies; nothing else in packages/sim may, nor import
+    // them, nor read the account's levels from the content
     const account = join(root, "account");
     const isAccount = (f: string) => f.startsWith(account + sep);
     expect(files.some(isAccount)).toBe(true);
@@ -343,6 +349,8 @@ describe("BRIEF §9 invariant 4 (ADR-0025): copies appear in no season or race f
         !file.endsWith("index.ts")
       )
         found.push(`${file}: imports account/`);
+      if (/account\??\.levels/.test(readFileSync(file, "utf8")))
+        found.push(`${file}: reads the account's levels`);
       const code = readFileSync(file, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, " ")
         .replace(/\/\/.*$/gm, " ")

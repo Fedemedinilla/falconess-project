@@ -8,26 +8,24 @@ const OLD = { v: 1, feathers: 340, credited: ["box-1"], dailyDay: "2026-12-01", 
 describe("AccountState: the gacha's fields are additive (ADR-0022)", () => {
   it("an account saved before them loads, with nothing owned and no spark", () => {
     const a = AccountState.parse(OLD);
-    expect(a).toEqual({ ...OLD, owned: {}, srSeasons: {} });
+    expect(a).toEqual({ ...OLD, owned: {} });
     expect(a.starter).toBeUndefined();
     expect(a.spark).toBeUndefined();
   });
 
-  it("keeps the starter, the copies, the SR seasons and the banner's spark", () => {
+  it("keeps the starter, the copies and the banner's spark", () => {
     const full = {
       ...OLD,
       starter: "cernicala",
       owned: { cernicala: 1, eleonora: 4 },
-      srSeasons: { eleonora: 2 },
       spark: { pool: "falconess-standard", points: 75 },
     };
     expect(AccountState.parse(full)).toEqual(full);
   });
 
-  it("rejects a copy count below one, a negative season count and a spark above any price", () => {
+  it("rejects a copy count below one and a spark above any price", () => {
     const bad = [
       { ...OLD, owned: { eleonora: 0 } },
-      { ...OLD, srSeasons: { eleonora: -1 } },
       { ...OLD, spark: { pool: "falconess-standard", points: -1 } },
       { ...OLD, spark: { pool: "falconess-standard", points: 201 } },
       { ...OLD, starter: "Not A Slug" },
@@ -36,61 +34,43 @@ describe("AccountState: the gacha's fields are additive (ADR-0022)", () => {
   });
 });
 
-describe("AccountEconomy.levels (ADR-0022 §4)", () => {
-  const base = {
-    dismantlePerCharge: { G: 0, F: 1, E: 3, D: 5, C: 6, B: 8, A: 10, S: 11, SS: 13 },
-    boxSlots: 20,
-    bottles: { daily: 1, firstGrade: "S", firstGradeBottles: 1 },
-  };
-  it("is optional, and takes rising thresholds that start at zero", () => {
-    expect(AccountEconomy.safeParse(base).success).toBe(true);
-    const levels = { srPoints: [0, 2, 5, 10, 20], ssrExtraCopies: [1, 3, 5] };
-    expect(AccountEconomy.parse({ ...base, levels }).levels).toEqual(levels);
-  });
-
-  it("rejects thresholds that do not rise or an SR table that does not start at zero", () => {
-    for (const levels of [
-      { srPoints: [1, 2, 5, 10, 20], ssrExtraCopies: [1, 3, 5] },
-      { srPoints: [0, 5, 5, 10, 20], ssrExtraCopies: [1, 3, 5] },
-      { srPoints: [0, 2, 5, 10, 20], ssrExtraCopies: [3, 1, 5] },
-      { srPoints: [0, 2, 5, 10, 20], ssrExtraCopies: [0, 3, 5] },
-    ])
-      expect(AccountEconomy.safeParse({ ...base, levels }).success, JSON.stringify(levels)).toBe(
-        false,
-      );
+describe("AccountState without SR seasons (ADR-0026)", () => {
+  it("has no `srSeasons`: the browser's reader drops it from accounts saved before", () => {
+    expect(AccountState.safeParse({ ...OLD, srSeasons: { eleonora: 2 } }).success).toBe(false);
   });
 });
 
-describe("AccountLevels.srGrowthPm (docs/formulas.md, «Nivel de una SR»)", () => {
+describe("AccountEconomy (ADR-0026)", () => {
   const base = {
     dismantlePerCharge: { G: 0, F: 1, E: 3, D: 5, C: 6, B: 8, A: 10, S: 11, SS: 13 },
     boxSlots: 20,
     bottles: { daily: 1, firstGrade: "S", firstGradeBottles: 1 },
   };
-  const srPoints = [0, 2, 5, 10, 20];
-  const ssrExtraCopies = [1, 3, 5];
-  it("takes one entry per SR level that starts at 0 and never falls", () => {
-    for (const srGrowthPm of [
-      [0, 10, 20, 30, 40],
-      [0, 0, 10, 10, 40],
-    ])
+  it("takes the cosmetic thresholds alone: no SR points, no SR growth", () => {
+    const levels = { ssrExtraCopies: [1, 3, 5] };
+    expect(AccountEconomy.parse({ ...base, levels }).levels).toEqual(levels);
+    for (const extra of [{ srPoints: [0, 2, 5, 10, 20] }, { srGrowthPm: [0, 8, 15, 23, 30] }])
       expect(
-        AccountEconomy.safeParse({ ...base, levels: { srPoints, ssrExtraCopies, srGrowthPm } })
-          .success,
-      ).toBe(true);
+        AccountEconomy.safeParse({ ...base, levels: { ...levels, ...extra } }).success,
+        JSON.stringify(extra),
+      ).toBe(false);
   });
 
-  it("rejects a table that starts above 0, falls, or has another length than srPoints", () => {
-    for (const srGrowthPm of [
-      [5, 10, 20, 30, 40],
-      [0, 20, 10, 30, 40],
-      [0, 10, 20, 30],
-      [0, 10, 20, 30, 40, 50],
+  it("rejects cosmetic thresholds that do not rise or start below one", () => {
+    for (const ssrExtraCopies of [
+      [3, 1, 5],
+      [0, 3, 5],
     ])
+      expect(AccountEconomy.safeParse({ ...base, levels: { ssrExtraCopies } }).success).toBe(false);
+  });
+
+  it("takes the starters: one to five different Falconess (ADR-0026 §8)", () => {
+    const starters = ["peregrina", "cernicala", "caracara"];
+    expect(AccountEconomy.parse({ ...base, starters }).starters).toEqual(starters);
+    for (const bad of [[], ["peregrina", "peregrina"], ["Not A Slug"]])
       expect(
-        AccountEconomy.safeParse({ ...base, levels: { srPoints, ssrExtraCopies, srGrowthPm } })
-          .success,
-        JSON.stringify(srGrowthPm),
+        AccountEconomy.safeParse({ ...base, starters: bad }).success,
+        JSON.stringify(bad),
       ).toBe(false);
   });
 });
