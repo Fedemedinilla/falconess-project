@@ -1491,3 +1491,16 @@ with warm bokeh. Warm golden light from the kitchen door rims her bare back, her
 from behind, glints on the satin, the gold jewelry and the cat's whiskers; a cool, soft blue moonlight
 fills her face and the alley, a gentle warm-and-cool contrast.
 ```
+
+**Arreglos sobre la imagen (dueño, 2026-12-05):** salió bien. Las piernas quedaron raras: el prompt
+pedía que se estiraran «muy adelante» con las rodillas por encima del cajón, y eso no tiene una postura
+posible. Se corrige con la postura sentada concreta. Además se sacan la soga y la miga, y la marca se
+pasa a lágrima. El vestido azul noche queda: el dorado de Lumière ya está en las joyas y los tacos, y
+el azul es el de su soga.
+
+```text
+1. Fix Eleonora's legs (the woman in the navy gown on the right), which look twisted and too long: she sits normally on the crate, her thighs resting flat along the top of the crate, her knees bent at a natural right angle at the front edge of the crate, her shins going straight down, and both bare feet resting flat on the cobblestones just below her knees, ankles lightly crossed. The satin gown drapes over her thighs and knees and falls straight down to the ground, following the shape of her legs, her bare toes peeking out from under the hem. Keep her upper body, her face, her hands, the cat and everything else exactly the same.
+2. On Eleonora's face (the woman in the navy gown on the right): remove the crumb from her lip, and replace the round dark mole under her right eye with one small dark teardrop-shaped mark, rounded at the bottom and pointed at the top, like a single painted tear. Keep her closed eyes, her smile, her blush and everything else exactly the same.
+3. Remove the coiled navy rope hanging on the hook on the brick wall at the far left of the image, and the hook with it; show plain brick wall there. Keep everything else exactly the same.
+4. (optional) Add a fine gold art-nouveau embroidery along the edges of Eleonora's navy gown (the woman on the right): thin, flowing gold lines along the neckline, the straps and the hem. Keep the gown's color, shape and everything else exactly the same.
+```
