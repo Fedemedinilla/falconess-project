@@ -41,6 +41,16 @@ function transitions(css: string): { selector: string; property: string }[] {
 }
 
 describe("the start's pick screen moves only what the compositor moves", () => {
+  it("keeps a slice's name on a layer of its own, over her art's layer (Safari)", () => {
+    const css = readFileSync(join(HERE, "Pick.module.css"), "utf8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
+    );
+    const art = /\.artBox\s*\{[^}]*will-change:\s*translate/.test(css);
+    const name = /\.sliceN\s*\{[^}]*will-change:\s*transform/.test(css);
+    expect({ art, name }).toEqual({ art: true, name: true });
+  });
+
   it("reads the transitions of a rule", () => {
     expect(
       transitions(

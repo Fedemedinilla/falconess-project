@@ -366,8 +366,13 @@
 .sliceOn .initial {
   translate: calc((var(--W) - var(--strip)) / 2) 0;
 }
-/* a closed slice's name, on its side over her legs, in the middle of her strip */
+/*
+ * A closed slice's name, on its side over her legs, in the middle of her strip. A layer of its own:
+ * painted in her card's layer it sits under her art's layer, and Safari only lifted it over the art
+ * after a card had moved (the names of the cards that moved came in late, owner 2026-12-05).
+ */
 .sliceN {
+  will-change: transform;
   position: absolute;
   left: calc(var(--strip) / 2 - 4px);
   bottom: calc(92px + var(--pick-row-h, 0px));
