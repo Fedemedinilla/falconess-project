@@ -43,6 +43,7 @@ describe("the browser's storage keys", () => {
         "falconess.juego.guia",
         "falconess.juego.herencia",
         "falconess.juego.historia",
+        "falconess.juego.ilegible",
         "falconess.juego.musica",
         "falconess.juego.ritmo",
         "falconess.juego.semana",

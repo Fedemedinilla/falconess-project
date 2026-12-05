@@ -6,7 +6,14 @@ import {
 } from "@falconess/schema";
 import { NEW_ACCOUNT, paySeason } from "@falconess/sim";
 import { readEnergy, writeEnergy } from "./energy";
-import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "./storage";
+import {
+  browserStore,
+  type KeyValueStore,
+  keepUnreadable,
+  readKey,
+  removeKey,
+  writeKey,
+} from "./storage";
 
 /**
  * The player's account in this browser (ADR-0021): the silver feathers and what was paid. Kept
@@ -14,16 +21,21 @@ import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "
  */
 export const ACCOUNT_KEY = "falconess.juego.cuenta";
 
-/** The stored account, or a new one when there is none or it cannot be read. */
+/**
+ * The stored account, or a new one when there is none or it cannot be read; an unreadable one is
+ * kept apart first (`keepUnreadable`).
+ */
 export function readAccount(store: KeyValueStore | undefined = browserStore()): AccountState {
   const raw = readKey(store, ACCOUNT_KEY);
   if (raw === undefined) return NEW_ACCOUNT;
   try {
     const parsed = AccountState.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : NEW_ACCOUNT;
+    if (parsed.success) return parsed.data;
   } catch {
-    return NEW_ACCOUNT;
+    // not JSON: kept below, like a value that does not parse
   }
+  keepUnreadable(store, ACCOUNT_KEY, raw);
+  return NEW_ACCOUNT;
 }
 
 /** Keep `a` in this browser. True when stored. */
