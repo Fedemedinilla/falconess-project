@@ -95,15 +95,15 @@ test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", asy
   await expect(page.locator("#m-empezar")).toBeEnabled();
 });
 
-test("the game-master build offers the SR, and an SR's season starts (sr-temporadas.md)", async ({
+test("the game-master build offers every Falconess, and a non-starter's season starts (ADR-0026)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
-  for (const sr of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
-    await expect(page.locator(`#m-elegir-${sr}`)).toBeVisible();
+  for (const id of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
+    await expect(page.locator(`#m-elegir-${id}`)).toBeVisible();
   await openSheet(page, "chimanga");
   await toHeirs(page);
   await pickParents(page, "chimanga");
