@@ -5,8 +5,10 @@ test("the demo has no game-master panel, and energy never stops a season", async
   await page.goto("./");
   await pastTitle(page);
   await expect(page.locator("#m-gm")).toHaveCount(0);
-  // ADR-0026 §8: the others come from the gacha; the demo offers only the three starters until then
-  for (const id of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
+  // the demo offers the three starters (ADR-0026 §8) and the two SR with art (owner 2026-12-05)
+  for (const id of ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"])
+    await expect(page.locator(`#m-elegir-${id}`)).toHaveCount(1);
+  for (const id of ["lanaria", "primilla", "chimanga", "azora", "mixta"])
     await expect(page.locator(`#m-elegir-${id}`)).toHaveCount(0);
   await page.evaluate(() =>
     localStorage.setItem(

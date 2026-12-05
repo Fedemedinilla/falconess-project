@@ -154,7 +154,10 @@ test("with more Falconess than fit, the open slice ends whole in the middle of t
         () =>
           page.evaluate((q) => {
             const open = document.getElementById(q)?.getBoundingClientRect();
-            const row = document.getElementById(q)?.parentElement?.getBoundingClientRect();
+            const row = document
+              .getElementById(q)
+              ?.closest("[data-pick-row]")
+              ?.getBoundingClientRect();
             if (!open || !row) return "missing";
             const left = open.left - row.left;
             const right = row.right - open.right;
@@ -182,7 +185,7 @@ function traceOpen(page: Page, selector: string, ms: number) {
           const el = open();
           if (el) lefts.push(el.getBoundingClientRect().left);
           if (performance.now() - t0 < ms) requestAnimationFrame(tick);
-          else done({ lefts, scroll: el?.parentElement?.scrollLeft ?? -1 });
+          else done({ lefts, scroll: el?.closest("[data-pick-row]")?.scrollLeft ?? -1 });
         };
         document.querySelector<HTMLElement>(selector)?.click();
         requestAnimationFrame(tick);
@@ -204,7 +207,7 @@ test("a slice in the middle of the row goes straight to the sheet's left, and co
     // wait until the row has settled with her in it
     await page.waitForTimeout(1200);
     const before = await page.evaluate(
-      (q) => document.getElementById(q)?.parentElement?.scrollLeft ?? -1,
+      (q) => document.getElementById(q)?.closest("[data-pick-row]")?.scrollLeft ?? -1,
       `m-elegir-${id}`,
     );
     // to her sheet: her slice only ever moves left (it never steps back right first)

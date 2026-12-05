@@ -187,7 +187,7 @@ export function TrainScreen({
         <div className={s.stage} ref={stageRef}>
           <div className={cx(s.chibiLayer, active && s.chibiOff)} aria-hidden="true">
             <div className={s.glow} />
-            {art && (
+            {art?.chibi && (
               <div className={s.runner}>
                 <img src={art.chibi} alt="" draggable={false} />
               </div>

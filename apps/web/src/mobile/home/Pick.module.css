@@ -47,6 +47,7 @@
   transition:
     opacity var(--m-dur-pick) var(--m-ease-out),
     transform var(--m-dur-pick) var(--m-ease-out);
+  will-change: opacity, transform;
 }
 .pick[data-stage="sheet"] .back {
   opacity: 1;
@@ -102,19 +103,38 @@
   transform: translateX(100vw) skewX(18deg) scaleX(1.15);
 }
 /* ---- step 1's extras: «Continuar» over the slices, the «⋯» menu on her name's bar ---- */
-.top {
-  flex: none;
+/*
+ * «Continuar» and the stage share one box: the row lies over the stage's top and the slices sit
+ * under it in step 1 (`--pick-row-h`). For her sheet the row fades and the slices rise into its
+ * room: a fold of its height would lay the whole column out again on every frame.
+ */
+.body {
   position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 2;
-  overflow: hidden;
-  max-height: 60px;
   transition:
-    max-height var(--m-dur-pick) var(--m-ease-std),
-    opacity var(--m-dur-pick) var(--m-ease-std);
+    opacity var(--m-dur-pick) var(--m-ease-std),
+    translate var(--m-dur-pick) var(--m-ease-std),
+    visibility 0s;
+  will-change: opacity, translate;
 }
 .pick[data-stage="sheet"] .top {
-  max-height: 0;
   opacity: 0;
+  translate: 0 -12px;
+  visibility: hidden;
+  transition:
+    opacity var(--m-dur-pick) var(--m-ease-std),
+    translate var(--m-dur-pick) var(--m-ease-std),
+    visibility 0s linear var(--m-dur-pick);
 }
 .resume {
   width: 100%;
@@ -201,6 +221,7 @@
   border-top: 4px solid var(--h-acc);
   opacity: 0;
   transition: opacity var(--m-dur-pick) var(--m-ease-std);
+  will-change: opacity, transform;
 }
 .pick[data-stage="sheet"] .stage::before {
   opacity: 1;
@@ -212,91 +233,144 @@
   margin: 0;
   padding: 0;
   border: 0;
+  overflow: clip;
 }
+/*
+ * The deck (owner 2026-12-05): every card is `--W` wide (the open slice, and her art on the sheet),
+ * a closed one shows `--strip` of it. Card i stands at i strips, plus the open card's width less a
+ * strip when it is right of the open one. Only `translate` and `opacity` move, so the compositor
+ * runs it all: changing a width, a clip or a filter while moving paints the big splashes again on
+ * every frame, which a phone cannot keep up with.
+ */
 .tri {
+  --W: 44cqw;
+  --strip: max(var(--strip-min, 48px), calc((100cqw - var(--W)) / max(var(--n) - 1, 1)));
   position: absolute;
   inset: 0;
-  display: flex;
+  container-type: inline-size;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
+  translate: 0 var(--pick-row-h, 0px);
+  transition: translate var(--m-dur-pick) var(--m-ease-std);
 }
 .tri::-webkit-scrollbar {
   display: none;
 }
 .pick[data-stage="sheet"] .tri {
   overflow-x: hidden;
+  translate: none;
+}
+.track {
+  position: relative;
+  height: 100%;
+  width: calc((var(--n) - 1) * var(--strip) + var(--W));
+  min-width: 100%;
+  overflow: clip;
 }
 .slice {
-  position: relative;
-  flex: 0 0 max(19%, 64px);
-  min-width: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--strip);
   height: 100%;
-  margin: 0 0 0 -14px;
+  margin: 0;
   padding: 0;
   border: 0;
-  border-top: 4px solid var(--sl-acc);
-  overflow: hidden;
-  background: linear-gradient(180deg, rgb(var(--sl-rgb) / 0.35), #07090d 70%);
-  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  container-type: size;
+  background: none;
   color: #ffffff;
+  translate: calc(var(--i) * var(--strip) + var(--after) * (var(--W) - var(--strip))) 0;
   transition:
-    flex-basis var(--m-dur-pick) var(--m-ease-std),
-    flex-grow var(--m-dur-pick) var(--m-ease-std),
-    margin var(--m-dur-pick) var(--m-ease-std),
-    opacity var(--m-dur-pick) var(--m-ease-std),
-    clip-path var(--m-dur-pick) var(--m-ease-std);
-}
-.slice:first-child {
-  margin-left: 0;
+    translate var(--m-dur-pick) var(--m-ease-std),
+    opacity var(--m-dur-pick) var(--m-ease-std);
+  will-change: translate;
 }
 .sliceOn {
-  flex-basis: 62%;
-  flex-grow: 1;
+  width: var(--W);
+}
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--W);
+  height: 100%;
+  border-top: 4px solid var(--sl-acc);
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(var(--sl-rgb) / 0.35), transparent 70%), #07090d;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.slice:first-child .card {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
 }
 /*
- * Her splash from the head down: 1.5 times the stage's full height (`--pick-stage-h`: the stage with
- * «Continuar»'s row, the same through the sheet's change, so the art moves and never zooms), the
- * top of her head a little under
- * the slice's top and her face on its middle (the feet are cut, the face never). `--sl-fy` is her
- * face's height in the image, `--sl-fx` its center, `--sl-ar` the image's width over its height.
+ * Her splash from the head down: 1.5 times the stage's height (`--pick-stage-h`, the same in both
+ * steps, so the art moves and never zooms), the top of her head a little under the card's top and
+ * her face on the middle of what shows of her card: the strip when closed, the card when open,
+ * a little left of it on her sheet. `--sl-fy` is her face's height in the image, `--sl-fx` its
+ * center, `--sl-ar` the image's width over its height.
  */
-.art {
+.artBox {
   --sh: var(--pick-stage-h, 100cqh);
+  --art-x: calc((var(--strip) - var(--W)) / 2);
   position: absolute;
   top: calc(0.05 * var(--sh) - (var(--sl-fy) - 0.07) * 1.5 * var(--sh));
-  left: calc(50% - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
+  left: calc(var(--W) / 2 - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
   height: calc(1.5 * var(--sh));
-  width: auto;
-  max-width: none;
-  filter: grayscale(0.75) brightness(0.55);
+  width: calc(var(--sl-ar) * 1.5 * var(--sh));
+  translate: var(--art-x) 0;
+  transition: translate var(--m-dur-pick) var(--m-ease-std);
+  will-change: translate;
   pointer-events: none;
-  user-select: none;
-  transition:
-    filter var(--m-dur-pick) var(--m-ease-std),
-    left var(--m-dur-pick) var(--m-ease-std);
 }
-.sliceOn .art {
-  filter: none;
+.sliceOn .artBox {
+  --art-x: 0px;
+}
+.pick[data-stage="sheet"] .sliceOn .artBox {
+  --art-x: calc(-0.08 * var(--W));
+}
+.art,
+.artGrey {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+}
+/* the grey of a closed slice is a copy with a fixed filter that only fades: a filter that changes
+   paints the splash again on every frame */
+.artGrey {
+  filter: grayscale(0.75) brightness(0.55);
+  transition: opacity var(--m-dur-pick) var(--m-ease-std);
+  will-change: opacity;
+}
+.sliceOn .artGrey {
+  opacity: 0;
 }
 .initial {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--strip);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--cn);
-  font-size: 64px;
+  font-size: 48px;
   font-weight: 700;
   color: var(--sl-acc);
+  transition: translate var(--m-dur-pick) var(--m-ease-std);
 }
-/* a closed slice's name, on its side over her legs */
+.sliceOn .initial {
+  translate: calc((var(--W) - var(--strip)) / 2) 0;
+}
+/* a closed slice's name, on its side over her legs, in the middle of her strip */
 .sliceN {
   position: absolute;
-  left: calc(50% - 4px);
-  bottom: 92px;
+  left: calc(var(--strip) / 2 - 4px);
+  bottom: calc(92px + var(--pick-row-h, 0px));
   transform: translateX(-50%) rotate(180deg);
   writing-mode: vertical-rl;
   padding: 8px 3px;
@@ -313,21 +387,22 @@
 .sliceOn .sliceN {
   opacity: 0;
 }
+/* her sheet: her card slides to the left of what shows of the row, the others fade sideways */
+/* a hair above 0: a card at 0 is not drawn, its tiles go, and coming back paints them all at once */
 .pick[data-stage="sheet"] .slice:not(.sliceOn) {
-  flex-basis: 0;
-  margin-left: 0;
-  opacity: 0;
+  opacity: 0.001;
+  translate: calc(
+      var(--i) *
+      var(--strip) +
+      var(--after) *
+      (var(--W) - var(--strip)) +
+      (var(--after) * 2 - 1) *
+      32px
+    )
+    0;
 }
 .pick[data-stage="sheet"] .sliceOn {
-  flex-basis: 44%;
-  flex-grow: 0;
-  margin-left: 0;
-  border-top-color: transparent;
-  background: linear-gradient(160deg, rgb(var(--sl-rgb) / 0.35), transparent 60%);
-  clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
-}
-.pick[data-stage="sheet"] .sliceOn .art {
-  left: calc(42% - var(--sl-fx) * var(--sl-ar) * 1.5 * var(--sh));
+  translate: var(--pick-sx, 0px) 0;
 }
 
 /* the open one's name over «Ver a …», in step 1 */
@@ -368,6 +443,7 @@
   color: #8a96a6;
   pointer-events: none;
   transition: opacity var(--m-dur-pick) var(--m-ease-std);
+  will-change: opacity, transform;
 }
 .pick[data-stage="sheet"] .aiPick {
   opacity: 0;
@@ -386,6 +462,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--m-dur-pick) var(--m-ease-std);
+  will-change: opacity, transform;
 }
 .pick[data-stage="sheet"] .aiSheet {
   opacity: 1;
@@ -405,6 +482,7 @@
   transition:
     opacity var(--m-dur-pick) var(--m-ease-out),
     transform var(--m-dur-pick) var(--m-ease-out);
+  will-change: opacity, transform;
 }
 .pick[data-stage="sheet"] .sheet {
   opacity: 1;
@@ -551,6 +629,7 @@
   transition:
     opacity var(--m-dur-pick) var(--m-ease-std),
     transform var(--m-dur-pick) var(--m-ease-std);
+  will-change: opacity, transform;
 }
 .footPick {
   display: flex;
@@ -743,9 +822,9 @@
   .unique {
     font-size: 11px;
   }
-  /* her art narrows so her data and her line get the room */
-  .pick[data-stage="sheet"] .sliceOn {
-    flex-basis: 38%;
+  /* her art narrows so her data and her line get the room (the open slice with it) */
+  .tri {
+    --W: 38cqw;
   }
   .sheet {
     width: 62%;
