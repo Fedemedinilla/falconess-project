@@ -39,9 +39,10 @@ export function newSeason(
   if (input.srLevel !== undefined) {
     if ((ctx.content.getFalconess(input.falconessId).rarity ?? "SSR") !== "SR")
       throw new Error(`srLevel ${input.srLevel} on ${input.falconessId}, which is not an SR`);
-    const table = ctx.content.economy?.account?.levels?.srGrowthPm ?? [];
-    if (input.srLevel > table.length)
-      throw new Error(`srLevel ${input.srLevel} past the content's ${table.length} SR levels`);
+    // Without the table only level 1 exists: it adds nothing (srGrowthPm, training.ts).
+    const levels = ctx.content.economy?.account?.levels?.srGrowthPm?.length ?? 1;
+    if (input.srLevel > levels)
+      throw new Error(`srLevel ${input.srLevel} past the content's ${levels} SR levels`);
   }
   const problems = kinProblems(input.falconessId, input.parents);
   if (problems.length > 0)

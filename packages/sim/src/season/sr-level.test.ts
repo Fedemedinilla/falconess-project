@@ -48,9 +48,22 @@ describe("the SR level in the season", () => {
     expect(startSeason(ctx, "srl", start(SR)).srLevel).toBeUndefined();
   });
 
-  it("level 1 is byte for byte the season without a level", () => {
-    const { srLevel: _, ...withOne } = startSeason(ctx, "srl", start(SR, 1));
-    expect(JSON.stringify(withOne)).toBe(JSON.stringify(startSeason(ctx, "srl", start(SR))));
+  it("level 1 is byte for byte the season without a level, after training", () => {
+    let one = startSeason(ctx, "srl", start(SR, 1));
+    let none = startSeason(ctx, "srl", start(SR));
+    for (const kind of [
+      "train:agility",
+      "train:stamina",
+      "train:technique",
+      "train:simulator",
+    ] as const)
+      for (let i = 0; i < 2; i++) {
+        one = advanceSeason(ctx, one, { kind });
+        none = advanceSeason(ctx, none, { kind });
+      }
+    expect(none.turn).toBe(9);
+    const { srLevel: _, ...withOne } = one;
+    expect(JSON.stringify(withOne)).toBe(JSON.stringify(none));
   });
 
   it("raises every training gain from level 1 to 5, and never lowers one", () => {
@@ -111,5 +124,11 @@ describe("newSeason and the SR level", () => {
     };
     expect(newSeason(short, "srl", start(SR, 3)).srLevel).toBe(3);
     expect(() => newSeason(short, "srl", start(SR, 4))).toThrow(/srLevel/);
+  });
+
+  it("without the table, takes level 1 (it adds nothing) and rejects the rest", () => {
+    const bare: SimContext = { ...ctx, content: { ...ctx.content, economy: undefined } };
+    expect(newSeason(bare, "srl", start(SR, 1)).srLevel).toBe(1);
+    expect(() => newSeason(bare, "srl", start(SR, 2))).toThrow(/srLevel/);
   });
 });
