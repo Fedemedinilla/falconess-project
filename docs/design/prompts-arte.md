@@ -1201,3 +1201,10 @@ fill on their faces.
 1. Cernicala (the woman on the left in the cream sweater) still has stubby proportions: her head is too big and her legs are too short. Keep the top of her head and her feet exactly where they are, and redraw her proportions inside that same height: a head about 15 % smaller, a slightly longer neck and torso, and much longer, slimmer legs, with her knees higher and her hips higher on the counter, so she reads as a slim, elegant adult about 7.5 heads tall. Keep her messy hair, her sleepy face, her pose, her outfit, Eleonora and everything else exactly the same.
 2. The Eleonora's falcon (the darker bird on the balcony railing, next to Eleonora) is passing through the railing: the vertical bars cross its body. Move it up so it stands ON TOP of the top handrail, its yellow feet clearly gripping the rail, its whole body above the rail and in front of the sky, its long tail hanging down behind the rail; no bar passes through it. Keep its look, its size, the kestrel and everything else exactly the same.
 ```
+
+**Cierre (2026-12-05):** el dueño la dio por terminada después de la tercera ronda. El halcón quedó
+sobre la baranda. La altura de Cernícala no cambió en cinco intentos: las ediciones de Gemini corrigen
+detalles, caras, poses y objetos, pero no cambian el tamaño de una figura ya dibujada. Para los
+próximos fondos de pantalla, la escala de cada una se fija en el prompt inicial, con medidas
+concretas de la escena (por ejemplo, «su cintura queda a la altura de la mesada»), y no se deja para
+un arreglo.
