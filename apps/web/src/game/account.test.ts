@@ -33,6 +33,22 @@ describe("the account in this browser (ADR-0021)", () => {
     expect(readAccount(undefined).feathers).toBe(0);
   });
 
+  it("loads an account saved with SR seasons, without them (ADR-0026)", () => {
+    const store = memory();
+    const saved = {
+      v: 1,
+      feathers: 420,
+      credited: ["box-1"],
+      firstGrade: ["peregrina"],
+      starter: "cernicala",
+      owned: { cernicala: 1, eleonora: 3 },
+      srSeasons: { eleonora: 2 },
+    };
+    store.data.set(ACCOUNT_KEY, JSON.stringify(saved));
+    const { srSeasons: _, ...rest } = saved;
+    expect(readAccount(store)).toEqual(rest);
+  });
+
   it("pays a finished season once, and its bottle goes to the energy", () => {
     const store = memory();
     expect(payFinishedSeason(econ, ended(1300), box("s1"), NOW, store)).toBe(true);

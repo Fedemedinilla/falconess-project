@@ -48,8 +48,10 @@ export function SelectScreen({
   const { game, snap } = useGame();
   const ctx = game.newRunContext();
   const content = ctx.content;
-  // ADR-0022: SR come from the gacha; until it exists only the game-master build offers them
-  const roster = [...content.falconess.values()].filter((f) => GM || f.rarity !== "SR");
+  // ADR-0026 §8: the principals; the others come from the gacha, and until it exists only the
+  // game-master build offers them
+  const starters: readonly string[] = content.economy?.account?.starters ?? [];
+  const roster = [...content.falconess.values()].filter((f) => GM || starters.includes(f.id));
   const [picked, setPicked] = useState<string>(() =>
     roster.some((f) => f.id === runner) ? (runner as string) : (roster[0]?.id ?? "peregrina"),
   );

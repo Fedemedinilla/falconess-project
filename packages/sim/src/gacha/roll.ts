@@ -17,13 +17,12 @@ const RARITIES: readonly Rarity[] = ["R", "SR", "SSR"];
 export type RarityOf = (itemId: string) => Rarity | undefined;
 
 /**
- * Rarities from the content (ADR-0022 §1): a Falconess's `rarity` (none is SSR, the principals) and
- * a frame's. An id the content does not have is undefined.
+ * Rarities from the content: every Falconess is SSR (ADR-0026 §1, one category) and a frame has its
+ * own. An id the content does not have is undefined.
  */
 export function rarityOfContent(content: Pick<ContentIndex, "falconess" | "frames">): RarityOf {
   return (id) => {
-    const f = content.falconess.get(id);
-    if (f !== undefined) return f.rarity ?? "SSR";
+    if (content.falconess.has(id)) return "SSR";
     return content.frames.get(id)?.rarity;
   };
 }

@@ -42,10 +42,9 @@
     "boxSlots": 20,
     "bottles": { "daily": 1, "firstGrade": "S", "firstGradeBottles": 1 },
     "levels": {
-      "srPoints": [0, 2, 5, 10, 20],
-      "ssrExtraCopies": [1, 3, 5],
-      "srGrowthPm": [0, 8, 15, 23, 30]
-    }
+      "ssrExtraCopies": [1, 3, 5]
+    },
+    "starters": ["peregrina", "cernicala", "caracara"]
   },
   "pools": [
     {
@@ -53,23 +52,12 @@
       "version": 1,
       "kind": "falconess",
       "rates": {
-        "SSR": 30,
-        "SR": 970,
+        "SSR": 1000,
+        "SR": 0,
         "R": 0
       },
       "pity": 150,
-      "items": [
-        "peregrina",
-        "cernicala",
-        "caracara",
-        "alcotana",
-        "azora",
-        "chimanga",
-        "eleonora",
-        "lanaria",
-        "mixta",
-        "primilla"
-      ],
+      "items": ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"],
       "featured": [],
       "featuredSharePm": 500
     },

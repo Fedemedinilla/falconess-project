@@ -197,7 +197,6 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     turn: 1,
     falconessId: falconess.id,
     ...(input.difficulty === undefined ? {} : { difficulty: input.difficulty }),
-    ...(input.srLevel === undefined ? {} : { srLevel: input.srLevel }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,

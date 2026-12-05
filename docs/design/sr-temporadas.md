@@ -1,5 +1,8 @@
 # Las primeras tres SR: stats, temporadas y balance
 
+> **Histórico.** ADR-0026 (2026-12-05) reemplazó las dos rarezas: no hay SR, todas las Falconess
+> son de una sola categoría y las copias dan solo cosméticos. Este documento queda como registro de
+> la propuesta; sus fichas y personajes siguen sirviendo, sus reglas de SR y sus números no.
 - **Estado:** propuesta medida (2026-12-02). El dueño aprueba las bandas y los números.
 - **Base:**
   - ADR-0022 (SSR y SR);

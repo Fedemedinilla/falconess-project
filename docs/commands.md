@@ -61,12 +61,6 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   gate on B8 (0 bytes) and on the harness, never a balance verdict. `--workers n`,
   `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
   `--record-invariance` rewrites the B8 references (lead + ADR).
-- `pnpm balance:sr`: the SR Falconess (ADR-0022) measured with the guardrails' own jobs, seeds and
-  reference player, beside the SSR each one mirrors: the share of Normal seasons graded B or better
-  (B4's metric) and of Exigente seasons completed at the owner's level (E1). Report only; the bands
-  are proposed in docs/design/sr-temporadas.md. `-- --falconess a,b`, `--seasons n` (default 1000
-  per base), `--workers n`, `--no-mirror` (`apps/cli/src/balance/sr-report.ts:2`); ≈ 15 min for
-  three SR and their SSR on 4 cores.
 - `pnpm econ:sim`: the economy simulator of E0 (docs/design/economia-e0.md): five player profiles
   play 84 days with the energy, the account's rules and the gacha; per season length (`--durations
   10,20,30,40`) seasons and boxes, silver feathers earned and spent, days to the featured, Gini.

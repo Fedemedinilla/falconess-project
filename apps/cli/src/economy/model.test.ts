@@ -28,9 +28,9 @@ describe("the economy simulator's model (E0)", () => {
     expect(runPopulation(p, PROFILES, 3, "pop")).toEqual(runPopulation(p, PROFILES, 3, "pop"));
   });
 
-  it("reads the pool's rarities from the content (ADR-0022): an SR is not the top rarity", () => {
+  it("reads the pool's rarities from the content (ADR-0026 §1): every Falconess is the top", () => {
     const p = params();
-    expect(p.rarityOf("eleonora")).toBe("SR");
+    expect(p.rarityOf("eleonora")).toBe("SSR");
     expect(p.rarityOf("peregrina")).toBe("SSR");
   });
 

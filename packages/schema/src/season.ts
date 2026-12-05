@@ -54,11 +54,6 @@ export const RunInput = z.discriminatedUnion("kind", [
     parents: z.array(BlackBox).max(2).default([]),
     /** ADR-0012: absent = Normal (every save made before the difficulties). */
     difficulty: Difficulty.optional(),
-    /**
-     * ADR-0022 §4: the level of the SR that runs, fixed for the season (docs/formulas.md, «Nivel de
-     * una SR»). Absent = 1. `newSeason` rejects it on an SSR or past the content's table.
-     */
-    srLevel: z.number().int().min(1).max(5).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -177,8 +172,6 @@ export const SeasonState = z.strictObject({
   falconessId: Slug,
   /** ADR-0012: the season's difficulty, from its `start` input; absent = Normal. */
   difficulty: Difficulty.optional(),
-  /** ADR-0022 §4: the SR's level, from its `start` input; absent = 1 (no growth bonus). */
-  srLevel: z.number().int().min(1).max(5).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).
