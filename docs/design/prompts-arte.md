@@ -990,6 +990,17 @@ pedido:
 3. Faltaba el efecto de congelamiento: escarcha azul en la frente, marcas de temblor y un pelo
    erizado.
 
+Con las tres ediciones (y la traba de Caracara pasada a una hoja de metal) el dueño la aprobó.
+
+**Lo que aprendimos para los próximos fondos:**
+- **Formato primero:** con la referencia adjunta, Gemini copia el formato vertical, la pose y el
+  encuadre del splash. El bloque W abre con el formato y prohíbe repetir los gestos de la referencia.
+- **Ningún gesto se parece al del splash:** una mano en la frente se lee como el saludo de Peregrina.
+- **Reacciones con recursos con nombre:** una cara de anime cómica sale bien si se le piden los
+  recursos con nombre: ojos «> <», boca en zigzag, líneas azules en la frente, gotas y marcas de
+  temblor.
+- **Un pedido por edición:** los arreglos van de a uno, sobre la última imagen buena.
+
 ```text
 CHARACTERS (keep from the references; image 1 is Peregrina, image 2 is Caracara):
 PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light, long-limbed, a small bust and narrow hips. A
