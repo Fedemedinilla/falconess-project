@@ -27,7 +27,8 @@ export function kinProblems(falconessId: string, parents: readonly BlackBox[]): 
 
 /**
  * A new season (owner 2026-12-03: the kin rule «en las temporadas nuevas y en todos lados»):
- * `startSeason` after checking the parents, throwing with the reasons when they may not go. A
+ * `startSeason` after checking the SR level (only on an SR, within the content's table; ADR-0022 §4)
+ * and the parents, throwing with the reasons when they may not go. A
  * stored run replays with `startSeason`, unchecked, so the seasons begun before the rule still load.
  */
 export function newSeason(
@@ -35,6 +36,13 @@ export function newSeason(
   seed: string,
   input: Extract<RunInput, { kind: "start" }>,
 ): SeasonState {
+  if (input.srLevel !== undefined) {
+    if ((ctx.content.getFalconess(input.falconessId).rarity ?? "SSR") !== "SR")
+      throw new Error(`srLevel ${input.srLevel} on ${input.falconessId}, which is not an SR`);
+    const table = ctx.content.economy?.account?.levels?.srGrowthPm ?? [];
+    if (input.srLevel > table.length)
+      throw new Error(`srLevel ${input.srLevel} past the content's ${table.length} SR levels`);
+  }
   const problems = kinProblems(input.falconessId, input.parents);
   if (problems.length > 0)
     throw new Error(

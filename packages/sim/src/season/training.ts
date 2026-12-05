@@ -30,10 +30,19 @@ type GainState = Pick<
   SeasonState,
   "facilityUses" | "crewPresence" | "falconessId" | "mood" | "stats"
 > &
-  Partial<Pick<SeasonState, "bond">>;
+  Partial<Pick<SeasonState, "bond" | "srLevel">>;
 
 /**
- * gain = floor(base[level] × (1 + Σ crewBonus) × m_train_mood × (1 + growth)): one floor at the
+ * The growth ‰ an SR's level adds to every stat (ADR-0022 §4, docs/formulas.md «Nivel de una SR»):
+ * `srGrowthPm[srLevel − 1]` from the content; 0 without a level, at level 1 or without the table.
+ */
+export function srGrowthPm(ctx: SimContext, srLevel: number | undefined): number {
+  if (srLevel === undefined) return 0;
+  return ctx.content.economy?.account?.levels?.srGrowthPm?.[srLevel - 1] ?? 0;
+}
+
+/**
+ * gain = floor(base[level] × (1 + Σ crewBonus) × m_train_mood × (1 + growth + srGrowth)): one floor at the
  * end so small bonuses are not lost to chained rounding. All factors per-mille; the mood factor is
  * the ruleset's training table (`trainMoodMult`, ADR-0006). Exported so the UI can preview the
  * number before the player commits (it is deterministic).
@@ -49,7 +58,9 @@ export function trainingGain(
   const crews = d.crewPresence[kind] ?? [];
   let crewBonus = 0;
   for (const m of crews) crewBonus += crewBonusPm(ctx, m, d.bond?.[m] ?? 0);
-  const growth = Math.round(ctx.content.getFalconess(d.falconessId).growth[stat] * 1000);
+  const growth =
+    Math.round(ctx.content.getFalconess(d.falconessId).growth[stat] * 1000) +
+    srGrowthPm(ctx, d.srLevel);
   const product =
     base * (1000 + crewBonus) * trainingMoodMultiplier(ctx.ruleset, d.mood) * (1000 + growth);
   return Math.max(1, Math.floor(product / 1_000_000_000));
