@@ -1060,29 +1060,40 @@ orange rim on their hair and shoulders and a soft warm fill on their faces. Both
 
 ### Cernícala y Eleonora · «El café exacto»
 
-Las dos son de exigencia alta. Cernícala es calma, analítica y precisa: su gesto de ave es quedarse
-quieta corrigiendo milímetros (`ev.cernicala-stillness`). Eleonora es la dama de Lumière, que aprendió
-sola los modales y en el fondo come como en el puerto (`roster-sr.md:402`).
+Las dos son de exigencia alta, cada una a su manera. Eleonora es la dama de Lumière, que aprendió sola
+los modales y en el fondo come como en el puerto (`roster-sr.md:402`). Cernícala quiere ser tan fina
+como ella, pero sigue siendo una científica que trasnocha (dueño): despeinada, con ojeras, y aun así
+sirve el café con un hilo de agua perfecto. Su gesto de ave es quedarse quieta corrigiendo milímetros
+(`ev.cernicala-stillness`).
 
-Un sábado a la mañana, Cernícala sirve un café de filtro con un hilo de agua perfecto. Eleonora vino a
-desayunar: tiene la taza de porcelana con el meñique en alto, pero se sacó los tacos y está mordiendo
-una medialuna enorme con migas por todos lados. El jugador entra a la cocina y las dos lo miran:
-Cernícala, tranquila, como diciendo «siempre hace lo mismo»; Eleonora, descubierta con la boca llena.
-En el balcón, un cernícalo de verdad mira la escena.
+Un sábado a la mañana, Eleonora vino a desayunar. Sostiene la taza de porcelana como una dama, pero se
+sacó los tacos y tiene una medialuna mordida en el platito. El jugador entra a la cocina y las dos lo
+miran. En el balcón, un cernícalo de verdad mira la escena.
 
 **Versiones (2026-12-05):**
 - **v1:** Cernícala sola, en vertical.
-- **v2 (dueño):** horizontal y con Eleonora.
+- **v2 (dueño):** horizontal y con Eleonora. Salió bien en general, pero:
+  - Cernícala repitió la pose del splash: el peso en una pierna, la rodilla doblada y la cabeza
+    inclinada.
+  - La medialuna de Eleonora flotaba frente a su boca.
+  - Había dos cafeteras.
+- **v3 (dueño):**
+  - **Cernícala:** trasnochada, despeinada y con ojeras, sin lápiz ni anteojos, y con una pose
+    nueva.
+  - **Eleonora:** la medialuna va en el platito y toma la taza con más finura. Se mantienen la pose
+    y los pies descalzos. Sus pies van con más detalle y más luz: fanservice leve, elegante, dentro
+    del techo del ADR-0024.
+  - **La escena:** una sola cafetera, más polvo y más sol de mañana.
 
 Se adjuntan dos imágenes en este orden: el splash de Cernícala y el de Eleonora.
 
 ```text
 CHARACTERS (keep from the references; image 1 is Cernicala, image 2 is Eleonora):
 CERNICALA, a kestrel racer, 162 cm, slim and elegant, narrow shoulders, a slim waist, a moderate bust.
-Straight warm chestnut-rufous hair with a soft side-swept fringe and a few small dark speckles only on the
-hair strands, never on her skin; calm, softly rounded almond eyes, deep teal (#1FA4A8) with bright cyan
-highlights; two thin dark vertical stripes on each cheek, one under the eye and one in front of the ear;
-fair skin with a warm undertone. Calm, analytical, independent, intellectual, reserved.
+Warm chestnut-rufous hair with a few small dark speckles only on the hair strands, never on her skin;
+softly rounded almond eyes, deep teal (#1FA4A8) with bright cyan highlights; two thin dark vertical
+stripes on each cheek, one under the eye and one in front of the ear; fair skin with a warm undertone.
+Calm, analytical, independent, intellectual, reserved.
 ELEONORA, an Eleonora's-falcon racer, 178 cm, very tall with very long legs and a model's silhouette, a
 slim waist and a moderately full bust; clearly taller than Cernicala even when seated. Long, sleek, glossy
 dark chocolate-brown hair, almost black, with a deep side part, falling in soft waves down her back, one
@@ -1091,54 +1102,66 @@ bright highlights; one small dark teardrop-shaped mark under her right eye; a sm
 like a seashell; warm, golden-olive Mediterranean skin. Elegant, refined, self-assured, proud, secretly
 humble.
 
-SCENE: "The exact coffee". A quiet Saturday morning in Cernicala's small, tidy apartment kitchen, by a
-tall window. Cernicala is pouring hot water from a slim gooseneck kettle in a slow, perfect spiral into a
-pour-over coffee dripper on a glass carafe. Eleonora came over for breakfast: she perches on a tall stool
-at the end of the counter, holding a fine porcelain cup with her pinkie raised like a lady, while she
-takes a huge, unladylike bite of an enormous flaky croissant, crumbs everywhere. Someone (the viewer) has
-just walked into the kitchen, and both look up. On the balcony railing outside, a real small kestrel
-watches them.
+SCENE: "The exact coffee". A quiet Saturday morning in Cernicala's small apartment kitchen, by a tall
+window. Cernicala clearly worked all night and has not slept: she wants to look as classy as her friend,
+but she is a sleepless scientist. Still, she pours hot water from a slim gooseneck kettle in a slow,
+perfect spiral into a pour-over coffee dripper on a glass carafe, and the stream is flawless. Eleonora
+came over for breakfast and sits on a tall stool at the end of the counter, barefoot, a lady with her
+porcelain cup and a bitten croissant on her saucer. Someone (the viewer) has just walked into the
+kitchen, and both look up. On the balcony railing outside, a real small kestrel watches them.
 
-OUTFITS (casual, no racing suits, no headset, no tablet, no wings):
-Cernicala: an oversized cream knit sweater with a round crew neck, the sleeves falling over half her
-hands; loose navy (#1B2A49) lounge pants; thick grey wool socks; thin round gold-rimmed reading glasses
-slipped a little down her nose; her hair loosely twisted up with a navy claw clip, a few strands falling
-around her face; a pencil tucked behind her right ear.
+OUTFITS (casual, no racing suits, no headset, no tablet, no glasses, no pencil, no wings):
+Cernicala: an oversized cream knit sweater, a little rumpled, the sleeves falling over half her hands;
+loose navy (#1B2A49) lounge pants; mismatched socks, one grey wool and one navy. Her hair is a wild,
+messy bedhead: a navy claw clip barely holding a lopsided bun, big tufts and strands sticking out in all
+directions, a long lock falling over one eye.
 Eleonora: a navy-and-white striped boat-neck top with the sleeves pushed up to her elbows; high-waisted,
-wide-leg cream linen trousers that reach her ankles; a thin gold bracelet; her hair down. Her elegant
-cream heels lie kicked off on the floor under the stool, one tipped over, and she is barefoot, one heel
-hooked on the stool's footrest.
+wide-leg cream linen trousers that end at her ankles; a thin gold bracelet; a delicate thin gold anklet on
+her left ankle; her hair down. Her elegant cream heels lie kicked off on the floor under the stool, one
+tipped over.
 No logos and no text on anything.
 
 POSES:
-Cernicala, on the LEFT third of the frame: standing at the counter, her weight on one leg and one sock-foot
-resting on top of the other, her body turned 3/4 to the counter. Her right hand holds the kettle steady at
-the height of her chest, the thin stream of water perfectly straight, not a drop spilled; her left hand
-rests flat on the counter beside the dripper. Her head turns toward the viewer and she looks over the top
-of her glasses.
-Eleonora, on the RIGHT third of the frame: seated sideways on the tall stool at the end of the counter,
-upright and graceful from the waist up, one long leg crossed over the other at the knee. Her left hand
-holds the porcelain cup and saucer at chest height with the pinkie raised high; her right hand holds the
-enormous croissant at her mouth, one end bitten off, flakes falling onto her top, her lap and the counter.
-In front of her on the counter, a paper bakery bag (no text) closed with a perfect little sailor's knot of
-navy string, and a small plate of more pastries.
+Cernicala, on the LEFT third of the frame (a new pose, nothing like her reference): she slouches with her
+left hip and her left forearm leaning heavily on the counter, her shoulders drooping, her head a little
+low, her feet apart and flat on the floor with the toes turned slightly in. Her right hand pours from the
+kettle with surprising precision, and, copying Eleonora, she raises her pinkie off the kettle handle. Her
+left hand, half hidden in the sweater sleeve, covers a yawn.
+Eleonora, on the RIGHT third of the frame: seated sideways on the tall stool, upright and graceful from
+the waist up, one long leg crossed over the other at the knee. In her right hand, a fine porcelain teacup
+held with refined etiquette: thumb and index finger lightly pinching the top of the handle, the middle
+finger resting under it, the ring finger and pinkie curled gracefully, the cup lifted near her lips. In
+her left hand, at chest height, the matching saucer, and on it the enormous flaky croissant with one big
+bite missing. A few flakes on her top and on the counter.
+
+FEET (important detail): Eleonora's bare feet are a clear, beautifully drawn detail of the picture. The
+crossed leg's foot hangs in the air in a soft, relaxed point, lit by a warm sunbeam; the other foot rests
+on the stool's footrest with the heel lifted. Slender, elegant feet with a high arch, neatly drawn toes
+and soft pale-gold polish on the toenails, the gold anklet catching the light. Drawn with the same care
+as her hands and face; elegant and natural, never suggestive.
 
 EXPRESSIONS:
-Cernicala: a soft, private, knowing smile, calm and amused, as if saying "she always does this".
-Eleonora: caught in the act, looking at the viewer with wide eyes and raised eyebrows, one cheek puffed
-full of croissant, a flake on her lip, a light blush rising; still trying to keep her elegant posture.
-It is funny and endearing, never ugly.
+Cernicala: exhausted but proud of her pour: heavy half-closed eyes with soft dark circles under them, a
+sleepy, lopsided little smile behind her sleeve, looking at the viewer; her teal eyes still clear.
+Eleonora: caught mid-chew, looking at the viewer with wide eyes and raised eyebrows, one cheek puffed full
+of croissant, a flake on her lip, a light blush rising; still keeping her elegant posture. Funny and
+endearing, never ugly.
 
-SETTING: morning sun through the tall window, with soft light shafts through the rising steam and a few
-floating dust motes; on the window glass, three small sticky notes with abstract pencil curves and
-arrows, no letters or numbers; a small potted herb and a neat row of glass jars on a shelf; outside, city
-rooftops and a pale blue sky, softly out of focus; the kestrel on the balcony railing, in the middle of
-the frame between the two women, sharp enough to read as a kestrel (rufous back, grey head, dark eye
-stripe).
+SETTING: bright golden morning sun pouring through the tall window in strong, clear volumetric light
+shafts that cut across the kitchen, crossing the rising steam of the coffee; many glowing dust motes
+floating in the beams everywhere; warm light pooling on the counter and the floor. Only ONE coffee maker
+in the whole scene: the pour-over dripper on the glass carafe in front of Cernicala, no other coffee
+machine or carafe anywhere. Signs of her all-nighter: a few empty mugs by the sink and crumpled sticky
+notes with abstract pencil curves, no letters or numbers. On the counter, a paper bakery bag (no text)
+closed with a perfect little sailor's knot of navy string, and a small plate of more croissants. A small
+potted herb and a neat row of glass jars on a shelf; outside, city rooftops and a pale blue sky, softly
+out of focus; the kestrel on the balcony railing, in the middle of the frame between the two women, sharp
+enough to read as a kestrel (rufous back, grey head, dark eye stripe).
 
 CAMERA: a wide horizontal shot from the kitchen doorway, at standing eye level, about a 35 mm lens, with
 the counter running diagonally from the near foreground into the scene; a blurred white coffee mug in the
-near foreground at the lower edge; focus on both faces and on Cernicala's hands and the kettle; warm
-morning light from the window behind them, a soft rim on their hair and shoulders, gentle fill on their
-faces.
+near foreground at the lower edge; Eleonora's stool close enough that her crossed legs and bare feet read
+clearly in the lower right; focus on both faces, Cernicala's hands and the kettle, and Eleonora's hands
+and feet; strong warm morning backlight from the window, a golden rim on their hair and shoulders, gentle
+fill on their faces.
 ```
