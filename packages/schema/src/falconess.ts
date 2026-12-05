@@ -115,10 +115,5 @@ export const Falconess = z.strictObject({
   /** ADR-0012: her goals on Exigente (from the ruleset's calendar); absent = `seasonGoals`. */
   exigenteGoals: z.array(SeasonGoal).min(1).max(8).optional(),
   textKey: TextKey,
-  /**
-   * ADR-0022: SSR (a principal with a unique skill, the default) or SR (no unique skill, no passive,
-   * a season copied from the SSR that runs the same, always weaker; docs/design/sr-temporadas.md).
-   */
-  rarity: z.enum(["SSR", "SR"]).optional(),
 });
 export type Falconess = z.infer<typeof Falconess>;

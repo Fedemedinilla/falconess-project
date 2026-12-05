@@ -14,12 +14,22 @@ import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "
  */
 export const ACCOUNT_KEY = "falconess.juego.cuenta";
 
+/**
+ * A stored account without the fields the game no longer has, so it still loads (`AccountState` is
+ * strict): `srSeasons`, the SR seasons that ADR-0026 removed.
+ */
+function withoutDropped(stored: unknown): unknown {
+  if (typeof stored !== "object" || stored === null || !("srSeasons" in stored)) return stored;
+  const { srSeasons: _, ...rest } = stored;
+  return rest;
+}
+
 /** The stored account, or a new one when there is none or it cannot be read. */
 export function readAccount(store: KeyValueStore | undefined = browserStore()): AccountState {
   const raw = readKey(store, ACCOUNT_KEY);
   if (raw === undefined) return NEW_ACCOUNT;
   try {
-    const parsed = AccountState.safeParse(JSON.parse(raw));
+    const parsed = AccountState.safeParse(withoutDropped(JSON.parse(raw)));
     return parsed.success ? parsed.data : NEW_ACCOUNT;
   } catch {
     return NEW_ACCOUNT;

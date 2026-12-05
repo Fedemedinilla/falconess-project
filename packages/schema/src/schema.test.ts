@@ -523,7 +523,7 @@ describe("buildContentIndex", () => {
     expect(() => buildContentIndex(raw)).toThrow(/never in gacha/);
   });
 
-  it("a Falconess pool has a Falconess of every rarity it can pull (ADR-0022: no empty pulls)", () => {
+  it("a Falconess pool pulls only SSR: every Falconess is of one rarity (ADR-0026 §7)", () => {
     const raw = minimal();
     const pool = {
       id: "falconess-std",
@@ -542,8 +542,7 @@ describe("buildContentIndex", () => {
       pools: [pool],
     };
     raw.economy = economy;
-    // peregrina has no rarity, so she is SSR: no SR in a pool that pulls SR 970 ‰
-    expect(() => buildContentIndex(raw)).toThrow(/pulls SR but has no SR Falconess/);
+    expect(() => buildContentIndex(raw)).toThrow(/pulls SR, but every Falconess is of one rarity/);
     raw.economy = { ...economy, pools: [{ ...pool, rates: { SSR: 1000, SR: 0, R: 0 } }] };
     expect(() => buildContentIndex(raw)).not.toThrow();
   });

@@ -20,14 +20,15 @@ export const AccountState = z.strictObject({
   /** The principals whose first-grade bottle was given. */
   firstGrade: z.array(Slug),
   /**
-   * The SSR the player chose to start with (ADR-0022 §3). Missing: the choice is still to be
-   * offered.
+   * The Falconess the player chose to start with, one of the economy's `starters` (ADR-0026 §8).
+   * Missing: the choice is still to be offered.
    */
   starter: Slug.optional(),
-  /** Copies of each Falconess the account has, the first one included (ADR-0022 §4). */
+  /**
+   * Copies of each Falconess the account has, the first one included: the repeated ones give
+   * cosmetic levels only (ADR-0026 §6).
+   */
   owned: z.record(Slug, z.number().int().min(1)).default({}),
-  /** Seasons completed (week 48) with each SR: each one counts as a copy for her level. */
-  srSeasons: z.record(Slug, z.number().int().min(0)).default({}),
   /**
    * The spark points of one banner (ADR-0022 §2): they cap at the pool's price, and half of them,
    * rounded down, pass to the next banner. Missing: no points.

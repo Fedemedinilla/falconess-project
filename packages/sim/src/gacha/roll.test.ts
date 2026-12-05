@@ -33,8 +33,9 @@ function wilson(k: number, n: number): [number, number] {
   return [c - h, c + h];
 }
 const inside = (k: number, n: number, pm: number) => {
-  // a rate of zero is exact: Wilson's bounds at k = 0 miss it by a rounding error
+  // a rate of zero or one is exact: Wilson's bounds at k = 0 or n miss it by a rounding error
   if (pm === 0) return k === 0;
+  if (pm === 1000) return k === n;
   const [lo, hi] = wilson(k, n);
   return lo <= pm / 1000 && pm / 1000 <= hi;
 };
@@ -69,7 +70,7 @@ describe("rollGacha (E2)", () => {
     const pool = poolOf("falconess-standard");
     const rarity = rarityOfContent(content);
     const { results } = rollGacha(pool, rarity, "even-7", 100_000, 0);
-    for (const r of ["SSR", "SR"] as const) {
+    for (const r of ["SSR"] as const) {
       const ids = pool.items.filter((id) => rarity(id) === r);
       const of = results.filter((x) => x.rarity === r);
       for (const id of ids) {
@@ -84,10 +85,13 @@ describe("rollGacha (E2)", () => {
     for (const r of results)
       if (r.itemId === undefined) expect(r.rarity).toBe("R");
       else expect(frameRarity(r.itemId)).toBe(r.rarity);
-    // the falconess pool (ADR-0022): every pull brings a Falconess of the pulled rarity
+    // the falconess pool (ADR-0026 §7): every pull brings a Falconess, all of one rarity
     const rarity = rarityOfContent(content);
     const f = rollGacha(poolOf("falconess-standard"), rarity, "f-1", 2000, 0).results;
-    for (const r of f) expect(r.itemId && rarity(r.itemId)).toBe(r.rarity);
+    for (const r of f) {
+      expect(r.itemId).toBeDefined();
+      expect(r.itemId && rarity(r.itemId)).toBe("SSR");
+    }
   });
 
   it("the same seed gives the same pulls; another seed, others", () => {
@@ -117,10 +121,9 @@ describe("carrySpark (ADR-0022 §2)", () => {
 });
 
 describe("rarityOfContent: an item's rarity comes from the content", () => {
-  it("reads a Falconess's rarity (none is SSR) and a frame's", () => {
+  it("reads every Falconess as SSR (ADR-0026 §1) and a frame's own rarity", () => {
     const rarity = rarityOfContent(content);
-    expect(rarity("peregrina")).toBe("SSR");
-    expect(rarity("eleonora")).toBe("SR");
+    for (const id of content.falconess.keys()) expect(rarity(id), id).toBe("SSR");
     expect(rarity("shiden")).toBe(frameRarity("shiden"));
     expect(rarity("no-such-thing")).toBeUndefined();
   });

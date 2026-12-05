@@ -37,41 +37,17 @@ export type GachaPool = z.infer<typeof GachaPool>;
 const rising = (xs: readonly number[]) => xs.every((x, i) => i === 0 || x > (xs[i - 1] ?? x));
 
 /**
- * What raises a Falconess's level from her copies (ADR-0022 §4). An SR's level points are her copies
- * after the first plus her completed seasons; an SSR's copies after the first only unlock
- * cosmetics, never power.
+ * What a Falconess's repeated copies give (ADR-0026 §6): cosmetic levels only, the same for every
+ * Falconess, never power (BRIEF §9, invariants 3 and 4).
  */
-export const AccountLevels = z
-  .strictObject({
-    /** The points each SR level asks for, level 1 first (always 0): `[0, 2, 5, 10, 20]`. */
-    srPoints: z
-      .array(z.number().int().min(0))
-      .min(2)
-      .max(10)
-      .refine((xs) => xs[0] === 0 && rising(xs), { message: "starts at 0 and rises" }),
-    /** The extra copies each SSR cosmetic level asks for, level 2 first: `[1, 3, 5]`. */
-    ssrExtraCopies: z
-      .array(z.number().int().min(1))
-      .min(1)
-      .max(10)
-      .refine(rising, { message: "rises" }),
-    /**
-     * The growth ‰ an SR's level adds to every stat in a season, level 1 first (always 0):
-     * `[0, 8, 15, 23, 30]` (docs/formulas.md, «Nivel de una SR»). Missing: levels add nothing.
-     */
-    srGrowthPm: z
-      .array(z.number().int().min(0).max(300))
-      .min(2)
-      .max(10)
-      .refine((xs) => xs[0] === 0 && xs.every((x, i) => i === 0 || x >= (xs[i - 1] ?? 0)), {
-        message: "starts at 0 and never falls",
-      })
-      .optional(),
-  })
-  .refine((l) => l.srGrowthPm === undefined || l.srGrowthPm.length === l.srPoints.length, {
-    message: "srGrowthPm has one entry per SR level",
-    path: ["srGrowthPm"],
-  });
+export const AccountLevels = z.strictObject({
+  /** The extra copies each cosmetic level asks for, level 2 first: `[1, 3, 5]`. */
+  ssrExtraCopies: z
+    .array(z.number().int().min(1))
+    .min(1)
+    .max(10)
+    .refine(rising, { message: "rises" }),
+});
 export type AccountLevels = z.infer<typeof AccountLevels>;
 
 export const AccountEconomy = z.strictObject({
@@ -87,8 +63,18 @@ export const AccountEconomy = z.strictObject({
     firstGrade: Grade,
     firstGradeBottles: z.number().int().min(0).max(5),
   }),
-  /** The copies' levels (ADR-0022 §4). Missing: no levels. */
+  /** The copies' cosmetic levels (ADR-0026 §6). Missing: no levels. */
   levels: AccountLevels.optional(),
+  /**
+   * The Falconess a new player chooses among (ADR-0026 §8): the principals. The others come from
+   * the gacha. Missing: none offered.
+   */
+  starters: z
+    .array(Slug)
+    .min(1)
+    .max(5)
+    .refine((xs) => new Set(xs).size === xs.length, { message: "no repeats" })
+    .optional(),
 });
 export type AccountEconomy = z.infer<typeof AccountEconomy>;
 

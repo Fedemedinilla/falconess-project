@@ -75,11 +75,8 @@ export function paramsFrom(args: Record<string, string | true>, seasonMinutes: n
     },
     rarityOf: rarityOfContent(content),
     grades,
-    // the principals the players farm: the SSR (ADR-0022; the SR have no grade fixture yet)
-    falconess: [...content.falconess.values()]
-      .filter((f) => f.rarity !== "SR")
-      .map((f) => f.id)
-      .sort(),
+    // the principals the players farm (ADR-0026 §8; the others have no grade fixture yet)
+    falconess: [...(content.economy?.account?.starters ?? [])].sort(),
   };
 }
 

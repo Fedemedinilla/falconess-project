@@ -153,10 +153,8 @@ describe("freezeSkill (docs/race-engine.md 3.2)", () => {
 
 describe("freezeEntry (docs/race-engine.md 3.1): every frame × Falconess × course", () => {
   const frames = [...content.frames.keys()];
-  // the SSR: the SR (ADR-0022) race with the same entry code and are measured by `pnpm balance:sr`
-  const falconess = [...content.falconess.values()]
-    .filter((f) => f.rarity !== "SR")
-    .map((f) => f.id);
+  // the principals (ADR-0026 §8); the other Falconess race with the same entry code
+  const falconess = [...(content.economy?.account?.starters ?? [])];
 
   it("content has 13 frames and 3 Falconess", () => {
     expect(frames).toHaveLength(13);

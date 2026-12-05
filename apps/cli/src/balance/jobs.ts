@@ -75,8 +75,6 @@ export type BalanceJob =
       base: string;
       k0: number;
       k1: number;
-      /** ADR-0022 §4: the SR's level in `start` (`pnpm balance:sr --level`); absent = none. */
-      srLevel?: number;
     }
   | {
       kind: "exigente";
@@ -88,8 +86,6 @@ export type BalanceJob =
       k1: number;
       difficulty: Difficulty;
       statScalePm: number;
-      /** ADR-0022 §4: the SR's level in `start` (`pnpm balance:sr --level`); absent = none. */
-      srLevel?: number;
       /** E1's boxes (ADR-0012 note of 2026-11-28): only their stat factor is chosen. */
       parents: { stat: StatName; stars: 1 | 2 | 3 }[];
     }
@@ -108,7 +104,7 @@ export type JobResult = { acc: Record<string, number>; t?: number[][] };
 const STATS = ["agility", "stamina", "technique", "courage", "intelligence"] as const;
 
 /**
- * What a finished season leaves, for `pnpm balance:sr`'s summary (docs/design/sr-temporadas.md):
+ * What a finished season leaves, for a season report (it served `balance:sr`, ADR-0026 removed it):
  * final stats, grade and its black box's stars. Extra sums; the guardrails read none of them.
  */
 function addOutcome(
@@ -233,7 +229,6 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents: [],
-          ...(job.srLevel === undefined ? {} : { srLevel: job.srLevel }),
         };
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
@@ -260,7 +255,6 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           hangar: [...REFERENCE_HANGAR],
           parents,
           difficulty: job.difficulty,
-          ...(job.srLevel === undefined ? {} : { srLevel: job.srLevel }),
         };
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);

@@ -95,10 +95,8 @@ describe("golden scenarios (docs/race-engine.md 24.3)", () => {
     expect(new Set(entries.map((e) => e.style))).toEqual(new Set(Style.options));
     const frames = new Set(entries.map((e) => e.frameId));
     for (const frame of content.frames.values()) expect(frames, frame.id).toContain(frame.id);
-    // every SSR has a golden scenario; the SR (ADR-0022) have no signature frame to cover
-    for (const falconess of [...content.falconess.values()]
-      .filter((f) => f.rarity !== "SR")
-      .map((f) => f.id))
+    // every principal (ADR-0026 §8) has a golden scenario; the others have no signature frame yet
+    for (const falconess of content.economy?.account?.starters ?? [])
       expect(entries.filter((e) => e.falconessId === falconess && e.kind === "player")).not.toEqual(
         [],
       );

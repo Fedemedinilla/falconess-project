@@ -17,7 +17,6 @@ export const NEW_ACCOUNT: AccountState = {
   credited: [],
   firstGrade: [],
   owned: {},
-  srSeasons: {},
 };
 
 const GRADES: readonly Grade[] = ["G", "F", "E", "D", "C", "B", "A", "S", "SS"];
@@ -101,37 +100,16 @@ export function grantPulls(
   return { ...account, owned };
 }
 
-/** The copies of `id` after the first: the ones that raise a level. */
+/** The copies of `id` after the first: the ones that raise a cosmetic level. */
 const extraCopies = (account: AccountState, id: string) =>
   Math.max(0, (account.owned[id] ?? 0) - 1);
 
 /**
- * An SR's level, 1 to `levels.srPoints.length` (ADR-0022 §4, owner 2026-12-03): her level points are
- * her copies after the first plus her completed seasons, and each level asks for its `srPoints`.
- */
-export function srLevel(levels: AccountLevels, account: AccountState, id: string): number {
-  const points = extraCopies(account, id) + (account.srSeasons[id] ?? 0);
-  return levels.srPoints.filter((p) => points >= p).length;
-}
-
-/**
- * An SSR's cosmetic level (ADR-0022 §4): 1 when owned, plus one for each `ssrExtraCopies` her copies
+ * A Falconess's cosmetic level (ADR-0026 §6, the same for every one): 1 when owned, plus one for each `ssrExtraCopies` her copies
  * after the first reach; 0 when not owned. Cosmetics only, never power.
  */
 export function ssrCosmeticLevel(levels: AccountLevels, account: AccountState, id: string): number {
   if ((account.owned[id] ?? 0) < 1) return 0;
   const extra = extraCopies(account, id);
   return 1 + levels.ssrExtraCopies.filter((c) => extra >= c).length;
-}
-
-/**
- * One more season with SR `id`, only when it was completed (week 48, owner 2026-12-03): a season cut
- * by a failed goal adds nothing and gives back the same account.
- */
-export function addSrSeason(account: AccountState, id: string, completed: boolean): AccountState {
-  if (!completed) return account;
-  return {
-    ...account,
-    srSeasons: { ...account.srSeasons, [id]: (account.srSeasons[id] ?? 0) + 1 },
-  };
 }

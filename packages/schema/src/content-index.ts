@@ -214,6 +214,8 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
   }
   for (const c of courses.values()) needText(c.textKey, `courses/${c.id}`);
   if (economy) {
+    for (const id of economy.account?.starters ?? [])
+      need(falconess, id, "economy.account.starters", "falconess");
     for (const pool of economy.pools) {
       const w = `economy.pools/${pool.id}`;
       const target = pool.kind === "falconess" ? falconess : frames;
@@ -223,13 +225,11 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
         if (parts.has(id) || quirks.has(id))
           problems.push(`${w}: "${id}" is a part or quirk; never in gacha`);
       }
-      // ADR-0022: every pull of a Falconess pool gives a Falconess, so each rarity it can pull
-      // needs one (a Falconess without `rarity` is SSR)
+      // ADR-0026 §7: every pull of a Falconess pool gives a Falconess, all of one rarity (SSR)
       if (pool.kind === "falconess")
-        for (const [rarity, pm] of Object.entries(pool.rates)) {
-          const has = pool.items.some((id) => (falconess.get(id)?.rarity ?? "SSR") === rarity);
-          if (pm > 0 && !has) problems.push(`${w}: pulls ${rarity} but has no ${rarity} Falconess`);
-        }
+        for (const [rarity, pm] of Object.entries(pool.rates))
+          if (rarity !== "SSR" && pm > 0)
+            problems.push(`${w}: pulls ${rarity}, but every Falconess is of one rarity (SSR)`);
     }
   }
 
