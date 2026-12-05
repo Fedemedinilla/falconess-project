@@ -1189,3 +1189,15 @@ fill on their faces.
 3. Remove the blurred white coffee mug in the near foreground at the bottom center of the image, with its steam; show the edge of the counter and the kitchen behind it instead. Keep everything else exactly the same.
 4. Add a second real bird on the balcony railing, just to the right of the kestrel: a real Eleonora's falcon, slightly larger and slimmer than the kestrel, with long pointed wings folded past its tail, a dark slate-brown back, a cream-buff breast with dark streaks, white cheeks, a dark moustache stripe under the eye and a yellow ring around the eye. Like the kestrel, it is perched and looking into the kitchen, toward Eleonora. Both birds are drawn sharp and natural. Keep the kestrel, both women and everything else exactly the same.
 ```
+
+**Tercera ronda (dueño, 2026-12-05):**
+- **La altura de Cernícala no cambió.** Además, el pedido estaba mal planteado: en una banqueta
+  alta, Eleonora sentada queda casi a la altura de Cernícala parada, así que «más alta que Eleonora»
+  no podía cumplirse. Lo que se ve mal son las proporciones: cabeza grande y piernas cortas. Se
+  corrige dentro de la misma altura, con la cabeza más chica y las piernas más largas.
+- **El halcón de Eleonora salió atravesando la baranda.** Se pide parado sobre el pasamanos.
+
+```text
+1. Cernicala (the woman on the left in the cream sweater) still has stubby proportions: her head is too big and her legs are too short. Keep the top of her head and her feet exactly where they are, and redraw her proportions inside that same height: a head about 15 % smaller, a slightly longer neck and torso, and much longer, slimmer legs, with her knees higher and her hips higher on the counter, so she reads as a slim, elegant adult about 7.5 heads tall. Keep her messy hair, her sleepy face, her pose, her outfit, Eleonora and everything else exactly the same.
+2. The Eleonora's falcon (the darker bird on the balcony railing, next to Eleonora) is passing through the railing: the vertical bars cross its body. Move it up so it stands ON TOP of the top handrail, its yellow feet clearly gripping the rail, its whole body above the rail and in front of the sky, its long tail hanging down behind the rail; no bar passes through it. Keep its look, its size, the kestrel and everything else exactly the same.
+```
