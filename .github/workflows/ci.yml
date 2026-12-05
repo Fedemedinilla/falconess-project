@@ -10,9 +10,10 @@
 # - batch-smoke: the CI smoke of docs/race-engine.md 24.4, 1000 mixed races of the real batch in
 #   under 12 s here (`--max-wall-ms 12000`, 6 s on a quiet machine, ADR-0023; it also fails on any DNF). It times the harness the bench
 #   does not: workers, cached geometry and arena, the seasons of S7.
-# - e2e: the tester page in Chromium (apps/web/e2e, `pnpm --filter @falconess/web test:e2e`): three
-#   seasons played by clicks with their T12 replays, copy and load, the free race, and the
-#   published single-file page wrapped like the host does. Any console error fails it. Traces and
+# - e2e: the tester page in Chromium, in two shards (apps/web/e2e, `pnpm --filter @falconess/web
+#   test:e2e --shard=n/2`, 317 tests split 159/158): three seasons played by clicks with their
+#   T12 replays, copy and load, the free race, and the published single-file page wrapped like the
+#   host does. Any console error fails it. Traces and
 #   screenshots of a failure, and the season timings, are uploaded.
 # - barandas-quick: `pnpm balance:barandas -- --quick` (ADR-0010, ADR-0011): the eight guardrails
 #   of race v3 on small samples. A gate on B8 (v1, v2 and every v3 switch off move 0 bytes, the
@@ -123,9 +124,16 @@ jobs:
           if-no-files-found: ignore
 
   e2e:
+    name: e2e (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
-    # 25, not 15 (2026-12-03): the suite takes ≈ 13-14 min on the slow runner, and on PR #65/#66 the
-    # apt mirror took 10-11 min for Chromium's system libraries, so 15 cut runs with no test failed
+    # two shards (2026-12-05): the whole suite took 14-17 min of the 25 on one runner and grows with
+    # each screen; Playwright splits the tests (fullyParallel) so each shard takes about half
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    # 25, not 15 (2026-12-03): on PR #65/#66 the apt mirror took 10-11 min for Chromium's system
+    # libraries, so 15 cut runs with no test failed
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -154,17 +162,18 @@ jobs:
         run: pnpm --filter @falconess/web exec playwright install --with-deps chromium
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: pnpm --filter @falconess/web exec playwright install-deps chromium
-      - run: pnpm --filter @falconess/web test:e2e
+      # pnpm appends the flag to the script's last command, `playwright test`
+      - run: pnpm --filter @falconess/web test:e2e --shard=${{ matrix.shard }}/2
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.shard }}
           path: .work/ui/e2e-results
           retention-days: 7
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-season-timing
+          name: e2e-season-timing-${{ matrix.shard }}
           path: .work/ui/timing
           retention-days: 14
           if-no-files-found: ignore

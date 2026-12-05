@@ -1,7 +1,7 @@
 import { Difficulty, Grade, SeasonEndReason } from "@falconess/schema";
 import { z } from "zod";
 import { parseSavedRun, SAVE_SCHEMA_VERSION, type SavedRun, serializeRun } from "./run";
-import { type KeyValueStore, readKey, writeKey } from "./storage";
+import { type KeyValueStore, keepUnreadable, readKey, writeKey } from "./storage";
 
 /**
  * This browser's seasons (owner 2026-11-11: «exportar temporadas anteriores»): every run played
@@ -35,14 +35,19 @@ export function readHistory(store: KeyValueStore | undefined): SeasonEntry[] {
   try {
     list = JSON.parse(raw);
   } catch {
+    list = undefined;
+  }
+  if (!Array.isArray(list)) {
+    keepUnreadable(store, HISTORY_KEY, raw);
     return [];
   }
-  if (!Array.isArray(list)) return [];
   const out: SeasonEntry[] = [];
   for (const item of list) {
     const parsed = Entry.safeParse(item);
     if (parsed.success) out.push(parsed.data);
   }
+  // an entry dropped here is gone at the next `putHistory`: keep the whole list's text first
+  if (out.length < list.length) keepUnreadable(store, HISTORY_KEY, raw);
   return out;
 }
 
