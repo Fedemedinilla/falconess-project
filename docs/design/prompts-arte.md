@@ -1580,3 +1580,29 @@ focus with warm bokeh. Strong golden backlight from the low sun behind her and t
 golden rim on her hair, her stiff arms and her legs, the dragonfly wings sparkling; a soft warm fill on
 her face.
 ```
+
+**Arreglos (2026-12-05):** la primera imagen salió más lavada y plana que las otras cuatro. Gemini
+arregló las zapatillas (tenían una franja con forma de logo), pero no cambió el estilo, la cara ni el
+color con ediciones. Pasó lo mismo que con la escala de Cernícala: una edición no cambia el estilo de
+una imagen. La lista en el dorso de la mano tampoco salió, porque la mano mostraba la palma: el pedido
+estaba mal.
+
+Se regeneró en un chat nuevo con una segunda imagen como referencia de estilo, el fondo de Eleonora
+ya terminado, y este párrafo después del bloque W:
+
+```text
+STYLE REFERENCE. Image 2 is a finished wallpaper from the same game. Use it ONLY for the drawing
+style: the same high-end anime rendering, line weight, crisp cel shading, rich saturated colors,
+contrast and lighting quality. Do NOT copy its scene, its character, its pose, its setting or its
+colors palette of night and navy: this picture is a golden-hour scene by a pond, described below.
+Image 1 is Alcotana, used only for her identity.
+```
+
+Salió con más color, más contraste y la cara a 3/4. Para los próximos fondos, adjuntar siempre un
+fondo aprobado como referencia de estilo mantiene parejo el set.
+
+```text
+Alcotana's running shoes have a stripe that looks like a brand logo. Replace it with plain silver
+shoes with simple rufous-orange (#C1502E) soles and laces and no stripes, swooshes or logo-like
+shapes. Keep everything else exactly the same.
+```
