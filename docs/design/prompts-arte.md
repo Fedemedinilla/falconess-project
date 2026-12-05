@@ -925,6 +925,9 @@ REFERENCE. The attached image shows the character. Use it ONLY for her identity:
 eye color and iris, face markings, hair (cut, color, streaks), skin tone, height and body proportions.
 Do NOT copy its pose, its outfit, its props, its framing, its lighting or its flat background: all of
 those are new and described below. She must be instantly recognizable as the same woman.
+The reference is a standing, front-facing character-select pose: do not reuse its body position, its
+camera angle, its head tilt or any of its hand gestures. This picture has its own pose, described
+below; if anything is unclear, pose her differently from the reference, never like it.
 
 STYLE. A high-end Japanese anime illustration for a mobile gacha game's collectible wallpaper, like a
 key visual: cinematic, painterly backgrounds with depth, crisp clean-edged cel shadows (two tones with
@@ -961,6 +964,11 @@ Peregrina no sabe esperar (su comedia en `historia-peregrina.md:70`): muerde el 
 chuparlo, y le duele la cabeza. Es una tarde de verano después del entrenamiento, en la vereda de un
 almacén, y la escena es canchera, impulsiva y divertida.
 
+**Segunda versión (2026-12-05):** la primera tanda copió la pose del splash. La mano en la frente era
+su saludo de dos dedos, la cámara iba de frente y el guiño repetía su ceja levantada. Ahora las dos
+manos quedan abajo de los hombros, la cámara la toma de costado y cierra los dos ojos. El bloque W
+también prohíbe repetir los gestos de la referencia.
+
 ```text
 CHARACTER (keep from the reference): PEREGRINA, a peregrine-falcon racer, 168 cm, lean and light,
 long-limbed, a small bust and narrow hips. A short layered slate blue-grey bob to the jaw with one
@@ -978,22 +986,26 @@ OUTFIT (casual, no racing suit, no helmet): an oversized racing-red (#C0392B) ho
 T-shirt; slim black jogger pants with one thin yellow stripe down the side; red-and-white sneakers; a
 thin black sports watch. Her talon hairpin stays. No logos and no text on anything.
 
-POSE: sitting on the wall and leaning back on her left hand, her right sneaker pulled up flat on the
-wall with the knee bent high, her left leg hanging and swinging. Her right hand presses the heel of the
-hand to her forehead; the popsicle, half bitten, dangles from the fingers of that same hand, one red
-drip running down the stick. Her shoulders are lifted and her head is tilted back.
+POSE (not the reference's salute pose): she sits sideways along the top of the wall, seen from her left
+side in profile turning to 3/4, curled forward over her knees. BOTH HANDS STAY BELOW HER SHOULDERS:
+no hand touches or goes near her face, forehead or head. Her right arm is stretched straight out in front
+of her, holding the half-bitten popsicle at arm's length as if it betrayed her, one red drip falling from
+it. Her left hand is a fist thumping her own left knee. Her shoulders are scrunched up to her ears, her
+chin tucked down, and both sneakers kick up off the wall in a little stomp.
 
-EXPRESSION: one eye squeezed shut, the other half open and looking at the viewer, a wide wincing grin
-showing her teeth, as if saying "worth it".
+EXPRESSION: BOTH eyes squeezed tightly shut, her nose scrunched, a wide clenched-teeth grin, laughing
+through the pain, as if saying "worth it". No wink and no raised eyebrow.
 
 SETTING: behind her, the warm glowing window of the shop (no readable signs) and a vending machine with
 a blank glowing panel; overhead power lines; a sky from deep orange to violet with one long white
 contrail drawn diagonally across it like a speed line. A plastic shop bag beside her with a second
 popsicle and a bottle of water. A light evening wind lifts her hair and the hoodie strings.
 
-CAMERA: a low angle from the street, slightly to her right, about a 35 mm lens, with a gentle 5 degree
-dutch tilt for energy; shallow depth of field with warm bokeh from the street lights; golden-hour
-backlight with an orange rim on her hair and shoulders and a soft warm fill on her face.
+CAMERA: not a front view. A side shot from the sidewalk at her left, close to the wall and slightly
+below her, about a 28 mm lens, so the wall runs diagonally into the frame and her profile is set against
+the sunset sky; a gentle 5 degree dutch tilt for energy; the shop bag blurred in the near foreground at
+the lower edge; shallow depth of field with warm bokeh from the street lights; golden-hour backlight
+with an orange rim on her hair, her nose and her shoulders, and a soft warm fill on her face.
 ```
 
 ### Cernícala · «El café exacto»
