@@ -60,3 +60,37 @@ describe("AccountEconomy.levels (ADR-0022 §4)", () => {
       );
   });
 });
+
+describe("AccountLevels.srGrowthPm (docs/formulas.md, «Nivel de una SR»)", () => {
+  const base = {
+    dismantlePerCharge: { G: 0, F: 1, E: 3, D: 5, C: 6, B: 8, A: 10, S: 11, SS: 13 },
+    boxSlots: 20,
+    bottles: { daily: 1, firstGrade: "S", firstGradeBottles: 1 },
+  };
+  const srPoints = [0, 2, 5, 10, 20];
+  const ssrExtraCopies = [1, 3, 5];
+  it("takes one entry per SR level that starts at 0 and never falls", () => {
+    for (const srGrowthPm of [
+      [0, 10, 20, 30, 40],
+      [0, 0, 10, 10, 40],
+    ])
+      expect(
+        AccountEconomy.safeParse({ ...base, levels: { srPoints, ssrExtraCopies, srGrowthPm } })
+          .success,
+      ).toBe(true);
+  });
+
+  it("rejects a table that starts above 0, falls, or has another length than srPoints", () => {
+    for (const srGrowthPm of [
+      [5, 10, 20, 30, 40],
+      [0, 20, 10, 30, 40],
+      [0, 10, 20, 30],
+      [0, 10, 20, 30, 40, 50],
+    ])
+      expect(
+        AccountEconomy.safeParse({ ...base, levels: { srPoints, ssrExtraCopies, srGrowthPm } })
+          .success,
+        JSON.stringify(srGrowthPm),
+      ).toBe(false);
+  });
+});

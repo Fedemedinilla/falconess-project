@@ -1,9 +1,10 @@
 /**
- * `pnpm balance:sr [-- --falconess lanaria,azora --seasons 1000 --workers 4 --no-mirror]`: measures
+ * `pnpm balance:sr [-- --falconess lanaria,azora --seasons 1000 --workers 4 --no-mirror --level 5]`: measures
  * SR Falconess (ADR-0022) with the guardrails' own jobs, seeds and reference player, beside the SSR
  * each one mirrors: the share of Normal seasons graded B or better (B4's metric 7) and the share of
  * Exigente seasons completed at the owner's level (E1). Report only: SR are not in the gates of
- * `barandas.json`; their bands are proposed in docs/design/sr-temporadas.md.
+ * `barandas.json`; their bands are proposed in docs/design/sr-temporadas.md. `--level N` runs the SR
+ * (never their SSR mirrors) at SR level N (ADR-0022 §4, docs/formulas.md «Nivel de una SR»).
  */
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -34,6 +35,10 @@ const MIRROR: Record<string, string> = {
   mixta: "cernicala",
 };
 const SEASONS = Number(argString(args, "seasons", "1000"));
+const LEVEL = args.level === undefined ? undefined : Number(argString(args, "level", "1"));
+if (LEVEL !== undefined && !(Number.isInteger(LEVEL) && LEVEL >= 1 && LEVEL <= 5))
+  throw new Error(`--level must be 1 to 5, not ${String(args.level)}`);
+const levelOf = (f: string) => (LEVEL !== undefined && SR.includes(f) ? { srLevel: LEVEL } : {});
 const SHARD = 125;
 const WORKERS = Number(
   argString(args, "workers", String(Math.max(1, Math.min(4, availableParallelism() - 1)))),
@@ -61,6 +66,7 @@ for (const base of BASES)
         base: `m7${base}`,
         k0,
         k1,
+        ...levelOf(f),
       });
       jobs.push({
         kind: "exigente",
@@ -73,6 +79,7 @@ for (const base of BASES)
         difficulty: e1.difficulty as Difficulty,
         statScalePm: Number(e1.statScalePm),
         parents: e1Parents[f] ?? e1Parents[MIRROR[f] ?? ""] ?? [],
+        ...levelOf(f),
       });
     }
 
@@ -115,7 +122,7 @@ async function one(): Promise<void> {
   }
 }
 console.log(
-  `balance:sr ${who.join(", ")} · ${SEASONS} temporadas por base · ${jobs.length} trabajos`,
+  `balance:sr ${who.join(", ")} · ${SEASONS} temporadas por base · ${jobs.length} trabajos · nivel SR ${LEVEL ?? "sin nivel"}`,
 );
 await Promise.all(Array.from({ length: WORKERS }, one));
 

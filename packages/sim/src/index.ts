@@ -133,6 +133,7 @@ export {
   facilityLevel,
   type StatGain,
   softenedGain,
+  srGrowthPm,
   trainingGain,
   trainingGains,
 } from "./season/training.js";

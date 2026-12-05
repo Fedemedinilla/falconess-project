@@ -33,6 +33,22 @@ Cada entrenamiento simple sube además una stat secundaria al 50 % (`agility→t
 `stamina→courage`, `technique→agility`, `simulator→technique`); `risk-flight` da `courage ×1.5` y
 `agility ×0.5`; `simulator` da `intelligence` y +5 puntos de habilidad. Rango por sesión: 5–30.
 
+**Nivel de una SR (ADR-0022 §4, PR B).** Intención: jugar y repetir una SR la hace crecer un poco
+más rápido en todas sus stats por igual (dueño 2026-12-03: la misma palanca para todas las SR,
+nada por Falconess), sin pasar a su SSR. La entrada `start` lleva `srLevel` (1–5); queda fijo en
+el estado (`SeasonState.srLevel`), así la partida se repite exacta. El bono se suma al crecimiento
+dentro del mismo producto, con un solo redondeo:
+`gain = floor(base × (1000 + Σ crewBonus) × m_mood × (1000 + growth + srGrowthPm[srLevel − 1]) / 10^9)`.
+`srGrowthPm` está en el contenido (`gacha.json`, `account.levels.srGrowthPm`), una entrada por
+nivel de `srPoints`, empezando en 0: `[0, 8, 15, 23, 30]` ‰ (la inicial `[0, 10, 20, 30, 40]` dejaba
+a Alcotana sobre Peregrina en Normal ≥ B en la base v3b, 80,6 % contra 79,5 %; reporte en el PR B). Sin `srLevel`, o con 1, suma 0
+(v1, v2, los golden y las partidas guardadas no cambian). `newSeason` rechaza un `srLevel` en una
+SSR (aunque sea 1) o mayor que el largo de la tabla; `startSeason` no valida, como con los padres.
+Rango: el nivel 5 suma hasta +3 % a cada ganancia antes de los rendimientos decrecientes
+(`growthBands`); con base 76 y crecimiento 100 ‰, 83 → 85 puntos crudos. Meta del reporte
+(`pnpm balance:sr --level 5`): cada SR sigue por debajo de su SSR en Normal ≥ B, Exigente
+completa, total de stats y estrellas de la caja, en las dos bases.
+
 ### Fallo de entrenamiento (v1)
 
 `p_fail = 50 + floor(fatigue / 4)` per-mille para entrenamientos simples; `risk-flight` 120 con 30
