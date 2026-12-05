@@ -1,4 +1,7 @@
-# Verify every push to main and every pull request (ROADMAP D2, D13; docs/race-engine.md 22, 24.4).
+# Verify every pull request and every push to main or playtest-ui (ROADMAP D2, D13;
+# docs/race-engine.md 22, 24.4). A pull request is checked against its base as it was when its run
+# started: the push run checks what was merged together (demo.yml publishes that push), and its
+# caches (pnpm, Chromium) are the ones every PR into playtest-ui can restore.
 #
 # - verify: lint, typecheck (sources and tests), the whole test suite (the golden logs of
 #   tests/golden/v1 and the determinism checks included: packages/sim/src/race/golden.test.ts, and
@@ -25,7 +28,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, playtest-ui]
   pull_request:
   workflow_dispatch:
 
