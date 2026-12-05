@@ -1,4 +1,11 @@
-import { browserStore, type KeyValueStore, readKey, removeKey, writeKey } from "./storage";
+import {
+  browserStore,
+  type KeyValueStore,
+  keepUnreadable,
+  readKey,
+  removeKey,
+  writeKey,
+} from "./storage";
 
 /**
  * Energy (docs/design/flujo-de-juego.md §4, temporada-de-farmeo.md §5), like Umamusume's TP: a
@@ -61,7 +68,10 @@ function isEnergy(v: unknown): v is Energy {
   );
 }
 
-/** The energy stored in this browser at `now` (full when there is none or it cannot be read). */
+/**
+ * The energy stored in this browser at `now` (full when there is none or it cannot be read; an
+ * unreadable one is kept apart first, `keepUnreadable`: its bottles are the player's).
+ */
 export function readEnergy(
   store: KeyValueStore | undefined = browserStore(),
   now: number = Date.now(),
@@ -70,10 +80,12 @@ export function readEnergy(
   if (raw === undefined) return energyNow(undefined, now);
   try {
     const v: unknown = JSON.parse(raw);
-    return energyNow(isEnergy(v) ? v : undefined, now);
+    if (isEnergy(v)) return energyNow(v, now);
   } catch {
-    return energyNow(undefined, now);
+    // not JSON: kept below, like a value that does not parse
   }
+  keepUnreadable(store, ENERGY_KEY, raw);
+  return energyNow(undefined, now);
 }
 
 /** Keep `e` in this browser. True when stored. */

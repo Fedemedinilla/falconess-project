@@ -59,6 +59,43 @@ describe("the browser's storage keys", () => {
       ]
     `);
   });
+  it("are each what a player kept, read with a copy of what cannot be read, or a setting", () => {
+    // what a player kept, and the module that reads it: a value it cannot read is copied apart
+    // (`keepUnreadable`, game/storage.ts) before a write replaces it (unreadable.test.ts)
+    const kept: Record<string, string> = {
+      "falconess.juego.cajas": "game/boxes.ts",
+      "falconess.juego.cajas-nuevas": "game/boxes.ts",
+      "falconess.juego.chat": "mobile/storyModel.ts",
+      "falconess.juego.cuenta": "game/account.ts",
+      "falconess.juego.energia": "game/energy.ts",
+      "falconess.juego.herencia": "mobile/flow/inspirations.ts",
+      "falconess.juego.historia": "mobile/storyModel.ts",
+      "falconess.juego.semana": "mobile/flow/decidedWeek.ts",
+      "falconess.juego.temporadas": "game/history.ts",
+      "falconess.pruebas.partida": "game/controller.ts",
+    };
+    // a setting or a mark the game can lose (its default comes back), the copy itself and the probe
+    const other = [
+      "falconess.juego.ajustes",
+      "falconess.juego.guia",
+      "falconess.juego.ilegible",
+      "falconess.juego.musica",
+      "falconess.juego.ritmo",
+      "falconess.juego.sonido",
+      "falconess.juego.velocidad",
+      "falconess.lang",
+      "falconess.pruebas.explicaciones",
+      "falconess.pruebas.sonda",
+      "falconess.pruebas.tema",
+      "falconess.pruebas.vista",
+    ];
+    const keys = files.flatMap((f) => [...f.text.matchAll(KEY)].map((m) => m[0].slice(1, -1)));
+    expect([...Object.keys(kept), ...other].sort()).toEqual([...keys].sort());
+    for (const [key, module] of Object.entries(kept)) {
+      const reader = files.find((f) => f.path === join(...module.split("/")));
+      expect(reader?.text, `${key}: ${module}`).toContain("keepUnreadable(");
+    }
+  });
   it("are never built at run time", () => {
     const built = files.filter((f) => BUILT.test(f.text));
     expect(built.map((f) => f.path)).toEqual([]);

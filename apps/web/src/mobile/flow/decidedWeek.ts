@@ -11,7 +11,13 @@ import type { SimContext } from "@falconess/sim";
 import { z } from "zod";
 import type { ActiveRun } from "../../game/controller";
 import { fingerprintInputs } from "../../game/run";
-import { type KeyValueStore, readKey, removeKey, writeKey } from "../../game/storage";
+import {
+  type KeyValueStore,
+  keepUnreadable,
+  readKey,
+  removeKey,
+  writeKey,
+} from "../../game/storage";
 import { isRaceWeek } from "../../screens/model/position";
 import type { DecidedWeek, WeekRecord } from "./types";
 import { isWeekAction, previewResult } from "./week";
@@ -132,7 +138,7 @@ export class WeekStore {
   constructor(kv: KeyValueStore | undefined) {
     this.#kv = kv;
     this.#stored = readKey(kv, WEEK_KEY);
-    this.#record = decodeWeek(this.#stored);
+    this.#record = this.#decode(this.#stored);
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
@@ -150,10 +156,17 @@ export class WeekStore {
     const stored = readKey(this.#kv, WEEK_KEY);
     if (stored !== this.#stored) {
       this.#stored = stored;
-      this.#record = decodeWeek(stored);
+      this.#record = this.#decode(stored);
     }
     return this.#record;
   };
+
+  /** The stored record; a text that is not one is kept apart first (`keepUnreadable`). */
+  #decode(text: string | undefined): WeekRecord | undefined {
+    const r = decodeWeek(text);
+    if (r === undefined && text !== undefined) keepUnreadable(this.#kv, WEEK_KEY, text);
+    return r;
+  }
 
   /** A position picked on the planning card (undefined: her wings'). */
   plan(fp: string, turn: number, position: Position | undefined): void {
