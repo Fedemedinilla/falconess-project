@@ -34,7 +34,7 @@ import { buildDerived, buildResults, RaceRecorder } from "./log.js";
 import {
   approachVu,
   crashDamageMd,
-  dashEnds,
+  dashEndsAt,
   detourDisp,
   finishMilliOf,
   liftMe,
@@ -554,7 +554,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   let vCore = S.vCore[i] ?? 0;
   if (!airborne) {
     let dash = ((S.flags[i] ?? 0) & F_DASH) !== 0;
-    if (dash && dashEnds(R, c.vBase, vCore, tgt)) {
+    if (dash && dashEndsAt(c.vBase, vCore, tgt, T.dashPm[i] ?? R.dashUntilPm)) {
       clearFlag(S, i, F_DASH);
       dash = false;
     }

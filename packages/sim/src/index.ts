@@ -57,11 +57,16 @@ export {
   neutralFixtureEntry,
   PLAYER_RUNNER_ID,
   type RaceArena,
+  type RulesetWithTechnique,
   raceMaxTicks,
   raceSkillId,
   rivalPool,
   type SimulateOptions,
   simulateRace,
+  TECHNIQUE_OFF,
+  type TechniqueKnobs,
+  techniqueOf,
+  withTechnique,
 } from "./race/index.js";
 export {
   type CrewSyncConstants,
