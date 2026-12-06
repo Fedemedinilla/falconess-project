@@ -12,6 +12,7 @@ import {
   plannedHitsHp,
 } from "./flight.js";
 import { type CourseGeometry, MAX_SEGMENTS } from "./geometry.js";
+import { letterAgility, lettersOf } from "./letters.js";
 import {
   activationPm,
   agilityCruiseVu,
@@ -994,6 +995,7 @@ export function buildTables(
   const R = ruleset.race;
   const F = flightOf(ruleset);
   const K = techniqueOf(ruleset);
+  const LK = lettersOf(ruleset);
   const T = A.tables;
   const { vBase: VBASE, kBoost: KBOOST, posPerMm, velPerMms } = engineUnits(R);
   const block = R.rngBlock;
@@ -1030,8 +1032,13 @@ export function buildTables(
     // PW variants (broken: PW × durabilityZeroPowerMult, then × brokenSpeedPm after the weights,
     // 8.4), cruise, acceleration, exhaustion speed, thrust
     T.pwBroken[i] = powerVariant(R, e.powerToWeight, 1);
-    const vA = agilityCruiseVu(R, VBASE, agility);
-    T.vA[i] = vA;
+    const vA0 = agilityCruiseVu(R, VBASE, agility);
+    T.vA[i] = vA0;
+    // distance letters like Umamusume (letters.ts): the final phase reads her letter's agility
+    const vAPh = [0, 1, 2].map((ph) => {
+      const a = letterAgility(LK, agility, e.distanceAptitude, ph);
+      return a === agility ? vA0 : agilityCruiseVu(R, VBASE, a);
+    });
     // technique knobs (stats-con-verbo.md): v3's values give agility on curves, the v3 dash
     const curveSkill = techCurveSkill(K, agility, technique);
     for (let s = 0; s < G.S; s++) T.f[is(i, s)] = segmentFactor(R, G, s, curveSkill, tr, terms);
@@ -1052,6 +1059,7 @@ export function buildTables(
         const f = T.f[is(i, s)] ?? 1000;
         for (let ph = 0; ph < 3; ph++) {
           const pace = T.pace[i * 3 + ph] ?? 0;
+          const vA = vAPh[ph] ?? vA0;
           T.vC[ibps(i, b, ph, s)] = cruiseVu(vA, pwc, f, sp[ph] ?? 1000, pace);
           T.vMin[ibps(i, b, ph, s)] = exhaustSpeedVu(R, VBASE, pwc, f, pace);
           // v3 R5: the air cruise sits at the centre of her pace window (no draw)

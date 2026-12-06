@@ -22,6 +22,14 @@ export {
 } from "./fixtures.js";
 export { airOffsetPm, distanceLetterPm, distanceOfLength, flightOf } from "./flight.js";
 export { buildCourseGeometry, type CourseGeometry, raceMaxTicks } from "./geometry.js";
+export {
+  LETTER_MAX_PM,
+  LETTERS_UMA,
+  type LetterKnobs,
+  letterAgility,
+  lettersOf,
+  withLetters,
+} from "./letters.js";
 export { createRaceArena, type RaceArena } from "./state.js";
 export {
   type RulesetWithTechnique,

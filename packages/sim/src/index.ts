@@ -49,6 +49,9 @@ export {
   type GoalRaceSetup,
   generateField,
   goalRaceSetup,
+  LETTERS_UMA,
+  type LetterKnobs,
+  lettersOf,
   MIRROR_RUNNER_ID,
   mirrorOf,
   mirrorRivalInput,
@@ -66,6 +69,7 @@ export {
   TECHNIQUE_OFF,
   type TechniqueKnobs,
   techniqueOf,
+  withLetters,
   withTechnique,
 } from "./race/index.js";
 export {
