@@ -86,8 +86,11 @@ Pasos, en orden:
    `srGrowthPm` y `balance:sr`; el pozo tiene a las cinco con una tasa provisoria de 1000 ‰.
 3. ✅ **La regla de herencia sin parientes directos** (PR #60): `kinProblems` y `newSeason` en
    `packages/sim/src/season/kin.ts`; las partidas guardadas se repiten sin validar.
-4. ⬜ 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
-   Alcotana baja a B), única, metas, historia y balance en B4. Su splash sin alas ya está (PR
+4. 🟣 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
+   Alcotana baja a B), única, metas, historia y balance en B4. Hechos el Sprint B y el crecimiento
+   de Técnica de Alcotana y las dos únicas con su heredada (`temporada-v3.md`, «Alcotana y
+   Eleonora: perfil y únicas»); faltan sus metas propias, el crecimiento de Eleonora, su pasiva,
+   su historia y entrar a B4 (Eleonora 53-55 %, bajo el piso de 60). Su splash sin alas ya está (PR
    #105); falta su chibi en `apps/web/src/mobile/art/` (sus hojas de arte están en el PR #82).
 5. ⬜ **La elección de la inicial** (sobre el rediseño, §11): animación y tres cartas con stats,
    única y su historia. El texto sigue las dos biblias de escritura.
