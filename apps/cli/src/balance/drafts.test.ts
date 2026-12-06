@@ -22,7 +22,7 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     for (const name of Object.keys(DRAFTS)) {
       const R = balanceRuleset(`v3+${name}`);
       expect(R.version).toBe("v3");
-      if (!name.startsWith("uma-letras")) expect(R.flight).toBe(getRuleset("v3").flight);
+      if (lettersOf(R) === null) expect(R.flight).toBe(getRuleset("v3").flight);
     }
     const uma = balanceRuleset("v3+uma-letras");
     expect(uma.flight).toEqual({
@@ -75,5 +75,26 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     expect(content.getFalconess("caracara").seasonGoals.find((g) => g.turn === 46)?.fieldPm).toBe(
       undefined,
     );
+  });
+
+  it("a field scale multiplies every goal's field of its list, after the turn patches", () => {
+    const content = loadSeasonContent("v3");
+    const c = draftContent("v3+ux3-k1100", content);
+    const per = (f: string, ex: boolean) =>
+      ex ? (c.getFalconess(f).exigenteGoals ?? []) : c.getFalconess(f).seasonGoals;
+    const base = draftContent("v3+uma-letras-x3", content);
+    const was = (f: string, ex: boolean) =>
+      ex ? (base.getFalconess(f).exigenteGoals ?? []) : base.getFalconess(f).seasonGoals;
+    for (const [f, ex] of [
+      ["peregrina", false],
+      ["cernicala", true],
+      ["caracara", false],
+    ] as const)
+      expect(per(f, ex).map((g) => g.fieldPm)).toEqual(
+        was(f, ex).map((g) => Math.min(1500, Math.round(((g.fieldPm ?? 1000) * 1100) / 1000))),
+      );
+    // Peregrina's Exigente keeps its fields; Caracara's S46 is 950 (g2) × 1.1
+    expect(per("peregrina", true)).toEqual(was("peregrina", true));
+    expect(per("caracara", false).find((g) => g.turn === 46)?.fieldPm).toBe(1045);
   });
 });

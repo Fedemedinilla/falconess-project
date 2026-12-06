@@ -43,6 +43,12 @@ export type Draft = {
 export type GoalPatches = {
   readonly normal?: Readonly<Record<number, Partial<SeasonGoal>>>;
   readonly exigente?: Readonly<Record<number, Partial<SeasonGoal>>>;
+  /**
+   * ‰ on the field of every goal of the list (`fieldPm`, 1000 when absent), after the turn
+   * patches, kept in the schema's [500, 1500]; several drafts in a chain multiply.
+   */
+  readonly normalFieldScalePm?: number;
+  readonly exigenteFieldScalePm?: number;
 };
 
 const TEC_T1: Draft = {
@@ -163,6 +169,21 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
     letters: { finalAgiPm: [2000, 1700, 1000, 370, 150, 50, 10, 0] },
     flight: { distancePm: [0, 0, 0, 0, 0, 0, 0, 0] },
   },
+  // option 2's goals (stats-con-verbo.md §5.5): every Falconess's field × k, Normal and the
+  // Exigente of Cernícala and Caracara (Peregrina's Exigente final is her Nemesis: it stays)
+  ...Object.fromEntries(
+    [1050, 1100, 1150].map((k): [string, Draft] => [
+      `ux3-k${k}`,
+      {
+        base: "uma-letras-x3",
+        goals: {
+          peregrina: { normalFieldScalePm: k },
+          cernicala: { normalFieldScalePm: k, exigenteFieldScalePm: k },
+          caracara: { normalFieldScalePm: k, exigenteFieldScalePm: k },
+        },
+      },
+    ]),
+  ),
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */
@@ -228,6 +249,7 @@ function draftGoals(rs: string): Record<string, GoalPatches[]> {
 function patchGoals(
   goals: readonly SeasonGoal[],
   patches: readonly (Readonly<Record<number, Partial<SeasonGoal>>> | undefined)[],
+  scales: readonly (number | undefined)[],
 ): SeasonGoal[] {
   return goals.map((g) => {
     let out = g;
@@ -235,6 +257,12 @@ function patchGoals(
       const patch = p?.[g.turn];
       if (patch !== undefined) out = { ...out, ...patch };
     }
+    for (const k of scales)
+      if (k !== undefined)
+        out = {
+          ...out,
+          fieldPm: Math.min(1500, Math.max(500, Math.round(((out.fieldPm ?? 1000) * k) / 1000))),
+        };
     return out;
   });
 }
@@ -268,6 +296,7 @@ export function draftContent(rs: string, content: ContentIndex): ContentIndex {
         seasonGoals: patchGoals(
           F.seasonGoals,
           ps.map((p) => p.normal),
+          ps.map((p) => p.normalFieldScalePm),
         ),
         ...(F.exigenteGoals === undefined
           ? {}
@@ -275,6 +304,7 @@ export function draftContent(rs: string, content: ContentIndex): ContentIndex {
               exigenteGoals: patchGoals(
                 F.exigenteGoals,
                 ps.map((p) => p.exigente),
+                ps.map((p) => p.exigenteFieldScalePm),
               ),
             }),
       };
