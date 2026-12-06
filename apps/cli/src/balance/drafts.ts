@@ -4,6 +4,7 @@
  * `v3+<name>`; the draft keeps version "v3", so seasons and content read v3's.
  * docs/design/stats-con-verbo.md.
  */
+import type { ContentIndex, SeasonGoal } from "@falconess/schema";
 import {
   getRuleset,
   type Ruleset,
@@ -21,8 +22,18 @@ export type Draft = {
   readonly season?: Partial<Ruleset["season"]>;
   readonly trainingSecondary?: Partial<Ruleset["trainingSecondary"]>;
   readonly seasonKnobs?: Partial<SeasonKnobs>;
+  /**
+   * Goal patches per Falconess and turn (ADR-0014: a Falconess's own goals are her lever), applied
+   * to the season content of the draft's jobs only (`draftContent`): the v3 calendar is untouched.
+   */
+  readonly goals?: Readonly<Record<string, GoalPatches>>;
   /** The attentive player's Technique and Courage shares (policy.ts `attentiveShares`). */
   readonly attentive?: { readonly technique?: number; readonly courage?: number };
+};
+
+export type GoalPatches = {
+  readonly normal?: Readonly<Record<number, Partial<SeasonGoal>>>;
+  readonly exigente?: Readonly<Record<number, Partial<SeasonGoal>>>;
 };
 
 const TEC_T1: Draft = {
@@ -93,6 +104,42 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
     season: { ...PLAIN_RISK, riskFlightCourage: 1000, riskFlightAgility: 200 },
     seasonKnobs: { gritPm: 500, tertiary: { "train:risk-flight": { technique: 200 } } },
   },
+  // tp-premio with each Falconess's own goals (ADR-0014): Caracara's long goals a little easier,
+  // Peregrina's Exigente final (her Nemesis) a little harder
+  "tp-premio-g1": {
+    base: "tp-premio",
+    goals: {
+      caracara: { normal: { 36: { fieldPm: 950 }, 46: { fieldPm: 950 } } },
+      peregrina: { exigente: { 48: { mirrorRival: { floorPm: 1000, excessPm: 900 } } } },
+    },
+  },
+  "tp-premio-g2": {
+    base: "tp-premio",
+    goals: {
+      caracara: {
+        normal: {
+          24: { fieldPm: 950 },
+          36: { fieldPm: 950 },
+          46: { fieldPm: 950, mirrorRival: { floorPm: 950, excessPm: 300 } },
+        },
+      },
+      peregrina: { exigente: { 48: { mirrorRival: { floorPm: 1000, excessPm: 1000 } } } },
+    },
+  },
+  "tp-premio-g3": {
+    base: "tp-premio",
+    goals: {
+      caracara: {
+        normal: { 24: { fieldPm: 900 }, 36: { fieldPm: 900 }, 46: { fieldPm: 900 } },
+      },
+      peregrina: {
+        exigente: {
+          40: { fieldPm: 900 },
+          48: { mirrorRival: { floorPm: 1050, excessPm: 900 } },
+        },
+      },
+    },
+  },
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */
@@ -130,3 +177,76 @@ const attOf = (R: Ruleset): Record<string, number> =>
   "attentive" in R && typeof R.attentive === "object" && R.attentive !== null
     ? { ...R.attentive }
     : {};
+
+/** The goal patches of a job's draft, its bases' first (a later draft wins on the same goal). */
+function draftGoals(rs: string): Record<string, GoalPatches[]> {
+  const name = rs.split("+")[1];
+  const chain: Draft[] = [];
+  for (let n = name, i = 0; n !== undefined && i < 6; i++) {
+    const d = DRAFTS[n];
+    if (d === undefined) throw new Error(`unknown draft ${n}`);
+    chain.unshift(d);
+    n = d.base;
+  }
+  const out: Record<string, GoalPatches[]> = {};
+  for (const d of chain)
+    for (const [f, p] of Object.entries(d.goals ?? {})) out[f] = [...(out[f] ?? []), p];
+  return out;
+}
+
+function patchGoals(
+  goals: readonly SeasonGoal[],
+  patches: readonly (Readonly<Record<number, Partial<SeasonGoal>>> | undefined)[],
+): SeasonGoal[] {
+  return goals.map((g) => {
+    let out = g;
+    for (const p of patches) {
+      const patch = p?.[g.turn];
+      if (patch !== undefined) out = { ...out, ...patch };
+    }
+    return out;
+  });
+}
+
+/**
+ * The season content a job of `rs` plays: `content` itself, or with the draft's goal patches on
+ * `getFalconess` (a patch names an existing goal by its turn; one for a missing turn throws).
+ */
+export function draftContent(rs: string, content: ContentIndex): ContentIndex {
+  const goals = draftGoals(rs);
+  if (Object.keys(goals).length === 0) return content;
+  for (const [f, ps] of Object.entries(goals)) {
+    const F = content.getFalconess(f);
+    for (const p of ps)
+      for (const [list, turns] of [
+        [F.seasonGoals, p.normal],
+        [F.exigenteGoals ?? [], p.exigente],
+      ] as const)
+        for (const t of Object.keys(turns ?? {}))
+          if (!list.some((g) => g.turn === Number(t)))
+            throw new Error(`draft ${rs}: ${f} has no goal at turn ${t}`);
+  }
+  return {
+    ...content,
+    getFalconess: (id: string) => {
+      const F = content.getFalconess(id);
+      const ps = goals[id];
+      if (ps === undefined) return F;
+      return {
+        ...F,
+        seasonGoals: patchGoals(
+          F.seasonGoals,
+          ps.map((p) => p.normal),
+        ),
+        ...(F.exigenteGoals === undefined
+          ? {}
+          : {
+              exigenteGoals: patchGoals(
+                F.exigenteGoals,
+                ps.map((p) => p.exigente),
+              ),
+            }),
+      };
+    },
+  };
+}

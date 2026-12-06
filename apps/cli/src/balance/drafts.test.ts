@@ -1,3 +1,4 @@
+import { loadSeasonContent } from "@falconess/content";
 import {
   getRuleset,
   SEASON_KNOBS_OFF,
@@ -6,7 +7,7 @@ import {
   techniqueOf,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { balanceRuleset, DRAFTS } from "./drafts.js";
+import { balanceRuleset, DRAFTS, draftContent } from "./drafts.js";
 
 describe("balance drafts (stats-con-verbo.md)", () => {
   it("a plain version is its ruleset, untouched", () => {
@@ -41,5 +42,29 @@ describe("balance drafts (stats-con-verbo.md)", () => {
 
   it("an unknown draft throws", () => {
     expect(() => balanceRuleset("v3+nope")).toThrow(/unknown draft/);
+  });
+
+  it("a draft's goal patches change only its jobs' content, by turn, and keep the rest", () => {
+    const content = loadSeasonContent("v3");
+    expect(draftContent("v3", content)).toBe(content);
+    expect(draftContent("v3+tp-premio", content)).toBe(content);
+    const c = draftContent("v3+tp-premio-g2", content);
+    const before = content.getFalconess("caracara").seasonGoals;
+    const after = c.getFalconess("caracara").seasonGoals;
+    expect(after.map((g) => g.turn)).toEqual(before.map((g) => g.turn));
+    expect(after.find((g) => g.turn === 46)).toEqual({
+      ...before.find((g) => g.turn === 46),
+      fieldPm: 950,
+      mirrorRival: { floorPm: 950, excessPm: 300 },
+    });
+    expect(after.find((g) => g.turn === 12)).toEqual(before.find((g) => g.turn === 12));
+    expect(c.getFalconess("cernicala")).toBe(content.getFalconess("cernicala"));
+    expect(c.getFalconess("peregrina").seasonGoals).toEqual(
+      content.getFalconess("peregrina").seasonGoals,
+    );
+    // the v3 calendar itself is untouched
+    expect(content.getFalconess("caracara").seasonGoals.find((g) => g.turn === 46)?.fieldPm).toBe(
+      undefined,
+    );
   });
 });
