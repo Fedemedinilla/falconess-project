@@ -1,6 +1,8 @@
 import { loadSeasonContent } from "@falconess/content";
 import {
   getRuleset,
+  LETTERS_UMA,
+  lettersOf,
   SEASON_KNOBS_OFF,
   seasonKnobsOf,
   TECHNIQUE_OFF,
@@ -20,8 +22,15 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     for (const name of Object.keys(DRAFTS)) {
       const R = balanceRuleset(`v3+${name}`);
       expect(R.version).toBe("v3");
-      expect(R.flight).toBe(getRuleset("v3").flight);
+      if (name !== "uma-letras") expect(R.flight).toBe(getRuleset("v3").flight);
     }
+    const uma = balanceRuleset("v3+uma-letras");
+    expect(uma.flight).toEqual({
+      ...getRuleset("v3").flight,
+      distancePm: [0, 0, 0, 0, 0, 0, 0, 0],
+    });
+    expect(lettersOf(uma)).toEqual(LETTERS_UMA);
+    expect(lettersOf(balanceRuleset("v3+tp-premio-g2"))).toBe(null);
     const t1 = balanceRuleset("v3+tec-t1");
     expect(techniqueOf(t1)).toEqual({ ...TECHNIQUE_OFF, ...DRAFTS["tec-t1"]?.technique });
     expect(t1.race).toEqual({ ...getRuleset("v3").race, ...DRAFTS["tec-t1"]?.race });

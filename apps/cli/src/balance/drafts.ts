@@ -6,10 +6,15 @@
  */
 import type { ContentIndex, SeasonGoal } from "@falconess/schema";
 import {
+  type FlightConstants,
   getRuleset,
+  LETTERS_UMA,
+  type LetterKnobs,
+  lettersOf,
   type Ruleset,
   type SeasonKnobs,
   type TechniqueKnobs,
+  withLetters,
   withSeasonKnobs,
   withTechnique,
 } from "@falconess/sim";
@@ -22,6 +27,10 @@ export type Draft = {
   readonly season?: Partial<Ruleset["season"]>;
   readonly trainingSecondary?: Partial<Ruleset["trainingSecondary"]>;
   readonly seasonKnobs?: Partial<SeasonKnobs>;
+  /** Distance letters like Umamusume (packages/sim/src/race/letters.ts). */
+  readonly letters?: LetterKnobs;
+  /** v3 flight constants the draft overrides (a ruleset without flight keeps none). */
+  readonly flight?: Partial<FlightConstants>;
   /**
    * Goal patches per Falconess and turn (ADR-0014: a Falconess's own goals are her lever), applied
    * to the season content of the draft's jobs only (`draftContent`): the v3 calendar is untouched.
@@ -140,6 +149,13 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
       },
     },
   },
+  // distance letters like Umamusume (stats-con-verbo.md §5.3): the letter scales the agility of
+  // the final third; v3's flight letters (distancePm) off, so only this rule reads the letter
+  "uma-letras": {
+    base: "tp-premio-g2",
+    letters: LETTERS_UMA,
+    flight: { distancePm: [0, 0, 0, 0, 0, 0, 0, 0] },
+  },
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */
@@ -163,12 +179,20 @@ function draftRuleset(R0: Ruleset, name: string, depth: number): Ruleset {
   if (d.technique !== undefined || "technique" in R)
     out = withTechnique(out, { ...("technique" in R ? techOf(R) : {}), ...d.technique }, R.version);
   if (d.seasonKnobs !== undefined) out = withSeasonKnobs(out, d.seasonKnobs);
+  if (d.flight !== undefined && out.flight !== undefined)
+    out = { ...out, flight: { ...out.flight, ...d.flight } };
+  if (d.letters !== undefined || "letters" in R) out = withLetters(out, d.letters ?? lettersOfR(R));
   const attentive = { ...("attentive" in R ? attOf(R) : {}), ...d.attentive };
   if (Object.keys(attentive).length === 0) return out;
   const withAttentive = { ...out, attentive };
   return withAttentive;
 }
 
+const lettersOfR = (R: Ruleset): LetterKnobs => {
+  const K = lettersOf(R);
+  if (K === null) throw new Error("no letters");
+  return K;
+};
 const techOf = (R: Ruleset): Partial<TechniqueKnobs> =>
   "technique" in R && typeof R.technique === "object" && R.technique !== null
     ? { ...R.technique }
