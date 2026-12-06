@@ -1,6 +1,6 @@
 import type { Rng } from "@falconess/rng";
 import { scale } from "@falconess/rng";
-import type { SeasonState, StatName, TrainingKind } from "@falconess/schema";
+import { type SeasonState, STAT_NAMES, type StatName, type TrainingKind } from "@falconess/schema";
 import {
   addDelta,
   changeFatigue,
@@ -11,6 +11,7 @@ import {
 } from "./context.js";
 import { crewBonusPm } from "./crew-sync.js";
 import { statCap } from "./difficulty.js";
+import { seasonKnobsOf } from "./draft-knobs.js";
 import { addBond } from "./hangar.js";
 import {
   moodDriftPm,
@@ -99,18 +100,28 @@ export function trainingGains(ctx: SimContext, state: GainState, kind: TrainingK
     stat,
     gain: softenedGain(ctx, state.stats[stat], raw),
   });
+  const out: StatGain[] = [];
+  let g: number;
   if (kind === "train:risk-flight") {
-    const g = trainingGain(ctx, state, kind, "courage");
-    return [
-      soft("courage", scale(g, S.riskFlightCourage)),
-      soft("agility", scale(g, S.riskFlightAgility)),
-    ];
+    g = trainingGain(ctx, state, kind, "courage");
+    out.push(soft("courage", scale(g, S.riskFlightCourage)));
+    // a draft can turn the risk flight's agility off (riskFlightAgility 0) for its own pairs
+    if (S.riskFlightAgility > 0 || !("seasonDraft" in ctx.ruleset))
+      out.push(soft("agility", scale(g, S.riskFlightAgility)));
+  } else {
+    const primary = ctx.ruleset.trainingStat[kind];
+    g = trainingGain(ctx, state, kind, primary);
+    out.push(soft(primary, g));
+    const secondary = ctx.ruleset.trainingSecondary[kind];
+    if (secondary) out.push(soft(secondary, Math.max(1, scale(g, S.secondaryGain))));
   }
-  const primary = ctx.ruleset.trainingStat[kind];
-  const g = trainingGain(ctx, state, kind, primary);
-  const out: StatGain[] = [soft(primary, g)];
-  const secondary = ctx.ruleset.trainingSecondary[kind];
-  if (secondary) out.push(soft(secondary, Math.max(1, scale(g, S.secondaryGain))));
+  // a draft's tertiary gains (draft-knobs.ts), in stat order; off, none
+  const row = seasonKnobsOf(ctx.ruleset).tertiary[kind];
+  if (row)
+    for (const stat of STAT_NAMES) {
+      const pm = row[stat] ?? 0;
+      if (pm > 0) out.push(soft(stat, Math.max(1, scale(g, pm))));
+    }
   return out;
 }
 
@@ -132,7 +143,7 @@ function applyStat(ctx: SimContext, d: Draft, stat: StatName, delta: number): vo
 export function applyTraining(ctx: SimContext, d: Draft, kind: TrainingKind, rng: Rng): void {
   const S = ctx.ruleset.season;
   const fatigueBefore = d.fatigue;
-  const { failPm, injuryPm } = trainingRisk(ctx.ruleset, fatigueBefore, kind);
+  const { failPm, injuryPm } = trainingRisk(ctx.ruleset, fatigueBefore, kind, d.stats.courage);
   const roll = rng.nextPermille("training");
   const failed = roll < failPm;
   const injured = failed && roll < injuryPm;
