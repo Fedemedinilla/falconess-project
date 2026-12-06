@@ -156,6 +156,13 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
     letters: LETTERS_UMA,
     flight: { distancePm: [0, 0, 0, 0, 0, 0, 0, 0] },
   },
+  // option 2: the final third only, but a letter costs what it costs in Umamusume over the whole
+  // race (C ≈ −21 % of agility against B): the gap to B × 3; D..G go on falling (owner's call)
+  "uma-letras-x3": {
+    base: "tp-premio-g2",
+    letters: { finalAgiPm: [2000, 1700, 1000, 370, 150, 50, 10, 0] },
+    flight: { distancePm: [0, 0, 0, 0, 0, 0, 0, 0] },
+  },
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */

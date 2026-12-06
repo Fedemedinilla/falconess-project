@@ -22,7 +22,7 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     for (const name of Object.keys(DRAFTS)) {
       const R = balanceRuleset(`v3+${name}`);
       expect(R.version).toBe("v3");
-      if (name !== "uma-letras") expect(R.flight).toBe(getRuleset("v3").flight);
+      if (!name.startsWith("uma-letras")) expect(R.flight).toBe(getRuleset("v3").flight);
     }
     const uma = balanceRuleset("v3+uma-letras");
     expect(uma.flight).toEqual({
