@@ -307,6 +307,28 @@ cota (las metas de cada una son de su A); E1 sale de la franja: Cernícala 88,5-
 84,8-85,7, Peregrina 67,9-68,8 (su final es contra la Némesis, que copia su letra). Con esta regla
 las metas se calibran de nuevo.
 
+### 5.5 Las metas de la opción 2 (`ux3-metas`, 2026-12-06)
+
+Con la C cara, cada una gana más en sus A y la temporada se vuelve fácil. Las metas se recalibran
+con su propia palanca (ADR-0014): un multiplicador del campo rival de todas sus metas
+(`normalFieldScalePm` / `exigenteFieldScalePm`, `apps/cli/src/balance/drafts.ts:50-51`), medido
+en una grilla de 1000 temporadas por base (`ux3-k1050/1100/1150`, `drafts.ts:172-186`):
+
+| Campo × k               | 1,05               | 1,10                  | 1,15            |
+| ----------------------- | ------------------ | --------------------- | --------------- |
+| ≥ B Normal (P / C / Ca) | 82-84 / 82-84 / 80 | 70-71 / 70-71 / 64-67 | 52-54 / 56 / 49 |
+| Exigente (C / Ca)       | 83-85 / 74-75      | 73-75 / 57-60         | 61 / 44-45      |
+
+`ux3-metas` (`drafts.ts:189-197`) toma de cada una el punto medido más cerca del objetivo: Normal
+× 1,05 las tres; Exigente × 1,10 Cernícala (× 1,05 quedaba pegada a 85) y × 1,05 Caracara (× 1,10
+quedaba a 2 puntos del piso de 55). La Exigente de Peregrina no se toca: su final es la Némesis,
+que copia su letra.
+
+Barandas completas (`pnpm balance:barandas -- --draft ux3-metas`,
+`out/barandas/barandas-f02e3d2-ux3-metas.md`): **PASA**, frágiles B1-B3 como en v3. B4 cota 76,9 %
+(Caracara v3b), brecha 2,4 / 4,8; B5 margen 3,2 m; B6 0,99; B7 p95 3,73 ms; B8 0 bytes; E1
+67,9-75,4 % (Peregrina 67,9-68,8, Cernícala 72,8-74,8, Caracara 73,6-75,4).
+
 ## 6. Lo que sigue
 
 1. **Que se vea.** Cada conducta de la Técnica tiene que dejar un evento en el log («Salida
