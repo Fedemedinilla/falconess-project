@@ -237,6 +237,29 @@ completas de `tp-premio-g2` (`out/barandas/barandas-081e433-tp-premio-g2.md`): *
 mínima 78,8 %, brecha 1,7 / 1,6; E1 entre 72,3 y 78,2 %; B5 margen 3,2 m; B6 0,99; B7 3,97 ms; B8 0
 bytes; B1-B3 frágiles como en la v3. Es el candidato para la v4.
 
+### 5.2 Moldeables, pero no extremas (medición, 2026-12-06)
+
+El dueño: «armar una Peregrina para millas es viable, pero una para largas es muy difícil y hasta
+contraproducente». Medición sobre `tp-premio`: cada Falconess juega una temporada con metas neutras
+en una sola distancia (S12 puesto 6, S24 5, S36 4, S46 3, campo `fieldPm` 1100, pistas de esa
+distancia), la atenta se arma para esa distancia, 500 temporadas × 2 bases, con sus letras reales y
+con todas en B (`.work/tecnica/mold.ts`, local).
+
+| Falconess           | Sprint | Milla  | Media  | Larga  |
+| ------------------- | ------ | ------ | ------ | ------ |
+| Peregrina (A A B C) | 45,0 % | 31,6 % | 28,1 % | 32,0 % |
+| Cernícala (C B A B) | 23,8 % | 36,4 % | 23,7 % | 26,3 % |
+| Caracara (C C B A)  | 52,6 % | 41,0 % | 30,3 % | 24,1 % |
+
+(% de temporadas que pasan las cuatro metas.) Con todas las letras en B cada celda da lo mismo ± 3
+puntos: hoy la letra no decide. Una letra vale ≈ 3 m por paso en una carrera a 450 (A +2,6 a +4,5 m,
+C −2,5 a −4,3 m, E −8 a −13 m contra B; `.work/tecnica/letter-probe.ts`), cuando +100 de Agilidad
+vale 26-57 m (B5): A contra C es ≈ +15 de Agilidad. La razón está en el motor: la letra solo cambia
+3 % de un aspecto del vuelo por paso (`distancePm`, `packages/sim/src/rulesets/v3/constants.ts:703`;
+`distanceLetterPm`, `packages/sim/src/race/flight.ts:109`). Caracara, la de la Larga, pasa más en el
+Sprint que en la Larga; Peregrina, la del Sprint, pierde el Sprint contra Caracara. Lo que decide es
+el total de stats y la letra de posición, no la distancia.
+
 ## 6. Lo que sigue
 
 1. **Que se vea.** Cada conducta de la Técnica tiene que dejar un evento en el log («Salida
