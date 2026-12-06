@@ -5,6 +5,7 @@
  */
 import type { Mood, RunInputKind, SeasonState, TrainingKind } from "@falconess/schema";
 import type { Ruleset } from "../rulesets/index.js";
+import { gritFactorPm, seasonKnobsOf } from "./draft-knobs.js";
 
 export type TrainingRisk = {
   /** Chance that the training fails (part of the gains lost, mood down), per-mille. */
@@ -22,7 +23,23 @@ export type TrainingRisk = {
  * an injury with `injuryShareOfFail` ‰ when it is a risk flight or `fatigue ≥ injuryFromFatigue`.
  * One roll decides both: injured if roll < injuryPm, failed if roll < failPm.
  */
-export function trainingRisk(ruleset: Ruleset, fatigue: number, kind: TrainingKind): TrainingRisk {
+export function trainingRisk(
+  ruleset: Ruleset,
+  fatigue: number,
+  kind: TrainingKind,
+  courage = 0,
+): TrainingRisk {
+  const risk = baseTrainingRisk(ruleset, fatigue, kind);
+  // a draft's grit (draft-knobs.ts): courage takes part of the chance away; off, v3's chance
+  const g = gritFactorPm(seasonKnobsOf(ruleset), courage);
+  if (g === 1000) return risk;
+  return {
+    failPm: Math.floor((risk.failPm * g) / 1000),
+    injuryPm: Math.floor((risk.injuryPm * g) / 1000),
+  };
+}
+
+function baseTrainingRisk(ruleset: Ruleset, fatigue: number, kind: TrainingKind): TrainingRisk {
   const S = ruleset.season;
   const isRisk = kind === "train:risk-flight";
   const isSim = kind === "train:simulator";

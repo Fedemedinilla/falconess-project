@@ -300,7 +300,12 @@ export function penalisedVu(R: RaceConstants, vTot: number): number {
  * slow frames dash to 0.85 × their own target instead of overshooting it.
  */
 export function dashEnds(R: RaceConstants, vBaseVu: number, vCore: number, tgt: number): boolean {
-  return vCore >= Math.floor((Math.min(vBaseVu, tgt) * R.dashUntilPm) / 1000);
+  return dashEndsAt(vBaseVu, vCore, tgt, R.dashUntilPm);
+}
+
+/** `dashEnds` at a runner's own end ‰ (`techDashUntilPm`, the clean start of technique). */
+export function dashEndsAt(vBaseVu: number, vCore: number, tgt: number, untilPm: number): boolean {
+  return vCore >= Math.floor((Math.min(vBaseVu, tgt) * untilPm) / 1000);
 }
 
 /**

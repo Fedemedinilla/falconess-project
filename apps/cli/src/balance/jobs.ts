@@ -23,6 +23,7 @@ import {
   type SimContext,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
+import { balanceRuleset, draftContent } from "./drafts.js";
 import {
   courseLengthM,
   courseOf,
@@ -141,7 +142,7 @@ function addOutcome(
 const letterOf = (R: Ruleset) => (flightOf(R)?.distanceLetters ? "B" : undefined);
 
 export function runBalanceJob(job: BalanceJob): JobResult {
-  const R = getRuleset(job.rs);
+  const R = balanceRuleset(job.rs);
   const letter = letterOf(R);
   const acc: Record<string, number> = {};
   const add = (k: string, v: number) => {
@@ -222,7 +223,10 @@ export function runBalanceJob(job: BalanceJob): JobResult {
     }
     case "season": {
       // B4: metric 7, seasons with the reference policy
-      const ctx: SimContext = { ruleset: R, content: loadSeasonContent(R.version) };
+      const ctx: SimContext = {
+        ruleset: R,
+        content: draftContent(job.rs, loadSeasonContent(R.version)),
+      };
       for (let i = job.k0; i < job.k1; i++) {
         const start: RunInput = {
           kind: "start",
@@ -246,7 +250,10 @@ export function runBalanceJob(job: BalanceJob): JobResult {
     }
     case "exigente": {
       // E1: Exigente seasons, attentive player, goal races at the owner's level
-      const ctx: SimContext = { ruleset: R, content: loadSeasonContent(R.version) };
+      const ctx: SimContext = {
+        ruleset: R,
+        content: draftContent(job.rs, loadSeasonContent(R.version)),
+      };
       const parents = job.parents.map((f, i) => e1Box(ctx, job.falconess, f, i));
       for (let i = job.k0; i < job.k1; i++) {
         const start: RunInput = {

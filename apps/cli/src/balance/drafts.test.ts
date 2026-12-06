@@ -1,0 +1,70 @@
+import { loadSeasonContent } from "@falconess/content";
+import {
+  getRuleset,
+  SEASON_KNOBS_OFF,
+  seasonKnobsOf,
+  TECHNIQUE_OFF,
+  techniqueOf,
+} from "@falconess/sim";
+import { describe, expect, it } from "vitest";
+import { balanceRuleset, DRAFTS, draftContent } from "./drafts.js";
+
+describe("balance drafts (stats-con-verbo.md)", () => {
+  it("a plain version is its ruleset, untouched", () => {
+    expect(balanceRuleset("v3")).toBe(getRuleset("v3"));
+    expect(balanceRuleset("v2")).toBe(getRuleset("v2"));
+    expect(techniqueOf(balanceRuleset("v3"))).toBe(TECHNIQUE_OFF);
+  });
+
+  it("a draft is v3 with its knobs and race constants, still version v3", () => {
+    for (const name of Object.keys(DRAFTS)) {
+      const R = balanceRuleset(`v3+${name}`);
+      expect(R.version).toBe("v3");
+      expect(R.flight).toBe(getRuleset("v3").flight);
+    }
+    const t1 = balanceRuleset("v3+tec-t1");
+    expect(techniqueOf(t1)).toEqual({ ...TECHNIQUE_OFF, ...DRAFTS["tec-t1"]?.technique });
+    expect(t1.race).toEqual({ ...getRuleset("v3").race, ...DRAFTS["tec-t1"]?.race });
+    expect(seasonKnobsOf(t1)).toBe(SEASON_KNOBS_OFF);
+    expect("attentive" in t1).toBe(false);
+  });
+
+  it("a draft on a base keeps the base's knobs and adds its own", () => {
+    const R = balanceRuleset("v3+tp-garra");
+    expect(techniqueOf(R)).toEqual(techniqueOf(balanceRuleset("v3+tec-t1")));
+    expect(R.race.landBasePm).toBe(830);
+    expect("attentive" in R).toBe(false);
+    expect(seasonKnobsOf(R).gritPm).toBe(500);
+    expect(R.trainingSecondary["train:technique"]).toBe("stamina");
+    expect(R.season.riskFlightFail).toBe(0);
+    expect(R.season.secondaryGain).toBe(getRuleset("v3").season.secondaryGain);
+  });
+
+  it("an unknown draft throws", () => {
+    expect(() => balanceRuleset("v3+nope")).toThrow(/unknown draft/);
+  });
+
+  it("a draft's goal patches change only its jobs' content, by turn, and keep the rest", () => {
+    const content = loadSeasonContent("v3");
+    expect(draftContent("v3", content)).toBe(content);
+    expect(draftContent("v3+tp-premio", content)).toBe(content);
+    const c = draftContent("v3+tp-premio-g2", content);
+    const before = content.getFalconess("caracara").seasonGoals;
+    const after = c.getFalconess("caracara").seasonGoals;
+    expect(after.map((g) => g.turn)).toEqual(before.map((g) => g.turn));
+    expect(after.find((g) => g.turn === 46)).toEqual({
+      ...before.find((g) => g.turn === 46),
+      fieldPm: 950,
+      mirrorRival: { floorPm: 950, excessPm: 300 },
+    });
+    expect(after.find((g) => g.turn === 12)).toEqual(before.find((g) => g.turn === 12));
+    expect(c.getFalconess("cernicala")).toBe(content.getFalconess("cernicala"));
+    expect(c.getFalconess("peregrina").seasonGoals).toEqual(
+      content.getFalconess("peregrina").seasonGoals,
+    );
+    // the v3 calendar itself is untouched
+    expect(content.getFalconess("caracara").seasonGoals.find((g) => g.turn === 46)?.fieldPm).toBe(
+      undefined,
+    );
+  });
+});

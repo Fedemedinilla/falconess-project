@@ -57,11 +57,16 @@ export {
   neutralFixtureEntry,
   PLAYER_RUNNER_ID,
   type RaceArena,
+  type RulesetWithTechnique,
   raceMaxTicks,
   raceSkillId,
   rivalPool,
   type SimulateOptions,
   simulateRace,
+  TECHNIQUE_OFF,
+  type TechniqueKnobs,
+  techniqueOf,
+  withTechnique,
 } from "./race/index.js";
 export {
   type CrewSyncConstants,
@@ -105,6 +110,12 @@ export {
 export { type MoodCause, rngForInput, type SimContext, seasonContext } from "./season/context.js";
 export { crewBonusPm, crewSyncOf, inSync } from "./season/crew-sync.js";
 export { difficultyOf, seasonGoalsOf, statCap } from "./season/difficulty.js";
+export {
+  SEASON_KNOBS_OFF,
+  type SeasonKnobs,
+  seasonKnobsOf,
+  withSeasonKnobs,
+} from "./season/draft-knobs.js";
 export { eligibleEvents } from "./season/events.js";
 export { seasonFeathers } from "./season/feathers.js";
 export { goalForTurn, inputPosition } from "./season/goals.js";

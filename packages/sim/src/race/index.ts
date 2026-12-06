@@ -23,3 +23,10 @@ export {
 export { airOffsetPm, distanceLetterPm, distanceOfLength, flightOf } from "./flight.js";
 export { buildCourseGeometry, type CourseGeometry, raceMaxTicks } from "./geometry.js";
 export { createRaceArena, type RaceArena } from "./state.js";
+export {
+  type RulesetWithTechnique,
+  TECHNIQUE_OFF,
+  type TechniqueKnobs,
+  techniqueOf,
+  withTechnique,
+} from "./technique.js";
