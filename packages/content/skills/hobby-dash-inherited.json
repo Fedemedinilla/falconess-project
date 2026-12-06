@@ -1,0 +1,18 @@
+{
+  "id": "hobby-dash-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "textKey": "skill.hobby-dash-inherited",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0, 0.15]
+  },
+  "effect": {
+    "speed": 0.78,
+    "durationTicks": 40
+  },
+  "uniqueTo": "alcotana",
+  "inheritOf": "hobby-dash"
+}

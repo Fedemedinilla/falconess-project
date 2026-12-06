@@ -235,4 +235,25 @@ describe("the two launch Falconess beyond the principals", () => {
     expect(sum(g)).toBeGreaterThanOrEqual(Math.min(...principals) - 1e-9);
     expect(sum(g)).toBeLessThanOrEqual(Math.max(...principals) + 1e-9);
   });
+  it("each of the five at launch has one unique active skill, with its inherited version (ADR-0026 §3, ADR-0020 §4)", () => {
+    const pool = idx.economy?.pools.find((p) => p.items.includes("alcotana"));
+    expect([...(pool?.items ?? [])].sort()).toEqual([
+      "alcotana",
+      "caracara",
+      "cernicala",
+      "eleonora",
+      "peregrina",
+    ]);
+    for (const id of pool?.items ?? []) {
+      const f = idx.getFalconess(id);
+      expect(f.uniqueSkills, id).toHaveLength(1);
+      const own = idx.getSkill(f.uniqueSkills[0] ?? "");
+      expect([own.kind, own.uniqueTo], id).toEqual(["active", id]);
+      const inh = [...idx.skills.values()].filter((s) => s.inheritOf === own.id);
+      expect(
+        inh.map((s) => s.uniqueTo),
+        id,
+      ).toEqual([id]);
+    }
+  });
 });
