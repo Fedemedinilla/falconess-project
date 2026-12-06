@@ -38,7 +38,18 @@ export const TECHNIQUE_OFF: TechniqueKnobs = {
   curvesTechPm: 0,
 };
 
-const KEYS = ["accK0", "accK1Pm", "dashTechPm", "dashMaxPm", "curvesTechPm"] as const;
+/**
+ * Upper bound of each knob. With stats ≤ 2000, PW ≤ 1600, f ≤ 1500 and kAcc 400 the acceleration's
+ * numerator stays below 2^53 (accK0 1200 and accK1Pm 3000: ≈ 6.9 × 10^15), and the curve weight
+ * never turns agility's share negative.
+ */
+export const TECHNIQUE_MAX: TechniqueKnobs = {
+  accK0: 1200,
+  accK1Pm: 3000,
+  dashTechPm: 2000,
+  dashMaxPm: 1000,
+  curvesTechPm: 1000,
+};
 
 /** A ruleset with technique knobs (a draft: never one of `rulesets/`). */
 export type RulesetWithTechnique = Ruleset & { readonly technique: TechniqueKnobs };
@@ -48,19 +59,18 @@ export function techniqueOf(ruleset: Ruleset): TechniqueKnobs {
   if (!("technique" in ruleset)) return TECHNIQUE_OFF;
   const t: unknown = ruleset.technique;
   if (typeof t !== "object" || t === null) throw new Error("ruleset.technique is not an object");
-  const out: Record<string, number> = {};
-  for (const k of KEYS) {
+  const knob = (k: keyof TechniqueKnobs): number => {
     const v: unknown = k in t ? Reflect.get(t, k) : undefined;
-    if (typeof v !== "number" || !Number.isInteger(v) || v < 0)
-      throw new Error(`ruleset.technique.${k} must be a non-negative integer`);
-    out[k] = v;
-  }
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > TECHNIQUE_MAX[k])
+      throw new Error(`ruleset.technique.${k} must be an integer in [0, ${TECHNIQUE_MAX[k]}]`);
+    return v;
+  };
   return {
-    accK0: out.accK0 ?? TECHNIQUE_OFF.accK0,
-    accK1Pm: out.accK1Pm ?? TECHNIQUE_OFF.accK1Pm,
-    dashTechPm: out.dashTechPm ?? TECHNIQUE_OFF.dashTechPm,
-    dashMaxPm: out.dashMaxPm ?? TECHNIQUE_OFF.dashMaxPm,
-    curvesTechPm: out.curvesTechPm ?? TECHNIQUE_OFF.curvesTechPm,
+    accK0: knob("accK0"),
+    accK1Pm: knob("accK1Pm"),
+    dashTechPm: knob("dashTechPm"),
+    dashMaxPm: knob("dashMaxPm"),
+    curvesTechPm: knob("curvesTechPm"),
   };
 }
 
@@ -76,7 +86,8 @@ export function withTechnique<B extends Ruleset>(
 /**
  * Acceleration in vu per tick before the rule term:
  * `fl(kAcc × (accK0 × 1000 + accK1Pm × T) × pwc × f, 1.2 × 10^12)`; with v3's knobs it is
- * `fl(kAcc × (600 + T) × pwc × f, 1.2 × 10^9)` exactly (both sides × 1000).
+ * `fl(kAcc × (600 + T) × pwc × f, 1.2 × 10^9)` exactly (both sides × 1000). `TECHNIQUE_MAX`
+ * keeps the numerator below 2^53.
  */
 export function techAccelBriefVu(
   K: TechniqueKnobs,

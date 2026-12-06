@@ -8,6 +8,7 @@ import { neutralFixtureEntry } from "./fixtures.js";
 import { accelVu, dashEnds, dashEndsAt } from "./physics.js";
 import { F_DASH } from "./state.js";
 import {
+  TECHNIQUE_MAX,
   TECHNIQUE_OFF,
   techAccelVu,
   techCurveSkill,
@@ -76,6 +77,14 @@ describe("technique knobs: the formulas", () => {
     expect(a(K, 0)).toBe(0);
   });
 
+  it("at TECHNIQUE_MAX and the largest inputs the numerator stays below 2^53 and the floor exact", () => {
+    const K = TECHNIQUE_MAX;
+    const [T, pwc, f] = [2000, 1600, 1500];
+    const num = BigInt(R.kAcc) * BigInt(K.accK0 * 1000 + K.accK1Pm * T) * BigInt(pwc) * BigInt(f);
+    expect(num < 2n ** 53n).toBe(true);
+    expect(BigInt(techAccelVu(K, R.kAcc, T, pwc, f, 1000))).toBe(num / 1_200_000_000_000n);
+  });
+
   it("the dash ends at dashUntilPm off, moves with technique on, within [0, dashMaxPm]", () => {
     expect(techDashUntilPm(TECHNIQUE_OFF, 850, 1200)).toBe(850);
     const K = { ...TECHNIQUE_OFF, dashTechPm: 100, dashMaxPm: 950 };
@@ -102,7 +111,15 @@ describe("technique knobs: the formulas", () => {
     expect(techniqueOf(RULESET_V3)).toBe(TECHNIQUE_OFF);
     expect(techniqueOf(RULESET_V1)).toBe(TECHNIQUE_OFF);
     expect(techniqueOf(withTechnique(RULESET_V3, ON, "v3-tec"))).toEqual(ON);
-    const bad = [{ ...ON, accK1Pm: -1 }, { ...ON, dashMaxPm: 1.5 }, 7, null];
+    const bad = [
+      { ...ON, accK1Pm: -1 },
+      { ...ON, dashMaxPm: 1.5 },
+      { ...ON, accK1Pm: 3001 },
+      { ...ON, curvesTechPm: 1001 },
+      { ...ON, accK0: undefined },
+      7,
+      null,
+    ];
     for (const technique of bad) {
       const draft = { ...RULESET_V3, technique };
       expect(() => techniqueOf(draft)).toThrow();
