@@ -51,22 +51,22 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
   "tec-t1-a700": { base: "tec-t1", attentive: { technique: 700 } },
   "tec-t1-a850": { base: "tec-t1", attentive: { technique: 850 } },
   "tec-t1-a1000": { base: "tec-t1", attentive: { technique: 1000 } },
-  // training pairs (stats-con-verbo.md §6), on tec-t1 with the attentive share chosen there
+  // training pairs (stats-con-verbo.md §6), on tec-t1 (the attentive share stays at 550: more Technique lost seasons, §6)
   "tp-minimo": {
-    base: "tec-t1-a850",
+    base: "tec-t1",
     season: {
       ...PLAIN_RISK,
       fatigueCost: { ...getRuleset("v3").season.fatigueCost, "train:risk-flight": 25 },
     },
   },
   "tp-espejo": {
-    base: "tec-t1-a850",
+    base: "tec-t1",
     trainingSecondary: MIRROR_PAIRS,
     season: { ...PLAIN_RISK, riskFlightCourage: 1000, riskFlightAgility: 200 },
     seasonKnobs: { tertiary: { "train:risk-flight": { technique: 200 } } },
   },
   "tp-rueda": {
-    base: "tec-t1-a850",
+    base: "tec-t1",
     trainingSecondary: {
       "train:agility": "technique",
       "train:technique": "intelligence",
@@ -77,7 +77,7 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
     seasonKnobs: { tertiary: { "train:risk-flight": { stamina: 200 } } },
   },
   "tp-premio": {
-    base: "tec-t1-a850",
+    base: "tec-t1",
     trainingSecondary: MIRROR_PAIRS,
     season: {
       riskFlightFail: 60,
@@ -88,7 +88,7 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
     seasonKnobs: { tertiary: { "train:risk-flight": { technique: 300 } } },
   },
   "tp-garra": {
-    base: "tec-t1-a850",
+    base: "tec-t1",
     trainingSecondary: MIRROR_PAIRS,
     season: { ...PLAIN_RISK, riskFlightCourage: 1000, riskFlightAgility: 200 },
     seasonKnobs: { gritPm: 500, tertiary: { "train:risk-flight": { technique: 200 } } },

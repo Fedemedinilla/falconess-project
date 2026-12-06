@@ -32,7 +32,7 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     const R = balanceRuleset("v3+tp-garra");
     expect(techniqueOf(R)).toEqual(techniqueOf(balanceRuleset("v3+tec-t1")));
     expect(R.race.landBasePm).toBe(830);
-    expect("attentive" in R && R.attentive).toEqual({ technique: 850 });
+    expect("attentive" in R).toBe(false);
     expect(seasonKnobsOf(R).gritPm).toBe(500);
     expect(R.trainingSecondary["train:technique"]).toBe("stamina");
     expect(R.season.riskFlightFail).toBe(0);
