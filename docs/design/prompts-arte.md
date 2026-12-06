@@ -788,6 +788,24 @@ her breath, her right hand gripping the stopwatch; a small puff of impatient ste
 Expression: eyebrows down, cheeks puffed, lips moving as she counts the steps.
 ```
 
+**Chibi de Alcotana, segunda vuelta (dueño, 2026-12-06):** la primera salió como una versión achicada
+de la original, de unas 4 cabezas y con piernas largas, y no como las otras chibi. Además, la lista
+del guante salió con letras legibles. Como el tamaño y el estilo no se arreglan con ediciones, se
+regenera con la chibi de Peregrina adjunta como referencia de proporciones, con este párrafo antes
+del bloque C:
+
+```text
+STYLE AND PROPORTION REFERENCE. The attached image is a finished chibi from the same game. Draw the new
+character with exactly the same chibi proportions and rendering: a huge head that is about 40 % of her
+whole height, about 2.5 heads tall in total, a short, small, rounded body, short stubby legs about one
+head long, tiny hands and feet; the same line weight, cel shading and colors quality. Do NOT copy the
+reference's character, hair, outfit, colors, helmet or pose: only the proportions and the drawing
+style. Never a slim, long-legged figure and never a shrunken version of a normal body.
+```
+
+En la ficha, la lista del guante se pide así: «a few short wavy marker lines and tick marks like a
+checklist, with no letters, words or numbers».
+
 #### Azora · azor · Steinhaus · Remate · Media (fondo magenta)
 
 ```text
