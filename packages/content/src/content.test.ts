@@ -218,3 +218,12 @@ describe("MVP content", () => {
     }
   });
 });
+
+/** ADR-0026 §2-3: Alcotana and Eleonora up to the principals' level (perfil, única). */
+describe("the two launch Falconess beyond the principals", () => {
+  it("Alcotana is more Milla than Sprint: Milla A, Sprint B (ADR-0026 §2)", () => {
+    const f = idx.getFalconess("alcotana");
+    expect(f.distanceAptitude?.mile).toBe("A");
+    expect(f.distanceAptitude?.sprint).toBe("B");
+  });
+});
