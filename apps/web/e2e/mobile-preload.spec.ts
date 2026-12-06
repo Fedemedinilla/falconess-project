@@ -22,7 +22,7 @@ test("every chibi and splash is fetched on the title screen, before any screen s
   await page.goto("./");
   await expect(page.locator("#m-titulo")).toBeVisible();
   // still on the title: nothing shows a chibi or a splash yet
-  await expect.poll(() => fetched(page, "-chibi[^/]*\\.webp").then((a) => a.length)).toBe(4);
+  await expect.poll(() => fetched(page, "-chibi[^/]*\\.webp").then((a) => a.length)).toBe(5);
   await expect.poll(() => fetched(page, "-splash[^/]*\\.webp").then((a) => a.length)).toBe(5);
   await expect(page.locator("#m-titulo")).toBeVisible();
 });
