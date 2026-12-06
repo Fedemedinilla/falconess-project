@@ -163,7 +163,6 @@ de `ff77431`, 360 carreras por celda, 0 pares cambiados sin activación:
 | ------------------- | ------------------- | -----: | ----------------------------------- | ------------------: | -----: | ------: |
 | Arranque de alcotán | +1,9 m/s, 55 ticks  |  +1,60 | +1,81 (steps +1,89, overlook +1,72) |                61 % |  +3,23 |    30 % |
 | Marea larga         | +0,3 m/s, 300 ticks |  +1,72 | +1,80 (open-sky, canyon, crossing)  |                60 % |  +2,54 |    41 % |
-
 - **El límite que manda es la media** (dueño, 2026-12-06). En el campo parejo, con letra B, la Punta
   llega adelante al final igual que las otras posiciones (las dos disparan parecido en las cuatro),
   así que su casa vale casi lo mismo que su media, y «casa ≥ +2,0» con «media ≤ +1,72» no entraban
