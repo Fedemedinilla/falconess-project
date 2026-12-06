@@ -22,7 +22,7 @@
     "closer": "D"
   },
   "preferredPosition": "lead",
-  "uniqueSkills": [],
+  "uniqueSkills": ["long-tide"],
   "distanceAptitude": {
     "sprint": "D",
     "mile": "C",

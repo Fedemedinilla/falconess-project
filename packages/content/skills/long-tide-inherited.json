@@ -1,0 +1,18 @@
+{
+  "id": "long-tide-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "textKey": "skill.long-tide-inherited",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0, 0.3]
+  },
+  "effect": {
+    "speed": 0.18,
+    "durationTicks": 300
+  },
+  "uniqueTo": "eleonora",
+  "inheritOf": "long-tide"
+}

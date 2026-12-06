@@ -1,0 +1,17 @@
+{
+  "id": "long-tide",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "textKey": "skill.long-tide",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0, 0.3]
+  },
+  "effect": {
+    "speed": 0.3,
+    "durationTicks": 300
+  },
+  "uniqueTo": "eleonora"
+}
