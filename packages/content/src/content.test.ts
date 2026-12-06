@@ -226,4 +226,13 @@ describe("the two launch Falconess beyond the principals", () => {
     expect(f.distanceAptitude?.mile).toBe("A");
     expect(f.distanceAptitude?.sprint).toBe("B");
   });
+  it("Alcotana grows more Technique (acceleration, the Milla's power) than Agility, at a principal's level", () => {
+    const sum = (g: Record<string, number | undefined>) =>
+      Object.values(g).reduce<number>((a, x) => a + (x ?? 0), 0);
+    const g = idx.getFalconess("alcotana").growth;
+    expect(g.technique ?? 0).toBeGreaterThan(g.agility ?? 0);
+    const principals = PRINCIPALS.map((f) => sum(f.growth));
+    expect(sum(g)).toBeGreaterThanOrEqual(Math.min(...principals) - 1e-9);
+    expect(sum(g)).toBeLessThanOrEqual(Math.max(...principals) + 1e-9);
+  });
 });

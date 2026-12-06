@@ -11,7 +11,7 @@
   "growth": {
     "agility": 0.1,
     "stamina": 0,
-    "technique": 0,
+    "technique": 0.2,
     "courage": 0,
     "intelligence": 0
   },
