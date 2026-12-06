@@ -1,140 +1,113 @@
-# Traspaso: una sola categoría de Falconess (ADR-0026) y cinco arreglos técnicos (2026-12-05)
+# Traspaso: barandas en el CI, cinco arreglos, la demo con las cinco y el rendimiento en el celular (2026-12-06)
 
 ## Objetivo
 
-1. Sacar del código la rareza y el nivel de SR, como pide ADR-0026 (#88).
-2. Hacer al menos cinco tareas técnicas o pendientes que no necesitan la revisión del dueño y que
-   evitan errores futuros.
+1. Cerrar las tareas técnicas que quedaron del traspaso anterior (#98-#104).
+2. Poner las cinco iniciales en la demo normal, con arte sin alas, una animación de elección fluida y
+   el arte cargado antes de que se vea (#105-#107).
 
 ## Estado
 
-**Mergeado antes en esta sesión:**
+**Hecho y mergeado en `playtest-ui` (todo squash):**
 
-- #86: nivel de SR (PR B). Ya lo deshace el #90.
-- #87: lecciones de R3 y de la sesión.
-- #88: ADR-0026.
+| PR   | Qué                                                                                     |
+| ---- | --------------------------------------------------------------------------------------- |
+| #98  | `balance.yml` corre las ocho barandas (ADR-0010); B7 solo informa (`--report-only`)     |
+| #99  | Lo ilegible de energía, escenas, chat, semana y herencia también se guarda aparte       |
+| #100 | El CI corre en cada push a `playtest-ui`                                                |
+| #101 | `unique-report`: lo que vale cada única y su heredada en la carrera v3, pareado         |
+| #102 | Ningún test saltado para siempre; las escenas de eventos de `week.spec` vuelven solas   |
+| #103 | `sim:batch` solo informa sus veredictos (fuera `--fail-on-verdict` y `--gate-report`)   |
+| #104 | `docs/commands.md` apunta el humo de `sim:batch` a `ci.yml:102`, con test               |
+| #105 | Demo con las cinco iniciales (arte sin alas) y elegir → ficha → volver fluido           |
+| #106 | Nombres de las porciones en Safari y precarga de todo el arte al arrancar               |
+| #107 | Guía `docs/design/rendimiento-web.md` y herramienta `apps/web/scripts/trace-motion.mjs` |
 
-**Abiertos, contra `playtest-ui`:**
-
-| PR  | Qué                                                                                   | Rama                           |
-| --- | ------------------------------------------------------------------------------------- | ------------------------------ |
-| #90 | Una sola categoría de Falconess: sin `rarity`, `srLevel`, `srSeasons` ni `balance:sr` | `claude/quitar-rareza-sr`      |
-| #91 | `balance:barandas --out` con ruta absoluta escribía dentro del repo                   | `claude/barandas-out-absoluta` |
-| #92 | Toda única necesita su versión heredada (validación de contenido)                     | `claude/unica-sin-heredada`    |
-| #93 | Lo ilegible del navegador (cuenta, cajas, partida, historial) se guarda aparte        | `claude/respaldo-ilegible`     |
-| #94 | El e2e del CI en dos tandas paralelas                                                 | `claude/e2e-en-dos`            |
-| #95 | Un test falla si falta una carpeta de golden (hoy se saltan en silencio)              | `claude/golden-sin-saltar`     |
+El dueño probó #105 y #106 en su iPhone: funcionan.
 
 **En curso:** nada. Ninguna rama tiene trabajo sin subir.
 
 **No empezado:**
 
-- los mocks de la Colección (R4) con las cinco y sin etiquetas;
-- el plan de perfil y única de Alcotana y Eleonora.
+- el chibi de Alcotana (`art.ts` lo tiene opcional, sin chibi);
+- las únicas de Alcotana y Eleonora (en `mobile-pick.spec.ts` están en `NO_UNIQUE`);
+- R4, la Colección (del traspaso anterior);
+- pasar `playtest-ui` a `main` (decisión del dueño).
 
 ## Decisiones
 
-**Del dueño:**
+1. **La demo usa su propia lista (`DEMO_ROSTER`, `apps/web/src/mobile/SelectScreen.tsx:34`) y
+   `economy.account.starters` queda en tres (`packages/content/gacha.json:47`).** El lote de
+   balance, golden y `econ:sim` leen `starters`; sumar dos ahí movía todas las métricas.
+2. **La pantalla de elección es un mazo: todas las tarjetas miden lo mismo y solo se mueven con
+   `translate` y `opacity`.** Animar ancho, margen, recorte o filtro sobre los splash repintaba
+   las imágenes en cada cuadro (rasterización 2303 ms → 134 ms en 12 transiciones a CPU ×4).
+3. **El gris de una porción cerrada es una copia con el filtro fijo que se funde.** Un filtro
+   animado repinta la imagen en cada cuadro.
+4. **Lo oculto queda en opacidad 0,001.** En 0 pierde sus tiles y al volver se rasteriza de golpe
+   (237 ms → ≈ 45 ms al volver).
+5. **El nombre de cada porción tiene su propia capa (`will-change: transform`,
+   `apps/web/src/mobile/home/Pick.module.css:374`).** Safari no lo pintaba sobre la capa del arte
+   mientras la tarjeta se movía.
+6. **Todo el arte de las Falconess se pide y se decodifica al arrancar
+   (`apps/web/src/main.tsx:58`).** En Pages cada imagen es un archivo aparte; los chibis de Cajas
+   llegaban tarde.
+7. **La solución queda en una guía con reglas, tests y lista de control**, y `CLAUDE.md` manda a
+   leerla antes de animar arte (#107). Así no depende de esta sesión.
+8. **Los originales del arte quedan en `docs/design/arte/splash/`** con el nombre de cada Falconess,
+   para no perderlos (pedido del dueño).
 
-1. **«Qué reemplaza a no es SR»:** la opción (a). Un campo nuevo, `economy.account.starters` en
-   `gacha.json`, con las tres principales. Lo leen la selección de la web, el lote de carreras,
-   golden, `entry.test`, `econ:sim` y los tests de calendario.
-2. **La tasa del pozo:** la opción (b), 1000 ‰ para todas, como valor provisorio. `econ:sim` muestra
-   que así todas tienen la destacada el primer día; la tasa definitiva sale de su propia tarea.
-3. **Al menos cinco tareas técnicas** sin su revisión, con PR, links, orden y tipo de merge.
+## Archivos tocados (#105-#107)
 
-**Mías:**
+- `apps/web/src/mobile/art.ts`, `apps/web/src/mobile/preload.ts` (nuevo), `apps/web/src/main.tsx`
+- `apps/web/src/mobile/SelectScreen.tsx`, `Home.tsx`, `TrainScreen.tsx`, `Inspiration.tsx`,
+  `EndScreen.tsx` (guardas de `chibi`)
+- `apps/web/src/mobile/home/Pick.tsx`, `Pick.module.css`, `pick-motion.test.ts` (nuevo)
+- `apps/web/src/mobile/art/*-splash.webp` (cuatro reemplazados y `alcotana-splash.webp` nuevo)
+- `docs/design/arte/splash/` (cinco originales)
+- e2e: `mobile-pick.spec.ts`, `gm.spec.ts`, `artifact.spec.ts`, `mobile-nogm.spec.ts`,
+  `mobile-preload.spec.ts` (nuevo)
+- `apps/web/scripts/trace-motion.mjs` (nuevo), `docs/design/rendimiento-web.md` (nuevo)
+- `docs/design/alas-y-arte.md`, `docs/ROADMAP.md`, `docs/commands.md`, `CLAUDE.md`
 
-4. **`ssrExtraCopies` y `ssrCosmeticLevel` conservan su nombre:** renombrarlos pide un ADR, y
-   ADR-0026 §6 los nombra así.
-5. **El `addOutcome` de `apps/cli/src/balance/jobs.ts` queda.** Lo usaba `balance:sr`, pero su
-   salida es parte de los resultados de cada trabajo; sacarlo es otro cambio.
-6. **Los 7 archivos de las Falconess no lanzadas conservan sus metas copiadas.** Se rehacen cuando
-   cada una tenga su temporada (ADR-0026 §4). El test que exigía la copia (espejo de una SSR) salió.
-7. **Lo ilegible se guarda en una sola clave nueva:** `falconess.juego.ilegible`, con
-   `{ clave: texto }` y la primera copia de cada clave. No hay pantalla para recuperarlo: queda para
-   una migración, si algún día hace falta.
+Los archivos de #98-#104 están en cada PR.
 
-## Verificación (comandos corridos)
+## Verificación
 
-**#90:**
-
-- el test que falla primero: 11 de 38 fallaban;
-- `pnpm typecheck`: 0 errores;
-- `pnpm lint`: 0 errores;
-- `pnpm test`: 2024 pasan y 45 se saltan;
-- `pnpm test:golden`: 39 pasan;
-- `pnpm content:validate`: OK;
-- `pnpm balance:barandas -- --quick` en la base y en la rama: iguales menos B7, que es reloj;
-- `econ:sim` antes y después, en el cuerpo del PR.
-
-**#91:**
-
-- `args.test.ts`: 2 de 2 fallaban;
-- corrida real con `--out` absoluto: el informe cae en esa ruta y en el repo no aparece `tmp/`.
-
-**#92:**
-
-- el test fallaba antes del arreglo;
-- `content:validate`: OK;
-- `pnpm test`: 2036 pasan.
-- El primer push falló `verify` por el formato del test (un salto de línea perdido); se corrigió en
-  un commit aparte.
-
-**#93:**
-
-- `unreadable.test.ts`: 5 tests que fallaban;
-- tests de la web: 763 pasan.
-
-**#94:**
-
-- `--list` local: la tanda 1 tiene 159 tests y la 2 tiene 158 (317 en total);
-- en el CI del PR las tandas tardaron 8,2 y 8,6 min, contra 15,1 y 17,1 min del e2e en una sola
-  tanda (#90 y #93), en la misma tanda de PRs.
-
-**#95:**
-
-- con `tests/golden/v3` movida, `golden-v3` saltaba 13 comparaciones sin fallar y el test nuevo
-  fallaba;
-- la carpeta se devolvió a su lugar.
-
-**e2e marcados como inestables** (`mobile-pick:219`, `mobile-menu:277`, `mobile-season:303`):
-
-- 18 de 18 pasan con `--repeat-each 6 --workers 6`;
-- no se reproducen, así que no hubo arreglo;
-- salen de la lista de riesgos hasta que vuelvan a fallar en CI.
-
-## Orden de merge (todos squash)
-
-1. **#95, #91 y #92:** chicos e independientes, en cualquier orden.
-2. **#94:** cambia el CI; los siguientes ya corren en dos tandas.
-3. **#93:** solo toca la web.
-4. **#90:** el grande. Si alguno de los anteriores lo deja desactualizado, traer `playtest-ui` a su
-   rama y esperar el CI.
+- `pick-motion.test.ts` fallaba con el CSS anterior a #105; `mobile-preload.spec.ts` fallaba antes
+  de #106.
+- Antes de #106, local: `pnpm typecheck` 0 errores; `pnpm lint` 0 errores y 17 avisos (los del
+  motor, previos); `pnpm test` 195 archivos, 2480 tests pasan; e2e 316 pasan, 2 se saltan.
+- Trace con `trace-motion.mjs`, 12 transiciones a CPU ×4: rasterización 2303 → 134 ms, pintado
+  637 → 61 ms.
+- CI en verde en todos los jobs de #105, #106 y #107 antes del merge.
+- Producción después de #105 y #106: 5 porciones, 10 imágenes cargadas, 14 pedidos de arte en la
+  pantalla de título, sin errores en la consola.
 
 ## Próximos pasos
 
-1. **R4, la Colección:** actualizar los mocks del canvas a las cinco y sin rarezas. Después, código
-   sobre `owned` y `ssrCosmeticLevel`.
+1. **Chibi de Alcotana.** Leer antes `docs/design/alas-y-arte.md`.
+   - Listo cuando: está en `ART` (entra en la precarga) y `mobile-preload.spec.ts` espera 5 chibis.
+2. **Únicas de Alcotana y Eleonora**, con su heredada (ADR-0020 §4, #92), dentro del plan de
+   perfil de ADR-0026 §3.
+   - Listo cuando: el plan está aprobado, salen de `NO_UNIQUE` y las barandas enteras pasan en las
+     dos bases.
+3. **R4, la Colección**, con las cinco y sin rarezas.
    - Listo cuando: mocks aprobados, e2e con `mobile-bands` y la fuente ancha, CI en verde.
-2. **Alcotana y Eleonora** (ADR-0026 §3): perfil (el sprint de Alcotana baja a B), única con su
-   heredada (#92 ya la exige), metas, historia y balance en B4.
-   - Listo cuando: el plan está aprobado y las barandas enteras pasan en las dos bases.
-3. **`econ:sim`:** tasas, parte de la destacada y cadencia de banners para un pozo de cinco.
+4. **Pasar `playtest-ui` a `main`** si el dueño lo decide.
+   - Listo cuando: una sesión nueva clona `main` y ve las lecciones de hoy en `CLAUDE.md`.
 
 ## Riesgos y dudas abiertas
 
-- **El informe de `sim:batch` dice FALLA en cada PR** (S2 y S3, métricas de alas con stats de la
-  v1). ADR-0010 pide que con la v3 reporte las ocho barandas y que el CI falle si alguna no pasa
-  (`docs/decisions/ADR-0010-barandas-de-balance.md:53`). Ese cambio está pendiente y conviene que
-  lo decida el dueño, porque convierte el lote en una puerta.
-- **El 60 % de la única heredada sigue sin medirse en carreras** (traspaso del #85).
-- **17 avisos de lint en el motor** (`useOptionalChain` en `engine.ts`, `entry.ts` y `state.ts`): el
-  motor está congelado y no se tocaron.
-
-**CI:** #90, #91, #93 y #94 en verde, con todos los jobs. #92 y #95 tenían el e2e corriendo cuando se
-escribió este traspaso; los demás jobs ya estaban en verde.
+- **`main` está muy atrás de `playtest-ui`.** Una sesión nueva no ve las lecciones ni la guía hasta
+  leer `origin/playtest-ui`.
+- **Safari no se puede probar acá**: solo hay Chromium. Todo cambio de animación con arte se
+  confirma en el iPhone del dueño (lista de control de la guía, punto 7).
+- **La precarga pide todo el arte al arrancar.** Con más Falconess o escenas más pesadas puede
+  hacer falta repartirla; hoy son 14 pedidos.
+- **17 avisos de lint en el motor congelado**, igual que antes.
 
 ## Afirmaciones sin verificar
 
-- [SIN VERIFICAR] El e2e de #92 y de #95: corría al escribir esto.
+- [SIN VERIFICAR] Que `--report-only` de B7 en `balance.yml` no bloquee una corrida con un CPU lento:
+  se probó en el test, no en una corrida de CI con B7 fallando.
