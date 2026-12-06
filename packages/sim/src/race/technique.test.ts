@@ -3,9 +3,10 @@ import type { Course, Position, RaceEntry, RaceStats, Style } from "@falconess/s
 import { describe, expect, it } from "vitest";
 import { compileRule } from "../rules/index.js";
 import { RULESET_V1, RULESET_V3 } from "../rulesets/index.js";
-import { simulateRace } from "./engine.js";
+import { simulateRace, simulateRaceProbed } from "./engine.js";
 import { neutralFixtureEntry } from "./fixtures.js";
 import { accelVu, dashEnds, dashEndsAt } from "./physics.js";
+import { F_DASH } from "./state.js";
 import {
   TECHNIQUE_OFF,
   techAccelVu,
@@ -25,6 +26,8 @@ const catalogue = new Map(loadCatalogueCourses().map((c) => [c.id, c]));
 const courseOf = (id: string): Course => catalogue.get(id) ?? content.getCourse(id);
 const R = RULESET_V3.race;
 const ON = { accK0: 0, accK1Pm: 2000, dashTechPm: 100, dashMaxPm: 1000, curvesTechPm: 500 };
+/** The knobs that pivot at 600 byte for byte (the exact dash does not: it never overshoots). */
+const PIVOT = { ...ON, dashTechPm: 0 };
 
 const S = (v: number): RaceStats => ({
   agility: v,
@@ -123,7 +126,7 @@ describe("technique knobs: the race", () => {
   });
 
   it("on, a field all at 600 runs v3's race byte for byte (the pivot)", () => {
-    const draft = withTechnique(RULESET_V3, ON, RULESET_V3.version);
+    const draft = withTechnique(RULESET_V3, PIVOT, RULESET_V3.version);
     for (const id of TRACKS) {
       const c = courseOf(id);
       const a = simulateRace(RULESET_V3, field(600), c, `pivot/${id}`, { detail: "full" });
@@ -140,6 +143,22 @@ describe("technique knobs: the race", () => {
         simulateRace(rs, field(450, 900), c, `gain/${id}`).results.find((x) => x.runnerId === "r0")
           ?.finishMilli ?? 0;
       expect(t(draft)).toBeLessThan(t(RULESET_V3));
+    }
+  });
+
+  it("with the dash knob the dash stops exactly at her own end, then she accelerates", () => {
+    const draft = withTechnique(RULESET_V3, { dashTechPm: 100 }, RULESET_V3.version);
+    const vBaseVu = RULESET_V3.race.vBase * RULESET_V3.race.ticksPerSecond;
+    for (const tech of [300, 600, 900]) {
+      const end = Math.floor((vBaseVu * techDashUntilPm(techniqueOf(draft), 850, tech)) / 1000);
+      const rows: { v: number; dash: boolean }[] = [];
+      simulateRaceProbed(draft, field(450, tech), courseOf("sprint"), "dash", (_t, A) => {
+        rows.push({ v: A.state.vCore[0] ?? 0, dash: ((A.state.flags[0] ?? 0) & F_DASH) !== 0 });
+      });
+      const last = rows.findIndex((r) => !r.dash) - 1;
+      expect(last).toBeGreaterThan(0);
+      expect(rows[last]?.v).toBe(end);
+      expect(rows[last - 1]?.v ?? 0).toBeLessThan(end);
     }
   });
 });

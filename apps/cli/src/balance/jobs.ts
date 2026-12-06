@@ -23,6 +23,7 @@ import {
   type SimContext,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
+import { balanceRuleset } from "./drafts.js";
 import {
   courseLengthM,
   courseOf,
@@ -141,7 +142,7 @@ function addOutcome(
 const letterOf = (R: Ruleset) => (flightOf(R)?.distanceLetters ? "B" : undefined);
 
 export function runBalanceJob(job: BalanceJob): JobResult {
-  const R = getRuleset(job.rs);
+  const R = balanceRuleset(job.rs);
   const letter = letterOf(R);
   const acc: Record<string, number> = {};
   const add = (k: string, v: number) => {
