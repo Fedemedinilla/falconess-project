@@ -184,6 +184,16 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
       },
     ]),
   ),
+  // the chosen goals of option 2: each Falconess and mode at the grid point nearest the target
+  // (Normal ≈ 80 % ≥ B, Exigente in the middle of 55-85); Peregrina's Exigente stays
+  "ux3-metas": {
+    base: "uma-letras-x3",
+    goals: {
+      peregrina: { normalFieldScalePm: 1050 },
+      cernicala: { normalFieldScalePm: 1050, exigenteFieldScalePm: 1100 },
+      caracara: { normalFieldScalePm: 1050, exigenteFieldScalePm: 1050 },
+    },
+  },
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */
