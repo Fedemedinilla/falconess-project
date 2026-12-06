@@ -165,14 +165,61 @@ temporada (B4, E1). La jugadora de referencia entrena la Técnica hasta el 55 % 
 reparten distinto su Técnica y su crecimiento, y las rivales tienen su propio reparto
 (`v1/constants.ts:418`).
 
-### 4.5 La ronda siguiente (temporada)
+### 4.5 La meta de Técnica de la jugadora atenta (temporada, 2026-12-06)
 
-1. Revisar cuánta Técnica entrena una jugadora atenta ahora que vale la mitad de la Agilidad
-   (`ATTENTIVE_TECHNIQUE`), medido con la misma vara que la Resistencia por distancia.
-2. Volver a medir B4 y E1. Si una Falconess queda afuera, se corrige con su propio contenido
-   (metas, crecimiento o kit, ADR-0014), nunca con el motor.
+1000 temporadas por Falconess y base (v3a, v3b), jugadora atenta; B4 = % con nota ≥ B, E1 =
+Exigente al nivel del dueño (`apps/cli/src/balance/barandas.json`). Script local
+`.work/tecnica/season-screen.ts`; el borrador lleva la meta en `attentive`
+(`apps/cli/src/policy.ts:272`, `attentiveShares`).
 
-## 5. Lo que sigue
+| Borrador              | Técnica final | B4 peor (cota ≥ 60) | Brecha B4 (≤ 12) | E1 (55-85)           |
+| --------------------- | ------------- | ------------------- | ---------------- | -------------------- |
+| v3                    | 480           | Caracara 78,2       | 4,1              | 78,6-80,9 pasa       |
+| `tec-t1` (meta 550 ‰) | 476           | Caracara 68,0       | 9,7              | Peregrina 89,5 FALLA |
+| meta 700 ‰            | 544           | Caracara 59,1       | 20,1             | FALLA                |
+| meta 850 ‰            | 599           | Caracara 51,1       | 24,0             | FALLA                |
+
+Subir la meta empeora: cada semana que pasa de Agilidad a Técnica cambia un punto que vale 1 por uno
+que vale ½. La meta queda en 550 ‰. Lo que mueve B4 es Caracara: con `tec-t1` pierde en el Sprint
+(puesto medio 2,0 → 2,7) y en el Cañón (1,9 → 2,5), termina con la Técnica más baja de las tres
+(440) y las rivales arman la Técnica casi a la par de su Agilidad (`rivalWeights`,
+`packages/sim/src/race/field.ts:143`): si la Técnica vale más, ellas ganan más que ella.
+
+## 5. Pares de entrenamiento y la falla del Coraje (2026-12-06)
+
+Hoy entrenar Coraje (vuelo de riesgo) suma una falla fija de 120 ‰ a la curva
+(`packages/sim/src/rulesets/v1/constants.ts:72`, `packages/sim/src/season/rules.ts:59-61`), toda
+falla puede ser lesión (`rules.ts:63-66`) y cansa 30 en vez de 20: la atenta lo entrena 3 semanas y
+falla el 13 %. Las perillas de temporada de borrador (`packages/sim/src/season/draft-knobs.ts`:
+garra y terciarios) y cinco opciones (`apps/cli/src/balance/drafts.ts`), todas sobre `tec-t1`:
+
+| Opción          | Pares                              | Coraje                                  | B4 (P / C / Ca)    | Brecha | E1 (P / C / Ca) | Falla Coraje |
+| --------------- | ---------------------------------- | --------------------------------------- | ------------------ | ------ | --------------- | ------------ |
+| `tec-t1` (base) | los de hoy                         | 120 ‰ fija                              | 77,8 / 77,3 / 68,2 | 9,7    | 88 / 75 / 73    | 13 %         |
+| `tp-minimo`     | los de hoy                         | sin fija, cansa 25                      | 87 / 89 / 76       | 14,6   | 91 / 86 / 80    | 1 %          |
+| `tp-espejo`     | Agi→Téc, Res→Cor, Téc→Res, Sim→Agi | Cor + Agi 200 + Téc 200                 | 68 / 71 / 62       | 10,6   | 91 / 60 / 64    | 1 %          |
+| `tp-rueda`      | Agi→Téc→Int→Cor, Res→Agi           | Cor + Res 200                           | 62 / 65 / 54       | 13,4   | 91 / 57 / 56    | 0 %          |
+| `tp-premio`     | los del Espejo                     | 60 ‰ fija, Cor 1400 + Agi 300 + Téc 300 | 81 / 83 / 69       | 15,7   | 89 / 78 / 73    | 7 %          |
+| `tp-garra`      | los del Espejo                     | Espejo + garra 500                      | 69 / 72 / 61       | 11,2   | 91 / 61 / 65    | 1 %          |
+
+(B4 y E1 en %, base v3a; la brecha es la peor de las dos bases.) Ninguna pasa B4 y E1: todas cargan
+el desequilibrio de `tec-t1` (Peregrina arriba en E1, Caracara abajo en B4), que los pares no
+arreglan. Lo que dicen:
+
+- Sacar la falla fija sola (`tp-minimo`) infla todo: el Coraje deja de costar y la nota sube.
+- Los pares del Espejo bajan la Técnica final (430) y suben el Simulador (13 semanas): a las tres
+  les cuesta B4, menos a Peregrina en E1 (91), que es la que más Agilidad saca del Simulador.
+- La garra casi no se ve con la atenta: descansa antes de fallar (falla 1 %); sirve a quien se
+  arriesga, no a la política de referencia. Con la garra, E1 corta una temporada en 6000
+  (`owner-level.ts:58`): escalar el Coraje cambia la falla de la semana. Antes de adoptarla,
+  `advanceAtOwnerLevel` tiene que escalar sin el Coraje o aceptar ese caso.
+- `tp-premio` es la que menos mueve respecto de la base y le da al Coraje un motivo: menos falla
+  (7 %) y un entrenamiento que paga tres stats.
+
+Siguiente paso propuesto: `tp-premio` como estructura, y Peregrina (E1) y Caracara (B4) corregidas
+con sus propias metas (ADR-0014), midiendo de nuevo B4 y E1 y después las barandas completas.
+
+## 6. Lo que sigue
 
 1. **Que se vea.** Cada conducta de la Técnica tiene que dejar un evento en el log («Salida
    limpia», «Curva limpia», «Aterrizaje limpio»), para que los carteles de la carrera la muestren.

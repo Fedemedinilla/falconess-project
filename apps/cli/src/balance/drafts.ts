@@ -51,7 +51,7 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
   "tec-t1-a700": { base: "tec-t1", attentive: { technique: 700 } },
   "tec-t1-a850": { base: "tec-t1", attentive: { technique: 850 } },
   "tec-t1-a1000": { base: "tec-t1", attentive: { technique: 1000 } },
-  // training pairs (stats-con-verbo.md §6), on tec-t1 (the attentive share stays at 550: more Technique lost seasons, §6)
+  // training pairs (stats-con-verbo.md §5), on tec-t1 (the attentive share stays at 550: more Technique lost seasons, §4.5)
   "tp-minimo": {
     base: "tec-t1",
     season: {

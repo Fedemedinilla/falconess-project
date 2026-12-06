@@ -3,7 +3,7 @@ import { STAT_NAMES, TrainingKind as TrainingKindEnum } from "@falconess/schema"
 import type { Ruleset } from "../rulesets/index.js";
 
 /**
- * Season knobs of a draft ruleset (docs/design/stats-con-verbo.md §6, training pairs): they live
+ * Season knobs of a draft ruleset (docs/design/stats-con-verbo.md §5, training pairs): they live
  * outside `rulesets/` while they are measured, like the technique knobs. A ruleset carries them as
  * an extra `seasonDraft` field, read here by shape; without it (v1, v2, v3) every season reads
  * `SEASON_KNOBS_OFF`, which changes nothing byte for byte.

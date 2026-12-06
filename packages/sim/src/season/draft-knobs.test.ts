@@ -11,7 +11,7 @@ import { startSeason } from "./start.js";
 import { trainingGains } from "./training.js";
 
 /**
- * Season knobs of a draft (docs/design/stats-con-verbo.md §6): off they are v3 byte for byte; on,
+ * Season knobs of a draft (docs/design/stats-con-verbo.md §5): off they are v3 byte for byte; on,
  * grit takes part of the failure chance away with courage and a tertiary row adds gains.
  */
 const content = loadContent();
