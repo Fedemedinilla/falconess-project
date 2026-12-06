@@ -6,6 +6,7 @@
  * Artifact. The training scenes are older, from the approved phone prototype.
  */
 import type { TrainingKind } from "@falconess/schema";
+import alcotanaChibi from "./art/alcotana-chibi.webp";
 import alcotanaSplash from "./art/alcotana-splash.webp";
 import caracaraChibi from "./art/caracara-chibi.webp";
 import caracaraSplash from "./art/caracara-splash.webp";
@@ -87,8 +88,15 @@ const ART: Readonly<Record<string, RunnerArt>> = {
   },
   /** SR (owner 2026-12-02). */
   eleonora: { splash: eleonoraSplash, chibi: eleonoraChibi, ar: 0.337, fy: 0.11, cx: 0.49 },
-  /** SR (owner 2026-12-05): no chibi yet. */
-  alcotana: { splash: alcotanaSplash, ar: 0.538, fy: 0.12, cx: 0.46, fx: 0.45 },
+  /** SR (owner 2026-12-05; chibi 2026-12-06, drawn against Peregrina's chibi as reference). */
+  alcotana: {
+    splash: alcotanaSplash,
+    chibi: alcotanaChibi,
+    ar: 0.538,
+    fy: 0.12,
+    cx: 0.46,
+    fx: 0.45,
+  },
 };
 
 /** Her art, if she has any yet. */
