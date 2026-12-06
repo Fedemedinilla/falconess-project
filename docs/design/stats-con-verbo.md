@@ -216,8 +216,26 @@ arreglan. Lo que dicen:
 - `tp-premio` es la que menos mueve respecto de la base y le da al Coraje un motivo: menos falla
   (7 %) y un entrenamiento que paga tres stats.
 
-Siguiente paso propuesto: `tp-premio` como estructura, y Peregrina (E1) y Caracara (B4) corregidas
-con sus propias metas (ADR-0014), midiendo de nuevo B4 y E1 y después las barandas completas.
+Siguiente paso: §5.1.
+
+### 5.1 `tp-premio` con las metas de cada una (2026-12-06, luz verde del dueño)
+
+El dueño eligió `tp-premio`. Lo que faltaba se corrige con las metas de cada Falconess (ADR-0014),
+como parche del borrador (`goals` en `apps/cli/src/balance/drafts.ts`, `draftContent`): el
+calendario de la v3 no cambia. Cada una defiende sus distancias (Peregrina Sprint y Milla, Cernícala
+Milla y Media, Caracara Media y Larga, `packages/content/calendars/v3.json`).
+
+| Borrador       | Caracara (Normal)                                      | Peregrina (Exigente)                  | B4 P / C / Ca | E1 P / C / Ca |
+| -------------- | ------------------------------------------------------ | ------------------------------------- | ------------- | ------------- |
+| `tp-premio`    | —                                                      | —                                     | 81 / 82 / 69  | 89 / 77 / 73  |
+| `tp-premio-g1` | S36 y S46 `fieldPm` 950                                | S48 Némesis piso 1000                 | 81 / 82 / 81  | 88 / 77 / 73  |
+| `tp-premio-g2` | S24, S36, S46 `fieldPm` 950; S46 Némesis excedente 300 | S48 Némesis piso 1000, excedente 1000 | 81 / 82 / 83  | 72 / 77 / 73  |
+| `tp-premio-g3` | S24, S36, S46 `fieldPm` 900                            | S40 `fieldPm` 900; S48 piso 1050      | 81 / 82 / 90  | 86 / 77 / 73  |
+
+(base v3a.) Las metas de una no mueven a las otras: Cernícala da igual en las cuatro. Barandas
+completas de `tp-premio-g2` (`out/barandas/barandas-081e433-tp-premio-g2.md`): **PASA**; B4 cota
+mínima 78,8 %, brecha 1,7 / 1,6; E1 entre 72,3 y 78,2 %; B5 margen 3,2 m; B6 0,99; B7 3,97 ms; B8 0
+bytes; B1-B3 frágiles como en la v3. Es el candidato para la v4.
 
 ## 6. Lo que sigue
 
