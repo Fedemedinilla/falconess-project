@@ -10,8 +10,8 @@
     "positionRange": [0, 0.15]
   },
   "effect": {
-    "speed": 0.78,
-    "durationTicks": 40
+    "speed": 1.14,
+    "durationTicks": 55
   },
   "uniqueTo": "alcotana",
   "inheritOf": "hobby-dash"

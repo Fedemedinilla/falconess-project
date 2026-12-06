@@ -10,8 +10,8 @@
     "positionRange": [0, 0.3]
   },
   "effect": {
-    "speed": 0.5,
-    "durationTicks": 150
+    "speed": 0.3,
+    "durationTicks": 300
   },
   "uniqueTo": "eleonora"
 }

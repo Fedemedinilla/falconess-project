@@ -10,8 +10,8 @@
     "positionRange": [0, 0.15]
   },
   "effect": {
-    "speed": 1.3,
-    "durationTicks": 40
+    "speed": 1.9,
+    "durationTicks": 55
   },
   "uniqueTo": "alcotana"
 }
