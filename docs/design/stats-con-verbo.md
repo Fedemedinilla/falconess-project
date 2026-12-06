@@ -290,6 +290,23 @@ Peregrina 71,7-71,8, Cernícala 83,0-83,6 (cerca de 85), Caracara 77,9-79,3; la 
 letras del jugador (`packages/sim/src/race/field.ts:363`), así que en esas finales la letra se
 anula.
 
+### 5.4 Opción 2: la C cuesta lo que en Umamusume (`uma-letras-x3`, 2026-12-06)
+
+Mismo tramo final, la diferencia con B × 3 (A 1700, C 370 ‰ de la Agilidad; D..G 150, 50, 10, 0,
+elegidos para que sigan bajando). A 450 contra B: A +25 a +39 m, C −26 a −51 m (≈ −95 de Agilidad
+en toda la carrera, el −21 % de Umamusume), E −40 a −83 m.
+
+| Falconess           | Sprint | Milla | Media | Larga |
+| ------------------- | ------ | ----- | ----- | ----- |
+| Peregrina (A A B C) | 70,3   | 56,0  | 28,1  | 7,6   |
+| Cernícala (C B A B) | 4,3    | 36,4  | 46,7  | 26,3  |
+| Caracara (C C B A)  | 10,3   | 4,5   | 30,3  | 41,0  |
+
+(% que pasa las cuatro metas, método de §5.2.) Una B es viable, una C casi no. B4 sube a 86,9 % de
+cota (las metas de cada una son de su A); E1 sale de la franja: Cernícala 88,5-89,8, Caracara
+84,8-85,7, Peregrina 67,9-68,8 (su final es contra la Némesis, que copia su letra). Con esta regla
+las metas se calibran de nuevo.
+
 ## 6. Lo que sigue
 
 1. **Que se vea.** Cada conducta de la Técnica tiene que dejar un evento en el log («Salida
