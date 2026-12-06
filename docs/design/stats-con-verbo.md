@@ -260,6 +260,36 @@ vale 26-57 m (B5): A contra C es ≈ +15 de Agilidad. La razón está en el moto
 Sprint que en la Larga; Peregrina, la del Sprint, pierde el Sprint contra Caracara. Lo que decide es
 el total de stats y la letra de posición, no la distancia.
 
+### 5.3 Letras como Umamusume (borrador `uma-letras`, 2026-12-06)
+
+El dueño eligió la regla de Umamusume: la letra de distancia multiplica el término de Velocidad de la
+velocidad objetivo solo en el tramo final y el sprint final (S..G 1,05 · 1,0 · 0,9 · 0,8 · 0,6 · 0,4
+· 0,2 · 0,1, [uma.guide](https://uma.guide/guides/target-speed)). Acá: en la fase final (último
+tercio, `packages/sim/src/race/geometry.ts:118`) la Agilidad del crucero se multiplica por el valor
+de la letra al cuadrado relativo a B, porque las rivales están en B (`LETTERS_UMA`,
+`packages/sim/src/race/letters.ts`); las letras de vuelo de la v3 quedan en 0 (`distancePm`). Con B
+en 1000, un campo todo en B corre la v3 byte a byte (`letters.test.ts`).
+
+Una letra a 450 contra B: A +8,7 a +14,9 m, C −8,1 a −15,5 m, E −33 a −68 m
+(`.work/tecnica/letter-probe.ts`): una C vale ≈ −27 de Agilidad. Es un tercio de lo que vale en
+Umamusume, donde la Velocidad solo cuenta en el tramo final: acá la Agilidad cuenta toda la
+carrera.
+
+Moldeables (mismo método que §5.2, % que pasa las cuatro metas):
+
+| Falconess           | Sprint      | Milla       | Media       | Larga       |
+| ------------------- | ----------- | ----------- | ----------- | ----------- |
+| Peregrina (A A B C) | 57,4 (45,0) | 41,7 (31,6) | 28,1 (28,1) | 23,4 (32,0) |
+| Cernícala (C B A B) | 18,2 (23,8) | 36,4 (36,4) | 30,1 (23,7) | 26,3 (26,3) |
+| Caracara (C C B A)  | 37,7 (52,6) | 26,6 (41,0) | 30,3 (30,3) | 28,5 (24,1) |
+
+(entre paréntesis, `tp-premio` sin la regla.) Dentro de cada distancia, la de la A pasa más que las
+de B y C. Las distancias no se comparan entre sí: cada una tiene su campo y sus pistas. B4: 83,3 %
+de cota mínima, brecha 2,0 (sube ≈ 5 puntos para las tres: sus metas son de su distancia A). E1:
+Peregrina 71,7-71,8, Cernícala 83,0-83,6 (cerca de 85), Caracara 77,9-79,3; la Némesis copia las
+letras del jugador (`packages/sim/src/race/field.ts:363`), así que en esas finales la letra se
+anula.
+
 ## 6. Lo que sigue
 
 1. **Que se vea.** Cada conducta de la Técnica tiene que dejar un evento en el log («Salida
