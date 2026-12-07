@@ -159,6 +159,10 @@ export type AgentResult = {
   readonly sparkExchanges: number;
   /** Per banner: the day of the banner (1-based) she got its featured, or null. */
   readonly featuredDay: readonly (number | null)[];
+  /** Per banner: the spark points she starts it with (half of the last banner's, ADR-0022 §2). */
+  readonly sparkStart: readonly number[];
+  /** Per banner: the spark points left when it ends. */
+  readonly sparkEnd: readonly number[];
   /** Sum of the grade index (G = 0 … SS = 8) of every box she made. */
   readonly gradeSum: number;
   /** The boxes kept at the end, by grade index. */
@@ -173,6 +177,8 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
   const rng = new Rng(seed);
   const banners = Math.ceil(params.days / params.bannerDays);
   const featuredDay: (number | null)[] = Array.from({ length: banners }, () => null);
+  const sparkStart: number[] = Array.from({ length: banners }, () => 0);
+  const sparkEnd: number[] = Array.from({ length: banners }, () => 0);
   const boughtCap = Math.min(profile.bottlesBoughtPerDay, params.boughtBottlesPerDay);
 
   let points = E.max;
@@ -281,7 +287,12 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
   };
 
   for (let day = 0; day < params.days; day++) {
-    if (day % params.bannerDays === 0) spark = 0;
+    if (day % params.bannerDays === 0 && day > 0) {
+      const b = day / params.bannerDays;
+      sparkEnd[b - 1] = spark;
+      spark = 0;
+      sparkStart[b] = spark;
+    }
     const start = day * 1440;
     if (!rng.chancePermille("events", profile.activeDaysPm)) continue;
     let budget = profile.playMinutesPerDay;
@@ -315,12 +326,15 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
     }
   }
 
+  sparkEnd[banners - 1] = spark;
   return {
     profile: profile.id,
     ...r,
     boxes: r.seasons,
     balance: account.feathers,
     featuredDay,
+    sparkStart,
+    sparkEnd,
     kept: boxes,
     minEnergy,
   };
