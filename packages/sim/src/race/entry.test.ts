@@ -84,8 +84,9 @@ describe("freezeSkill (docs/race-engine.md 3.2)", () => {
   const actives = [...content.skills.values()].filter((s) => s.kind === "active");
 
   it("freezes every active skill in content into a valid RaceSkill", () => {
-    // 15 plus the inherited versions of the three uniques (ADR-0020 §4)
-    expect(actives).toHaveLength(18);
+    // 15, the uniques of Alcotana and Eleonora (ADR-0026 §3) and the inherited versions of the
+    // five uniques (ADR-0020 §4)
+    expect(actives).toHaveLength(22);
     for (const s of actives) {
       const frozen = freezeSkill(content, s.id);
       expect(RaceSkill.parse(frozen)).toEqual(frozen);

@@ -154,6 +154,28 @@ Cada única conserva su nombre y lo que dice de su dueña:
 - Campo parejo con letra B y stats iguales, no el campo de una meta (rivales de la semana,
   `fieldPm`). En una meta, lo que vale un metro depende de la distancia a la rival.
 
+## Alcotana y Eleonora (2026-12-06)
+
+Medidas con el mismo script después de darles única (ADR-0026 §3), commit `69e2adb` con los valores
+de `ff77431`, 360 carreras por celda, 0 pares cambiados sin activación:
+
+| Habilidad           | Efecto              | Metros | Su casa (Punta, su distancia)       | Heredada / original | Puntos | Dispara |
+| ------------------- | ------------------- | -----: | ----------------------------------- | ------------------: | -----: | ------: |
+| Arranque de alcotán | +1,9 m/s, 55 ticks  |  +1,60 | +1,81 (steps +1,89, overlook +1,72) |                61 % |  +3,23 |    30 % |
+| Marea larga         | +0,3 m/s, 300 ticks |  +1,72 | +1,80 (open-sky, canyon, crossing)  |                60 % |  +2,54 |    41 % |
+- **El límite que manda es la media** (dueño, 2026-12-06). En el campo parejo, con letra B, la Punta
+  llega adelante al final igual que las otras posiciones (las dos disparan parecido en las cuatro),
+  así que su casa vale casi lo mismo que su media, y «casa ≥ +2,0» con «media ≤ +1,72» no entraban
+  juntas. En el juego, con su letra A y su plan de Punta, disparan más [SIN MEDIR].
+- **Una aceleración no sirve en el final:** Alcotana con +0,6 m/s² durante 90 ticks valió +0,14 m
+  (overlook 0,00): quien va adelante en el final ya está en su velocidad objetivo.
+- **Las dos valen más en el sprint** (+2,43 y +2,27 en la Punta): un empuje de velocidad del final
+  rinde más donde la σ es chica. La de Eleonora, baja y larga, queda más pareja entre distancias que
+  la primera prueba (+0,5 m/s, 150 ticks: sprint +2,10, Larga ≈ +1,3).
+- **Son las únicas que más puntos de victoria dan** (+3,23 y +2,54, contra +1,19 del Golpe en
+  picada): disparan cuando la sujeta ya va adelante, y ahí un metro decide más. Frágil: mirarlo
+  cuando tengan metas propias.
+
 ## Cómo repetirla
 
 ```bash
