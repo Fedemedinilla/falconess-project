@@ -7,6 +7,7 @@
 import { Rng } from "@falconess/rng";
 import type { AccountEconomy, AccountState, Economy, GachaPool, Grade } from "@falconess/schema";
 import {
+  carrySpark,
   dismantleValue,
   NEW_ACCOUNT,
   paySeason,
@@ -128,7 +129,7 @@ export type EconParams = {
   /** Minutes a season takes (not measured yet with a person: E0's open input). */
   readonly seasonMinutes: number;
   readonly days: number;
-  /** A banner's length; the spark resets when a new one starts. */
+  /** A banner's length; half the spark passes to the next one (`carrySpark`, ADR-0022 §2). */
   readonly bannerDays: number;
   /** The daily cap of bought bottles (roadmap D2). */
   readonly boughtBottlesPerDay: number;
@@ -290,7 +291,7 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
     if (day % params.bannerDays === 0 && day > 0) {
       const b = day / params.bannerDays;
       sparkEnd[b - 1] = spark;
-      spark = 0;
+      spark = carrySpark(spark);
       sparkStart[b] = spark;
     }
     const start = day * 1440;
