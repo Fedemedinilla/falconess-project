@@ -31,7 +31,7 @@ ya está republicado con ese cambio.
 
 1. **gacha-4 queda en espera, no en verde**: #110 hizo solo las únicas, el Sprint B y el
    crecimiento de Técnica de Alcotana; faltan metas, crecimiento y pasiva de Eleonora, historia y B4
-   (`docs/ROADMAP.md:91-96`). Lo había pasado a verde por error y se corrigió en roadmap-2026#25.
+   (`docs/ROADMAP.md:90-95`). Lo había pasado a verde por error y se corrigió en roadmap-2026#25.
 2. **arte-10 (fondos) entra al mapa como hecho**: el trabajo está mergeado; #116 (otra sesión) lo
    sumó a `docs/ROADMAP.md:191-193`.
 3. **El merge de un paso se verifica contra la CI de `playtest-ui`**, no la de `main`, porque en
