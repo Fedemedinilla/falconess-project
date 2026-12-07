@@ -1,0 +1,17 @@
+{
+  "id": "hobby-dash",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "textKey": "skill.hobby-dash",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0, 0.15]
+  },
+  "effect": {
+    "speed": 1.9,
+    "durationTicks": 55
+  },
+  "uniqueTo": "alcotana"
+}
