@@ -33,7 +33,7 @@ pasar a uno es el ADR de la v4.
 - Restricción de habilidades por distancia y posición; momento del vuelo según la Técnica (preguntas
   abiertas abajo).
 - gacha-9: tasas, copias y cadencia (el arrastre del spark ya está).
-- #110 (únicas de Alcotana y Eleonora) sigue abierto; no es de esta sesión.
+- #110 (únicas de Alcotana y Eleonora) se mergeó (`9ec8f79`) mientras se cerraba esta sesión; no es de esta sesión y su merge no está verificado aquí.
 
 ## Decisiones
 
@@ -78,7 +78,7 @@ pasar a uno es el ADR de la v4.
 
 [Mapa de falconess-project](https://claude.ai/artifact/MNJKDabwvNj1RKqW2jGMWN). Se creó en esta
 sesión (24 hechos, 1 con PR, 10 en espera, 24 pendientes). Cambio de color: gacha-9 pasó a violeta con
-#112 y volvió a pendiente tras el merge, con el detalle de lo que falta; gacha-4 queda violeta con #110.
+#112 y volvió a pendiente tras el merge, con el detalle de lo que falta; gacha-4 sigue violeta con #110 en el mapa: #110 ya se mergeó y falta verificar ese merge y pasarlo a verde.
 
 ## Próximos pasos
 
@@ -100,7 +100,7 @@ sesión (24 hechos, 1 con PR, 10 en espera, 24 pendientes). Cambio de color: gac
 - El hook `avisar-mapa` del kit compara contra `main`: en este repo (base `playtest-ui`) avisa de más
   (pasó en #112).
 - Los conteos de tests del README de claude-kit están viejos.
-- `docs/ROADMAP.md` está atrasado: no dice que el chibi está hecho (#109) ni que #110 está abierto.
+- `docs/ROADMAP.md` está atrasado: no dice que el chibi está hecho (#109) [SIN VERIFICAR si #110 lo actualizó].
 - Caracara: el dueño gana con ≈ ×1,2 de nivel y dos cajas padre contra una Normal calibrada sin
   padres; Normal no está pensada para ese caso.
 
