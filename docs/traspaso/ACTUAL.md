@@ -13,14 +13,14 @@ CLAUDE.md y la puesta al día del mapa del roadmap.
 
 **Hecho y mergeado:**
 
-| PR                    | Qué                                                                  |
-| --------------------- | -------------------------------------------------------------------- |
-| falconess-project#89  | Prompts de los fondos de pantalla (Bloque W y las cinco escenas)     |
-| falconess-project#97  | Los cinco fondos en `apps/web/src/mobile/art/wallpapers/`            |
-| falconess-project#109 | Chibi de Alcotana                                                    |
-| falconess-project#114 | Traspaso de la sesión de arte                                        |
-| falconess-project#115 | Lección «Arte con Gemini» en CLAUDE.md                               |
-| roadmap-2026#25       | Mapa: gacha-4 en espera y paso nuevo arte-10 (fondos)                |
+| PR                    | Qué                                                              |
+| --------------------- | ---------------------------------------------------------------- |
+| falconess-project#89  | Prompts de los fondos de pantalla (Bloque W y las cinco escenas) |
+| falconess-project#97  | Los cinco fondos en `apps/web/src/mobile/art/wallpapers/`        |
+| falconess-project#109 | Chibi de Alcotana                                                |
+| falconess-project#114 | Traspaso de la sesión de arte                                    |
+| falconess-project#115 | Lección «Arte con Gemini» en CLAUDE.md                           |
+| roadmap-2026#25       | Mapa: gacha-4 en espera y paso nuevo arte-10 (fondos)            |
 
 **Esperando merge:** roadmap-2026#30 (la fuente del mapa pasa a `ROADMAP.md` v1.2). El artefacto
 ya está republicado con ese cambio.
