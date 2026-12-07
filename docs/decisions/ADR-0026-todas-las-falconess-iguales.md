@@ -81,8 +81,9 @@ Hoy las tres principales cubren una especialidad cada una:
      banner por banner.
 6. **Qué hace una copia:** lo mismo para todas. La primera da la Falconess. Las repetidas dan solo
    niveles cosméticos: nivel 2 con 1 repetida, 3 con 3 y 4 con 5 (`ssrCosmeticLevel`,
-   `packages/sim/src/account/account.ts:121`; umbrales `ssrExtraCopies`, «a medir»). Qué da cada
-   nivel está por definir.
+   `packages/sim/src/account/account.ts:121`; umbrales `ssrExtraCopies`, «a medir»). La primera
+   recompensa del nivel 2, el primer desbloqueo, es el fondo de pantalla de esa Falconess (dueño,
+   2026-12-07). Qué más dan los niveles 2, 3 y 4 está por definir.
    - **Invariante 3** (BRIEF §9), estricto: ningún objeto comprable modifica `FalconessStats`,
      `growth` ni `aptitudes`. Sin excepciones.
    - **Invariante 4**, estricto: las copias no aparecen en ninguna fórmula de la temporada ni de la
@@ -171,6 +172,7 @@ ruleset, y sin nivel todo quedaba igual byte a byte.
 
 ## Preguntas abiertas
 
-- Qué da cada nivel cosmético (2, 3 y 4).
+- Qué más dan los niveles cosméticos 2, 3 y 4 (el fondo de pantalla es la primera recompensa del 2,
+  punto 6).
 - Las únicas de Alcotana y Eleonora.
 - Las tasas, el ritmo de banners y la parte de la destacada, con `econ:sim`.

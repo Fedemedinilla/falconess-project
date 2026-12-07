@@ -98,6 +98,7 @@ Pasos, en orden:
 6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
    pasan.
 7. ⬜ **La colección (R4):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
+   El nivel 2 desbloquea primero el fondo de pantalla de cada una (ADR-0026 §6).
 8. ⬜ **Cada modo historia se abre al tener a su Falconess.**
 9. 🟡 **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
    Hecho: la mitad del spark pasa al banner siguiente (`carrySpark`, PR #112). Faltan las tasas,
@@ -190,7 +191,9 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ el chibi de Alcotana (PR #109);
   - ✅ los cinco fondos de pantalla de la temporada 1, el cosmético de las copias (prompts en
     `docs/design/prompts-arte.md`, PR #89; archivos en `apps/web/src/mobile/art/wallpapers/`, PR
-    #97); falta decidir dónde se ven en el juego: ningún código los importa todavía;
+    #97). Son la primera recompensa del nivel cosmético 2 de cada Falconess (dueño, 2026-12-07,
+    ADR-0026 §6); falta el código que los desbloquea y los muestra: ningún código los importa
+    todavía;
   - ⬜ las alas de Caracara y el sistema de capas de alas (`alas-y-arte.md` §11);
   - ⬜ los bastidores de Alcotana y Eleonora y el color de estela propio de cada SSR, que es un dato nuevo del
     esquema (`alas-y-arte.md`, «El color es de la Falconess»);
@@ -225,6 +228,6 @@ Se trabaja en paralelo, sin cambiar el foco:
 2. 👤 Alcotana y Eleonora: metas, crecimiento y pasiva de Eleonora, historia y B4 (etapa 3,
    paso 4).
 3. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
-4. Arte: dónde se ven los fondos, las alas de Caracara, el sistema de capas y los bastidores (§11).
+4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
 6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
