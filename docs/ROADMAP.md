@@ -1,6 +1,6 @@
 # Roadmap de Falconess
 
-Versión 1.2 · 2026-12-07 · Fuente de verdad del diseño: `docs/BRIEF.md` y
+Versión 1.3 · 2026-12-08 · Fuente de verdad del diseño: `docs/BRIEF.md` y
 `docs/design/flujo-de-juego.md`.
 
 Reemplaza al plan del MVP de 30 días, que se siguió hasta su fase 2 y quedó atrás con el cambio de
@@ -199,6 +199,13 @@ Se trabaja en paralelo, sin cambiar el foco:
     esquema (`alas-y-arte.md`, «El color es de la Falconess»);
   - ⬜ 👤 elegir y corregir la imagen final de cada una (las cinco del lanzamiento primero);
   - ⬜ decidir si es arte provisional o de lanzamiento.
+- 🟣 👤 **Stats con verbo: la Técnica ejecuta** (`docs/design/stats-con-verbo.md`, PR #111):
+  - 🟣 perillas de Técnica, letras de distancia y temporada como borradores, apagadas en v1-v3;
+    el candidato `ux3-metas` pasa todas las barandas; el evento «Salida limpia» (`cleanStart`) en
+    el registro; la meta de Técnica de la jugadora de referencia queda en 550 ‰ (§4.6);
+  - ⬜ 👤 ADR-0027 (propuesta): nace una v4 o cambia la v3. Lo decide el dueño;
+  - ⬜ la adopción: ruleset, calendario, golden y web, en un PR aparte (ADR-0027, «Consecuencias»);
+  - ⬜ Coraje e Inteligencia, con el mismo método (`stats-con-verbo.md` §6).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
@@ -231,3 +238,4 @@ Se trabaja en paralelo, sin cambiar el foco:
 4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
 6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
+7. 👤 ADR-0027: si la Técnica que ejecuta nace como v4 o cambia la v3 (§11, PR #111).
