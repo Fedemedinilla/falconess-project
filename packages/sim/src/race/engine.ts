@@ -992,6 +992,9 @@ function resolveJump(c: Ctx, i: number, ph: number): boolean {
     S.vCore[i] = scale(S.vCore[i] ?? 0, R.crashSpeedMult);
     stall = R.kJumpPenaltyTicks;
     setFlag(S, i, F_DASH);
+    // a recovery dash is not the start: a start dash this crash cuts logs no `cleanStart` (read
+    // only with `dashExact`)
+    c.startDash[i] = 0;
   }
   S.stall[i] = stall;
   endBurst(S.pulse, i);

@@ -19,7 +19,7 @@ const catalogue = new Map(loadCatalogueCourses().map((c) => [c.id, c]));
 const courseOf = (id: string): Course => catalogue.get(id) ?? content.getCourse(id);
 const TRACKS = ["sprint", "steps", "circuit", "ridge", "canyon"];
 const DRAFT = withTechnique(RULESET_V3, { dashTechPm: 100 }, RULESET_V3.version);
-const VEL_PER_MMS = engineUnits(RULESET_V3.race).velPerMms;
+const { velPerMms: VEL_PER_MMS, posPerMm: POS_PER_MM } = engineUnits(RULESET_V3.race);
 
 const S = (v: number): RaceStats => ({
   agility: v,
@@ -61,6 +61,7 @@ describe("cleanStart: the log of the clean start", () => {
         // per lane, per tick: the dash flag and the body speed after the tick
         const dash: boolean[][] = entries.map(() => []);
         const vCore: number[][] = entries.map(() => []);
+        const pos: number[][] = entries.map(() => []);
         const log = simulateRaceProbed(
           DRAFT,
           entries,
@@ -70,6 +71,7 @@ describe("cleanStart: the log of the clean start", () => {
             for (let i = 0; i < entries.length; i++) {
               dash[i]?.push(((A.state.flags[i] ?? 0) & F_DASH) !== 0);
               vCore[i]?.push(A.state.vCore[i] ?? 0);
+              pos[i]?.push(A.state.pos[i] ?? 0);
             }
           },
           { detail: "full" },
@@ -86,8 +88,61 @@ describe("cleanStart: the log of the clean start", () => {
           const tech = entries[lane]?.stats.technique ?? 0;
           expect(e?.endPm).toBe(techDashUntilPm(K, RULESET_V3.race.dashUntilPm, tech));
           expect(e?.speedMms).toBe(Math.floor((vCore[lane]?.[ends - 1] ?? 0) / VEL_PER_MMS));
+          // where the banners put it: her position when the tick began (after the tick before)
+          expect(e?.posMm).toBeGreaterThan(0);
+          expect(e?.posMm).toBe(Math.floor((pos[lane]?.[ends - 1] ?? 0) / POS_PER_MM));
         }
       }
+  });
+
+  it("a crash is not the start: one log before a crash, none for a start dash a crash cuts", () => {
+    // a 30-energy tank cannot lift a 60 jump: every runner crashes there and the crash sets a
+    // recovery dash. At 5 m the start dash is still running (it ends ≈ tick 9 on the flat); at
+    // 20 m it has ended. Either way the recovery dash's end is not logged.
+    const jumpAt = (flat: number): Course => ({
+      id: `jump-at-${flat}`,
+      version: 1,
+      traits: [],
+      entries: 8,
+      textKey: "course.jump-at",
+      segments: [
+        { type: "flat", length: flat },
+        { type: "jump", length: 50, liftRequired: 60 },
+        { type: "flat", length: 1000 },
+      ],
+    });
+    const lowTank = (): RaceEntry[] => field(300).map((e) => ({ ...e, energy: 30 }));
+    for (const [flat, before] of [
+      [5, 0],
+      [20, 1],
+    ] as const) {
+      const entries = lowTank();
+      const dash: boolean[][] = entries.map(() => []);
+      const log = simulateRaceProbed(
+        DRAFT,
+        entries,
+        jumpAt(flat),
+        `clean/crash/${flat}`,
+        (_t, A) => {
+          for (let i = 0; i < entries.length; i++)
+            dash[i]?.push(((A.state.flags[i] ?? 0) & F_DASH) !== 0);
+        },
+        { detail: "full" },
+      );
+      for (let lane = 0; lane < entries.length; lane++) {
+        const crash = (log.events ?? []).find((e) => e.kind === "jumpFail" && e.lane === lane);
+        expect(crash, `${flat} m lane ${lane}: the crash happens`).toBeDefined();
+        const crashTick = crash?.tick ?? -1;
+        // the start dash was (5 m) or was not (20 m) still running when she crashed
+        expect(dash[lane]?.slice(0, crashTick).every((d) => d)).toBe(before === 0);
+        const got = cleanStarts(log.events, lane);
+        expect(got, `${flat} m lane ${lane}`).toHaveLength(before);
+        for (const e of got) expect(e.tick).toBeLessThan(crashTick);
+        // the recovery dash did end on the ground after the crash (so the guard is exercised)
+        const ends = dash[lane]?.findIndex((d, t) => t > crashTick && !d) ?? -1;
+        expect(ends).toBeGreaterThan(crashTick);
+      }
+    }
   });
 
   it("with the knob off (plain v3) the log has no cleanStart", () => {

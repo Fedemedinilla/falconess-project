@@ -565,8 +565,9 @@ export const RaceEvent = z.discriminatedUnion("kind", [
    * (`dashTechPm` > 0; never in v1, v2 or v3): the tick her start dash ended, the first tick her
    * body speed was at or past her end `endPm` ‰ of min(vBase, target), whether she reached it
    * accelerating or her target fell below her speed. `speedMms` is the body speed the dash left
-   * her at. Once per runner: the dash after a crash is not the start; a runner who never ends it
-   * on the ground (out before, or in the air to the line) has none.
+   * her at. Once per runner: the dash after a crash is not the start, so a runner whose start dash
+   * a crash cuts short has none, and neither has one who never ends it on the ground (out before,
+   * or in the air to the line).
    */
   raceEvent("cleanStart", { endPm: Pm, speedMms: Nat }),
   /** A planned takeoff the tank (or an exhausted body) could not afford: she stays on the ground. */
