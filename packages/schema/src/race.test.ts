@@ -455,6 +455,23 @@ describe("race schema (docs/race-engine.md 3, 16, 20)", () => {
     ).toBe(false);
   });
 
+  it("a cleanStart event parses, and an extra field or an end past 1000 is rejected", () => {
+    const ok = {
+      kind: "cleanStart",
+      tick: 41,
+      lane: 2,
+      posMm: 9_120,
+      endPm: 900,
+      speedMms: 18_000,
+    };
+    expect(RaceEvent.safeParse(ok).success).toBe(true);
+    expect(RaceEvent.safeParse({ ...ok, extra: true }).success).toBe(false);
+    expect(RaceEvent.safeParse({ ...ok, endPm: 1001 }).success).toBe(false);
+    expect(RaceEvent.safeParse({ ...ok, speedMms: -1 }).success).toBe(false);
+    const { endPm: _drop, ...noEnd } = ok;
+    expect(RaceEvent.safeParse(noEnd).success).toBe(false);
+  });
+
   it("a DNF result carries nulls", () => {
     const dnf = {
       ...result,

@@ -23,8 +23,14 @@ export type OverheatSpan = {
   readonly offHeat: number | null;
 };
 
-/** Events shown as they are. */
-export type PlainEvent = Exclude<RaceEvent, { kind: "pulse" | "boostMode" | "overheat" }>;
+/**
+ * Events shown as they are. `cleanStart` (the draft clean-start knob) is not in the list yet: it
+ * waits for its banner.
+ */
+export type PlainEvent = Exclude<
+  RaceEvent,
+  { kind: "pulse" | "boostMode" | "overheat" | "cleanStart" }
+>;
 
 export type EventItem = PlainEvent | PulseGroup | OverheatSpan;
 
@@ -83,6 +89,7 @@ export function runnerEventLines(log: RaceLog, lane: number): EventLine[] {
     }
     // modes go to the "why" block; an overheat's end is told with its start
     if (e.kind === "boostMode" || (e.kind === "overheat" && !e.on)) continue;
+    if (e.kind === "cleanStart") continue;
     flush();
     const item: EventItem = e.kind === "overheat" ? overheatSpan(e, all) : e;
     // A finisher ends its tick past the line; the event reads better at the line itself.

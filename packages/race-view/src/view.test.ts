@@ -102,6 +102,22 @@ describe("runnerEventLines", () => {
     }
   });
 
+  it("leaves the clean start out of the list until it has its banner", () => {
+    const events = ridge.events ?? [];
+    const first = events.find((e) => e.lane === 0);
+    if (!first) throw new Error("ridge has events for lane 0");
+    const clean = {
+      kind: "cleanStart" as const,
+      tick: first.tick,
+      lane: 0,
+      posMm: 0,
+      endPm: 900,
+      speedMms: 18_000,
+    };
+    const log: RaceLog = { ...ridge, events: [clean, ...events] };
+    expect(runnerEventLines(log, 0)).toEqual(runnerEventLines(ridge, 0));
+  });
+
   it("pairs each overheat with its end", () => {
     for (const log of [ridge, canyon]) {
       for (const entry of log.entries) {

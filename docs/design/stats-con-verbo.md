@@ -91,7 +91,7 @@ el motor lee por su forma (`techniqueOf`). Sin ese campo, es decir v1, v2 y v3, 
 | Perilla                    | Qué hace                                                                                                                                                          | v3        |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | `accK0`, `accK1Pm`         | Aceleración ∝ `accK0 + accK1Pm·T/1000`. Con el pivote en 600, mantener `accK0 + 0,6·accK1Pm = 1200` deja igual a quien tiene 600.                                 | 600, 1000 |
-| `dashTechPm`               | **Salida limpia:** el arranque de 24 m/s² llega hasta `850 + dashTechPm·(T − 600)/600` ‰. Prendida, el último tick del arranque para justo ahí (`engine.ts:573`). | 0         |
+| `dashTechPm`               | **Salida limpia:** el arranque de 24 m/s² llega hasta `850 + dashTechPm·(T − 600)/600` ‰. Prendida, el último tick del arranque para justo ahí (`engine.ts:581`). | 0         |
 | `curvesTechPm`             | **Curva limpia:** la curva lee `A·(1 − w) + T·w`, con w en ‰.                                                                                                     | 0         |
 | `landBasePm`, `landTechPm` | **Aterrizaje limpio:** son constantes que ya existían (`physics.ts:162`). El borrador las ensancha con el pivote en 600: 830 + 200·T/1200.                        | 900, 60   |
 

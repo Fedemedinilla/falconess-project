@@ -133,6 +133,8 @@ type Ctx = {
   readonly vBase: number;
   /** Technique knobs (stats-con-verbo.md): the dash stops at her own end instead of past it. */
   readonly dashExact: boolean;
+  /** Per lane: 1 until her start dash ends (the `cleanStart` log, only with `dashExact`). */
+  startDash: Uint8Array;
   readonly posPerMm: number;
   readonly velPerMms: number;
   readonly pulseCostMe: number;
@@ -337,6 +339,7 @@ function runRace(
     finishEvent: new Int32Array(MAX_LANES).fill(-1),
     passEvent: new Int32Array(MAX_LANES * MAX_LANES).fill(-1),
     dirtyEvent: new Int32Array(MAX_LANES).fill(-1),
+    startDash: new Uint8Array(MAX_LANES).fill(1),
     passSideEvent: new Int32Array(MAX_LANES * MAX_LANES).fill(-1),
     swLast: false,
     passPending: 0,
@@ -562,6 +565,11 @@ function runnerTick(c: Ctx, i: number): boolean {
     if (dash && dashEndsAt(c.vBase, vCore, tgt, dashPm)) {
       clearFlag(S, i, F_DASH);
       dash = false;
+      // the clean start's log (draft knob only): the first end of a dash is the start's
+      if (c.dashExact && c.startDash[i] === 1) {
+        c.startDash[i] = 0;
+        c.rec.cleanStart(t, i, posMm(c, i), dashPm, mms(c, vCore));
+      }
     }
     const a = (ph === PH_START ? T.accStart : T.acc)[ibs(i, b, seg)] ?? 0;
     const up = a + (S.skillAccel[i] ?? 0) + (dash ? R.kStartDash : 0);
