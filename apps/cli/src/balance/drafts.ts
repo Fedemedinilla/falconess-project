@@ -73,7 +73,10 @@ const PLAIN_RISK: Draft["season"] = {
 export const DRAFTS: Readonly<Record<string, Draft>> = {
   // round 1 of «la Técnica ejecuta»
   "tec-t1": TEC_T1,
-  // the attentive player's Technique share on tec-t1 (v3: 550 ‰ of her Agility)
+  // the attentive player's Technique share on tec-t1 (v3: 550 ‰ of her Agility), below and around it
+  "tec-t1-a400": { base: "tec-t1", attentive: { technique: 400 } },
+  "tec-t1-a475": { base: "tec-t1", attentive: { technique: 475 } },
+  "tec-t1-a625": { base: "tec-t1", attentive: { technique: 625 } },
   "tec-t1-a700": { base: "tec-t1", attentive: { technique: 700 } },
   "tec-t1-a850": { base: "tec-t1", attentive: { technique: 850 } },
   "tec-t1-a1000": { base: "tec-t1", attentive: { technique: 1000 } },
