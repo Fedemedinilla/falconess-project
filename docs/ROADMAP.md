@@ -1,6 +1,6 @@
 # Roadmap de Falconess
 
-Versión 1.1 · 2026-12-03 · Fuente de verdad del diseño: `docs/BRIEF.md` y
+Versión 1.2 · 2026-12-07 · Fuente de verdad del diseño: `docs/BRIEF.md` y
 `docs/design/flujo-de-juego.md`.
 
 Reemplaza al plan del MVP de 30 días, que se siguió hasta su fase 2 y quedó atrás con el cambio de
@@ -14,6 +14,7 @@ transversal (§11).
 
 - ✅ hecho y mergeado
 - 🟣 hecho, en un PR esperando merge
+- 🟡 en parte: lo hecho está mergeado y falta el resto
 - ⬜ pendiente
 - 👤 necesita una decisión o una aprobación del dueño
 
@@ -86,16 +87,22 @@ Pasos, en orden:
    `srGrowthPm` y `balance:sr`; el pozo tiene a las cinco con una tasa provisoria de 1000 ‰.
 3. ✅ **La regla de herencia sin parientes directos** (PR #60): `kinProblems` y `newSeason` en
    `packages/sim/src/season/kin.ts`; las partidas guardadas se repiten sin validar.
-4. ⬜ 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
-   Alcotana baja a B), única, metas, historia y balance en B4. Su splash sin alas ya está (PR
-   #105); falta su chibi en `apps/web/src/mobile/art/` (sus hojas de arte están en el PR #82).
+4. 🟡 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
+   Alcotana baja a B), única, metas, historia y balance en B4. Hechos y mergeados en el PR #110 el
+   Sprint B y el crecimiento de Técnica de Alcotana y las dos únicas con su heredada
+   (`temporada-v3.md`, «Alcotana y Eleonora: perfil y únicas»); faltan sus metas propias, el
+   crecimiento de Eleonora, su pasiva, su historia y entrar a B4 (Eleonora 53-55 %, bajo el piso de
+   60). Su splash sin alas (PR #105) y el chibi de Alcotana (PR #109) ya están.
 5. ⬜ **La elección de la inicial** (sobre el rediseño, §11): animación y tres cartas con stats,
    única y su historia. El texto sigue las dos biblias de escritura.
 6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
    pasan.
 7. ⬜ **La colección (R4):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
+   El nivel 2 desbloquea primero el fondo de pantalla de cada una (ADR-0026 §6).
 8. ⬜ **Cada modo historia se abre al tener a su Falconess.**
-9. ⬜ **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
+9. 🟡 **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
+   Hecho: la mitad del spark pasa al banner siguiente (`carrySpark`, PR #112). Faltan las tasas,
+   las copias y la cadencia.
 
 ## 4. La Falconess random ⬜
 
@@ -181,7 +188,12 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ splash sin alas de las cinco del lanzamiento (PR #105, dueño 2026-12-05): reemplaza a los de
     alas pegadas, primer paso del sistema de capas (`alas-y-arte.md` §11); los originales están en
     `docs/design/arte/splash/`;
-  - ⬜ el chibi de Alcotana;
+  - ✅ el chibi de Alcotana (PR #109);
+  - ✅ los cinco fondos de pantalla de la temporada 1, el cosmético de las copias (prompts en
+    `docs/design/prompts-arte.md`, PR #89; archivos en `apps/web/src/mobile/art/wallpapers/`, PR
+    #97). Son la primera recompensa del nivel cosmético 2 de cada Falconess (dueño, 2026-12-07,
+    ADR-0026 §6); falta el código que los desbloquea y los muestra: ningún código los importa
+    todavía;
   - ⬜ las alas de Caracara y el sistema de capas de alas (`alas-y-arte.md` §11);
   - ⬜ los bastidores de Alcotana y Eleonora y el color de estela propio de cada SSR, que es un dato nuevo del
     esquema (`alas-y-arte.md`, «El color es de la Falconess»);
@@ -213,8 +225,9 @@ Se trabaja en paralelo, sin cambiar el foco:
 ## Próximos pasos, en orden
 
 1. R4, la colección, sobre los mocks elegidos (cartas B y ficha A), con las cinco y sin rarezas.
-2. 👤 Alcotana y Eleonora: perfil, única, metas e historia (etapa 3, paso 4).
+2. 👤 Alcotana y Eleonora: metas, crecimiento y pasiva de Eleonora, historia y B4 (etapa 3,
+   paso 4).
 3. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
-4. Arte: el chibi de Alcotana, las alas de Caracara, el sistema de capas y los bastidores (§11).
+4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
 6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.

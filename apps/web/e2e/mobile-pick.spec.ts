@@ -12,8 +12,6 @@ import { freezeAt, holdNewAnimations } from "./motion";
  * coming in from the right).
  */
 const RUNNERS = ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"] as const;
-/** The SR have no unique skill yet: their sheet has no line for it. */
-const NO_UNIQUE: ReadonlySet<string> = new Set(["alcotana", "eleonora"]);
 const steps = (page: Page) => page.locator("#m-elegir");
 
 test("pick, sheet and back: the slices open and fold, and the heading follows", async ({
@@ -189,7 +187,7 @@ for (const [w, h, font] of [
       });
       expect(sheet, `${id}'s sheet`).toEqual({
         line: true,
-        unique: NO_UNIQUE.has(id) ? "none" : true,
+        unique: true,
         still: true,
         dataReachable: true,
       });

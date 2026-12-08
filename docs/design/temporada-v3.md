@@ -1429,3 +1429,38 @@ cambió. E1 pasa (mín 64,2 % Peregrina v3b, máx 81,7 % Cernícala v3a).
 
 - «Exigente: la final de Caracara en el Cañón tiene un campo más fuerte. Con el taller que ya no
   gasta la semana, Caracara ganaba la Copa casi siempre.»
+
+## Alcotana y Eleonora: perfil y únicas (2026-12-06)
+
+ADR-0026 §2-3, decisiones del dueño del 2026-12-06. Tres cambios, uno por palanca, cada uno con
+`pnpm balance:barandas` entero en v3a y v3b:
+
+1. **Letras:** el Sprint de Alcotana pasa de A a B (`packages/content/falconess/alcotana.json:27`).
+   Es de Milla, más que Peregrina.
+2. **Crecimiento:** Alcotana crece Técnica 0,2 y Agilidad 0,1 (`alcotana.json:11-17`). En la Milla
+   pesa más la aceleración («power» en Umamusume) que la velocidad máxima, y la Técnica da la
+   aceleración (`packages/sim/src/race/state.ts:1072`). El total, 0,3, es el de una principal. El de
+   Eleonora espera a sus metas propias.
+3. **Kit:** las dos únicas de Punta, con su heredada al 60 % (ADR-0020 §4). Las separa la forma:
+   - **Arranque de alcotán** (`hobby-dash`): en el final, primera o segunda, +1,9 m/s durante 55
+     ticks. Defiende la punta que tomó.
+   - **Marea larga** (`long-tide`): en el final, entre las tres primeras, +0,3 m/s durante 300
+     ticks. La fondista sostiene la escapada hasta la meta.
+
+   Calibradas con `unique-report` para que la media de todas las posiciones no pase la del Golpe
+   en picada (+1,72 m), que manda sobre «su casa ≥ +2,0 m» (dueño, 2026-12-06; detalle en
+   `docs/design/medida-unica-heredada.md`, «Alcotana y Eleonora»).
+
+**Barandas** (`sprint-b`, `growth`, `unicas`): las tres corridas dan lo mismo que la base en B1-B6,
+B8 y E1 (B4 no las incluye todavía). B2 y B3 siguen frágiles; B7 pasa (p95 3,65-4,10 ms).
+
+**B4 como informe** (copia local de `barandas.json` con las cinco, `b4info-antes` y
+`b4info-despues`, 1000 temporadas por base): Alcotana 71,1 / 72,1 % → 74,4 / 75,4 %; Eleonora
+52,2 / 53,0 % → 53,6 / 54,7 %. Eleonora queda bajo el piso de 60 % y a ≈ 30 puntos de Cernícala, con
+las metas de Caracara y sin crecimiento propio: es el trabajo del paso de sus metas, antes de
+sumarlas a la puerta de B4.
+
+**Nota de cambio para el jugador:**
+
+- «Alcotana: ahora es más de Milla que de Sprint, y crece más en Técnica, que le da la aceleración.»
+- «Alcotana y Eleonora tienen su habilidad única: Arranque de alcotán y Marea larga.»

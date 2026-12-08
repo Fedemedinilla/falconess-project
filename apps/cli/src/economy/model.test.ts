@@ -75,6 +75,26 @@ describe("the economy simulator's model (E0)", () => {
     expect(r.dismantled).toBe(r.boxes - p.economy.account.boxSlots);
   });
 
+  it("carries half the spark to the next banner, rounded down (ADR-0022 §2, ADR-0026 §7)", () => {
+    const p = params(20, { days: "180" });
+    const carried = new Set<string>();
+    for (const prof of PROFILES)
+      for (const seed of ["carry-1", "carry-2"]) {
+        const r = simulateAgent(p, prof, seed);
+        expect(r.sparkStart[0]).toBe(0);
+        for (let b = 0; b + 1 < r.sparkStart.length; b++) {
+          expect(r.sparkStart[b + 1]).toBe(Math.floor((r.sparkEnd[b] ?? 0) / 2));
+          if ((r.sparkEnd[b] ?? 0) >= 2) carried.add(prof.id);
+        }
+        // the carried points are the ones she pulls with: every pull adds one, every exchange
+        // takes the pity, and nothing else moves the spark inside a banner
+        const moved = r.sparkEnd.reduce((a, end, b) => a + end - (r.sparkStart[b] ?? 0), 0);
+        expect(moved).toBe(r.pulls - p.pool.pity * r.sparkExchanges);
+      }
+    // not vacuous: banners with points to carry, in more than one profile
+    expect(carried.size).toBeGreaterThanOrEqual(2);
+  });
+
   it("a player who pulls until the featured stops pulling once she has it", () => {
     const r = simulateAgent(params(20), profile("gratis-activo"), "stop");
     expect(r.featuredDay.every((d) => d !== null)).toBe(true);

@@ -152,9 +152,13 @@ export function buildCatalog(content: ContentIndex): Catalog {
 
   const s4Cells: S4Cell[] = [];
   const skills = [...content.skills.values()].sort(byId);
+  // the race batch measures the engine with the principals (ADR-0026 §8)
+  const roster = new Set(content.economy?.account?.starters ?? []);
   for (const s of skills) {
     // an inherited version (ADR-0020 §4) is its unique at 60 %: the original's cells measure it
     if (s.kind !== "active" || s.inheritOf !== undefined) continue;
+    // the unique of a Falconess the batch does not run: unique-report measures it
+    if (s.uniqueTo !== undefined && !roster.has(s.uniqueTo)) continue;
     for (const c of courses)
       if (staticTriggerPossible(c, s.trigger.phase, s.trigger.segment))
         s4Cells.push({ skillId: s.id, courseId: c.id });
@@ -170,8 +174,7 @@ export function buildCatalog(content: ContentIndex): Catalog {
     s4Cells,
     parts: [...content.parts.keys()].sort(),
     quirks: [...content.quirks.keys()].sort(),
-    // the race batch measures the engine with the principals (ADR-0026 §8)
-    falconess: [...(content.economy?.account?.starters ?? [])].sort(),
+    falconess: [...roster].sort(),
     styles: STYLES,
   };
 }
