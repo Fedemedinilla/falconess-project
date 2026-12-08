@@ -204,11 +204,11 @@ export function carefulPolicy(
   if (visit) return visit;
   const target = lowestStatTraining(state.stats);
   const R = ctx.ruleset;
-  const risk = trainingRisk(R, state.fatigue, target).failPm;
-  const fresh = trainingRisk(R, 0, target).failPm;
+  const risk = trainingRisk(R, state.fatigue, target, state.stats.courage).failPm;
+  const fresh = trainingRisk(R, 0, target, state.stats.courage).failPm;
   if ((risk > opts.maxFailPm && risk > fresh) || actionBlock(R, state, target) === "forced-rest") {
     const after = Math.max(0, state.fatigue + R.season.fatigueCost.outing);
-    const riskAfter = trainingRisk(R, after, target).failPm;
+    const riskAfter = trainingRisk(R, after, target, state.stats.courage).failPm;
     const outingHelps = riskAfter <= opts.maxFailPm || riskAfter <= fresh;
     if (state.mood < MOOD_TOP && outingHelps && after < R.season.forcedRestAt)
       return { kind: "outing" };
@@ -265,14 +265,28 @@ export function longestGoalDistance(ctx: SimContext, state: SeasonState): Distan
   return DISTANCE_ORDER[best];
 }
 
+/**
+ * Her Technique and Courage shares: `ATTENTIVE_TECHNIQUE` and `ATTENTIVE_COURAGE`, or a balance
+ * draft's own (`attentive` on the ruleset, apps/cli/src/balance/drafts.ts), read by shape.
+ */
+export function attentiveShares(R: Ruleset): { technique: number; courage: number } {
+  const out = { technique: ATTENTIVE_TECHNIQUE, courage: ATTENTIVE_COURAGE };
+  if (!("attentive" in R)) return out;
+  const a: unknown = R.attentive;
+  if (typeof a !== "object" || a === null) throw new Error("ruleset.attentive is not an object");
+  for (const k of ["technique", "courage"] as const) {
+    const v: unknown = k in a ? Reflect.get(a, k) : out[k];
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 2000)
+      throw new Error(`ruleset.attentive.${k} must be an integer in [0, 2000]`);
+    out[k] = v;
+  }
+  return out;
+}
+
 /** The build her goals ask for (the intended build): Stamina by the longest goal ahead. */
 export function intendedBuild(ctx: SimContext, state: SeasonState): BuildTargets {
   const d = longestGoalDistance(ctx, state) ?? "medium";
-  return {
-    stamina: STAMINA_FOR_DISTANCE[d],
-    technique: ATTENTIVE_TECHNIQUE,
-    courage: ATTENTIVE_COURAGE,
-  };
+  return { stamina: STAMINA_FOR_DISTANCE[d], ...attentiveShares(ctx.ruleset) };
 }
 
 /** The off-build of the season study: all Agility, no Stamina, whatever her goals ask. */
@@ -380,7 +394,9 @@ export function attentivePolicy(
       : input;
   const target = buildTraining(state.stats, build);
   // what vigor adds to the chance: a risk flight's fixed chance never sends her to rest
-  const risk = trainingRisk(R, state.fatigue, target).failPm - trainingRisk(R, 0, target).failPm;
+  const risk =
+    trainingRisk(R, state.fatigue, target, state.stats.courage).failPm -
+    trainingRisk(R, 0, target, state.stats.courage).failPm;
   if (risk >= opts.restAtFailPm || actionBlock(R, state, target) === "forced-rest")
     return withPosition({ kind: "rest" });
   if (state.mood < opts.moodFloor) return withPosition(outingInput(ctx, state));

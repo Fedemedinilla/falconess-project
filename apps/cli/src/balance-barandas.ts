@@ -110,7 +110,10 @@ const git = (...a: string[]) => {
 };
 const HEAD = git("rev-parse", "--short", "HEAD") || "sin-git";
 const DIRTY = git("status", "--porcelain", "--", "packages", "apps/cli") !== "";
-const LABEL = argString(args, "label", `${HEAD}${DIRTY ? "-dirty" : ""}`) + (QUICK ? "-quick" : "");
+const LABEL =
+  argString(args, "label", `${HEAD}${DIRTY ? "-dirty" : ""}`) +
+  (args.draft !== undefined ? `-${argString(args, "draft", "")}` : "") +
+  (QUICK ? "-quick" : "");
 const CACHE = join(OUT, "cache", ENGINE);
 mkdirSync(CACHE, { recursive: true });
 
@@ -125,7 +128,9 @@ if (args["record-invariance"] === true) {
 }
 
 // ---- jobs ----
-const V3 = "v3";
+// a draft (drafts.ts) is measured as v3 under its own cache keys
+const DRAFT = argString(args, "draft", "");
+const V3 = DRAFT === "" ? "v3" : `v3+${DRAFT}`;
 const jobs: BalanceJob[] = [];
 for (const base of BASES) {
   for (const track of CAT)
@@ -157,11 +162,11 @@ for (const base of BASES) {
         k0,
         k1,
       });
-  for (const rs of ["v3", "v2"])
+  for (const rs of [V3, "v2"])
     for (const track of CAT)
       jobs.push({
         kind: "sigma",
-        group: `sigma/${rs}/${track}/${base}`,
+        group: `sigma/${rs === "v2" ? "v2" : "v3"}/${track}/${base}`,
         rs,
         track,
         base,

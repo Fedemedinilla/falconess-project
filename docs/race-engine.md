@@ -1815,6 +1815,7 @@ RaceEvent = discriminated union on `kind`; every member has { tick: Int, lane: I
   heatToEnergy { heat: Int, energy: Int }
   finish       { finishMilli: Int, place: Int }
   dnf          { }
+  cleanStart   { endPm: Int, speedMms: Int }                          // draft clean-start knob only (stats-con-verbo.md §4.2)
 BoostMode = "off" | "kick" | "plan" | "hold" | "preheat" | "surplus" | "regen-overflow"
           | "dive-descent" | "hover-catchup" | "glide-chase" | "ground-constant"
 ```

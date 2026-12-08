@@ -181,9 +181,13 @@ describe("golden scenarios (docs/race-engine.md 24.3)", () => {
       "passSide",
       "hpHit",
     ]);
-    const kinds = RaceEvent.options.map((o) => o.shape.kind.value).filter((k) => !v3Only.has(k));
+    // the draft technique knobs (stats-con-verbo.md §4.2) are off in every ruleset of the game
+    const draftOnly = new Set(["cleanStart"]);
+    const kinds = RaceEvent.options
+      .map((o) => o.shape.kind.value)
+      .filter((k) => !v3Only.has(k) && !draftOnly.has(k));
     expect(kinds.filter((k) => !seen.has(k)).sort()).toEqual(["dnf", "jumpFail"]);
-    expect([...seen].filter((k) => v3Only.has(k))).toEqual([]);
+    expect([...seen].filter((k) => v3Only.has(k) || draftOnly.has(k))).toEqual([]);
   });
 
   it("exercise what the fields were built for", () => {

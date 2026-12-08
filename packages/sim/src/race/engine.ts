@@ -34,7 +34,7 @@ import { buildDerived, buildResults, RaceRecorder } from "./log.js";
 import {
   approachVu,
   crashDamageMd,
-  dashEnds,
+  dashEndsAt,
   detourDisp,
   finishMilliOf,
   liftMe,
@@ -86,6 +86,7 @@ import {
   type RaceTables,
   validateRace,
 } from "./state.js";
+import { techniqueOf } from "./technique.js";
 import {
   addCap,
   engineUnits,
@@ -130,6 +131,10 @@ type Ctx = {
   readonly n: number;
   readonly rec: RaceRecorder;
   readonly vBase: number;
+  /** Technique knobs (stats-con-verbo.md): the dash stops at her own end instead of past it. */
+  readonly dashExact: boolean;
+  /** Per lane: 1 until her start dash ends (the `cleanStart` log, only with `dashExact`). */
+  startDash: Uint8Array;
   readonly posPerMm: number;
   readonly velPerMms: number;
   readonly pulseCostMe: number;
@@ -286,6 +291,7 @@ function runRace(
     n,
     rec,
     vBase: units.vBase,
+    dashExact: techniqueOf(ruleset).dashTechPm > 0,
     posPerMm: units.posPerMm,
     velPerMms: units.velPerMms,
     pulseCostMe: Math.floor((R.kE * R.pulseCostMult) / 1000),
@@ -333,6 +339,7 @@ function runRace(
     finishEvent: new Int32Array(MAX_LANES).fill(-1),
     passEvent: new Int32Array(MAX_LANES * MAX_LANES).fill(-1),
     dirtyEvent: new Int32Array(MAX_LANES).fill(-1),
+    startDash: new Uint8Array(MAX_LANES).fill(1),
     passSideEvent: new Int32Array(MAX_LANES * MAX_LANES).fill(-1),
     swLast: false,
     passPending: 0,
@@ -554,15 +561,28 @@ function runnerTick(c: Ctx, i: number): boolean {
   let vCore = S.vCore[i] ?? 0;
   if (!airborne) {
     let dash = ((S.flags[i] ?? 0) & F_DASH) !== 0;
-    if (dash && dashEnds(R, c.vBase, vCore, tgt)) {
+    const dashPm = T.dashPm[i] ?? R.dashUntilPm;
+    if (dash && dashEndsAt(c.vBase, vCore, tgt, dashPm)) {
       clearFlag(S, i, F_DASH);
       dash = false;
+      // the clean start's log (draft knob only): the first end of a dash is the start's
+      if (c.dashExact && c.startDash[i] === 1) {
+        c.startDash[i] = 0;
+        c.rec.cleanStart(t, i, posMm(c, i), dashPm, mms(c, vCore));
+      }
     }
     const a = (ph === PH_START ? T.accStart : T.acc)[ibs(i, b, seg)] ?? 0;
     const up = a + (S.skillAccel[i] ?? 0) + (dash ? R.kStartDash : 0);
     // `approachVu` written out (PERF-2: the same integers)
-    if (vCore < tgt) vCore = Math.min(tgt, vCore + Math.max(0, up));
-    else if (vCore > tgt) vCore = Math.max(tgt, vCore - R.kDecel);
+    if (vCore < tgt) {
+      const v0 = vCore;
+      vCore = Math.min(tgt, vCore + Math.max(0, up));
+      // the clean start: the dash's last tick stops at her end, her acceleration still counts
+      if (dash && c.dashExact) {
+        const end = Math.floor((Math.min(c.vBase, tgt) * dashPm) / 1000);
+        vCore = Math.max(Math.min(vCore, end), Math.min(tgt, v0 + Math.max(0, up - R.kStartDash)));
+      }
+    } else if (vCore > tgt) vCore = Math.max(tgt, vCore - R.kDecel);
     S.vCore[i] = vCore;
   } else if (F?.airCruise && (S.flPhase[i] === 2 || (F.neutralStyles && S.flPhase[i] === 1)))
     vCore = airCruiseTick(
@@ -972,6 +992,9 @@ function resolveJump(c: Ctx, i: number, ph: number): boolean {
     S.vCore[i] = scale(S.vCore[i] ?? 0, R.crashSpeedMult);
     stall = R.kJumpPenaltyTicks;
     setFlag(S, i, F_DASH);
+    // a recovery dash is not the start: a start dash this crash cuts logs no `cleanStart` (read
+    // only with `dashExact`)
+    c.startDash[i] = 0;
   }
   S.stall[i] = stall;
   endBurst(S.pulse, i);
