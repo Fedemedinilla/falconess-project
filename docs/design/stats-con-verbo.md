@@ -203,14 +203,14 @@ v3b; borradores en `apps/cli/src/balance/drafts.ts:77-79`):
 
 Ninguna meta pasa las dos. Las dos barandas tiran para lados opuestos:
 
-- **Bajar la meta** da más Agilidad a las tres y arregla B4 (Caracara deja de ser la última), pero
-  Peregrina, que es la que más rinde con la Agilidad, sube en E1 hasta el 92 %.
+- **Bajar la meta** da más Agilidad a las tres y arregla B4 (a 400 ‰ Caracara deja de ser la
+  última), pero Peregrina, que es la que más rinde con la Agilidad, sube en E1 hasta el 92 %.
 - **Subirla** hunde a Caracara en B4 (cada semana cambia un punto que vale 1 por uno que vale ½,
-  §4.5) y Peregrina no baja del 87,9 % en E1.
+  §4.5) y Peregrina sigue en 87,9-88,0 % en E1 a 625 ‰ (a 700 y 850 ‰, E1 también falla, §4.5).
 
-Peregrina nunca baja del 87,4 % en E1 con `tec-t1`: su Exigente es la que se mueve, y no por la
-política. La salida es la palanca de la regla 5 del flujo y de ADR-0014, las metas de cada
-Falconess: `tp-premio-g2` (§5.1, la final Exigente de Peregrina contra la Némesis con piso 1000) y
+Con `tec-t1`, Peregrina nunca baja del 87,4 % en E1 en las metas medidas: lo que hay que mover es
+su Exigente, y no se mueve con la política. La salida es la palanca de la regla 5 del flujo y de
+ADR-0014, las metas de cada Falconess: `tp-premio-g2` (§5.1, la final Exigente de Peregrina contra la Némesis con piso 1000) y
 `ux3-metas` (§5.5). La meta de la jugadora de referencia queda en 550 ‰.
 
 ## 5. Pares de entrenamiento y la falla del Coraje (2026-12-06)
