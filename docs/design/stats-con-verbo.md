@@ -185,6 +185,34 @@ que vale ½. La meta queda en 550 ‰. Lo que mueve B4 es Caracara: con `tec-t1`
 (440) y las rivales arman la Técnica casi a la par de su Agilidad (`rivalWeights`,
 `packages/sim/src/race/field.ts:143`): si la Técnica vale más, ellas ganan más que ella.
 
+### 4.6 La meta de Técnica, medida con las barandas (2026-12-08)
+
+Pedido del dueño: ajustar la meta de la jugadora de referencia hasta que E1 pase y B4 vuelva a
+PASA. §4.5 midió hacia arriba con un script local; esta ronda mide hacia abajo y entre medio con la
+herramienta oficial (`pnpm balance:barandas -- --draft tec-t1-a<meta>`, completo, bases v3a y
+v3b; borradores en `apps/cli/src/balance/drafts.ts:77-79`):
+
+| Meta de Técnica  | B4                                 | Brecha B4   | E1 Peregrina | E1 Cernícala | E1 Caracara | Veredicto    |
+| ---------------- | ---------------------------------- | ----------- | ------------ | ------------ | ----------- | ------------ |
+| 400 ‰            | PASA, cota 68,0 % (Peregrina v3a)  | 7,4 / 4,9   | 91,1-92,0    | 72,1-72,6    | 74,4-75,2   | E1 FALLA     |
+| 475 ‰            | PASA, cota 67,9 % (Caracara v3a)   | 7,4 / 4,3   | 87,8-90,2    | 74,6-74,7    | 74,3-74,5   | E1 FALLA     |
+| 550 ‰ (`tec-t1`) | FRÁGIL, cota 65,0 % (Caracara v3b) | 9,6 / 9,7   | 87,4-89,5    | 74,8-75,7    | 72,5-73,4   | E1 FALLA     |
+| 625 ‰            | FALLA, cota 59,8 % (Caracara v3b)  | 13,8 / 16,3 | 87,9-88,0    | 74,0-74,9    | 67,6-69,4   | B4, E1 FALLA |
+
+(E1 en %, umbral 55-85; 1000 temporadas por Falconess y base. 700 y 850 ‰ en §4.5: B4 59,1 y 51,1.)
+
+Ninguna meta pasa las dos. Las dos barandas tiran para lados opuestos:
+
+- **Bajar la meta** da más Agilidad a las tres y arregla B4 (Caracara deja de ser la última), pero
+  Peregrina, que es la que más rinde con la Agilidad, sube en E1 hasta el 92 %.
+- **Subirla** hunde a Caracara en B4 (cada semana cambia un punto que vale 1 por uno que vale ½,
+  §4.5) y Peregrina no baja del 87,9 % en E1.
+
+Peregrina nunca baja del 87,4 % en E1 con `tec-t1`: su Exigente es la que se mueve, y no por la
+política. La salida es la palanca de la regla 5 del flujo y de ADR-0014, las metas de cada
+Falconess: `tp-premio-g2` (§5.1, la final Exigente de Peregrina contra la Némesis con piso 1000) y
+`ux3-metas` (§5.5). La meta de la jugadora de referencia queda en 550 ‰.
+
 ## 5. Pares de entrenamiento y la falla del Coraje (2026-12-06)
 
 Hoy entrenar Coraje (vuelo de riesgo) suma una falla fija de 120 ‰ a la curva
@@ -333,11 +361,12 @@ Barandas completas (`pnpm balance:barandas -- --draft ux3-metas`,
 
 1. **Que se vea.** Cada conducta de la Técnica tiene que dejar un evento en el log («Salida
    limpia», «Curva limpia», «Aterrizaje limpio»), para que los carteles de la carrera la muestren.
-   Hoy el log ya trae la velocidad y los aterrizajes; falta el evento de la salida.
+   La salida ya lo tiene (2026-12-08): `cleanStart` (`packages/schema/src/race.ts:572`), una vez
+   por corredora, solo con la perilla de salida prendida, así que v1-v3 no cambian. Falta el
+   cartel que lo lea, y los eventos de «Curva limpia» y «Aterrizaje limpio».
 2. **El ADR.** Agregar perillas al motor y cambiar el valor de las stats pide un ADR nuevo:
-   ADR-0010 congela el motor y B5 dice que la Técnica es «situacional». El ADR decide también la
-   versión: o cambia la v3 (se mueven los golden y cómo se repiten las temporadas guardadas) o nace
-   una v4.
+   ADR-0010 congela el motor y B5 dice que la Técnica es «situacional». Propuesta:
+   `docs/decisions/ADR-0027-tecnica-que-ejecuta-v4.md` (nace una v4; decide el dueño).
 3. **Inteligencia y Coraje**, con el mismo método: primero el techo, después las perillas.
    - Inteligencia: elegir la distancia de la picada (vale entre 17 % y 35 % de victorias para el
      Remate), elegir el vuelo que evita el aire sucio, tomar el rebufo. El ritmo medio de ±2,2 %
