@@ -4,8 +4,10 @@ import {
   addBox,
   BOXES_KEY,
   clearBoxes,
+  heritable,
   MAX_BOXES,
   readBoxes,
+  readHeritableBoxes,
   readPending,
   removeBox,
 } from "./boxes";
@@ -97,5 +99,28 @@ describe("a full inventory asks, it never drops a box (ADR-0021 §5)", () => {
     clearBoxes(store);
     expect(readBoxes(store)).toEqual([]);
     expect(readPending(store)).toEqual([]);
+  });
+});
+
+describe("boxes across rulesets (ADR-0027 decision 6)", () => {
+  it("v3 and later leave and inherit boxes; v1 and v2 never did", () => {
+    expect(heritable("v1")).toBe(false);
+    expect(heritable("v2")).toBe(false);
+    expect(heritable("v3")).toBe(true);
+    expect(heritable("v4")).toBe(true);
+    expect(heritable("v3+tec-t1")).toBe(false);
+  });
+
+  it("a v4 season sees every v3 box, and twenty of them fill the slots", () => {
+    const store = memory();
+    for (let i = 0; i < MAX_BOXES; i++) addBox(box(`v3-${i}`), store);
+    const v4 = { ...box("v4-0"), rulesetVersion: "v4" };
+    addBox(v4, store);
+    expect(readHeritableBoxes(store)).toHaveLength(MAX_BOXES);
+    expect(readHeritableBoxes(store).every((b) => b.rulesetVersion === "v3")).toBe(true);
+    // the v4 box waits for a slot; taking a v3 box out lets it in
+    expect(readPending(store).map((b) => b.id)).toEqual(["v4-0"]);
+    removeBox("v3-0", store);
+    expect(readHeritableBoxes(store).map((b) => b.id)).toContain("v4-0");
   });
 });

@@ -26,10 +26,10 @@ function rested(version: string, seed: string, weeks: number) {
   return { ctx, state, inputs };
 }
 
-/** A v3 season that ended at a lost goal race. */
-function endedV3() {
+/** A season of `version` that ended at a lost goal race. */
+function endedOn(version: string) {
   for (let seed = 0; seed < 40; seed++) {
-    const run = rested("v3", `box-${seed}`, 48);
+    const run = rested(version, `box-${seed}`, 48);
     if (run.state.status === "ended") return run;
   }
   throw new Error("no season of rests ended in 40 seeds");
@@ -37,8 +37,15 @@ function endedV3() {
 
 describe("boxToKeep: the black box a season leaves (ADR-0013, critic (c)9)", () => {
   it("an ended v3 season leaves its box", () => {
-    const { ctx, state, inputs } = endedV3();
+    const { ctx, state, inputs } = endedOn("v3");
     expect(boxToKeep(ctx, { state, inputs })).toEqual(blackBoxFor(ctx, state, inputs));
+  });
+
+  it("an ended v4 season leaves its box too (ADR-0027)", () => {
+    const { ctx, state, inputs } = endedOn("v4");
+    const box = boxToKeep(ctx, { state, inputs });
+    expect(box).toEqual(blackBoxFor(ctx, state, inputs));
+    expect(box?.rulesetVersion).toBe("v4");
   });
 
   it("a season still in play leaves none", () => {
