@@ -199,8 +199,8 @@ Se trabaja en paralelo, sin cambiar el foco:
     esquema (`alas-y-arte.md`, «El color es de la Falconess»);
   - ⬜ 👤 elegir y corregir la imagen final de cada una (las cinco del lanzamiento primero);
   - ⬜ decidir si es arte provisional o de lanzamiento.
-- 🟣 👤 **Stats con verbo: la Técnica ejecuta** (`docs/design/stats-con-verbo.md`, PR #111):
-  - 🟣 perillas de Técnica, letras de distancia y temporada como borradores, apagadas en v1-v3;
+- 🟡 👤 **Stats con verbo: la Técnica ejecuta** (`docs/design/stats-con-verbo.md`, PR #111):
+  - ✅ perillas de Técnica, letras de distancia y temporada como borradores, apagadas en v1-v3;
     el candidato `ux3-metas` pasa todas las barandas; el evento «Salida limpia» (`cleanStart`) en
     el registro; la meta de Técnica de la jugadora de referencia queda en 550 ‰ (§4.6);
   - ⬜ 👤 ADR-0027 (propuesta): nace una v4 o cambia la v3. Lo decide el dueño;
