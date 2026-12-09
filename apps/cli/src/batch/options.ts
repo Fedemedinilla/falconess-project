@@ -7,7 +7,7 @@ import { type BatchConfig, defaultScenarios, type Profile, resolveScenarios } fr
 import { defaultWorkers, type EngineChoice } from "./pool.js";
 
 /** The policy S7 plays on each ruleset, in the words of the help. */
-const S7_POLICIES = ["v1", "v2", "v3"]
+const S7_POLICIES = ["v1", "v2", "v3", "v4"]
   .map((v) => `${v} ${referencePolicyKind(getRuleset(v)).replace("-", " ")}`)
   .join(", ");
 

@@ -1,11 +1,11 @@
 /**
- * `pnpm content:track-demands`: what each v3 catalogue track asks for, as letters, written into
- * `packages/content/calendars/v3.json` (`trackDemands`). Measured, never written by hand: the B5
+ * `pnpm content:track-demands`: what each catalogue track asks for, as letters, written into
+ * `packages/content/calendars/<ruleset>.json` (`trackDemands`; v3 by default, v4 since ADR-0027). Measured, never written by hand: the B5
  * probe of `pnpm balance:barandas` (metres +100 of each stat is worth, default field at 450, the
  * same seeds and jobs) and the rival curve at the track's reference week; the mapping lives in
  * `track-demands/derive.ts` and docs/formulas.md «Lo que pide una pista».
  *
- *   pnpm content:track-demands [-- --races 1600] [--bases v3a,v3b] [--workers 4] [--check]
+ *   pnpm content:track-demands [-- --ruleset v3] [--races 1600] [--bases v3a,v3b] [--workers 4] [--check]
  *
  * By default it measures what B5 measures (1600 races per track in each of the two seed bases)
  * and averages the bases.
@@ -31,7 +31,7 @@ const SHARD = 100;
 const WORKERS = Number(
   argString(args, "workers", String(Math.max(1, Math.min(4, availableParallelism() - 1)))),
 );
-const RS = "v3";
+const RS = argString(args, "ruleset", "v3");
 const R = getRuleset(RS);
 const cal = loadCalendar(RS);
 
@@ -122,7 +122,7 @@ const file = join(CONTENT_ROOT, "calendars", `${RS}.json`);
 const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
 if (args.check === true) {
   const same = JSON.stringify(raw.trackDemands ?? null) === JSON.stringify(out);
-  console.log(same ? "calendars/v3.json: al día" : "calendars/v3.json: DIFIERE de lo medido");
+  console.log(`calendars/${RS}.json: ${same ? "al día" : "DIFIERE de lo medido"}`);
   process.exit(same ? 0 : 1);
 }
 writeFileSync(file, `${JSON.stringify({ ...raw, trackDemands: out }, null, 2)}\n`);

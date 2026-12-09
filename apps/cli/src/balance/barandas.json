@@ -5,7 +5,7 @@
   "design": "docs/design/barandas-balance.md",
   "note": "Las ocho barandas de ADR-0010 y E1 de ADR-0012 (Exigente) como puertas que se pueden chequear a máquina. Los umbrales son los del ADR (no se cambian sin un ADR nuevo); apps/cli/src/balance/barandas.test.ts los compara con la tabla del ADR. Comando: pnpm balance:barandas (completo) o pnpm balance:barandas -- --quick (CI).",
   "measurement": {
-    "ruleset": "v3",
+    "ruleset": "v4",
     "engine": "determinista, cero sorteos dentro del tick; cada carrera depende solo de su semilla y su entrada",
     "seedBases": ["v3a", "v3b"],
     "fields": {
@@ -65,11 +65,11 @@
       "id": "B3",
       "name": "Reparto a lo largo del calendario",
       "protects": "que a lo largo de una temporada todas las posiciones rindan parecido",
-      "metric": "% de victorias de cada posición promediado con el peso de cada pista en el calendario v3 (carreras objetivo + pista del mes de las 8 opcionales)",
+      "metric": "% de victorias de cada posición promediado con el peso de cada pista en el calendario del ruleset medido (carreras objetivo + pista del mes de las 8 opcionales)",
       "gate": {
         "field": "equal",
         "levels": [450, 600, 750],
-        "weights": "packages/content/calendars/v3.json (metas de las Falconess + 8 opcionales con la pista del mes)",
+        "weights": "packages/content/calendars/v4.json (metas de las Falconess + 8 opcionales con la pista del mes)",
         "minPct": 22,
         "maxPct": 28
       },

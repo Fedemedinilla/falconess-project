@@ -92,9 +92,9 @@ export type FlightModel = {
   tracks: FlightTrack[];
 };
 
-/** A v3 log: one with flight events, or a ruleset that names v3. */
+/** A flight log: one with flight events, or a ruleset from v3 on (v3, v4, drafts "v3+…"). */
 export function isFlightLog(log: RaceLog): boolean {
-  if (log.rulesetVersion.startsWith("v3")) return true;
+  if (Number(/^v(\d+)/.exec(log.rulesetVersion)?.[1] ?? 0) >= 3) return true;
   return (log.events ?? []).some((e) => e.kind === "takeoff");
 }
 

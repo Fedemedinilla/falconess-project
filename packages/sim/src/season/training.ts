@@ -106,7 +106,7 @@ export function trainingGains(ctx: SimContext, state: GainState, kind: TrainingK
     g = trainingGain(ctx, state, kind, "courage");
     out.push(soft("courage", scale(g, S.riskFlightCourage)));
     // a draft can turn the risk flight's agility off (riskFlightAgility 0) for its own pairs
-    if (S.riskFlightAgility > 0 || !("seasonDraft" in ctx.ruleset))
+    if (S.riskFlightAgility > 0 || !("seasonKnobs" in ctx.ruleset))
       out.push(soft("agility", scale(g, S.riskFlightAgility)));
   } else {
     const primary = ctx.ruleset.trainingStat[kind];

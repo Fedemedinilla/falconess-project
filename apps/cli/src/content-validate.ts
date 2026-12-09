@@ -1,6 +1,9 @@
 import { loadCalendar, loadCatalogueCourses, loadRawContent } from "@falconess/content";
 import { buildContentIndex, ContentError, withCalendar } from "@falconess/schema";
 
+/** The rulesets with a season calendar (`calendars/<version>.json`). */
+const CALENDAR_VERSIONS = ["v3", "v4"] as const;
+
 try {
   const idx = buildContentIndex(loadRawContent());
   const counts = {
@@ -22,11 +25,18 @@ try {
     if (idx.courses.has(c.id)) problems.push(`courses-v3/${c.id}: id also in courses/`);
     if (!idx.text.has(c.textKey)) problems.push(`courses-v3/${c.id}: missing text ${c.textKey}`);
   }
-  const calendar = loadCalendar("v3");
-  for (const t of calendar.catalogue)
-    if (!known.has(t)) problems.push(`calendars/v3: unknown track ${t}`);
+  // every ruleset with a calendar (v3, and v4 since ADR-0027)
+  const calendars = CALENDAR_VERSIONS.map((v) => {
+    const c = loadCalendar(v);
+    if (c.rulesetVersion !== v) problems.push(`calendars/${v}: rulesetVersion ${c.rulesetVersion}`);
+    for (const t of c.catalogue)
+      if (!known.has(t)) problems.push(`calendars/${v}: unknown track ${t}`);
+    return c;
+  });
   if (problems.length > 0) throw new ContentError(problems);
-  // the v3 goals of each Falconess (calendar «goals») name known Falconess and tracks
+  // the goals of each Falconess (calendar «goals») name known Falconess and tracks
+  for (const c of calendars) withCalendar(idx, c, catalogue);
+  const calendar = loadCalendar("v3");
   const v3 = withCalendar(idx, calendar, catalogue);
   console.log(
     "content: OK",
@@ -34,6 +44,7 @@ try {
       ...counts,
       catalogueV3: catalogue.length,
       calendarV3: calendar.catalogue.length,
+      calendars: CALENDAR_VERSIONS,
       goalsV3: [...v3.falconess.values()].reduce((n, f) => n + f.seasonGoals.length, 0),
     }),
   );

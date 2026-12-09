@@ -1,5 +1,5 @@
 import type { ContentIndex, Course, RaceEntry, RaceLog, Slug, Style } from "@falconess/schema";
-import { RULESET_V3 } from "../rulesets/index.js";
+import { RULESET_V3, type Ruleset } from "../rulesets/index.js";
 import { simulateRace } from "./engine.js";
 import { generateField } from "./field.js";
 import { neutralFixtureEntry } from "./fixtures.js";
@@ -27,7 +27,7 @@ export type GoldenV3Scenario = {
   readonly entries: (content: ContentIndex, course: Course, seed: string) => RaceEntry[];
 };
 
-const CATALOGUE: readonly Slug[] = [
+export const CATALOGUE: readonly Slug[] = [
   "sprint",
   "steps",
   "overlook",
@@ -38,13 +38,14 @@ const CATALOGUE: readonly Slug[] = [
   "canyon",
   "crossing",
 ];
-const SETUPS: readonly FalconessSetup[] = [PEREGRINA, CERNICALA, CARACARA];
+export const SETUPS: readonly FalconessSetup[] = [PEREGRINA, CERNICALA, CARACARA];
 
-function goalFieldV3(f: FalconessSetup) {
+/** `generateField` at turn 46 around `f` under `ruleset` (v3, or v4's goldens). */
+export function goalFieldV3(f: FalconessSetup, ruleset: Ruleset = RULESET_V3) {
   return (content: ContentIndex, course: Course, seed: string): RaceEntry[] => {
     const player = goalPlayer(content, f, 46);
     const letters = content.getFalconess(f.id).distanceAptitude;
-    return generateField(RULESET_V3, content, {
+    return generateField(ruleset, content, {
       course,
       turn: 46,
       raceSeed: seed,
@@ -55,7 +56,7 @@ function goalFieldV3(f: FalconessSetup) {
 
 const WINGS: readonly Style[] = ["dive", "hover", "glide", "ground"];
 
-function equalField(_content: ContentIndex, _course: Course, _seed: string): RaceEntry[] {
+export function equalField(_content: ContentIndex, _course: Course, _seed: string): RaceEntry[] {
   const positions = ["lead", "lead", "pack", "pack", "stalk", "stalk", "closer", "closer"] as const;
   return positions.map((position, lane) => {
     const s = 450 + (lane % 4) * 100;

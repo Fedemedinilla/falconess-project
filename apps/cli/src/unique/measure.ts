@@ -9,7 +9,11 @@
  * `stray` must stay 0.
  */
 import type { RaceEntry, RaceSkill, Skill } from "@falconess/schema";
-import { flightOf, freezeSkill, getRuleset } from "@falconess/sim";
+import { CURRENT_RULESET, flightOf, freezeSkill, getRuleset } from "@falconess/sim";
+
+/** The ruleset the uniques are measured on: the one new seasons play (v4 once ADR-0027 moves it). */
+export const UNIQUE_RULESET = CURRENT_RULESET.version;
+
 import {
   content,
   courseLengthM,
@@ -84,7 +88,7 @@ export const WING_CUTS: readonly string[] = WINGS.map((w) => `w:${w}`);
  * position is the subject in a quarter of the races.
  */
 export function runUniqueJob(job: UniqueJob): UniqueSums {
-  const R = getRuleset("v3");
+  const R = getRuleset(UNIQUE_RULESET);
   const letter = flightOf(R)?.distanceLetters ? "B" : undefined;
   const course = courseOf(job.track);
   const L = courseLengthM(course);

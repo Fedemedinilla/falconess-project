@@ -67,7 +67,8 @@ describe("distance letters like Umamusume", () => {
       { finalAgiPm: Array(8).fill(2001) },
     ];
     for (const letters of bad) {
-      const draft = { ...RULESET_V3, letters };
+      // a malformed field, as a ruleset built outside the type would carry it
+      const draft = Object.assign({}, RULESET_V3, { letters });
       expect(() => lettersOf(draft)).toThrow();
     }
   });

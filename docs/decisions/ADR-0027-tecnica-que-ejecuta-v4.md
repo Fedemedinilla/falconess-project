@@ -142,6 +142,15 @@ mueven sus golden y la forma en que se repiten sus temporadas guardadas) o nace 
    adoptar se miden las siete con `pnpm balance:sr` o con B4 ampliada [SIN VERIFICAR: cómo quedan
    con las letras de la opción 2].
 
+   **Medido en la adopción (2026-12-09):** `pnpm sim:season-batch -- --runs 1000 --falconess <id>
+   --ruleset v3|v4` (política de referencia, semillas `batch-0` … `batch-999`; `balance:sr` ya no
+   existe, ADR-0026). Temporadas Normal con nota ≥ B, v3 → v4: Alcotana 74 → 88 %, Azora 66 → 76,
+   Chimanga 60 → 62, Eleonora 53 → 64, Lanaria 56 → 65, Mixta 68 → 83, Primilla 75 → 79; las tres
+   de B4 casi no se mueven (Peregrina 82 → 83, Cernícala 85 → 84, Caracara 78 → 79). Sin sus
+   propias metas, la v4 les hace la temporada más fácil a las siete (+2 a +15 puntos), como pasó
+   con las tres antes de `ux3-metas`. Se corrige con las metas de cada una (ADR-0014), en el
+   trabajo de Alcotana y Eleonora (`docs/ROADMAP.md`, próximos pasos), no en este ADR.
+
    **Política de referencia:** la jugadora atenta sigue con el 550 ‰ de Técnica y el 400 ‰ de
    Coraje (`apps/cli/src/policy.ts:244-245`). La v4 no lleva el campo `attentive`
    (`policy.ts:272`). Las variantes de la meta (`tec-t1-a400` … `tec-t1-a1000`,
@@ -384,3 +393,18 @@ Es el mismo camino que la v3 (ADR-0011 §6-§8):
   el PR de adopción.
 - **«Curva limpia» y «Aterrizaje limpio»** en el registro antes de adoptar, o después. Un evento que
   solo se emite con la perilla prendida no mueve los golden v3.
+
+## Registro de la adopción
+
+- **B8 (paso 4):** `v3` y `v3-seasons` grabados en `invariance.json` sobre `356b745`, antes de la v4
+  (PR #123). Los 15 digests que ya había no cambiaron.
+- **Ruleset y contenido (pasos 1, 2, 5, 6 y 8):** `rulesets/v4/constants.ts` es el borrador
+  `ux3-metas` campo por campo (`apps/cli/src/balance/ruleset-v4.test.ts`). Las perillas pasan a ser
+  campos tipados opcionales de `Ruleset`: `technique`, `letters` y `seasonKnobs` (antes
+  `seasonDraft`). `calendars/v4.json` sale de aplicar el borrador a `calendars/v3.json`, con sus
+  `trackDemands` medidos sobre la v4. `gacha.json` suma `feathersByRuleset.v4`, igual a la de la v3
+  (sin eso, una temporada v4 pagaba las plumas de `feathersByGrade`). `CURRENT_RULESET` sigue en
+  la v3 hasta el paso 7.
+- **Golden (paso 3):** los doce escenarios de la v3 corridos con la v4 (`golden-v4.ts`), escritos
+  con `pnpm golden:update -- --set v4 --yes` dos veces, iguales byte a byte. Los golden v1 y v3 no
+  cambian.

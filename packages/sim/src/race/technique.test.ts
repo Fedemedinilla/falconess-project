@@ -121,7 +121,8 @@ describe("technique knobs: the formulas", () => {
       null,
     ];
     for (const technique of bad) {
-      const draft = { ...RULESET_V3, technique };
+      // a malformed field, as a ruleset built outside the type would carry it
+      const draft = Object.assign({}, RULESET_V3, { technique });
       expect(() => techniqueOf(draft)).toThrow();
     }
   });

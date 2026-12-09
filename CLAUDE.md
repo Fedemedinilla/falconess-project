@@ -23,10 +23,11 @@ docs/ROADMAP.md. Leer ambos antes de cualquier tarea de diseño o de balance.
 3. Cambios de balance: modificar constantes en packages/sim/src/rulesets/v1/constants.ts, correr
    `pnpm sim:batch`, pegar el diff de métricas en el PR. Nunca ajustar números sin el reporte.
 4. Preguntar antes de decidir cuando la especificación no cubra el caso; no inventar reglas.
-5. Balance de la carrera v3 (ADR-0010, docs/design/barandas-balance.md): el motor está congelado,
-   solo se corrigen errores. Un cambio de balance usa una sola palanca de contenido (pistas y
-   calendario, letras, crecimiento, kit), pasa las ocho barandas B1-B8 en las dos bases de semillas
-   y lleva nota de cambio. Nunca agregar una regla de motor para mover un número. Los umbrales no se
+5. Balance de la carrera v3 y v4 (ADR-0010, ADR-0027, docs/design/barandas-balance.md): los dos
+   motores están congelados (la v3 además queda byte a byte, B8 la vigila), solo se corrigen
+   errores. Un cambio de balance usa una sola palanca de contenido (pistas y calendario, letras,
+   crecimiento, kit), pasa las ocho barandas B1-B8 en las dos bases de semillas y lleva nota de
+   cambio. Nunca agregar una regla de motor para mover un número. Los umbrales no se
    tocan sin un ADR nuevo.
 
 ## Prohibido sin aprobación explícita
@@ -52,7 +53,7 @@ pnpm typecheck · pnpm test · pnpm test:golden · pnpm lint · pnpm content:val
 pnpm sim -- --seed 42 --falconess peregrina · pnpm play -- --seed 42 --falconess peregrina
 pnpm sim:race -- --seed 1 --course ridge · pnpm sim:batch -- --runs 10000
 pnpm sim:season-batch -- --runs 500 · pnpm balance:barandas [-- --quick] (carrera v3, ADR-0010)
-pnpm golden:update -- --yes [--set v3] (solo el líder, con ADR)
+pnpm golden:update -- --yes [--set v3|v4] (solo el líder, con ADR)
 Detalle de cada comando: docs/commands.md.
 
 ## Lecciones aprendidas
