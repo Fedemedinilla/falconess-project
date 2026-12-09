@@ -19,7 +19,7 @@ import { DEFAULT_POSITION } from "@falconess/schema";
 import { resolveFrameBuild } from "../frame-build.js";
 import type { Ruleset } from "../rulesets/index.js";
 import type { SimContext } from "../season/context.js";
-import { skillAvailable } from "../season/workshop.js";
+import { goldOf, skillAvailable } from "../season/workshop.js";
 import { STAT_ORDER } from "../stats.js";
 import { compareIds, freezeEntry } from "./entry.js";
 import { flightOf } from "./flight.js";
@@ -167,7 +167,9 @@ export function generateField(
       const raw = Math.floor((total * weight * (1000 + jitter)) / 1_000_000);
       baseStats[stat] = clamp(raw, S.statMin, S.statMax);
     }
-    const learnedSkills = frng.shuffle("race", skillPool).slice(0, skillCount);
+    const drawn = frng.shuffle("race", skillPool).slice(0, skillCount);
+    // ADR-0028 §7: a gold takes its white's place (no draw moves; v1-v4 have no gold)
+    const learnedSkills = drawn.filter((id) => goldOf({ content }, drawn, id) === undefined);
     const input: EntryInput = {
       runnerId: `rival-${k}`,
       kind: "rival",
@@ -322,7 +324,9 @@ export function namedRivalInput(
     parts: [],
     quirks: [],
     // ADR-0028: a skill her ruleset does not have never reaches a rival
-    learnedSkills: named.skills.filter((id) => skillAvailable(ctx, id)),
+    learnedSkills: named.skills.filter(
+      (id) => skillAvailable(ctx, id) && goldOf(ctx, named.skills, id) === undefined,
+    ),
     durability: null,
   };
 }

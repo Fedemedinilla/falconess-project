@@ -391,7 +391,8 @@ export function Workshop({ onClose, onDone, race, className }: WorkshopProps) {
             {skills.map((skill) => {
               const checked = plan.learn.includes(skill.id);
               const affordable = report.skillPointsLeft >= skill.cost;
-              const room = report.learnedAfter < report.cap;
+              // ADR-0028 §7: a gold takes its white's place, it needs no room
+              const room = skill.upgradeOf !== undefined || report.learnedAfter < report.cap;
               const disabled = !checked && (!affordable || !room || full);
               const id = `taller-habilidad-${skill.id}`;
               // why it cannot be added, said instead of graying the text out

@@ -13,7 +13,13 @@ import {
 } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { addBond, hangarManufacturers } from "./hangar.js";
-import { learnCap, maxDurability, skillAvailable } from "./workshop.js";
+import {
+  learnCap,
+  maxDurability,
+  skillAvailable,
+  storeLearned,
+  upgradeAllows,
+} from "./workshop.js";
 
 function sourceMatches(ctx: SimContext, d: Draft, e: GameEvent): boolean {
   switch (e.source.kind) {
@@ -117,9 +123,12 @@ export function applyEffects(ctx: SimContext, d: Draft, fx: EventEffects): void 
     // ADR-0028: an event never teaches a skill its ruleset does not have
     skillAvailable(ctx, fx.learnSkill) &&
     !d.learnedSkills.includes(fx.learnSkill) &&
-    d.learnedSkills.length < learnCap(ctx, d)
+    // §7: a gold only over its white, in its place; never a white already upgraded
+    upgradeAllows(ctx, d.learnedSkills, fx.learnSkill) &&
+    (ctx.content.skills.get(fx.learnSkill)?.upgradeOf !== undefined ||
+      d.learnedSkills.length < learnCap(ctx, d))
   )
-    d.learnedSkills.push(fx.learnSkill);
+    storeLearned(ctx, d.learnedSkills, fx.learnSkill);
 }
 
 /**

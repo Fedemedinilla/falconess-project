@@ -56,6 +56,11 @@ const SkillBase = {
    */
   inheritOf: Slug.optional(),
   /**
+   * ADR-0028 §7 (F-7b.2): the white skill this gold one upgrades. Learned only over its white,
+   * whose place it takes (one slot); same trigger as the white, a stronger effect.
+   */
+  upgradeOf: Slug.optional(),
+  /**
    * ADR-0028 §7: the rulesets this skill exists in; absent = every ruleset. A skill of other
    * rulesets is never taught, drawn for a rival, given by an event nor listed.
    */

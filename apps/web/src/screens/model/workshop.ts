@@ -31,6 +31,7 @@ import {
   type SimContext,
   skillAvailable,
   skillCost,
+  upgradeAllows,
 } from "@falconess/sim";
 import { withPosition } from "./position";
 
@@ -178,7 +179,10 @@ export function planReport(ctx: SimContext, state: SeasonState, plan: WorkshopPl
   const skillPointsLeft =
     state.skillPoints - plan.learn.reduce((sum, id) => sum + skillCost(ctx, state, id), 0);
   const cap = learnCap(ctx, planned);
-  const learnedAfter = state.learnedSkills.length + plan.learn.length;
+  // ADR-0028 §7: a gold takes its white's place
+  const learnedAfter =
+    state.learnedSkills.length +
+    plan.learn.filter((id) => ctx.content.getSkill(id).upgradeOf === undefined).length;
   const overCap = learnedAfter > cap;
   const stored = state.frameDurability[plan.frameId];
   const max = maxDurability(ctx, planned, plan.frameId);
@@ -224,23 +228,27 @@ function isActive(skill: Skill): skill is ActiveSkill {
  * listed itself (ADR-0020 §4: it is learned through its original).
  */
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
-  return [...ctx.content.skills.values()]
-    .filter(isActive)
-    .filter((s) => skillAvailable(ctx, s.id))
-    .filter(
-      (s) =>
-        s.uniqueTo === undefined ||
-        s.uniqueTo === state.falconessId ||
-        canLearnForeignUnique(state, s.id),
-    )
-    .filter((s) => s.inheritOf === undefined)
-    .filter(
-      (s) =>
-        !state.learnedSkills.includes(s.id) &&
-        !state.learnedSkills.includes(raceSkillId(ctx.content, state.falconessId, s.id)),
-    )
-    .map((s) => ({ ...s, cost: skillCost(ctx, state, s.id) }))
-    .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1));
+  return (
+    [...ctx.content.skills.values()]
+      .filter(isActive)
+      .filter((s) => skillAvailable(ctx, s.id))
+      .filter(
+        (s) =>
+          s.uniqueTo === undefined ||
+          s.uniqueTo === state.falconessId ||
+          canLearnForeignUnique(state, s.id),
+      )
+      .filter((s) => s.inheritOf === undefined)
+      .filter(
+        (s) =>
+          !state.learnedSkills.includes(s.id) &&
+          !state.learnedSkills.includes(raceSkillId(ctx.content, state.falconessId, s.id)),
+      )
+      // ADR-0028 §7: a gold shows once she has its white; a white she upgraded is done
+      .filter((s) => upgradeAllows(ctx, state.learnedSkills, s.id))
+      .map((s) => ({ ...s, cost: skillCost(ctx, state, s.id) }))
+      .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1))
+  );
 }
 
 /** Hangar frames whose quirks can be rerolled (Boneyard). */

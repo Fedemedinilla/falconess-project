@@ -113,7 +113,8 @@ export function WorkshopScreen({
             {skills.map((skill) => {
               const on = plan.learn.includes(skill.id);
               const affordable = report.skillPointsLeft >= skill.cost;
-              const room = report.learnedAfter < report.cap;
+              // ADR-0028 §7: a gold takes its white's place, it needs no room
+              const room = skill.upgradeOf !== undefined || report.learnedAfter < report.cap;
               const disabled = !on && (!affordable || !room || full);
               const reason = !disabled
                 ? undefined
