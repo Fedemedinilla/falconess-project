@@ -74,7 +74,15 @@ habilidad: las habilidades no eran una decisión.
    - Una rival sortea sus habilidades del total de la v5 y pierde al inscribirse las que no son de su
      posición o de la distancia: corre con menos de `rivalMaxSkills`. F-7c lo mide antes de decidir si
      el sorteo filtra por rival.
-   - La dorada sobre la blanca (`upgradeOf`) va en un PR aparte (F-7b.2).
+   - **Dorada sobre blanca** (F-7b.2, dueño 2026-12-09: «la dorada reemplaza a la blanca cuando se
+     compra»): `upgradeOf` en la dorada nombra su blanca. El taller no la vende sin la blanca y, al
+     comprarla, la dorada ocupa el lugar de la blanca (no cuenta para el tope de 6); una blanca ya
+     mejorada no se vuelve a comprar. Un evento la enseña con la misma regla, y una rival que sortea
+     las dos lleva solo la dorada (sin mover sorteos). El contenido se valida: blanca y dorada son
+     activas genéricas, de un solo nivel, con el mismo disparador, y cada blanca tiene a lo sumo una
+     dorada, y la dorada solo existe en rulesets donde existe su blanca. Como ocupa un lugar, en la
+     nota de la temporada vale lo mismo que la blanca (`scorePerSkill`): el peso de una habilidad en
+     la nota es de F-9. Sin contenido con `upgradeOf` (v1-v4) nada cambia.
 
 ## Consecuencias
 

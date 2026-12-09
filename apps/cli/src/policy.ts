@@ -28,6 +28,7 @@ import {
   statCap,
   trainingGain,
   trainingRisk,
+  upgradeAllows,
 } from "@falconess/sim";
 
 /**
@@ -77,6 +78,8 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
     // ADR-0028 §7: only the skills of her ruleset
     if (!skillAvailable(ctx, skill.id)) continue;
     if (state.learnedSkills.includes(skill.id)) continue;
+    // §7: a gold over a white she has, never a white already upgraded
+    if (!upgradeAllows(ctx, state.learnedSkills, skill.id)) continue;
     const segment = skill.trigger.segment;
     if (segment !== undefined && !courses.some((c) => c.segments.some((s) => s.type === segment)))
       continue;
@@ -89,8 +92,8 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
 /**
  * What the policy learns at the workshop now: the useful generic actives in cheapest-first order
  * while the skill points last, up to the learn cap (`learnCap`: `maxLearnedSkills` plus the
- * build's skill slots, the unique skill included). Empty when the cheapest one is unaffordable or
- * the cap is reached. With the v1 economy (5 points per simulator session, generic actives 60-150)
+ * build's skill slots, the unique skill included). A gold takes its white's place and needs no room
+ * (ADR-0028 §7). Empty when the cheapest one is unaffordable or the cap is reached with no gold. With the v1 economy (5 points per simulator session, generic actives 60-150)
  * the lowest-stat training ends a season with 25-50 points, so the rule never fires in the
  * reference seasons (ADR-0005 «Pasada 2»).
  */
@@ -99,9 +102,12 @@ export function skillsToLearn(ctx: SimContext, state: SeasonState): string[] {
   let room = learnCap(ctx, state) - state.learnedSkills.length;
   const out: string[] = [];
   for (const skill of usefulGenericActives(ctx, state)) {
-    if (room <= 0 || skill.cost > points) break;
+    // ADR-0028 §7: a gold takes its white's place and needs no room
+    const gold = skill.upgradeOf !== undefined;
+    if (skill.cost > points) break;
+    if (!gold && room <= 0) continue;
     points -= skill.cost;
-    room -= 1;
+    if (!gold) room -= 1;
     out.push(skill.id);
   }
   return out;

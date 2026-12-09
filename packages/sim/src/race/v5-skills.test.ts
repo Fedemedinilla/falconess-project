@@ -1,6 +1,8 @@
-import { loadSeasonContent } from "@falconess/content";
+import { loadRawContent, loadSeasonContent } from "@falconess/content";
 import {
+  buildContentIndex,
   type ContentIndex,
+  EventEffects,
   type Position,
   type RunInput,
   type SeasonState,
@@ -9,7 +11,8 @@ import {
 import { describe, expect, it } from "vitest";
 import { RULESET_V4, RULESET_V5, type Ruleset } from "../rulesets/index.js";
 import { advanceSeason } from "../season/advance.js";
-import type { SimContext } from "../season/context.js";
+import type { Draft, SimContext } from "../season/context.js";
+import { applyEffects } from "../season/events.js";
 import { startSeason } from "../season/start.js";
 import { skillAvailable, WorkshopError } from "../season/workshop.js";
 import { freezeEntry, freezeSkill, skillsForRace } from "./entry.js";
@@ -62,9 +65,33 @@ const TEST_SKILLS = [
   },
 ];
 
+const GOLD_SKILLS = [
+  {
+    id: "test-white",
+    version: 1,
+    kind: "active",
+    cost: 70,
+    textKey: "skill.clean-start",
+    trigger: { phase: "middle", runningPosition: "closer" },
+    effect: { energyRefund: 10 },
+    rulesets: ["v5"],
+  },
+  {
+    id: "test-gold",
+    version: 1,
+    kind: "active",
+    cost: 180,
+    textKey: "skill.clean-start",
+    trigger: { phase: "middle", runningPosition: "closer" },
+    effect: { energyRefund: 30 },
+    upgradeOf: "test-white",
+    rulesets: ["v5"],
+  },
+];
+
 const V5: SimContext = {
   ruleset: RULESET_V5,
-  content: withSkills(loadSeasonContent("v5"), TEST_SKILLS),
+  content: withSkills(loadSeasonContent("v5"), [...TEST_SKILLS, ...GOLD_SKILLS]),
 };
 const V4: SimContext = {
   ruleset: RULESET_V4,
@@ -183,5 +210,99 @@ describe("v5 skill conditions (ADR-0028 §7)", () => {
       }
     }
     expect(drawn).toBeGreaterThan(0);
+  });
+});
+
+describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
+  const learn = (...ids: string[]): RunInput => ({
+    kind: "workshop:visit",
+    ops: ids.map((skillId) => ({ op: "learn-skill" as const, skillId })),
+  });
+  const fresh = (points: number, learned: string[] = []): SeasonState => ({
+    ...startSeason(V5, "v5-gold", START),
+    skillPoints: points,
+    learnedSkills: learned,
+  });
+
+  it("is never learned without its white", () => {
+    expect(() => advanceSeason(V5, fresh(500), learn("test-gold"))).toThrow(
+      /learn test-white first/,
+    );
+  });
+
+  it("takes its white's place: same slot, same count, its own price", () => {
+    const s = advanceSeason(
+      V5,
+      fresh(500, ["stoop-strike", "test-white", "clean-start"]),
+      learn("test-gold"),
+    );
+    expect(s.learnedSkills).toEqual(["stoop-strike", "test-gold", "clean-start"]);
+    expect(s.skillPoints).toBe(500 - 180);
+  });
+
+  it("is learned over a full kit, and the white never comes back", () => {
+    const full = [
+      "stoop-strike",
+      "test-white",
+      "clean-start",
+      "corner-carver",
+      "hill-lungs",
+      "water-skimmer",
+    ];
+    expect(full.length).toBe(RULESET_V5.season.maxLearnedSkills);
+    const s = advanceSeason(V5, fresh(500, full), learn("test-gold"));
+    expect(s.learnedSkills).toHaveLength(6);
+    expect(() => advanceSeason(V5, s, learn("test-white"))).toThrow(/already upgraded/);
+  });
+
+  it("comes from an event only over its white", () => {
+    const fx = EventEffects.parse({ learnSkill: "test-gold" });
+    const without: Draft = JSON.parse(JSON.stringify(fresh(0)));
+    applyEffects(V5, without, fx);
+    expect(without.learnedSkills).not.toContain("test-gold");
+    const over: Draft = JSON.parse(JSON.stringify(fresh(0, ["stoop-strike", "test-white"])));
+    applyEffects(V5, over, fx);
+    expect(over.learnedSkills).toEqual(["stoop-strike", "test-gold"]);
+  });
+
+  it("never gives a rival both the white and its gold, and moves no draw", () => {
+    // a pair with no condition, so what is drawn is what races
+    const pair = GOLD_SKILLS.map((k) => ({ ...k, trigger: { phase: "middle" } }));
+    const withPair = withSkills(loadSeasonContent("v5"), pair);
+    const whiteOnly = withSkills(loadSeasonContent("v5"), [
+      pair[0],
+      { ...pair[1], upgradeOf: undefined, id: "test-gold" },
+    ]);
+    const state = startSeason(V5, "v5-gold", START);
+    const course = withPair.getCourse("crossing");
+    let both = 0;
+    for (let i = 0; i < 300; i++) {
+      const args = { course, turn: 47, raceSeed: `v5-gold/${i}`, player: playerEntryInput(state) };
+      const a = generateField(RULESET_V5, withPair, args);
+      const b = generateField(RULESET_V5, whiteOnly, args);
+      a.forEach((e, k) => {
+        const ids = e.skills.map((x) => x.id);
+        const plain = (b[k]?.skills ?? []).map((x) => x.id);
+        expect(ids.includes("test-white") && ids.includes("test-gold")).toBe(false);
+        if (plain.includes("test-white") && plain.includes("test-gold")) {
+          both++;
+          // same draw, the white gives its place to the gold
+          expect(ids).toEqual(plain.filter((id) => id !== "test-white"));
+        } else expect(ids).toEqual(plain);
+        expect({ ...e, skills: [] }).toEqual({ ...b[k], skills: [] });
+      });
+    }
+    expect(both).toBeGreaterThan(0);
+  });
+
+  it("must keep its white's trigger, in the content check", () => {
+    const raw = loadRawContent();
+    const bad = { ...GOLD_SKILLS[1], trigger: { phase: "final" } };
+    expect(() =>
+      buildContentIndex({ ...raw, skills: [...raw.skills, GOLD_SKILLS[0], bad] }),
+    ).toThrow(/under another trigger/);
+    expect(() =>
+      buildContentIndex({ ...raw, skills: [...raw.skills, ...GOLD_SKILLS] }),
+    ).not.toThrow();
   });
 });

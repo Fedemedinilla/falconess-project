@@ -111,13 +111,58 @@ function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
   const stored = raceSkillId(ctx.content, d.falconessId, skillId);
   if (d.learnedSkills.includes(skillId) || d.learnedSkills.includes(stored))
     throw new WorkshopError(`${skillId} already learned`);
+  // ADR-0028 §7: a gold goes over its white and takes its place; a white under a gold is done
+  const white = skill.upgradeOf;
+  if (white !== undefined && !d.learnedSkills.includes(white))
+    throw new WorkshopError(`${skillId} upgrades ${white}: learn ${white} first`);
+  const gold = goldOf(ctx, d.learnedSkills, skillId);
+  if (gold !== undefined) throw new WorkshopError(`${skillId} already upgraded to ${gold}`);
   const limit = learnCap(ctx, d);
-  if (d.learnedSkills.length >= limit) throw new WorkshopError(`skill limit ${limit} reached`);
+  if (white === undefined && d.learnedSkills.length >= limit)
+    throw new WorkshopError(`skill limit ${limit} reached`);
   const cost = skillCost(ctx, d, skillId);
   if (d.skillPoints < cost)
     throw new WorkshopError(`need ${cost} skill points, have ${d.skillPoints}`);
   d.skillPoints -= cost;
-  d.learnedSkills.push(stored);
+  storeLearned(ctx, d.learnedSkills, stored);
+}
+
+/** ADR-0028 §7: the learned gold over `whiteId`, if any. */
+export function goldOf(
+  ctx: Pick<SimContext, "content">,
+  learned: readonly string[],
+  whiteId: string,
+): string | undefined {
+  return learned.find((id) => ctx.content.skills.get(id)?.upgradeOf === whiteId);
+}
+
+/**
+ * ADR-0028 §7: add a learned skill in place. A gold replaces its white (same slot, same count);
+ * anything else goes at the end. The caller checked the white is there and the cap.
+ */
+export function storeLearned(
+  ctx: Pick<SimContext, "content">,
+  learned: string[],
+  id: string,
+): void {
+  const white = ctx.content.skills.get(id)?.upgradeOf;
+  const i = white === undefined ? -1 : learned.indexOf(white);
+  if (i >= 0) learned[i] = id;
+  else learned.push(id);
+}
+
+/**
+ * ADR-0028 §7: whether `id` could be learned over `learned` as far as gold and white go: a gold
+ * needs its white, and a white or a gold already upgraded is done. True for every other skill.
+ */
+export function upgradeAllows(
+  ctx: Pick<SimContext, "content">,
+  learned: readonly string[],
+  id: string,
+): boolean {
+  const white = ctx.content.skills.get(id)?.upgradeOf;
+  if (white !== undefined && !learned.includes(white)) return false;
+  return goldOf(ctx, learned, id) === undefined;
 }
 
 /**

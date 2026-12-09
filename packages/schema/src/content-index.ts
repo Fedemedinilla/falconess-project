@@ -176,9 +176,34 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
   }
   for (const q of quirks.values()) needText(q.textKey, `quirks/${q.id}`);
   const inheritedBy = new Map<string, string>();
+  const upgradedBy = new Map<string, string>();
   for (const s of skills.values()) {
     const w = `skills/${s.id}`;
     if (s.uniqueTo !== undefined) need(falconess, s.uniqueTo, w, "falconess");
+    if (s.upgradeOf !== undefined) {
+      // ADR-0028 §7: a gold upgrades one generic active white, under the same trigger
+      const white = skills.get(s.upgradeOf);
+      if (white === undefined) need(skills, s.upgradeOf, w, "skill");
+      else if (
+        white.kind !== "active" ||
+        s.kind !== "active" ||
+        white.uniqueTo !== undefined ||
+        s.uniqueTo !== undefined ||
+        white.upgradeOf !== undefined
+      )
+        problems.push(`${w}: upgrades "${white.id}"; both must be generic actives, one level`);
+      else if (JSON.stringify(white.trigger) !== JSON.stringify(s.trigger))
+        problems.push(`${w}: upgrades "${white.id}" under another trigger`);
+      else if (
+        white.rulesets !== undefined &&
+        (s.rulesets === undefined || s.rulesets.some((v) => !white.rulesets?.includes(v)))
+      )
+        problems.push(`${w}: exists in a ruleset its white "${white.id}" is not in`);
+      const other = upgradedBy.get(s.upgradeOf);
+      if (other !== undefined)
+        problems.push(`${w}: "${s.upgradeOf}" already has a gold version, "${other}"`);
+      upgradedBy.set(s.upgradeOf, s.id);
+    }
     if (s.inheritOf !== undefined) {
       // ADR-0020 §4: the inherited version of a unique, of the same owner and kind
       const og = skills.get(s.inheritOf);

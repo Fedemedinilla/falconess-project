@@ -160,12 +160,15 @@ export {
 } from "./season/training.js";
 export {
   canLearnForeignUnique,
+  goldOf,
   learnCap,
   maxDurability,
   rerollCost,
   rollQuirks,
   skillAvailable,
   skillCost,
+  storeLearned,
+  upgradeAllows,
   WorkshopError,
 } from "./season/workshop.js";
 export {
