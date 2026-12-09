@@ -124,8 +124,10 @@ export function generateField(
   const n = course.entries;
   const pool = rivalPool(ruleset, content, player.frameId);
   if (pool.length === 0) throw new Error(`no rival frame for ${player.frameId}'s class`);
+  // ADR-0028: a ruleset's retired skills are never drawn (absent list = every skill, v1-v4)
+  const retired = ruleset.workshop?.retiredSkills ?? [];
   const skillPool = [...content.skills.values()]
-    .filter((s) => s.kind === "active" && s.uniqueTo === undefined)
+    .filter((s) => s.kind === "active" && s.uniqueTo === undefined && !retired.includes(s.id))
     .map((s) => s.id)
     .sort(compareIds);
   const curve = F.rivalBase + F.rivalPerTurn * turn;
@@ -314,7 +316,10 @@ export function namedRivalInput(
     frameId,
     parts: [],
     quirks: [],
-    learnedSkills: [...named.skills],
+    // ADR-0028: a ruleset's retired skills never reach a rival
+    learnedSkills: named.skills.filter(
+      (id) => !(ctx.ruleset.workshop?.retiredSkills ?? []).includes(id),
+    ),
     durability: null,
   };
 }

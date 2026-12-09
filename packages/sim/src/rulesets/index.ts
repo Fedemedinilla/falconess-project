@@ -19,6 +19,8 @@ import * as V2 from "./v2/constants.js";
 import type { FlightConstants } from "./v3/constants.js";
 import * as V3 from "./v3/constants.js";
 import * as V4 from "./v4/constants.js";
+import type { WorkshopKnobs } from "./v5/constants.js";
+import * as V5 from "./v5/constants.js";
 
 export type Ruleset = {
   readonly version: string;
@@ -40,6 +42,8 @@ export type Ruleset = {
   readonly letters?: LetterKnobs;
   /** Grit and tertiary gains (v4); absent = `SEASON_KNOBS_OFF` (`season/draft-knobs.ts`). */
   readonly seasonKnobs?: SeasonKnobs;
+  /** ADR-0028 (v5): a workshop that only teaches skills; absent = every op (v1-v4). */
+  readonly workshop?: WorkshopKnobs;
 };
 
 /** A ruleset with flight (v3 and later). */
@@ -97,6 +101,16 @@ export const RULESET_V4: RulesetV3 = {
   seasonKnobs: V4.SEASON_KNOBS,
 };
 
+/**
+ * ADR-0028: v4 with a workshop that only teaches skills (no wings swap, parts, repair or quirks)
+ * and the heat and durability skills retired. Not current until the new skills land (owner).
+ */
+export const RULESET_V5: RulesetV3 = {
+  ...RULESET_V4,
+  version: V5.RULESET_VERSION,
+  workshop: V5.WORKSHOP,
+};
+
 /** The ruleset new runs start on. Saved runs keep the version they started with. */
 export const CURRENT_RULESET: Ruleset = RULESET_V4;
 
@@ -105,6 +119,7 @@ const RULESETS: Readonly<Record<string, Ruleset>> = {
   v2: RULESET_V2,
   v3: RULESET_V3,
   v4: RULESET_V4,
+  v5: RULESET_V5,
 };
 
 /** Old rulesets stay available so any saved run can be replayed forever. */
@@ -115,5 +130,5 @@ export function getRuleset(version: string): Ruleset {
 }
 
 export type { CrewSyncConstants } from "./v1/constants.js";
-export type { FieldConstants, FlightConstants, RaceConstants, SeasonConstants };
+export type { FieldConstants, FlightConstants, RaceConstants, SeasonConstants, WorkshopKnobs };
 export { moodMult };

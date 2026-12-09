@@ -175,11 +175,13 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
   const equipped = preferred ?? input.hangar[0];
   if (!equipped) throw new Error("hangar is empty");
 
+  // ADR-0028 (v5): a workshop that only teaches skills rolls no quirks (v1-v4 draw as before)
   const frameQuirks: Record<string, string[]> = {};
-  for (const f of input.hangar) {
-    const slots = ctx.content.getFrame(f).quirkSlots;
-    if (slots > 0) frameQuirks[f] = rollQuirks(ctx, rng, slots);
-  }
+  if (ctx.ruleset.workshop?.skillsOnly !== true)
+    for (const f of input.hangar) {
+      const slots = ctx.content.getFrame(f).quirkSlots;
+      if (slots > 0) frameQuirks[f] = rollQuirks(ctx, rng, slots);
+    }
   const frameDurability: Record<string, number> = {};
   for (const f of input.hangar)
     frameDurability[f] = resolveFrameBuild(ctx.content, f, [], frameQuirks[f] ?? []).durabilityMax;

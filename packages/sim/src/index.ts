@@ -86,8 +86,10 @@ export {
   RULESET_V2,
   RULESET_V3,
   RULESET_V4,
+  RULESET_V5,
   type Ruleset,
   type RulesetV3,
+  type WorkshopKnobs,
 } from "./rulesets/index.js";
 export { NEUTRAL_WING, WINGS as WINGS_V3N, type WingFlight } from "./rulesets/v3/constants.js";
 // ADR-0011 §7: the invariance switches (B8 and the sim's tests only; nothing plays them)
@@ -157,6 +159,7 @@ export {
 } from "./season/training.js";
 export {
   canLearnForeignUnique,
+  isRetiredSkill,
   learnCap,
   maxDurability,
   rerollCost,
