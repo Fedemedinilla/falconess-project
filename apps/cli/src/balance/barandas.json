@@ -134,7 +134,7 @@
       "id": "B8",
       "name": "Lo viejo no se mueve",
       "protects": "las partidas guardadas y las repeticiones",
-      "metric": "golden de v1, test de invariancia de v1, digest de sim:batch y de 900 registros v1/v2 (prototipo contra el checkout principal), y cada interruptor apagado da la versión anterior byte a byte",
+      "metric": "golden de v1, test de invariancia de v1, digest de sim:batch y de 900 registros v1/v2 (prototipo contra el checkout principal), registros y temporadas v3 (ADR-0027), y cada interruptor apagado da la versión anterior byte a byte",
       "gate": {
         "maxDiffBytes": 0,
         "checks": [

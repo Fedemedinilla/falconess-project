@@ -300,7 +300,7 @@ for (let k = 0; k < BENCH_RUNS; k++)
 // ---- B8 ----
 let b8: B8Check[] | null = null;
 if (!SKIP_B8) {
-  console.log("  B8: golden, invariancia de v1, registros v1/v2, temporadas v2, interruptores");
+  console.log("  B8: golden, invariancia de v1, registros v1/v2/v3, temporadas v2/v3, interruptores");
   b8 = [];
   const sh = (cmd: string, a: string[]) => {
     try {
@@ -326,7 +326,7 @@ if (!SKIP_B8) {
   });
   const refs = JSON.parse(readFileSync(INV_FILE, "utf8")) as Record<string, Record<string, string>>;
   const ref = refs[QUICK ? "quick" : "full"] ?? {};
-  const now = invarianceDigests(localInvarianceApi, [...GATED_GROUPS, "v3"], QUICK);
+  const now = invarianceDigests(localInvarianceApi, [...GATED_GROUPS], QUICK);
   for (const g of GATED_GROUPS) {
     const ok = ref[g] !== undefined && ref[g] === now[g];
     b8.push({
@@ -335,7 +335,6 @@ if (!SKIP_B8) {
       detail: `${g}: ${ok ? "igual" : `distinto (ref ${ref[g] ?? "—"})`} (${now[g] ?? "—"})`,
     });
   }
-  console.log(`  v3 (informe, lo vigilan sus golden): ${now.v3}`);
 }
 
 // ---- evaluation ----
