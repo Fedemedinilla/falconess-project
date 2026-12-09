@@ -47,7 +47,8 @@ habilidad: las habilidades no eran una decisión.
    - Las partes de calor y protección de dos únicas (`wind-hover` enfría, `scavenger-stride`
      protege) se revisan con el kit de cada Falconess en F-7, sin cambiar su archivo en la v4.
 5. **El calendario de la v5 nace igual al de la v4** (`calendars/v5.json`) y la tabla de plumas
-   también (`gacha.json`, `feathersByRuleset.v5`). F-5 le saca la Némesis.
+   también (`gacha.json`, `feathersByRuleset.v5`). F-5 le sacó la Némesis: ninguna meta de la v5
+   trae `mirrorRival` (27 en la v4) y el diseño queda en `docs/design/archivo/nemesis.md`.
 6. **Las condiciones nuevas de habilidad** (posición de carrera, distancia, duración según el largo,
    blanca y dorada) son reglas de motor de la v5, aprobadas por el dueño el 2026-12-09 en el informe
    F-3. Entran con su propia sección de este ADR, antes de que la v5 se active.

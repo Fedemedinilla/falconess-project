@@ -65,11 +65,7 @@
         "courseId": "sprint",
         "minPlace": 3,
         "grade": "g1",
-        "fieldPm": 945,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "fieldPm": 945
       }
     ],
     "cernicala": [
@@ -95,10 +91,6 @@
         "turn": 46,
         "courseId": "ridge",
         "minPlace": 4,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        },
         "fieldPm": 1050
       }
     ],
@@ -125,10 +117,6 @@
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 300
-        },
         "fieldPm": 998
       }
     ],
@@ -166,11 +154,7 @@
         "courseId": "sprint",
         "minPlace": 3,
         "grade": "g1",
-        "fieldPm": 900,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "fieldPm": 900
       }
     ],
     "primilla": [
@@ -192,11 +176,7 @@
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "minPlace": 4
       }
     ],
     "chimanga": [
@@ -218,11 +198,7 @@
       {
         "turn": 46,
         "courseId": "open-sky",
-        "minPlace": 3,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "minPlace": 3
       }
     ],
     "alcotana": [
@@ -259,11 +235,7 @@
         "courseId": "overlook",
         "minPlace": 3,
         "grade": "g1",
-        "fieldPm": 945,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "fieldPm": 945
       }
     ],
     "azora": [
@@ -285,11 +257,7 @@
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "minPlace": 4
       }
     ],
     "eleonora": [
@@ -315,10 +283,6 @@
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        },
         "fieldPm": 940
       }
     ],
@@ -341,11 +305,7 @@
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 500
-        }
+        "minPlace": 4
       }
     ]
   },
@@ -385,11 +345,7 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 900,
-        "mirrorRival": {
-          "floorPm": 1000,
-          "excessPm": 1000
-        }
+        "fieldPm": 900
       }
     ],
     "cernicala": [
@@ -423,7 +379,6 @@
         "courseId": "circuit",
         "minPlace": 3,
         "cup": "semifinal",
-        "mirrorRival": true,
         "fieldPm": 1100
       },
       {
@@ -431,7 +386,6 @@
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": true,
         "fieldPm": 1155
       }
     ],
@@ -466,7 +420,6 @@
         "courseId": "crossing",
         "minPlace": 3,
         "cup": "semifinal",
-        "mirrorRival": true,
         "fieldPm": 1050
       },
       {
@@ -474,7 +427,6 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": true,
         "fieldPm": 1155
       }
     ],
@@ -513,11 +465,7 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 900,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        }
+        "fieldPm": 900
       }
     ],
     "primilla": [
@@ -546,18 +494,13 @@
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
-        "cup": "semifinal",
-        "mirrorRival": true
+        "cup": "semifinal"
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        },
         "fieldPm": 1050
       }
     ],
@@ -587,18 +530,13 @@
         "turn": 46,
         "courseId": "crossing",
         "minPlace": 3,
-        "cup": "semifinal",
-        "mirrorRival": true
+        "cup": "semifinal"
       },
       {
         "turn": 48,
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        },
         "fieldPm": 1100
       }
     ],
@@ -637,11 +575,7 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 900,
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        }
+        "fieldPm": 900
       }
     ],
     "azora": [
@@ -670,18 +604,13 @@
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
-        "cup": "semifinal",
-        "mirrorRival": true
+        "cup": "semifinal"
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        },
         "fieldPm": 1050
       }
     ],
@@ -711,15 +640,13 @@
         "turn": 46,
         "courseId": "crossing",
         "minPlace": 3,
-        "cup": "semifinal",
-        "mirrorRival": true
+        "cup": "semifinal"
       },
       {
         "turn": 48,
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": true,
         "fieldPm": 1100
       }
     ],
@@ -749,18 +676,13 @@
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
-        "cup": "semifinal",
-        "mirrorRival": true
+        "cup": "semifinal"
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        },
         "fieldPm": 1050
       }
     ]

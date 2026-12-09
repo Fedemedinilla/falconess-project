@@ -1,7 +1,7 @@
 import { loadSeasonContent } from "@falconess/content";
 import { EventEffects, type RunInput, type SeasonState } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
-import { goalRaceSetup, playerEntryInput } from "../race/field.js";
+import { goalRaceSetup, MIRROR_RUNNER_ID, mirrorOf, playerEntryInput } from "../race/field.js";
 import { CURRENT_RULESET, getRuleset, RULESET_V4, RULESET_V5 } from "../rulesets/index.js";
 import { advanceSeason, goalRaceState } from "./advance.js";
 import type { Draft, SimContext } from "./context.js";
@@ -116,5 +116,37 @@ describe("ruleset v5 (ADR-0028)", () => {
       }
     }
     expect(rivalsWithSkills).toBeGreaterThan(30);
+  });
+
+  it("has no Némesis: no goal of either difficulty brings the mirror rival (F-5)", () => {
+    let goals = 0;
+    for (const f of V5.content.falconess.values()) {
+      for (const g of [...f.seasonGoals, ...(f.exigenteGoals ?? [])]) {
+        goals++;
+        expect(mirrorOf(V5, g), `${f.id} T${g.turn}`).toBeUndefined();
+      }
+    }
+    expect(goals).toBeGreaterThan(40);
+    // v4 keeps her
+    const v4 = [...V4.content.falconess.values()].flatMap((f) => f.exigenteGoals ?? []);
+    expect(v4.some((g) => mirrorOf(V4, g) !== undefined)).toBe(true);
+  });
+
+  it("runs an Exigente final without the mirror rival", () => {
+    const start: RunInput = { ...START, difficulty: "exigente" };
+    let s = startSeason(V5, "v5-final", start);
+    let finals = 0;
+    while (s.status === "active") {
+      const input: RunInput = s.turn % 3 === 2 ? { kind: "rest" } : { kind: "train:agility" };
+      const at = goalRaceState(V5, s, input);
+      const goal = at && goalForTurn(V5, at);
+      if (at && goal) {
+        finals++;
+        const ids = goalRaceSetup(V5, at, goal).entries.map((e) => e.runnerId);
+        expect(ids).not.toContain(MIRROR_RUNNER_ID);
+      }
+      s = advanceSeason(V5, s, input);
+    }
+    expect(finals).toBeGreaterThan(0);
   });
 });
