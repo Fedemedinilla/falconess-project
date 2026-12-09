@@ -1,8 +1,9 @@
 # ADR-0027 · La Técnica que ejecuta nace como ruleset v4 y la v3 queda igual byte a byte
 
-- **Estado:** propuesta (decide el dueño). Pregunta del dueño: «¿cambia la v3 o nace una v4?».
-  Recomendación: nace una v4. Es una práctica nueva (la v3 ya cambió en el lugar varias veces) y
-  pide resolver antes las cajas entre versiones (decisión 6).
+- **Estado:** aceptada por el dueño (2026-12-08: «Aprobado el ADR-0027»). Pregunta del dueño:
+  «¿cambia la v3 o nace una v4?». Nace una v4. Es una práctica nueva (la v3 ya cambió en el lugar
+  varias veces) y pide resolver antes las cajas entre versiones (decisión 6). Las preguntas
+  abiertas del final siguen abiertas hasta que el dueño las conteste.
 - **Alcance:** qué ruleset lleva las perillas de «la Técnica ejecuta» y los borradores de balance del
   PR #111 (`tec-t1`, `tp-premio`, `uma-letras-x3`, `ux3-metas`); qué pasa con la v3, con sus
   partidas guardadas y con la web; qué trabajo pide la adopción. Este ADR no toca
