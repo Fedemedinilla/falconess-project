@@ -300,7 +300,9 @@ for (let k = 0; k < BENCH_RUNS; k++)
 // ---- B8 ----
 let b8: B8Check[] | null = null;
 if (!SKIP_B8) {
-  console.log("  B8: golden, invariancia de v1, registros v1/v2/v3, temporadas v2/v3, interruptores");
+  console.log(
+    "  B8: golden, invariancia de v1, registros v1/v2/v3, temporadas v2/v3, interruptores",
+  );
   b8 = [];
   const sh = (cmd: string, a: string[]) => {
     try {
