@@ -96,8 +96,8 @@ export function canLearnForeignUnique(
 function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
   const skill = ctx.content.skills.get(skillId);
   if (skill === undefined) throw new WorkshopError(`unknown skill ${skillId}`);
-  if (isRetiredSkill(ctx, skillId))
-    throw new WorkshopError(`${skillId} is retired on ruleset ${ctx.ruleset.version}`);
+  if (!skillAvailable(ctx, skillId))
+    throw new WorkshopError(`${skillId} is not in ruleset ${ctx.ruleset.version}`);
   if (skill.kind !== "active")
     throw new WorkshopError(`${skillId} is a passive; it comes with a frame`);
   if (skill.inheritOf !== undefined)
@@ -120,9 +120,18 @@ function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
   d.learnedSkills.push(stored);
 }
 
-/** ADR-0028 (v5): a skill this ruleset never teaches nor gives to rivals. */
-export function isRetiredSkill(ctx: Pick<SimContext, "ruleset">, skillId: string): boolean {
-  return ctx.ruleset.workshop?.retiredSkills.includes(skillId) === true;
+/**
+ * ADR-0028 §7: whether a skill exists in this ruleset. It does unless its `rulesets` leave this
+ * ruleset out or the ruleset retired it (§4). The one gate of the workshop, the rivals, the events,
+ * the lists and the reference policy: a skill that is not available is never taught nor drawn.
+ */
+export function skillAvailable(
+  ctx: Pick<SimContext, "ruleset" | "content">,
+  skillId: string,
+): boolean {
+  if (ctx.ruleset.workshop?.retiredSkills.includes(skillId) === true) return false;
+  const rulesets = ctx.content.skills.get(skillId)?.rulesets;
+  return rulesets === undefined || rulesets.includes(ctx.ruleset.version);
 }
 
 /** ADR-0028 (v5): a workshop that only teaches skills rejects every other op. */

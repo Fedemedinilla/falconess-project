@@ -355,6 +355,17 @@ sorteado antes del tick 0. Una habilidad con `disabled` (solo el lote, ablación
 antes de cualquier bono o de lucky-bolt y conserva su ranura de sorteo. Rango: I 300 → 700 ‰, I 600 → 850 ‰, I ≤ 112 → 200 ‰. Constantes:
 `activationNumerator` 90, `activationFloor` 200, `telemetryActivationBonus` 150, `maxSkillActivations` 3.
 
+### Condiciones y duración de habilidades en la v5 (ADR-0028 §7)
+
+Intención: que una habilidad sea una elección de build (para qué posición y qué distancia) y que
+rinda lo mismo en proporción en una pista corta y en una larga, como en Umamusume. Al inscribirse,
+una habilidad con `runningPosition` distinta de la posición de la carrera, o con `distance` distinta
+de la de la pista, no entra. La duración que entra es `fl(durationTicks × largo_mm, durationRefM × 1000)`
+con `durationRefM` 2000, al menos 1 tick si la ficha dura algo; más de 600 es un error de contenido
+(lanza, no se recorta). Una habilidad que queda afuera corre las ranuras de sorteo de las que la siguen
+en orden de id (determinista). Rango: `clean-start` (30 ticks) da 24 en 1600 m, 30 en 2000 m, 54 en
+3600 m; `long-tide` (300) llega a 540 en la Travesía (tope 600). Solo con `ruleset.skills` (v5).
+
 ### Única heredada (ADR-0020 §4)
 
 Intención: la única que trae una caja se aprende, pero rinde menos que en su dueña (dueño,

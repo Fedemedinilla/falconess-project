@@ -157,6 +157,8 @@ export function buildCatalog(content: ContentIndex): Catalog {
   for (const s of skills) {
     // an inherited version (ADR-0020 §4) is its unique at 60 %: the original's cells measure it
     if (s.kind !== "active" || s.inheritOf !== undefined) continue;
+    // a skill bound to some rulesets (ADR-0028 §7, the v5 skills) has its own report (F-7c)
+    if (s.rulesets !== undefined) continue;
     // the unique of a Falconess the batch does not run: unique-report measures it
     if (s.uniqueTo !== undefined && !roster.has(s.uniqueTo)) continue;
     for (const c of courses)

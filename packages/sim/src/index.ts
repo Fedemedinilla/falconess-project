@@ -89,6 +89,7 @@ export {
   RULESET_V5,
   type Ruleset,
   type RulesetV3,
+  type SkillKnobs,
   type WorkshopKnobs,
 } from "./rulesets/index.js";
 export { NEUTRAL_WING, WINGS as WINGS_V3N, type WingFlight } from "./rulesets/v3/constants.js";
@@ -159,11 +160,11 @@ export {
 } from "./season/training.js";
 export {
   canLearnForeignUnique,
-  isRetiredSkill,
   learnCap,
   maxDurability,
   rerollCost,
   rollQuirks,
+  skillAvailable,
   skillCost,
   WorkshopError,
 } from "./season/workshop.js";

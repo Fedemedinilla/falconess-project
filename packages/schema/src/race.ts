@@ -98,7 +98,8 @@ export const RaceSkillEffect = z.strictObject({
   energyRefundMilli: Int.min(0).max(60_000),
   heatCoolMilli: Int.min(0).max(60_000),
   durabilityGuard: z.boolean(),
-  durationTicks: Int.min(0).max(300),
+  /** Up to 600: in v5 the content's ticks (≤ 300) stretch with the course length (ADR-0028 §7). */
+  durationTicks: Int.min(0).max(600),
 });
 export type RaceSkillEffect = z.infer<typeof RaceSkillEffect>;
 
