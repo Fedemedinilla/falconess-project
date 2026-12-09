@@ -168,7 +168,10 @@ del prototipo, commit `f08bde5`).
 - **Protege:** las partidas guardadas y las repeticiones: lo que ya se jugó tiene que poder
   reproducirse igual.
 - **Cálculo:** golden de v1, test de invariancia de v1 y v2, y la prueba de que, con cada cambio
-  apagado por su interruptor, la carrera v3 sale idéntica a la versión anterior.
+  apagado por su interruptor, la carrera v3 sale idéntica a la versión anterior. Desde ADR-0027
+  también los registros y las temporadas de referencia de la v3 (`v3` y `v3-seasons` en
+  `apps/cli/src/balance/invariance.json`), grabados antes de la v4: un cambio del contenido
+  compartido que mueva la v3 hace fallar B8, y entra solo regrabando con su ADR.
 - **Umbral:** **cero bytes de diferencia.**
 - **Si falla:** el cambio no entra hasta que vuelva a dar cero.
 - **Hoy:** pasa (INV-1 a INV-14).

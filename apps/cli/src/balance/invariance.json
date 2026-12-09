@@ -1,9 +1,11 @@
 {
-  "note": "B8 (ADR-0010) references of pnpm balance:barandas: digests of v1 and v2 logs, v2 reference seasons and v3 with each ADR-0011 \u00a77 switch off. Recorded on the prototype race-v3-proto (c3c801a) and identical on race-v3; playtest-ui (0f0460c) gives the same v1, v2 and v2-seasons. Rewrite only with --record-invariance and an ADR.",
+  "note": "B8 (ADR-0010) references of pnpm balance:barandas: digests of v1 and v2 logs, v2 reference seasons and v3 with each ADR-0011 \u00a77 switch off. Recorded on the prototype race-v3-proto (c3c801a) and identical on race-v3; playtest-ui (0f0460c) gives the same v1, v2 and v2-seasons. v3 and v3-seasons (logs and reference-policy seasons on calendars/v3.json) added by ADR-0027 on playtest-ui (356b745), before ruleset v4. Rewrite only with --record-invariance and an ADR.",
   "full": {
     "v1": "3f359e98eb18471d9f5f20e9",
     "v2": "af3b15e98247554e6635ed36",
     "v2-seasons": "77c57af5cfcfed02feb21e32",
+    "v3": "43bad550380cc0789d405316",
+    "v3-seasons": "30868812641663441c072d3e",
     "off-jumpskim": "0111a8efc58bb3224d1a9d17",
     "off-trim": "08ce529accdf416f2a1fe968",
     "off-homes": "9f081a14a52ca9a7297298ae",
@@ -21,6 +23,8 @@
     "v1": "36d9797ed6c5f17c3be5ff25",
     "v2": "1dcc7e7d63c368236977cdb4",
     "v2-seasons": "a93f84a58387b258a14ee096",
+    "v3": "c58c8866007351dffd2cc877",
+    "v3-seasons": "995c6a76e19b06820c35c320",
     "off-jumpskim": "50033c564e593b613bd3b890",
     "off-trim": "85a502bc9f42a3d45cac3f11",
     "off-homes": "aaa692d18482d8bb6b01cbb0",

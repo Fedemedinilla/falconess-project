@@ -1,4 +1,5 @@
-/** This checkout's `InvarianceApi` (`invariance.ts`): v1, v2 and v3 with each switch off. */
+/** This checkout's `InvarianceApi` (`invariance.ts`): v1, v2, v3 and v3 with each switch off. */
+import { loadSeasonContent } from "@falconess/content";
 import {
   advanceSeason,
   canonicalJson,
@@ -27,7 +28,7 @@ import {
   startSeason,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
-import { content, courseOf } from "./field.js";
+import { courseOf } from "./field.js";
 import type { InvarianceApi } from "./invariance.js";
 
 /** Each switch of ADR-0011 §7; the round-4 and round-2 engines also take the round-4 rival rows. */
@@ -62,7 +63,8 @@ export const localInvarianceApi: InvarianceApi<Ruleset> = {
   letters: (R) => flightOf(R)?.distanceLetters === true,
   courseOf,
   seasons: (R, falconessId, seed) => {
-    const ctx: SimContext = { ruleset: R, content };
+    // v1 and v2 have no calendar: the same `loadContent()` they always took
+    const ctx: SimContext = { ruleset: R, content: loadSeasonContent(R.version) };
     let s = startSeason(ctx, seed, {
       kind: "start",
       falconessId,
