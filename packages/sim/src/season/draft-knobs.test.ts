@@ -72,8 +72,9 @@ describe("season draft knobs", () => {
       { tertiary: { "train:agility": { stamina: 2001 } } },
       { tertiary: 3 },
     ];
-    for (const seasonDraft of bad) {
-      const draft = { ...RULESET_V3, seasonDraft };
+    for (const seasonKnobs of bad) {
+      // a malformed field, as a ruleset built outside the type would carry it
+      const draft = Object.assign({}, RULESET_V3, { seasonKnobs });
       expect(() => seasonKnobsOf(draft)).toThrow();
     }
   });

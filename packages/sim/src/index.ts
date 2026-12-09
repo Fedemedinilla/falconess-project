@@ -33,6 +33,11 @@ export {
   runGoldenV3Scenario,
 } from "./race/golden-v3.js";
 export {
+  GOLDEN_V4_SCENARIOS,
+  type GoldenV4Scenario,
+  runGoldenV4Scenario,
+} from "./race/golden-v4.js";
+export {
   airOffsetPm,
   buildCourseGeometry,
   type CourseGeometry,
@@ -80,6 +85,7 @@ export {
   RULESET_V1,
   RULESET_V2,
   RULESET_V3,
+  RULESET_V4,
   type Ruleset,
   type RulesetV3,
 } from "./rulesets/index.js";

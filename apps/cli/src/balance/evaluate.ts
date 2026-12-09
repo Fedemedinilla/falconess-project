@@ -18,6 +18,8 @@ export type Json = Record<string, unknown>;
 /** The machine-checkable gates (`barandas.json`). */
 export type BarandasSpec = {
   measurement: {
+    /** The ruleset the guardrails measure (v4 since ADR-0027). */
+    ruleset: string;
     seedBases: string[];
     levels: number[];
     tracks: string[];

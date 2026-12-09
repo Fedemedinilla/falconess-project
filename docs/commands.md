@@ -9,17 +9,19 @@ this list and the scripts in sync). Arguments after `--` go to the script.
 - `pnpm test:watch`: Vitest in watch mode.
 - `pnpm test:golden`: only the golden logs and determinism checks (`race/golden.test.ts` for
   tests/golden/v1, `race/golden-v3.test.ts` for tests/golden/v3, ADR-0011).
-- `pnpm golden:update -- --yes [--set v1|v3] [--only g01-sprint-generic]`: rewrite tests/golden/v1,
-  or tests/golden/v3 with `--set v3` (lead + ADR).
+- `pnpm golden:update -- --yes [--set v1|v3|v4] [--only g01-sprint-generic]`: rewrite
+  tests/golden/v1, or tests/golden/v3 with `--set v3`, or tests/golden/v4 with `--set v4`
+  (ADR-0027) (lead + ADR).
 - `pnpm bench`: race benchmark; fails if the v1 canyon p95 exceeds 5 ms per race. It also
   reports v3 on the Travesía (3600 m) and the sprint; the v3 gate is B7 of `pnpm balance:barandas`
   (median of five runs), since one run's p95 swings around 5 ms.
 - `pnpm lint`: Biome format and lint check, read only (CI runs it).
 - `pnpm lint:fix`: Biome with `--write`; review `git diff docs/` afterwards (it formats Markdown).
 - `pnpm content:validate`: parse every content JSON and check the cross references.
-- `pnpm content:track-demands [-- --races 1600] [--bases v3a,v3b] [--check]`: measure what each v3
-  catalogue track asks for (the B5 probe and the rival curve, docs/formulas.md «Lo que pide una
-  pista») and write the letters into `calendars/v3.json` (`trackDemands`); `--check` only compares.
+- `pnpm content:track-demands [-- --ruleset v3|v4] [--races 1600] [--bases v3a,v3b] [--check]`:
+  measure what each catalogue track asks for (the B5 probe and the rival curve, docs/formulas.md
+  «Lo que pide una pista») and write the letters into `calendars/<ruleset>.json` (`trackDemands`,
+  v3 by default); `--check` only compares.
 - `pnpm sim -- --seed 42 --falconess peregrina`: one season with the ruleset's reference policy
   (v2: the careful one; v1: the lowest stat), turn by turn: vigor as a draining bar, mood with its
   training multiplier, each week's causes of a mood or vigor change and its luck event (🎲, with

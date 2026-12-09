@@ -1,3 +1,6 @@
+import type { LetterKnobs } from "../race/letters.js";
+import type { TechniqueKnobs } from "../race/technique.js";
+import type { SeasonKnobs } from "../season/draft-knobs.js";
 import {
   APTITUDE_MULT,
   FIELD,
@@ -15,6 +18,7 @@ import {
 import * as V2 from "./v2/constants.js";
 import type { FlightConstants } from "./v3/constants.js";
 import * as V3 from "./v3/constants.js";
+import * as V4 from "./v4/constants.js";
 
 export type Ruleset = {
   readonly version: string;
@@ -30,6 +34,12 @@ export type Ruleset = {
   readonly trainingSecondary: typeof TRAINING_SECONDARY;
   /** The flight race (ruleset v3, ADR-0011); absent in v1 and v2, which never fly. */
   readonly flight?: FlightConstants;
+  /** «La Técnica ejecuta» (ruleset v4, ADR-0027); absent = `TECHNIQUE_OFF` (`race/technique.ts`). */
+  readonly technique?: TechniqueKnobs;
+  /** Distance letters in the final third (v4); absent = none (`race/letters.ts`). */
+  readonly letters?: LetterKnobs;
+  /** Grit and tertiary gains (v4); absent = `SEASON_KNOBS_OFF` (`season/draft-knobs.ts`). */
+  readonly seasonKnobs?: SeasonKnobs;
 };
 
 /** A ruleset with flight (v3 and later). */
@@ -71,6 +81,22 @@ export const RULESET_V3: RulesetV3 = {
   flight: V3.FLIGHT,
 };
 
+/**
+ * ADR-0027: «la Técnica ejecuta» on v3 (the draft `ux3-metas`): technique, training pairs and
+ * the risk flight, letters in the final third. Its goals are `calendars/v4.json`.
+ */
+export const RULESET_V4: RulesetV3 = {
+  ...RULESET_V3,
+  version: V4.RULESET_VERSION,
+  season: V4.SEASON,
+  race: V4.RACE,
+  trainingSecondary: V4.TRAINING_SECONDARY,
+  flight: V4.FLIGHT,
+  technique: V4.TECHNIQUE,
+  letters: V4.LETTERS,
+  seasonKnobs: V4.SEASON_KNOBS,
+};
+
 /** The ruleset new runs start on. Saved runs keep the version they started with. */
 export const CURRENT_RULESET: Ruleset = RULESET_V3;
 
@@ -78,6 +104,7 @@ const RULESETS: Readonly<Record<string, Ruleset>> = {
   v1: RULESET_V1,
   v2: RULESET_V2,
   v3: RULESET_V3,
+  v4: RULESET_V4,
 };
 
 /** Old rulesets stay available so any saved run can be replayed forever. */

@@ -130,7 +130,8 @@ del prototipo, commit `f08bde5`).
 
 - **Protege:** la jerarquía de stats que decidió el dueño, como en Umamusume: la Agilidad (Speed) es
   la principal en toda build; la Resistencia (Stamina), la segunda; la Técnica, el Coraje y la
-  Inteligencia, situacionales.
+  Inteligencia, situacionales. En la v4 (ADR-0027) la Técnica deja de ser situacional y vale la
+  mitad de la Agilidad; la puerta no cambia (la Agilidad vale más que cada otra stat).
 - **Cálculo:** cuántos metros vale +100 de cada stat, en el campo por defecto, en cada pista, a nivel
   450.
 - **Umbral:** la Agilidad es la que más vale en **todas** las pistas. Objetivo (no puerta): la

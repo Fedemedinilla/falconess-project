@@ -16,7 +16,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSeasonContent } from "@falconess/content";
 import type { AccountEconomy, Economy, Grade } from "@falconess/schema";
-import { rarityOfContent, topRarity } from "@falconess/sim";
+import { CURRENT_RULESET, rarityOfContent, topRarity } from "@falconess/sim";
 import { argString, parseArgs } from "../args.js";
 import {
   type EconParams,
@@ -35,7 +35,8 @@ const scale = (rec: Record<string, number>, pm: number) =>
 
 /** The parameters of one run, from the content and the flags (`seasonMinutes` set per duration). */
 export function paramsFrom(args: Record<string, string | true>, seasonMinutes: number): EconParams {
-  const content = loadSeasonContent("v3");
+  // the ruleset new seasons start on (ADR-0027: v4 once CURRENT_RULESET moves)
+  const content = loadSeasonContent(CURRENT_RULESET.version);
   const base = content.economy;
   if (!base?.account) throw new Error("the content's economy has no account section");
   const account: AccountEconomy = {
@@ -49,7 +50,7 @@ export function paramsFrom(args: Record<string, string | true>, seasonMinutes: n
     ...base,
     pullCost: num(args, "pull-cost", base.pullCost),
     feathersByGrade: scale(
-      base.feathersByRuleset?.v3 ?? base.feathersByGrade,
+      base.feathersByRuleset?.[CURRENT_RULESET.version] ?? base.feathersByGrade,
       num(args, "feathers-scale", 1000),
     ) as Record<Grade, number>,
     account,

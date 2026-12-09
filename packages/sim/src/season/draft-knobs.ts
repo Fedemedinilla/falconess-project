@@ -5,7 +5,7 @@ import type { Ruleset } from "../rulesets/index.js";
 /**
  * Season knobs of a draft ruleset (docs/design/stats-con-verbo.md §5, training pairs): they live
  * outside `rulesets/` while they are measured, like the technique knobs. A ruleset carries them as
- * an extra `seasonDraft` field, read here by shape; without it (v1, v2, v3) every season reads
+ * a `seasonKnobs` field (v4, ADR-0027), read here by shape; without it (v1, v2, v3) every season reads
  * `SEASON_KNOBS_OFF`, which changes nothing byte for byte.
  */
 export type SeasonKnobs = {
@@ -27,24 +27,24 @@ const isInt = (v: unknown, max: number): v is number =>
 
 /** The season knobs a ruleset carries, or `SEASON_KNOBS_OFF`. A malformed field throws. */
 export function seasonKnobsOf(ruleset: Ruleset): SeasonKnobs {
-  if (!("seasonDraft" in ruleset)) return SEASON_KNOBS_OFF;
-  const t: unknown = ruleset.seasonDraft;
-  if (typeof t !== "object" || t === null) throw new Error("ruleset.seasonDraft is not an object");
+  if (!("seasonKnobs" in ruleset)) return SEASON_KNOBS_OFF;
+  const t: unknown = ruleset.seasonKnobs;
+  if (typeof t !== "object" || t === null) throw new Error("ruleset.seasonKnobs is not an object");
   const grit: unknown = "gritPm" in t ? t.gritPm : 0;
-  if (!isInt(grit, 1000)) throw new Error("seasonDraft.gritPm must be an integer in [0, 1000]");
+  if (!isInt(grit, 1000)) throw new Error("seasonKnobs.gritPm must be an integer in [0, 1000]");
   const raw: unknown = "tertiary" in t ? t.tertiary : {};
   if (typeof raw !== "object" || raw === null)
-    throw new Error("seasonDraft.tertiary is not an object");
+    throw new Error("seasonKnobs.tertiary is not an object");
   const tertiary: Partial<Record<TrainingKind, Partial<Record<StatName, number>>>> = {};
   for (const [kind, row] of Object.entries(raw)) {
     const k = TrainingKindEnum.safeParse(kind);
-    if (!k.success) throw new Error(`seasonDraft.tertiary: unknown training ${kind}`);
-    if (typeof row !== "object" || row === null) throw new Error(`seasonDraft.tertiary.${kind}`);
+    if (!k.success) throw new Error(`seasonKnobs.tertiary: unknown training ${kind}`);
+    if (typeof row !== "object" || row === null) throw new Error(`seasonKnobs.tertiary.${kind}`);
     const out: Partial<Record<StatName, number>> = {};
     for (const [stat, pm] of Object.entries(row)) {
       const s = STAT_NAMES.find((x) => x === stat);
       if (s === undefined || !isInt(pm, 2000))
-        throw new Error(`seasonDraft.tertiary.${kind}.${stat} must be a stat with ‰ in [0, 2000]`);
+        throw new Error(`seasonKnobs.tertiary.${kind}.${stat} must be a stat with ‰ in [0, 2000]`);
       out[s] = pm;
     }
     tertiary[k.data] = out;
@@ -56,8 +56,8 @@ export function seasonKnobsOf(ruleset: Ruleset): SeasonKnobs {
 export function withSeasonKnobs<B extends Ruleset>(
   base: B,
   knobs: Partial<SeasonKnobs>,
-): B & { readonly seasonDraft: SeasonKnobs } {
-  return { ...base, seasonDraft: { ...SEASON_KNOBS_OFF, ...knobs } };
+): B & { readonly seasonKnobs: SeasonKnobs } {
+  return { ...base, seasonKnobs: { ...SEASON_KNOBS_OFF, ...knobs } };
 }
 
 /** The grit factor ‰ on a failure chance (1000 = none). */

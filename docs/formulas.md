@@ -543,7 +543,35 @@ decida (ADR-0010). Constantes en `packages/sim/src/rulesets/v3/constants.ts`; to
   El remate gasta `kick` ‰ de su energía; el resto queda. Rango: la Resistencia en el Sprint pasa
   de 0,2 a ≈ 0,8 m por +100 (2,3 m en carreras peleadas).
 
-### Lo que pide una pista (tarjeta de pista, v3)
+### La Técnica ejecuta (ruleset v4, ADR-0027)
+
+Intención: la Técnica vale la mitad que la Agilidad (decisión del dueño, 2026-12-06,
+`docs/design/stats-con-verbo.md` §2), con un verbo propio: salir, doblar y aterrizar limpio. La v4 es
+el borrador `ux3-metas` adoptado; la v3 queda igual byte a byte (sin los campos, el motor lee los
+valores apagados). Constantes en `packages/sim/src/rulesets/v4/constants.ts`.
+
+- **Salida limpia:** el arranque de 24 m/s² llega hasta `850 + fl(dashTechPm × (T − 600), 600)` ‰ de
+  `min(vBase, objetivo)`, entre 0 y `dashMaxPm`, y el último tick para justo ahí (`dashExact`); la
+  primera vez por corredora se registra `cleanStart`. Rango: 725 ‰ a T 300, 850 a T 600, 975 a T 900,
+  1000 desde T 960. `dashTechPm` 250, `dashMaxPm` 1000.
+- **Curva limpia:** la curva lee `fl(A × (1000 − w) + T × w, 1000)` con `w = curvesTechPm` 300 (A·0,7 +
+  T·0,3).
+- **Aterrizaje limpio:** la fórmula de «Salto» con `landBasePm` 830 y `landTechPm` 200: 880 ‰ a T 300,
+  930 a T 600 (lo mismo que la v3), 980 a T 900.
+- **Aceleración:** sin cambios (`accK0` 600, `accK1Pm` 1000).
+- **Letras del tramo final:** en la fase final, la Agilidad que lee el crucero es `fl(A × finalAgiPm[letra],
+  1000)` con S..G = 2000, 1700, 1000, 370, 150, 50, 10, 0 (B, la de las rivales, es 1000). Las letras
+  de vuelo de la v3 (`distancePm`) quedan en 0.
+- **Entrenamiento:** las secundarias son las de Umamusume (Agilidad → Técnica, Resistencia → Coraje,
+  Técnica → Resistencia, Simulador → Agilidad). El vuelo de riesgo falla 60 ‰ (v3 120), cuesta 25 de
+  vigor (v3 30) y paga Coraje 1400 ‰, Agilidad 300 ‰ y Técnica 300 ‰ como terciaria (v3: Coraje 1200,
+  Agilidad 500). Sin garra (`gritPm` 0).
+
+Rango: a nivel 450, +100 de Técnica vale 20,7 m y +100 de Agilidad 41,3 m (razón 0,50), y la
+Agilidad sigue primera en todas las pistas con 3,2 m de margen (B5, `stats-con-verbo.md` §4.4).
+Las metas de cada Falconess viven en `packages/content/calendars/v4.json` (ADR-0027, decisión 2).
+
+### Lo que pide una pista (tarjeta de pista, v3 y v4)
 
 Intención: que las pistas se distingan sin números exactos (dueño, 2026-11-10): la tarjeta dice
 qué stats pide cada pista con letras, nunca su valor ni una comparación con las de ella. Medido,

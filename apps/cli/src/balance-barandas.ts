@@ -1,7 +1,7 @@
 /**
  * `pnpm balance:barandas`: the eight balance guardrails B1-B8 of ADR-0010 and Exigente's E1
  * (ADR-0012, method approved by the owner on 2026-11-28)
- * (docs/design/barandas-balance.md) on ruleset v3, measured as `apps/cli/src/balance/barandas.json`
+ * (docs/design/barandas-balance.md) on the ruleset of `measurement.ruleset` (v4 since ADR-0027), measured as `apps/cli/src/balance/barandas.json`
  * says (two seed bases, equal and default fields, levels 300-750, the nine catalogue tracks, 1600
  * races per cell, 1000 seasons per Falconess and base, Wilson 95 %).
  *
@@ -128,9 +128,11 @@ if (args["record-invariance"] === true) {
 }
 
 // ---- jobs ----
-// a draft (drafts.ts) is measured as v3 under its own cache keys
+// the measured ruleset (barandas.json); a draft (drafts.ts) is measured on it under its own cache
+// keys. Job groups and bench fields keep the label «v3» for «the measured flight ruleset» against v2.
+const RS = SPEC.measurement.ruleset;
 const DRAFT = argString(args, "draft", "");
-const V3 = DRAFT === "" ? "v3" : `v3+${DRAFT}`;
+const V3 = DRAFT === "" ? RS : `${RS}+${DRAFT}`;
 const jobs: BalanceJob[] = [];
 for (const base of BASES) {
   for (const track of CAT)
@@ -343,14 +345,14 @@ if (!SKIP_B8) {
 const FAL = gate("B4").falconess as string[];
 const goalsPerSeason: Record<string, number> = {};
 for (const f of FAL)
-  for (const g of loadSeasonContent(V3).getFalconess(f).seasonGoals)
+  for (const g of loadSeasonContent(RS).getFalconess(f).seasonGoals)
     goalsPerSeason[g.courseId] = (goalsPerSeason[g.courseId] ?? 0) + 1 / FAL.length;
 const results = evaluateGuardrails({
   spec: SPEC,
   merged,
   bench,
   b8,
-  calendar: loadCalendar("v3"),
+  calendar: loadCalendar(RS),
   goalsPerSeason,
   lengthM: (t) => courseLengthM(courseOf(t)),
   longest: LONGEST,

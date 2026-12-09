@@ -1,5 +1,5 @@
 /**
- * What each active skill is worth in a race of ruleset v3, measured paired (`unique/measure.ts`,
+ * What each active skill is worth in a race of the ruleset new seasons play (`UNIQUE_RULESET`), measured paired (`unique/measure.ts`,
  * docs/design/medida-unica-heredada.md): every unique next to its inherited version (60 %, ADR-0020
  * §4) and the generic actives, on the barandas' equal field (ADR-0010), both seed bases, the four
  * stat levels and the nine catalogue tracks. A report: it changes no number.
@@ -24,6 +24,7 @@ import {
   metres,
   POSITION_CUTS,
   rate,
+  UNIQUE_RULESET,
   type UniqueJob,
   type UniqueSums,
   variants,
@@ -147,9 +148,12 @@ const run: SavedRun = FROM ? JSON.parse(readFileSync(FROM, "utf8")) : await meas
 mkdirSync(OUT, { recursive: true });
 const base = join(OUT, `unique-${LABEL}`);
 if (!FROM) writeFileSync(`${base}.json`, `${JSON.stringify(run, null, 1)}\n`);
-// each Falconess's goal tracks on v3 (calendars/v3.json), for the table of the uniques at home
+// each Falconess's goal tracks on the measured ruleset's calendar, for the table of the uniques at home
 const GOALS = Object.fromEntries(
-  Object.entries(loadCalendar("v3").goals ?? {}).map(([f, gs]) => [f, gs.map((g) => g.courseId)]),
+  Object.entries(loadCalendar(UNIQUE_RULESET).goals ?? {}).map(([f, gs]) => [
+    f,
+    gs.map((g) => g.courseId),
+  ]),
 );
 writeFileSync(`${base}.md`, `${renderReport(run, LABEL, GOALS)}\n`);
 
