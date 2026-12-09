@@ -27,10 +27,10 @@ import {
   week,
 } from "./mobile-helpers";
 
-/** What each v3 track asks for, as the calendar stores it (`pnpm content:track-demands`). */
+/** What each v4 track asks for (new seasons start there), as its calendar stores it. */
 const DEMANDS: Readonly<Record<string, readonly { stat: string; letter: string }[]>> = JSON.parse(
   readFileSync(
-    fileURLToPath(new URL("../../../packages/content/calendars/v3.json", import.meta.url)),
+    fileURLToPath(new URL("../../../packages/content/calendars/v4.json", import.meta.url)),
     "utf8",
   ),
 ).trackDemands;

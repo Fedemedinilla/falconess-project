@@ -3,7 +3,7 @@ import type { SimContext } from "@falconess/sim";
 import { dismantleValue } from "@falconess/sim";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { addFeathers, readAccount } from "../game/account";
-import { clearBoxes, MAX_BOXES, readBoxes, readPending, removeBox } from "../game/boxes";
+import { clearBoxes, MAX_BOXES, readHeritableBoxes, readPending, removeBox } from "../game/boxes";
 import { readEnergy, SEASON_COST, spendForSeason, writeEnergy } from "../game/energy";
 import { randomSeed } from "../game/seed";
 import { browserStore } from "../game/storage";
@@ -73,8 +73,9 @@ export function SelectScreen({
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [exporting, setExporting] = useState<ExportItem>();
-  // ADR-0013: this browser's v3 boxes, up to two chosen as parents
-  const readMine = () => readBoxes().filter((b) => b.rulesetVersion === ctx.ruleset.version);
+  // ADR-0013: this browser's boxes (v3 and later, ADR-0027: they cross versions), up to two
+  // chosen as parents
+  const readMine = () => readHeritableBoxes();
   const [boxes, setBoxes] = useState(readMine);
   // ADR-0021: the account's silver feathers, and the new boxes waiting for a free slot
   const econ = content.economy?.account;

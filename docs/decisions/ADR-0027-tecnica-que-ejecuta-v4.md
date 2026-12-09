@@ -379,9 +379,8 @@ Es el mismo camino que la v3 (ADR-0011 §6-§8):
 - **¿Adoptar la v4 ya o esperar al Coraje y la Inteligencia** (`stats-con-verbo.md:341-347`)? Con
   el motor de la v4 congelado al adoptarse, lo siguiente iría a una v5. Esperar da un solo salto de
   versión, pero deja la Técnica sin jugar hasta entonces.
-- **Cómo cruzan las cajas v3 a una temporada v4:** como padres, o solo para verse y sacarse. Que
-  crucen de algún modo no es opcional (decisión 6); cuánto, lo decide el dueño. La caja guarda
-  stats y factores, no reglas.
+- **Cómo cruzan las cajas v3 a una temporada v4:** respondida por el dueño el 2026-12-09: «como
+  padres, sin corte». Ver «Registro de la adopción», paso 7.
 - **El costo por versión.** Cada versión repite la adopción completa (los ocho puntos de arriba,
   con unos quince lugares fijos en «v3»), suma un calendario que se mantiene en paralelo y vuelve a
   separar las cajas. Coraje e Inteligencia (`stats-con-verbo.md:341-347`) serían una v5 y una v6, o
@@ -408,3 +407,11 @@ Es el mismo camino que la v3 (ADR-0011 §6-§8):
 - **Golden (paso 3):** los doce escenarios de la v3 corridos con la v4 (`golden-v4.ts`), escritos
   con `pnpm golden:update -- --set v4 --yes` dos veces, iguales byte a byte. Los golden v1 y v3 no
   cambian.
+- **Web (paso 7):** `CURRENT_RULESET` pasa a la v4. Las cajas cruzan como padres, sin corte
+  (dueño, 2026-12-09): `heritable` (`apps/web/src/game/boxes.ts`) acepta toda caja de la v3 en
+  adelante, la home y la elección de padres leen `readHeritableBoxes` y `boxToKeep` guarda la caja
+  de una temporada v3 o v4. Las v1 y v2 siguen sin dejar caja. El e2e «twenty v3 boxes stay in a
+  v4 inventory» (`apps/web/e2e/mobile-inventory.spec.ts`) siembra 20 cajas v3 y una v4 nueva:
+  el inventario lleno deja desarmar una v3, la herencia ofrece las dos versiones y dos padres v3
+  empiezan una temporada v4. Los e2e que arrancan con las cajas de prueba (v3) ya juegan v4 con
+  padres v3. Las partidas grabadas (`e2e/saves`) quedan v3 y se repiten en la v3.

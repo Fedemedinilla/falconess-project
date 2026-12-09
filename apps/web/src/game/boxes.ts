@@ -20,6 +20,20 @@ import {
 export const BOXES_KEY = "falconess.juego.cajas";
 export const PENDING_KEY = "falconess.juego.cajas-nuevas";
 export const MAX_BOXES = 20;
+
+/**
+ * Whether a season of `rulesetVersion` leaves and inherits black boxes: v3 and later (ADR-0013; no
+ * inheritance before v3). A box crosses versions (ADR-0027 decision 6): a v3 box is a parent of a
+ * v4 season, so the home, the parents' pick and the inventory show every box of v3 and later.
+ */
+export function heritable(rulesetVersion: string): boolean {
+  return Number(/^v(\d+)$/.exec(rulesetVersion)?.[1] ?? 0) >= 3;
+}
+
+/** The boxes a season can show and choose as parents: every kept box of v3 and later. */
+export function readHeritableBoxes(store: KeyValueStore | undefined = browserStore()): BlackBox[] {
+  return readBoxes(store).filter((b) => heritable(b.rulesetVersion));
+}
 /** New boxes waiting for a free slot; more than this and the oldest waiting one goes. */
 const MAX_PENDING = 5;
 

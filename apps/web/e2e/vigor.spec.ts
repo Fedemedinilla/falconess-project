@@ -9,7 +9,7 @@ import { closeWeek, decide, readTurn, startSeason, takeWeek, vigorOf } from "./p
  *
  * The chances are checked against v2's failure curve written out here as an independent oracle
  * (0 with vigor 60 or more, then 60 % × ((60 − vigor) / 60)², one floor; the risk flight adds
- * 12 %, the simulator takes half; with vigor 20 or less, or on a risk flight, a quarter of the
+ * 6 % in v4, where new seasons start (12 % up to v3, ADR-0027), the simulator takes half; with vigor 20 or less, or on a risk flight, a quarter of the
  * failures are injuries), and the bands against their edges: ≥ 60, 40–59, 21–39, ≤ 20.
  */
 
@@ -30,7 +30,7 @@ function risk(vigor: number, kind: Kind): { fail: number; injury: number } {
     kind === "simulator"
       ? Math.floor((600 * 500 * x * x) / (3600 * 1000))
       : kind === "risk-flight"
-        ? 120 + curve
+        ? 60 + curve
         : curve;
   const injury = kind === "risk-flight" || vigor <= 20 ? Math.floor((fail * 250) / 1000) : 0;
   return { fail, injury };
@@ -83,11 +83,11 @@ test("vigor drains with training: its band, its color and every training's chanc
   const view = await readTurn(page);
   expect(vigorOf(view)).toBe(100);
   // full vigor: the plain trainings cannot fail; the note says the risk flight still can, as its
-  // card does (12 % and an injury in a quarter of them)
+  // card does (6 % in v4 and an injury in a quarter of them)
   await expect(page.locator("#turno-vigor-nota")).toContainText(
-    t("ui.turn.vigor.note.safe", { safe: 60, risk: "12 %" }),
+    t("ui.turn.vigor.note.safe", { safe: 60, risk: "6 %" }),
   );
-  await expect(card(page, "train-risk-flight")).toContainText(/Fallo 12\s%/);
+  await expect(card(page, "train-risk-flight")).toContainText(/Fallo 6\s%/);
   // the simulator gives a little vigor back (+5 in v2), and the actions' legend says so
   await expect(card(page, "train-simulator")).toContainText("Vigor +5");
   await expect(page.getByText(/El simulador .*devuelve un poco de vigor/)).toBeVisible();
@@ -101,7 +101,7 @@ test("vigor drains with training: its band, its color and every training's chanc
   );
 
   const seen = new Set<Band>([(await checkVigor(page)).band]);
-  // agility −20, a risk flight −30, then agility until the bar is nearly empty
+  // agility −20, a risk flight −25 (v4), then agility until the bar is nearly empty
   for (const kind of ["agility", "risk-flight", "agility", "agility"]) {
     await takeWeek(page, `#accion-train-${kind}`);
     await closeWeek(page);

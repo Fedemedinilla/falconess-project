@@ -204,7 +204,9 @@ Se trabaja en paralelo, sin cambiar el foco:
     el candidato `ux3-metas` pasa todas las barandas; el evento «Salida limpia» (`cleanStart`) en
     el registro; la meta de Técnica de la jugadora de referencia queda en 550 ‰ (§4.6);
   - ✅ ADR-0027 aceptada por el dueño (2026-12-08): nace una v4 y la v3 queda igual byte a byte;
-  - ⬜ la adopción: ruleset, calendario, golden y web, en un PR aparte (ADR-0027, «Consecuencias»);
+  - ✅ la adopción: B8 sobre la v3 (#123), ruleset, calendario y golden v4 (#124), y la web juega
+    la v4 con las cajas v3 como padres (dueño, 2026-12-09; ADR-0027, «Registro de la adopción»);
+    queda medir de nuevo a las siete Falconess sin metas propias (Alcotana, Eleonora…);
   - ⬜ Coraje e Inteligencia, con el mismo método (`stats-con-verbo.md` §6).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
@@ -238,5 +240,5 @@ Se trabaja en paralelo, sin cambiar el foco:
 4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
 6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
-7. La adopción de la v4 (ADR-0027, «Consecuencias»), después de que el dueño conteste cómo
-   cruzan las cajas v3 a una temporada v4 (ADR-0027, preguntas abiertas).
+7. Las metas propias de Alcotana y Eleonora sobre la v4: con la adopción subieron a 88 y 64 %
+   (≥ B Normal; ADR-0027, «Registro de la adopción»).

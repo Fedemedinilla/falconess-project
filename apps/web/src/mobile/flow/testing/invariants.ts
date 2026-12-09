@@ -6,6 +6,7 @@
 import type { SeasonState, StoryScene } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
 import { expect, it } from "vitest";
+import { heritable } from "../../../game/boxes";
 import { withPosition } from "../../../screens/model/position";
 import { triggerHolds } from "../../storyModel";
 import { weekFx } from "../../weekFx";
@@ -434,7 +435,7 @@ const I9 = invariant(
       if (!done.has(`${fp}/fx`) && !done.has(`${fp}/ack`))
         out.push(`${where(last)}: the last week's effects never completed`);
       const box = of(season, "box").find((b) => b.fp === fp);
-      if (w.ctx.ruleset.version === "v3") {
+      if (heritable(w.ctx.ruleset.version)) {
         if (!box) out.push(`${where(last)}: no black box kept`);
         else if (box.at.move !== last.at.move || box.at.mount !== last.at.mount)
           out.push(`${where(box)}: the black box kept later than the commit that ended the season`);

@@ -49,9 +49,9 @@ function play(ctx: SimContext, seed: string, falconessId: string) {
 }
 
 describe("season on ruleset v3 (ADR-0011)", () => {
-  it("is the ruleset new runs start on", () => {
-    expect(CURRENT_RULESET).toBe(RULESET_V3);
-    expect(seasonContext(content).ruleset).toBe(RULESET_V3);
+  it("still starts a v3 season on request (new runs start on v4 since ADR-0027)", () => {
+    expect(CURRENT_RULESET).not.toBe(RULESET_V3);
+    expect(seasonContext(content, "v3").ruleset).toBe(RULESET_V3);
     expect(startSeason(V3, "v3", START("peregrina")).rulesetVersion).toBe("v3");
   });
 

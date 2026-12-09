@@ -2,7 +2,7 @@ import type { BlackBox, Grade, StatName } from "@falconess/schema";
 import { dismantleValue, type SimContext } from "@falconess/sim";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { addFeathers, readAccount } from "../../game/account";
-import { MAX_BOXES, readBoxes, readPending, removeBox } from "../../game/boxes";
+import { MAX_BOXES, readHeritableBoxes, readPending, removeBox } from "../../game/boxes";
 import { readEnergy } from "../../game/energy";
 import { browserStore } from "../../game/storage";
 import { gameText, ui } from "../../text/ui";
@@ -233,7 +233,8 @@ export function BoxesTab({
   const content = ctx.content;
   const econ = content.economy?.account;
   const slots = econ?.boxSlots ?? MAX_BOXES;
-  const readMine = () => readBoxes().filter((b) => b.rulesetVersion === ctx.ruleset.version);
+  // ADR-0027: boxes cross versions, so a v4 season sees its v3 boxes too
+  const readMine = () => readHeritableBoxes();
   const [boxes, setBoxes] = useState(readMine);
   const pending = readPending().length;
   const [filter, setFilter] = useState<BoxFilter>(NO_FILTER);
