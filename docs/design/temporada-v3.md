@@ -1464,3 +1464,54 @@ sumarlas a la puerta de B4.
 
 - «Alcotana: ahora es más de Milla que de Sprint, y crece más en Técnica, que le da la aceleración.»
 - «Alcotana y Eleonora tienen su habilidad única: Arranque de alcotán y Marea larga.»
+
+## Metas propias de Alcotana y Eleonora en la v4 (2026-12-09)
+
+Tablero F-2, decisión del dueño del 2026-12-09 (variante «campos y Alcotana en la Milla»). Sigue a
+la adopción de la v4 (ADR-0027), que dejó a las dos con las metas de la v3 copiadas: Alcotana con las
+de Peregrina y Eleonora con las de Caracara y la Némesis de Exigente de cuando era SR. Palanca única:
+sus metas (ADR-0014), solo en `packages/content/calendars/v4.json`; la v3 no cambia (B8).
+
+| Meta                        | Antes (copia de la v3)                  | Ahora                                                |
+| --------------------------- | --------------------------------------- | ---------------------------------------------------- |
+| Alcotana, semanas 10 y 30   | Sprint (su letra B)                     | Escalones, Milla (su A), Normal y Exigente           |
+| Alcotana, final (semana 48) | Sprint                                  | Mirador, Milla, Normal y Exigente                    |
+| Alcotana, campo Normal      | 700 / 850 / 900 ‰                       | × 1,05: 735 / 893 / 945 ‰, los de Peregrina en la v4 |
+| Eleonora, campo Normal      | 1000 ‰                                  | 940 ‰ en las cuatro metas                            |
+| Eleonora, final de Exigente | Némesis piso 950 ‰, 100 % del excedente | `mirrorRival: true`, como Caracara                   |
+
+El borrador `v4-metas-ae` (`apps/cli/src/balance/drafts.ts`) guarda estos parches sobre `ux3-metas`, y
+`apps/cli/src/balance/ruleset-v4.test.ts` comprueba que `calendars/v4.json` sea la v3 con esa cadena.
+
+**Medida** (trabajos de B4 y E1 de `pnpm balance:barandas`, 1000 temporadas por base, v3a / v3b):
+
+| Falconess   | Normal ≥ B antes | Normal ≥ B ahora | Exigente (E1) antes | Exigente (E1) ahora |
+| ----------- | ---------------- | ---------------- | ------------------- | ------------------- |
+| Alcotana    | 90,4 / 88,0 %    | 79,6 / 81,1 %    | 70,7 / 71,0 %       | 69,0 / 68,3 %       |
+| Eleonora    | 63,3 / 60,4 %    | 80,7 / 79,5 %    | 53,8 / 52,2 %       | 69,5 / 70,2 %       |
+| (Peregrina) | 82,4 / 83,7 %    | igual            | 67,9 / 68,8 %       | igual               |
+| (Cernícala) | 82,3 / 84,3 %    | igual            | 72,8 / 74,8 %       | igual               |
+| (Caracara)  | 80,0 / 79,5 %    | igual            | 75,4 / 73,6 %       | igual               |
+
+Con las cinco, B4 daría 79,5-84,3 % (4,8 puntos entre la mejor y la peor) y E1 68,3-75,4 %. Las dos no
+son todavía puerta: `barandas.json` mide a las tres de siempre, así que B3 no se mueve.
+`pnpm sim:season-batch -- --runs 1000 --ruleset v4` (semillas `batch`): Alcotana 88 → 81 %, Eleonora
+64 → 80 %.
+
+Lo que enseñó la grilla:
+
+- El campo Normal es muy sensible: Alcotana pasa de 89 a 75 % entre × 1,00 y × 1,06.
+- En Exigente, la Némesis de SR era lo que hundía a Eleonora: con ella, bajar el campo hasta × 0,75
+  no la llevaba de 68 %; con la Némesis de una principal queda en 70 % sin tocar el campo.
+- Llevar a Alcotana a la Milla, con el mismo campo, no mueve los números (79,3 / 78,8 en el Sprint
+  contra 79,6 / 81,1 en la Milla) pero la separa de Peregrina: corre sus metas en sus A.
+
+Pendiente: el campo de Eleonora compensa un kit incompleto (sin crecimiento propio ni pasiva). Cuando
+lleguen, sus metas se vuelven a medir.
+
+**Nota de cambio para el jugador:**
+
+- «Alcotana tiene su propia temporada: corre sus metas en la Milla (Escalones y Mirador), no en el
+  Sprint de Peregrina.»
+- «Eleonora: rivales un poco más flojos en sus metas de Normal, y la Némesis de su final de Exigente
+  ya no la copia entera.»
