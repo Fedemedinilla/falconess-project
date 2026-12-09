@@ -228,38 +228,38 @@
     "alcotana": [
       {
         "turn": 10,
-        "courseId": "sprint",
+        "courseId": "steps",
         "minPlace": 1,
         "grade": "g3",
-        "fieldPm": 700
+        "fieldPm": 735
       },
       {
         "turn": 20,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g3",
-        "fieldPm": 700
+        "fieldPm": 735
       },
       {
         "turn": 30,
-        "courseId": "sprint",
+        "courseId": "steps",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 850
+        "fieldPm": 893
       },
       {
         "turn": 40,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 850
+        "fieldPm": 893
       },
       {
         "turn": 48,
-        "courseId": "sprint",
+        "courseId": "overlook",
         "minPlace": 3,
         "grade": "g1",
-        "fieldPm": 900,
+        "fieldPm": 945,
         "mirrorRival": {
           "floorPm": 950,
           "excessPm": 500
@@ -296,17 +296,20 @@
       {
         "turn": 12,
         "courseId": "breakaway",
-        "minPlace": 5
+        "minPlace": 5,
+        "fieldPm": 940
       },
       {
         "turn": 24,
         "courseId": "open-sky",
-        "minPlace": 6
+        "minPlace": 6,
+        "fieldPm": 940
       },
       {
         "turn": 36,
         "courseId": "canyon",
-        "minPlace": 5
+        "minPlace": 5,
+        "fieldPm": 940
       },
       {
         "turn": 46,
@@ -315,7 +318,8 @@
         "mirrorRival": {
           "floorPm": 950,
           "excessPm": 500
-        }
+        },
+        "fieldPm": 940
       }
     ],
     "mixta": [
@@ -601,7 +605,7 @@
     "alcotana": [
       {
         "turn": 10,
-        "courseId": "sprint",
+        "courseId": "steps",
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 850
@@ -615,7 +619,7 @@
       },
       {
         "turn": 30,
-        "courseId": "sprint",
+        "courseId": "steps",
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 850
@@ -629,7 +633,7 @@
       },
       {
         "turn": 48,
-        "courseId": "sprint",
+        "courseId": "overlook",
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
@@ -715,10 +719,7 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "mirrorRival": {
-          "floorPm": 950,
-          "excessPm": 1000
-        },
+        "mirrorRival": true,
         "fieldPm": 1100
       }
     ],

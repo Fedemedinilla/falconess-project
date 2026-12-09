@@ -197,6 +197,30 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
       caracara: { normalFieldScalePm: 1050, exigenteFieldScalePm: 1050 },
     },
   },
+  // F-2 (gacha-4, ADR-0014): the own goals of Alcotana and Eleonora on v4, Normal ≈ 80 % ≥ B and
+  // Exigente in the middle of 55-85, like the three of B4. Alcotana runs the Mile, her A (Steps at
+  // weeks 10 and 30, the final on the Overlook) with Peregrina's v4 field (×1.05); Eleonora's
+  // Normal field ×0.94 and her Exigente final with a main Falconess's Nemesis (Caracara's), not the
+  // SR one (100 % of the excess, ADR-0026 removed the SR). calendars/v4.json holds this chain.
+  "v4-metas-ae": {
+    base: "ux3-metas",
+    goals: {
+      alcotana: {
+        normalFieldScalePm: 1050,
+        normal: {
+          10: { courseId: "steps" },
+          30: { courseId: "steps" },
+          48: { courseId: "overlook" },
+        },
+        exigente: {
+          10: { courseId: "steps" },
+          30: { courseId: "steps" },
+          48: { courseId: "overlook" },
+        },
+      },
+      eleonora: { normalFieldScalePm: 940, exigente: { 48: { mirrorRival: true } } },
+    },
+  },
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */
@@ -209,7 +233,7 @@ export function balanceRuleset(rs: string): Ruleset {
 function draftRuleset(R0: Ruleset, name: string, depth: number): Ruleset {
   const d = DRAFTS[name];
   if (d === undefined) throw new Error(`unknown draft ${name} (${Object.keys(DRAFTS).join(", ")})`);
-  if (depth > 4) throw new Error(`draft ${name}: base chain too long`);
+  if (depth > 6) throw new Error(`draft ${name}: base chain too long`);
   const R = d.base === undefined ? R0 : draftRuleset(R0, d.base, depth + 1);
   let out: Ruleset = {
     ...R,
@@ -247,7 +271,7 @@ const attOf = (R: Ruleset): Record<string, number> =>
 function draftGoals(rs: string): Record<string, GoalPatches[]> {
   const name = rs.split("+")[1];
   const chain: Draft[] = [];
-  for (let n = name, i = 0; n !== undefined && i < 6; i++) {
+  for (let n = name, i = 0; n !== undefined && i < 8; i++) {
     const d = DRAFTS[n];
     if (d === undefined) throw new Error(`unknown draft ${n}`);
     chain.unshift(d);

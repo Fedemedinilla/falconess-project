@@ -90,9 +90,11 @@ Pasos, en orden:
 4. 🟡 👤 **Alcotana y Eleonora al nivel de las principales** (ADR-0026 §3): perfil (el sprint de
    Alcotana baja a B), única, metas, historia y balance en B4. Hechos y mergeados en el PR #110 el
    Sprint B y el crecimiento de Técnica de Alcotana y las dos únicas con su heredada
-   (`temporada-v3.md`, «Alcotana y Eleonora: perfil y únicas»); faltan sus metas propias, el
-   crecimiento de Eleonora, su pasiva, su historia y entrar a B4 (Eleonora 53-55 %, bajo el piso de
-   60). Su splash sin alas (PR #105) y el chibi de Alcotana (PR #109) ya están.
+   (`temporada-v3.md`, «Alcotana y Eleonora: perfil y únicas»). Sus metas propias sobre la v4
+   (F-2, `temporada-v3.md`, «Metas propias de Alcotana y Eleonora en la v4»): Alcotana corre la
+   Milla y las dos quedan en ≈ 80 % Normal ≥ B y ≈ 69-70 % Exigente. Faltan el crecimiento de
+   Eleonora, su pasiva, su historia y entrar a las puertas B4 y E1. Su splash sin alas (PR #105) y
+   el chibi de Alcotana (PR #109) ya están.
 5. ⬜ **La elección de la inicial** (sobre el rediseño, §11): animación y tres cartas con stats,
    única y su historia. El texto sigue las dos biblias de escritura.
 6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
@@ -206,7 +208,8 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ ADR-0027 aceptada por el dueño (2026-12-08): nace una v4 y la v3 queda igual byte a byte;
   - ✅ la adopción: B8 sobre la v3 (#123), ruleset, calendario y golden v4 (#124), y la web juega
     la v4 con las cajas v3 como padres (dueño, 2026-12-09; ADR-0027, «Registro de la adopción»);
-    queda medir de nuevo a las siete Falconess sin metas propias (Alcotana, Eleonora…);
+    Alcotana y Eleonora ya tienen metas propias sobre la v4 (F-2); quedan sin medir de nuevo
+    Azora, Chimanga, Lanaria, Mixta y Primilla, que llegan por banner;
   - ⬜ Coraje e Inteligencia, con el mismo método (`stats-con-verbo.md` §6).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
