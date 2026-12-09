@@ -13,7 +13,7 @@ import {
 } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { addBond, hangarManufacturers } from "./hangar.js";
-import { learnCap, maxDurability } from "./workshop.js";
+import { isRetiredSkill, learnCap, maxDurability } from "./workshop.js";
 
 function sourceMatches(ctx: SimContext, d: Draft, e: GameEvent): boolean {
   switch (e.source.kind) {
@@ -114,6 +114,8 @@ export function applyEffects(ctx: SimContext, d: Draft, fx: EventEffects): void 
   if (fx.injuryTurns > 0) d.injuryTurns = Math.max(d.injuryTurns, fx.injuryTurns);
   if (
     fx.learnSkill !== undefined &&
+    // ADR-0028: an event never teaches a skill its ruleset retired
+    !isRetiredSkill(ctx, fx.learnSkill) &&
     !d.learnedSkills.includes(fx.learnSkill) &&
     d.learnedSkills.length < learnCap(ctx, d)
   )

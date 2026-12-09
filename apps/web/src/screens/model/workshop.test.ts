@@ -6,6 +6,8 @@ import {
   RULESET_V1,
   RULESET_V2,
   RULESET_V3,
+  RULESET_V4,
+  RULESET_V5,
   skillCost,
   startSeason,
   WorkshopError,
@@ -234,5 +236,27 @@ describe("the workshop's skills with what the boxes brought (ADR-0020)", () => {
     const r = planReport(v3, s, { ...emptyPlan(s), learn: ["hill-lungs"] });
     expect(r.skillPointsLeft).toBe(500 - skillCost(v3, s, "hill-lungs"));
     expect(skillCost(v3, s, "hill-lungs")).toBeLessThan(getContent().getSkill("hill-lungs").cost);
+  });
+});
+
+describe("the v5 workshop only teaches skills (ADR-0028)", () => {
+  const start = (ruleset: typeof RULESET_V5) =>
+    startSeason({ ruleset, content: getContent() }, "v5", {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    });
+
+  it("never lists a retired skill; v4 still does", () => {
+    const v5 = { ruleset: RULESET_V5, content: getContent() };
+    const v4 = { ruleset: RULESET_V4, content: getContent() };
+    const ids5 = learnableSkills(v5, start(RULESET_V5)).map((k) => k.id);
+    const ids4 = learnableSkills(v4, start(RULESET_V4)).map((k) => k.id);
+    for (const id of ["cool-head", "iron-wings"]) {
+      expect(ids5).not.toContain(id);
+      expect(ids4).toContain(id);
+    }
+    expect(ids5.length).toBe(ids4.length - 2);
   });
 });

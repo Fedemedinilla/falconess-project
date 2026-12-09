@@ -1,0 +1,62 @@
+# ADR-0028 · La v5: el taller solo enseña habilidades, sin Némesis, y las habilidades como pilar
+
+- **Estado:** aceptada por el dueño (2026-12-09). Decisiones del dueño en el hilo de la
+  reestructuración: «Sacar lo que sobra del taller. Bastidores. Piezas, todo ese menú del Taller.
+  Dejando solo las Skills», «Poner la Nemesis en PAUSA. Sacarla de las temporadas, y archivar la
+  idea» y «darle más peso a las habilidades». En tarjetas de decisión eligió una **v5 nueva** (la v4
+  queda igual byte a byte) y que la v5 **no se active** hasta que entren las habilidades nuevas.
+- **Alcance:** nace el ruleset v5 como copia de la v4. Este ADR registra las tres partes y en qué
+  tarea entra cada una:
+  - F-4 (este PR): el taller de la v5 solo enseña habilidades;
+  - F-5: la Némesis sale de `calendars/v5.json` y su diseño se archiva;
+  - F-7 en adelante: las condiciones nuevas de las habilidades y el catálogo (informe F-3).
+- **Relacionadas:** ADR-0011 (la v3 y las alas neutras), ADR-0018 (la visita al taller),
+  ADR-0012 y ADR-0019 (la Némesis), ADR-0020 (pistas y descuentos de habilidades), ADR-0027 (cómo
+  nació la v4). Informe F-3: «Cómo arma Umamusume sus habilidades, y qué tomamos para Falconess»
+  (Claude Doc del 2026-12-09).
+
+## Contexto
+
+Desde la v3 las alas son neutras (`flight.neutralFrames`, `packages/sim/src/race/entry.ts`): en la
+carrera no cuentan las piezas, las peculiaridades, la pasiva del bastidor ni la durabilidad. Solo
+queda el estilo, que da la posición por defecto. Aun así, el taller sigue ofreciendo cambiar de
+alas, y el esquema y el contenido siguen cargando piezas, peculiaridades y reparación. En la
+temporada del 2026-12-09 el dueño terminó con 730 puntos de habilidad sin gastar y una sola
+habilidad: las habilidades no eran una decisión.
+
+## Decisiones
+
+1. **Nace la v5 como copia de la v4.** `packages/sim/src/rulesets/v5/constants.ts` y
+   `RULESET_V5` en `rulesets/index.ts`. Carrera, temporada, letras y Técnica son las de la v4.
+   `CURRENT_RULESET` sigue en la v4 hasta que entren las habilidades nuevas (decisión del dueño).
+   La v1 a la v4 no cambian: nada de la v5 las toca.
+2. **El taller de la v5 solo enseña habilidades** (`Ruleset.workshop.skillsOnly`). Una entrada
+   `workshop` o `workshop:visit` con otra operación (`equip-frame`, `install-part`, `remove-part`,
+   `repair`, `reroll-quirks`) se rechaza. Las alas son las que se eligen al armar el hangar, como
+   hoy al empezar: la del estilo de su posición preferida, o la primera. En la web, el taller de la
+   v5 no tiene la pestaña de alas.
+3. **Sin peculiaridades en la v5.** Al empezar no se sortean (`frameQuirks` vacío). En la carrera ya
+   no contaban (alas neutras). El sorteo de la v4 no cambia.
+4. **Salen las habilidades atadas al calor y a la durabilidad** (`Ruleset.workshop.retiredSkills`):
+   `cool-head` (enfría el calor) e `iron-wings` (protege la durabilidad, que desde la v3 no se
+   gasta). En la v5 no se aprenden y las rivales no las llevan. Sus archivos quedan para la v1-v4.
+   - Quedan `obstacle-armor` y `scrap-armor` (la pasiva de Caracara): su armadura es contra saltos
+     fallados y agua, no contra la chatarra (dueño, 2026-12-09).
+   - `heat-to-energy` es la pasiva de un bastidor (`frames/horizon.json`) y con alas neutras ya no
+     corre.
+   - Las partes de calor y protección de dos únicas (`wind-hover` enfría, `scavenger-stride`
+     protege) se revisan con el kit de cada Falconess en F-7, sin cambiar su archivo en la v4.
+5. **El calendario de la v5 nace igual al de la v4** (`calendars/v5.json`) y la tabla de plumas
+   también (`gacha.json`, `feathersByRuleset.v5`). F-5 le saca la Némesis.
+6. **Las condiciones nuevas de habilidad** (posición de carrera, distancia, duración según el largo,
+   blanca y dorada) son reglas de motor de la v5, aprobadas por el dueño el 2026-12-09 en el informe
+   F-3. Entran con su propia sección de este ADR, antes de que la v5 se active.
+
+## Consecuencias
+
+- Una partida v4 se repite igual. Una caja v4 sirve de padre en la v5 (`heritable`); si trae una
+  habilidad retirada, su pista no se puede usar.
+- La v5 se calibra una sola vez, cuando tenga las habilidades nuevas y no tenga Némesis: ahí corren
+  las barandas B1-B8 y E1 sobre la v5.
+- El esquema de las operaciones del taller (`WorkshopOp`) no cambia: la v1 a la v4 las siguen
+  usando.

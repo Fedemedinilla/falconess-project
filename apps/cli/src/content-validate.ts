@@ -2,7 +2,7 @@ import { loadCalendar, loadCatalogueCourses, loadRawContent } from "@falconess/c
 import { buildContentIndex, ContentError, withCalendar } from "@falconess/schema";
 
 /** The rulesets with a season calendar (`calendars/<version>.json`). */
-const CALENDAR_VERSIONS = ["v3", "v4"] as const;
+const CALENDAR_VERSIONS = ["v3", "v4", "v5"] as const;
 
 try {
   const idx = buildContentIndex(loadRawContent());
@@ -25,7 +25,7 @@ try {
     if (idx.courses.has(c.id)) problems.push(`courses-v3/${c.id}: id also in courses/`);
     if (!idx.text.has(c.textKey)) problems.push(`courses-v3/${c.id}: missing text ${c.textKey}`);
   }
-  // every ruleset with a calendar (v3, and v4 since ADR-0027)
+  // every ruleset with a calendar (v3, v4 since ADR-0027, v5 since ADR-0028)
   const calendars = CALENDAR_VERSIONS.map((v) => {
     const c = loadCalendar(v);
     if (c.rulesetVersion !== v) problems.push(`calendars/${v}: rulesetVersion ${c.rulesetVersion}`);

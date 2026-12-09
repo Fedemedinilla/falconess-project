@@ -16,6 +16,10 @@ import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
 import type { WorkshopTab } from "./flow/types";
+
+const TABS: readonly WorkshopTab[] = ["skills", "wings"];
+const SKILLS_ONLY: readonly WorkshopTab[] = ["skills"];
+
 import { Glyph } from "./Glyph";
 import s from "./Mobile.module.css";
 
@@ -54,6 +58,9 @@ export function WorkshopScreen({
   const report = planReport(ctx, state, plan);
   const skills = learnableSkills(ctx, state);
   const neutral = flightOf(ctx.ruleset)?.neutralFrames === true;
+  // ADR-0028 (v5): the workshop only teaches skills, so it has no wings tab
+  const tabs = ctx.ruleset.workshop?.skillsOnly === true ? SKILLS_ONLY : TABS;
+  const shown: WorkshopTab = tabs.includes(tab) ? tab : "skills";
   const full = report.ops.length >= MAX_WORKSHOP_OPS;
   const error = snap.error?.kind === "workshop" ? snap.error : undefined;
   const update = (next: WorkshopPlan) => {
@@ -72,14 +79,14 @@ export function WorkshopScreen({
       <div className={s.body} ref={body}>
         <h1 className={s.title}>{ui("ui.m.workshop")}</h1>
         <div className={s.tabs} role="tablist" aria-label={ui("ui.m.workshop")}>
-          {(["skills", "wings"] as const).map((t) => (
+          {tabs.map((t) => (
             <button
               key={t}
               type="button"
               role="tab"
               id={`m-taller-${t}`}
-              aria-selected={tab === t}
-              className={cx(s.tab, tab === t && s.tabOn)}
+              aria-selected={shown === t}
+              className={cx(s.tab, shown === t && s.tabOn)}
               onClick={() => onTab(t)}
             >
               {ui(`ui.m.workshop.tab.${t}`)}
@@ -100,7 +107,7 @@ export function WorkshopScreen({
           </span>
         </div>
 
-        {tab === "skills" ? (
+        {shown === "skills" ? (
           <ul className={cx(s.panel, s.skills)} aria-label={ui("ui.m.skills")}>
             {skills.length === 0 && <li className={s.sk}>{ui("ui.m.skills.none")}</li>}
             {skills.map((skill) => {

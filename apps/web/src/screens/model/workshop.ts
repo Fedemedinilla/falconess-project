@@ -22,6 +22,7 @@ import {
   canLearnForeignUnique,
   type FrameBuild,
   installPart,
+  isRetiredSkill,
   learnCap,
   maxDurability,
   type Ruleset,
@@ -225,6 +226,7 @@ function isActive(skill: Skill): skill is ActiveSkill {
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return [...ctx.content.skills.values()]
     .filter(isActive)
+    .filter((s) => !isRetiredSkill(ctx, s.id))
     .filter(
       (s) =>
         s.uniqueTo === undefined ||
