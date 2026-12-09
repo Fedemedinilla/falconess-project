@@ -22,7 +22,6 @@ import {
   canLearnForeignUnique,
   type FrameBuild,
   installPart,
-  isRetiredSkill,
   learnCap,
   maxDurability,
   type Ruleset,
@@ -30,6 +29,7 @@ import {
   rerollCost,
   resolveFrameBuild,
   type SimContext,
+  skillAvailable,
   skillCost,
 } from "@falconess/sim";
 import { withPosition } from "./position";
@@ -226,7 +226,7 @@ function isActive(skill: Skill): skill is ActiveSkill {
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return [...ctx.content.skills.values()]
     .filter(isActive)
-    .filter((s) => !isRetiredSkill(ctx, s.id))
+    .filter((s) => skillAvailable(ctx, s.id))
     .filter(
       (s) =>
         s.uniqueTo === undefined ||

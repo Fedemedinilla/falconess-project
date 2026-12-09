@@ -19,6 +19,7 @@ import { DEFAULT_POSITION } from "@falconess/schema";
 import { resolveFrameBuild } from "../frame-build.js";
 import type { Ruleset } from "../rulesets/index.js";
 import type { SimContext } from "../season/context.js";
+import { skillAvailable } from "../season/workshop.js";
 import { STAT_ORDER } from "../stats.js";
 import { compareIds, freezeEntry } from "./entry.js";
 import { flightOf } from "./flight.js";
@@ -124,10 +125,14 @@ export function generateField(
   const n = course.entries;
   const pool = rivalPool(ruleset, content, player.frameId);
   if (pool.length === 0) throw new Error(`no rival frame for ${player.frameId}'s class`);
-  // ADR-0028: a ruleset's retired skills are never drawn (absent list = every skill, v1-v4)
-  const retired = ruleset.workshop?.retiredSkills ?? [];
+  // ADR-0028: only the skills of this ruleset are drawn (every skill in v1-v4)
   const skillPool = [...content.skills.values()]
-    .filter((s) => s.kind === "active" && s.uniqueTo === undefined && !retired.includes(s.id))
+    .filter(
+      (s) =>
+        s.kind === "active" &&
+        s.uniqueTo === undefined &&
+        skillAvailable({ ruleset, content }, s.id),
+    )
     .map((s) => s.id)
     .sort(compareIds);
   const curve = F.rivalBase + F.rivalPerTurn * turn;
@@ -316,10 +321,8 @@ export function namedRivalInput(
     frameId,
     parts: [],
     quirks: [],
-    // ADR-0028: a ruleset's retired skills never reach a rival
-    learnedSkills: named.skills.filter(
-      (id) => !(ctx.ruleset.workshop?.retiredSkills ?? []).includes(id),
-    ),
+    // ADR-0028: a skill her ruleset does not have never reaches a rival
+    learnedSkills: named.skills.filter((id) => skillAvailable(ctx, id)),
     durability: null,
   };
 }

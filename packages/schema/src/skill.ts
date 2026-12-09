@@ -1,5 +1,15 @@
 import { z } from "zod";
-import { Distance, RacePhase, Rarity, SegmentType, Slug, TextKey, Version } from "./core.js";
+import {
+  Distance,
+  Position,
+  RacePhase,
+  Rarity,
+  RulesetVersion,
+  SegmentType,
+  Slug,
+  TextKey,
+  Version,
+} from "./core.js";
 import { RaceModifier } from "./modifiers.js";
 
 export const SkillTrigger = z.strictObject({
@@ -9,6 +19,13 @@ export const SkillTrigger = z.strictObject({
   positionRange: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional(),
   heatAbove: z.number().int().optional(),
   energyBelow: z.number().int().optional(),
+  /**
+   * ADR-0028 §7 (v5): only when she runs in this position. Checked when she enters the race; a
+   * ruleset without skill conditions (v1-v4) ignores it.
+   */
+  runningPosition: Position.optional(),
+  /** ADR-0028 §7 (v5): only on a course of this distance, checked like `runningPosition`. */
+  distance: Distance.optional(),
   once: z.boolean().default(true),
 });
 export type SkillTrigger = z.infer<typeof SkillTrigger>;
@@ -38,6 +55,11 @@ const SkillBase = {
    * effect). Learned only through the original's id, by another Falconess a box brought it to.
    */
   inheritOf: Slug.optional(),
+  /**
+   * ADR-0028 §7: the rulesets this skill exists in; absent = every ruleset. A skill of other
+   * rulesets is never taught, drawn for a rival, given by an event nor listed.
+   */
+  rulesets: z.array(RulesetVersion).min(1).optional(),
   textKey: TextKey,
 };
 

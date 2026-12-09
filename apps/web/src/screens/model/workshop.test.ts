@@ -253,10 +253,12 @@ describe("the v5 workshop only teaches skills (ADR-0028)", () => {
     const v4 = { ruleset: RULESET_V4, content: getContent() };
     const ids5 = learnableSkills(v5, start(RULESET_V5)).map((k) => k.id);
     const ids4 = learnableSkills(v4, start(RULESET_V4)).map((k) => k.id);
-    for (const id of ["cool-head", "iron-wings"]) {
+    const retired = RULESET_V5.workshop?.retiredSkills ?? [];
+    expect(retired.length).toBe(5);
+    for (const id of retired) {
       expect(ids5).not.toContain(id);
       expect(ids4).toContain(id);
     }
-    expect(ids5.length).toBe(ids4.length - 2);
+    expect(ids5.length).toBe(ids4.length - retired.length);
   });
 });

@@ -52,6 +52,29 @@ habilidad: las habilidades no eran una decisión.
 6. **Las condiciones nuevas de habilidad** (posición de carrera, distancia, duración según el largo,
    blanca y dorada) son reglas de motor de la v5, aprobadas por el dueño el 2026-12-09 en el informe
    F-3. Entran con su propia sección de este ADR, antes de que la v5 se active.
+7. **Condiciones de habilidad de la v5** (F-7b, plan aprobado por el dueño el 2026-12-09, fichas en
+   F-7a). Se resuelven al inscribir a la corredora en la carrera (`skillsForRace` en
+   `packages/sim/src/race/entry.ts`), no dentro del motor: el motor de la v3 y la v4 y el registro de
+   carrera no cambian, y no hay golden que regenerar.
+   - `trigger.runningPosition` (Punta, Pelotón, Acecho, Remate): la habilidad entra a la carrera solo
+     si corre en esa posición.
+   - `trigger.distance` (Sprint, Milla, Media, Larga): entra solo si la pista es de esa distancia, con
+     la misma regla que las letras de distancia (`distanceOfLength`).
+   - La duración se estira con el largo: `floor(ticks × largo / 2000)` (`SKILLS.durationRefM`). 2000 m
+     y no los 1000 m de Umamusume, para que las duraciones de hoy no cambien de escala. El tope de la
+     duración congelada (`RaceSkillEffect.durationTicks`) sube de 300 a 600: Long Tide en la Travesía
+     llega a 540.
+   - `rulesets` en la habilidad: las versiones en que existe; sin el campo, en todas, como hasta hoy.
+     Una sola puerta, `skillAvailable`, la junta con las retiradas (§4) y la usan el taller, las
+     rivales, los eventos, la lista del taller y la política de referencia. El lote de carrera
+     (`sim:batch`) no mide las habilidades con `rulesets`: tienen su propio informe (F-7c).
+   - Salen de la v5, por pisarse con las nuevas (dueño, 2026-12-09: «no dejemos habilidades basura»):
+     `lead-guard`, `last-gasp` y `pack-shadow`. Quedan las de terreno, `second-wind` y `clean-start`.
+   - Sin `ruleset.skills` (v1-v4) nada de esto corre: las habilidades pasan igual que antes.
+   - Una rival sortea sus habilidades del total de la v5 y pierde al inscribirse las que no son de su
+     posición o de la distancia: corre con menos de `rivalMaxSkills`. F-7c lo mide antes de decidir si
+     el sorteo filtra por rival.
+   - La dorada sobre la blanca (`upgradeOf`) va en un PR aparte (F-7b.2).
 
 ## Consecuencias
 

@@ -23,6 +23,7 @@ import {
   resolveFrameBuild,
   type SimContext,
   seasonGoalsOf,
+  skillAvailable,
   skillCost,
   statCap,
   trainingGain,
@@ -73,6 +74,8 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
   const out: ActiveSkill[] = [];
   for (const skill of ctx.content.skills.values()) {
     if (skill.kind !== "active" || skill.uniqueTo !== undefined) continue;
+    // ADR-0028 §7: only the skills of her ruleset
+    if (!skillAvailable(ctx, skill.id)) continue;
     if (state.learnedSkills.includes(skill.id)) continue;
     const segment = skill.trigger.segment;
     if (segment !== undefined && !courses.some((c) => c.segments.some((s) => s.type === segment)))

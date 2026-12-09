@@ -1,8 +1,9 @@
-import { clamp, toPermille } from "@falconess/rng";
+import { clamp, floorDiv, toPermille } from "@falconess/rng";
 import type {
   ContentIndex,
   Course,
   EntryInput,
+  Position,
   RaceEntry,
   RaceSkill,
   RaceStats,
@@ -74,6 +75,50 @@ export function compareIds(a: string, b: string): number {
 export function addStatDeltas(ruleset: Ruleset, stats: RaceStats, delta: RaceStats): RaceStats {
   const out = { ...stats };
   for (const k of STAT_NAMES) out[k] = clamp(stats[k] + delta[k], 1, ruleset.race.maxEffectiveStat);
+  return out;
+}
+
+/** `RaceSkillEffect.durationTicks` max: a longer stretched skill is a content error, not a clamp. */
+const MAX_SKILL_TICKS = 600;
+
+/**
+ * ADR-0028 §7 (v5, `ruleset.skills`): the frozen actives that enter this race. A skill whose
+ * `runningPosition` is not the race position, or whose `distance` is not the course's, stays out;
+ * the rest last `floor(ticks × length / durationRefM)`, at least 1 tick, at most 600 (a longer one
+ * throws). Activation slots follow the kept skills' id order, so a dropped skill shifts the slots
+ * of the ones after it (deterministic). Without `ruleset.skills` (v1-v4) the
+ * skills pass unchanged.
+ */
+export function skillsForRace(
+  ruleset: Ruleset,
+  content: ContentIndex,
+  skills: readonly RaceSkill[],
+  position: Position,
+  lengthMm: number,
+): RaceSkill[] {
+  const K = ruleset.skills;
+  if (K === undefined) return [...skills];
+  const F = flightOf(ruleset);
+  if (F === null)
+    throw new Error(`ruleset ${ruleset.version}: skill conditions need flight constants`);
+  const distance = distanceOfLength(F, lengthMm);
+  const out: RaceSkill[] = [];
+  for (const s of skills) {
+    const skill = content.getSkill(s.id);
+    if (skill.kind !== "active") continue;
+    const tr = skill.trigger;
+    if (tr.runningPosition !== undefined && tr.runningPosition !== position) continue;
+    if (tr.distance !== undefined && tr.distance !== distance) continue;
+    const ticks = s.effect.durationTicks;
+    // a lasting skill stays lasting on a short course (0 ticks would make it instant)
+    const durationTicks =
+      ticks === 0 ? 0 : Math.max(1, floorDiv(ticks * lengthMm, K.durationRefM * 1000));
+    if (durationTicks > MAX_SKILL_TICKS)
+      throw new Error(
+        `skill "${s.id}" lasts ${durationTicks} ticks on ${lengthMm / 1000} m, over ${MAX_SKILL_TICKS}`,
+      );
+    out.push({ ...s, effect: { ...s.effect, durationTicks } });
+  }
   return out;
 }
 
@@ -149,13 +194,15 @@ export function freezeEntry(
     throw new Error(
       `${input.runnerId}: ${ids.length} actives, at most ${ruleset.race.maxSkills} per race`,
     );
-  const skills = ids.map((id) => {
+  const skills0 = ids.map((id) => {
     const s = freezeSkill(content, id);
     const inherited = content.getSkill(id).inheritOf !== undefined;
     if (s.uniqueTo !== null && s.uniqueTo !== input.falconessId && !inherited)
       throw new Error(`${input.runnerId}: skill "${id}" is unique to "${s.uniqueTo}"`);
     return s;
   });
+  const lengthMm = course.segments.reduce((a, sg) => a + sg.length, 0) * 1000;
+  const skills = skillsForRace(ruleset, content, skills0, position, lengthMm);
 
   // 5. traits; 6. starting durability
   const traits0 = compileTraits(fb.modifiers);
@@ -165,7 +212,6 @@ export function freezeEntry(
     F !== null && F.skillFlight && passiveId !== null
       ? content.getPassive(passiveId).flight
       : undefined;
-  const lengthMm = course.segments.reduce((a, sg) => a + sg.length, 0) * 1000;
   // trim (owner 2026-11-09): with skillFlightDistance the passive's ‰ is the course distance's
   const skillPm =
     flight === undefined

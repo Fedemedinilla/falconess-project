@@ -8,7 +8,7 @@ import type { Draft, SimContext } from "./context.js";
 import { applyEffects } from "./events.js";
 import { goalForTurn } from "./goals.js";
 import { startSeason } from "./start.js";
-import { isRetiredSkill, WorkshopError } from "./workshop.js";
+import { skillAvailable, WorkshopError } from "./workshop.js";
 
 /**
  * Ruleset v5 (ADR-0028): v4 with a workshop that only teaches skills, no quirks and the heat and
@@ -75,13 +75,19 @@ describe("ruleset v5 (ADR-0028)", () => {
 
   it("never teaches a retired skill; v4 still does", () => {
     for (const skillId of RULESET_V5.workshop?.retiredSkills ?? []) {
-      expect(isRetiredSkill(V5, skillId)).toBe(true);
-      expect(isRetiredSkill(V4, skillId)).toBe(false);
+      expect(skillAvailable(V5, skillId)).toBe(false);
+      expect(skillAvailable(V4, skillId)).toBe(true);
       const learn: RunInput = { kind: "workshop:visit", ops: [{ op: "learn-skill", skillId }] };
       expect(() => advanceSeason(V5, withPoints(V5, 500), learn)).toThrow(WorkshopError);
       expect(advanceSeason(V4, withPoints(V4, 500), learn).learnedSkills).toContain(skillId);
     }
-    expect(RULESET_V5.workshop?.retiredSkills).toEqual(["cool-head", "iron-wings"]);
+    expect(RULESET_V5.workshop?.retiredSkills).toEqual([
+      "cool-head",
+      "iron-wings",
+      "last-gasp",
+      "lead-guard",
+      "pack-shadow",
+    ]);
   });
 
   it("never gets a retired skill from an event; v4 still does", () => {
