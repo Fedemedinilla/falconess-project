@@ -1,0 +1,19 @@
+{
+  "id": "stalk-break-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 180,
+  "upgradeOf": "stalk-break",
+  "rulesets": ["v5"],
+  "textKey": "skill.stalk-break-gold",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "stalk",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "accel": 0.8,
+    "durationTicks": 35
+  }
+}

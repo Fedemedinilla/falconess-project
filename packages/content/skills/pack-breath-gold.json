@@ -1,0 +1,18 @@
+{
+  "id": "pack-breath-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 180,
+  "upgradeOf": "pack-breath",
+  "rulesets": ["v5"],
+  "textKey": "skill.pack-breath-gold",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "pack",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "energyRefund": 30
+  }
+}

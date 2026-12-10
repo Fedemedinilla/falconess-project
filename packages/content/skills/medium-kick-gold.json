@@ -1,0 +1,18 @@
+{
+  "id": "medium-kick-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 180,
+  "upgradeOf": "medium-kick",
+  "rulesets": ["v5"],
+  "textKey": "skill.medium-kick-gold",
+  "trigger": {
+    "phase": "final",
+    "distance": "medium"
+  },
+  "effect": {
+    "speed": 1.0,
+    "durationTicks": 50
+  }
+}

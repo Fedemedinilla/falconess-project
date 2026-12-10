@@ -1,0 +1,19 @@
+{
+  "id": "closer-kick-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 200,
+  "upgradeOf": "closer-kick",
+  "rulesets": ["v5"],
+  "textKey": "skill.closer-kick-gold",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "closer",
+    "positionRange": [0.6, 1]
+  },
+  "effect": {
+    "speed": 1.3,
+    "durationTicks": 45
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "clean-start-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 160,
+  "upgradeOf": "clean-start",
+  "rulesets": ["v5"],
+  "textKey": "skill.clean-start-gold",
+  "trigger": {
+    "phase": "start"
+  },
+  "effect": {
+    "accel": 0.6,
+    "durationTicks": 35
+  }
+}

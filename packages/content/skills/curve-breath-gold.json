@@ -1,0 +1,16 @@
+{
+  "id": "curve-breath-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 200,
+  "upgradeOf": "curve-breath",
+  "rulesets": ["v5"],
+  "textKey": "skill.curve-breath-gold",
+  "trigger": {
+    "segment": "curves"
+  },
+  "effect": {
+    "energyRefund": 28
+  }
+}

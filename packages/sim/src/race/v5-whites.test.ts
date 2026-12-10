@@ -84,3 +84,41 @@ describe("the v5 white skills (F-7c.1)", () => {
     expect([...by("distance", "final")].sort()).toEqual(["long", "medium", "mile", "sprint"]);
   });
 });
+
+const GOLDS = [
+  "curve-breath-gold",
+  "pack-breath-gold",
+  "closer-breath-gold",
+  "lead-kick-gold",
+  "closer-kick-gold",
+  "medium-kick-gold",
+  "stalk-break-gold",
+  "clean-start-gold",
+] as const;
+
+describe("the v5 gold skills (F-7c.2)", () => {
+  it("each upgrades its white in the v5 only: same trigger, a stronger effect, a higher price", () => {
+    for (const id of GOLDS) {
+      const g = v5.content.getSkill(id);
+      if (g.kind !== "active" || g.upgradeOf === undefined) throw new Error(id);
+      const w = v5.content.getSkill(g.upgradeOf);
+      if (w.kind !== "active") throw new Error(g.upgradeOf);
+      expect(g.rulesets, id).toEqual(["v5"]);
+      expect(skillAvailable(v5, id), id).toBe(true);
+      expect(skillAvailable(v4, id), id).toBe(false);
+      expect(g.trigger, id).toEqual(w.trigger);
+      expect(g.cost, id).toBeGreaterThan(w.cost);
+      const power = (s: typeof g) =>
+        [s.effect.energyRefund, s.effect.speed, s.effect.accel] as const;
+      const [gr, gs, ga] = power(g);
+      const [wr, ws, wa] = power(w);
+      expect(gr >= wr && gs >= ws && ga >= wa, id).toBe(true);
+      expect(gr > wr || gs > ws || ga > wa, id).toBe(true);
+    }
+  });
+
+  it("never has two golds over one white", () => {
+    const over = GOLDS.map((id) => v5.content.getSkill(id).upgradeOf);
+    expect(new Set(over).size).toBe(GOLDS.length);
+  });
+});
