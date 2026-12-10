@@ -85,6 +85,30 @@ B7 falla antes (p95 10,96 ms) y después (11,28 ms), con el mismo veredicto «so
 - Las cinco corridas de B7 van de 9,8 a 13,4 ms antes y de 10,7 a 13,4 ms después: la diferencia de medianas (0,3 ms) está dentro de la dispersión de una misma corrida. La razón v3/v2, que no depende de la máquina, baja de 1,54 a 1,51.
 - B7 falló también en el CI de #133, que no tocó el motor (dato de Federico).
 
+#### B7 en el CI y el bench en la misma máquina
+
+El B7 del CI cambia con el procesador que le toca a cada corrida, no con el código. Las dos corridas del mismo #134 dieron 6,23 y 3,83 ms; entre una y otra solo cambió el formato de este informe.
+
+| Corrida del CI                                    | Procesador                | B7 (p95 crossing, mediana de 5) |
+| ------------------------------------------------- | ------------------------- | ------------------------------: |
+| #131                                              | AMD EPYC 9V45             |                   3,35 ms, pasa |
+| #133 (solo tests)                                 | Intel Xeon Platinum 8573C |                  5,17 ms, falla |
+| #134, primer push (`5833df2`)                     | Intel Xeon Platinum 8370C |                  6,23 ms, falla |
+| #134, segundo push (`bdf4074`, solo este informe) | Intel Xeon 6975P-C        |                   3,83 ms, pasa |
+
+`pnpm bench` en esta máquina (Intel Xeon @ 2,30 GHz, 4 núcleos), alternando una corrida de `playtest-ui` (`f19518f`) y una de esta rama, cinco de cada una. El bench corre un campo fijo de habilidades viejas, así que las blancas no entran: lo que mide es el mismo motor. p95 en ms:
+
+| Pista         | Detalle | playtest-ui (5 corridas)          | Mediana | Esta rama (5 corridas)            | Mediana |
+| ------------- | ------- | --------------------------------- | ------: | --------------------------------- | ------: |
+| canyon        | results | 5,94 · 5,54 · 5,38 · 5,20 · 6,17  |    5,54 | 5,97 · 5,70 · 5,79 · 6,11 · 5,76  |    5,79 |
+| canyon        | full    | 7,16 · 6,14 · 6,76 · 5,49 · 6,12  |    6,14 | 6,72 · 6,77 · 5,62 · 5,75 · 9,20  |    6,72 |
+| sprint        | results | 2,83 · 2,67 · 2,85 · 2,70 · 2,63  |    2,70 | 2,87 · 2,41 · 2,46 · 2,48 · 3,21  |    2,48 |
+| crossing (v3) | results | 9,21 · 7,66 · 9,48 · 8,73 · 8,17  |    8,73 | 8,04 · 8,38 · 7,26 · 10,10 · 7,31 |    8,04 |
+| crossing (v3) | full    | 9,70 · 8,51 · 5,84 · 10,19 · 9,40 |    9,40 | 9,19 · 8,43 · 7,16 · 9,77 · 6,80  |    8,43 |
+| sprint (v3)   | results | 3,47 · 3,44 · 3,13 · 5,08 · 2,85  |    3,44 | 3,43 · 3,39 · 2,58 · 2,94 · 3,38  |    3,38 |
+
+Las dos ramas quedan dentro de la dispersión de una misma rama: canyon sube 0,25 ms de mediana y crossing (la pista de B7) baja 0,7 ms. Esta máquina es compartida y falla la puerta de 5 ms del canyon en las dos ramas, en las diez corridas.
+
 ### Lote de carrera
 
 S1-S6 y S8 dan el mismo veredicto (el lote corre el motor v1 y las blancas no tienen `v1`; solo S7 juega temporadas v5, y sus carreras de meta explican la carrera de menos: 9934 → 9933). S7 se mueve dentro de su intervalo con 60 temporadas: Caracara 71,7 → 56,7 % [44,1-68,4], Cernícala 68,3 → 75,0 % (pasa de inconclusive a pass), Peregrina 60,0 → 65,0 %.
