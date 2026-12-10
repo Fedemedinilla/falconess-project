@@ -6,7 +6,10 @@
  *
  *   pnpm exec tsx apps/cli/src/unique-report.ts [--races 360] [--bases v3a,v3b]
  *     [--levels 300,450,600,750] [--tracks sprint,steps,…] [--workers 3] [--shard 40]
- *     [--label x] [--out out/unique] [--from out/unique/unique-x.json]
+ *     [--label x] [--out out/unique] [--from out/unique/unique-x.json] [--ruleset v5]
+ *
+ * `--ruleset` races another ruleset (default `UNIQUE_RULESET`): on v5 each skill enters as a
+ * race would, by the subject's position and the course's distance (ADR-0028 §7).
  *
  * Writes out/unique/unique-<label>.json (the sums of every cell) and .md (the tables); `--from`
  * renders the tables of a saved run again without racing.
@@ -42,6 +45,7 @@ const SPEC = JSON.parse(readFileSync(join(ROOT, "apps/cli/src/balance/barandas.j
   measurement: { seedBases: string[]; levels: number[]; tracks: string[] };
 };
 const LABEL = argString(args, "label", "local");
+const RULESET = argString(args, "ruleset", UNIQUE_RULESET);
 const OUT = argPath(args, "out", "out/unique", ROOT);
 
 /** Races every job of a fresh run in a pool of worker threads (as balance-barandas.ts). */
@@ -63,14 +67,22 @@ async function measure(): Promise<SavedRun> {
   const bases = list("bases", SPEC.measurement.seedBases.join(","));
   const levels = list("levels", SPEC.measurement.levels.join(",")).map(Number);
   const tracks = list("tracks", SPEC.measurement.tracks.join(","));
-  const vs = variants();
+  const vs = variants(undefined, RULESET);
   const ids = vs.map((v) => v.id);
   const jobs: UniqueJob[] = [];
   for (const base of bases)
     for (const track of tracks)
       for (const level of levels)
         for (let k0 = 0; k0 < races; k0 += shard)
-          jobs.push({ base, track, level, k0, k1: Math.min(races, k0 + shard), ids });
+          jobs.push({
+            base,
+            track,
+            level,
+            k0,
+            k1: Math.min(races, k0 + shard),
+            ids,
+            ruleset: RULESET,
+          });
 
   const boot = new URL("./unique/worker-boot.mjs", import.meta.url);
   const runIn = (w: Worker, j: UniqueJob) =>
@@ -120,6 +132,7 @@ async function measure(): Promise<SavedRun> {
   return {
     schema: "falconess-unique-report/1",
     commit: commitOf(),
+    ruleset: RULESET,
     bases,
     levels,
     tracks,
@@ -150,7 +163,7 @@ const base = join(OUT, `unique-${LABEL}`);
 if (!FROM) writeFileSync(`${base}.json`, `${JSON.stringify(run, null, 1)}\n`);
 // each Falconess's goal tracks on the measured ruleset's calendar, for the table of the uniques at home
 const GOALS = Object.fromEntries(
-  Object.entries(loadCalendar(UNIQUE_RULESET).goals ?? {}).map(([f, gs]) => [
+  Object.entries(loadCalendar(run.ruleset ?? UNIQUE_RULESET).goals ?? {}).map(([f, gs]) => [
     f,
     gs.map((g) => g.courseId),
   ]),
