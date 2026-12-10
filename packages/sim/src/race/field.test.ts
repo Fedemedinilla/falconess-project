@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import type { FieldConstants, Ruleset } from "../rulesets/index.js";
 import type { SimContext } from "../season/context.js";
 import { startSeason } from "../season/start.js";
+import { skillAvailable } from "../season/workshop.js";
 import { STAT_ORDER } from "../stats.js";
 import { freezeEntry } from "./entry.js";
 import { generateField, goalRaceSetup, PLAYER_RUNNER_ID, rivalPool } from "./field.js";
@@ -57,7 +58,12 @@ function fieldByHand(
   const rng = new Rng(`${args.raceSeed}/field`);
   const pool = rivalPool(ruleset, content, args.player.frameId);
   const skills = [...content.skills.values()]
-    .filter((s) => s.kind === "active" && s.uniqueTo === undefined)
+    .filter(
+      (s) =>
+        s.kind === "active" &&
+        s.uniqueTo === undefined &&
+        skillAvailable({ ruleset, content }, s.id),
+    )
     .map((s) => s.id)
     .sort();
   const n = course.entries;

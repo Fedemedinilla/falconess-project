@@ -259,6 +259,9 @@ describe("the v5 workshop only teaches skills (ADR-0028)", () => {
       expect(ids5).not.toContain(id);
       expect(ids4).toContain(id);
     }
-    expect(ids5.length).toBe(ids4.length - retired.length);
+    // the rest of v4's list stays; what v5 adds are its own skills (ADR-0028 §7)
+    expect(ids5.filter((id) => ids4.includes(id)).length).toBe(ids4.length - retired.length);
+    for (const id of ids5.filter((id) => !ids4.includes(id)))
+      expect(getContent().getSkill(id).rulesets, id).not.toContain("v4");
   });
 });
