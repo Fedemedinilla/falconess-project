@@ -13,7 +13,7 @@ import { goalForTurn } from "./goals.js";
 import { blackBoxFor, replaySeason } from "./replay.js";
 import { startSeason } from "./start.js";
 import { trainingGain } from "./training.js";
-import { learnCap, maxDurability, WorkshopError } from "./workshop.js";
+import { learnCap, maxDurability, skillAvailable, WorkshopError } from "./workshop.js";
 
 const ctx: SimContext = { ruleset: RULESET_V1, content: loadContent() };
 type StartInput = Extract<RunInput, { kind: "start" }>;
@@ -423,7 +423,7 @@ describe("goal races on the race engine (docs/race-engine.md 21.2)", () => {
   it("caps learning at maxLearnedSkills + the build's skillSlots (ADR-0003 D36)", () => {
     const s0 = startSeason(ctx, "cap", START);
     const generic = [...ctx.content.skills.values()]
-      .filter((k) => k.kind === "active" && k.uniqueTo === undefined)
+      .filter((k) => k.kind === "active" && k.uniqueTo === undefined && skillAvailable(ctx, k.id))
       .map((k) => k.id)
       .sort();
     const learn = (s: SeasonState, ids: string[]) =>
@@ -448,7 +448,7 @@ describe("goal races on the race engine (docs/race-engine.md 21.2)", () => {
   it("never lets a build change drop the learn cap under the skills already learned (D36)", () => {
     const rich = { ...startSeason(ctx, "cap-swap", START), skillPoints: 10_000 };
     const generic = [...ctx.content.skills.values()]
-      .filter((k) => k.kind === "active" && k.uniqueTo === undefined)
+      .filter((k) => k.kind === "active" && k.uniqueTo === undefined && skillAvailable(ctx, k.id))
       .map((k) => k.id)
       .sort()
       .slice(0, RULESET_V1.season.maxLearnedSkills);
@@ -490,7 +490,7 @@ describe("goal races on the race engine (docs/race-engine.md 21.2)", () => {
   it("an event's learnSkill respects the learn cap (D36)", () => {
     const d = draft(startSeason(ctx, "cap-event", START));
     const free = [...ctx.content.skills.values()]
-      .filter((k) => k.kind === "active" && k.uniqueTo === undefined)
+      .filter((k) => k.kind === "active" && k.uniqueTo === undefined && skillAvailable(ctx, k.id))
       .map((k) => k.id)
       .sort();
     const cap = learnCap(ctx, d);
