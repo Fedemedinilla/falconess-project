@@ -37,6 +37,36 @@ describe("the skills the unique report measures", () => {
   });
 });
 
+describe("the skills of a ruleset", () => {
+  it("leaves out the skills the ruleset retired (v5, ADR-0028 §7)", () => {
+    const v4 = variants(undefined, "v4").map((v) => v.id);
+    const v5 = variants(undefined, "v5").map((v) => v.id);
+    expect(v4).toContain("iron-wings");
+    expect(v5).not.toContain("iron-wings");
+    expect(v5).not.toContain("last-gasp");
+    expect(v5).toContain("stoop-strike");
+  });
+});
+
+describe("a paired job on v5", () => {
+  // the sprint is shorter than 2000 m: on v5 a lasting skill lasts less than on v4
+  const job = { base: "test", track: "sprint", level: 600, k0: 0, k1: 4, ids: ["corner-carver"] };
+  const v5 = runUniqueJob({ ...job, ruleset: "v5" });
+
+  it("is a pure function of its JSON and never strays", () => {
+    expect(runUniqueJob(JSON.parse(JSON.stringify({ ...job, ruleset: "v5" })))).toEqual(v5);
+    expect(v5["stray|corner-carver"] ?? 0).toBe(0);
+  });
+
+  it("races the ruleset it names, the skill lasting × length / 2000 m", () => {
+    const v4 = runUniqueJob({ ...job, ruleset: "v4" });
+    expect(rate(v5, "act", "corner-carver", POSITION_CUTS)).toBeGreaterThan(0);
+    expect(metres(v5, "corner-carver", POSITION_CUTS).mean).toBeLessThan(
+      metres(v4, "corner-carver", POSITION_CUTS).mean,
+    );
+  });
+});
+
 describe("a paired job", () => {
   // two races of the sprint: the original unique and a skill whose segment the sprint lacks
   const job = {

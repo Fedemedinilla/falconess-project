@@ -9,7 +9,14 @@
  * `stray` must stay 0.
  */
 import type { RaceEntry, RaceSkill, Skill } from "@falconess/schema";
-import { CURRENT_RULESET, flightOf, freezeSkill, getRuleset } from "@falconess/sim";
+import {
+  CURRENT_RULESET,
+  flightOf,
+  freezeSkill,
+  getRuleset,
+  skillAvailable,
+  skillsForRace,
+} from "@falconess/sim";
 
 /** The ruleset the uniques are measured on: the one new seasons play (v4 once ADR-0027 moves it). */
 export const UNIQUE_RULESET = CURRENT_RULESET.version;
@@ -34,6 +41,12 @@ export type UniqueJob = {
   readonly k0: number;
   readonly k1: number;
   readonly ids: readonly string[];
+  /**
+   * The ruleset raced; absent = `UNIQUE_RULESET`. On one with skill conditions (v5, ADR-0028 §7)
+   * the subject enters each skill as a race would (`skillsForRace`): it stays out where her
+   * position or the course's distance does not match, and lasts × course length / 2000 m.
+   */
+  readonly ruleset?: string;
 };
 
 /** Sums by key, merged by addition over the shards of a cell: see `runUniqueJob` for the keys. */
@@ -51,10 +64,17 @@ const byId = (a: Skill, b: Skill) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /**
  * The skills measured, in report order: each unique followed by its inherited version, then the
- * generic actives. A passive never enters a race (`freezeSkill`), so none is here.
+ * generic actives. A passive never enters a race (`freezeSkill`), so none is here; nor a skill the
+ * ruleset does not have (its `rulesets`, or retired by the workshop: `skillAvailable`).
  */
-export function variants(skills: Iterable<Skill> = content.skills.values()): Variant[] {
-  const all = [...skills].filter((s) => s.kind === "active").sort(byId);
+export function variants(
+  skills: Iterable<Skill> = content.skills.values(),
+  ruleset: string = UNIQUE_RULESET,
+): Variant[] {
+  const ctx = { ruleset: getRuleset(ruleset), content };
+  const all = [...skills]
+    .filter((s) => s.kind === "active" && skillAvailable(ctx, s.id))
+    .sort(byId);
   const out: Variant[] = [];
   for (const u of all) {
     const owner = u.uniqueTo;
@@ -88,10 +108,11 @@ export const WING_CUTS: readonly string[] = WINGS.map((w) => `w:${w}`);
  * position is the subject in a quarter of the races.
  */
 export function runUniqueJob(job: UniqueJob): UniqueSums {
-  const R = getRuleset(UNIQUE_RULESET);
+  const R = getRuleset(job.ruleset ?? UNIQUE_RULESET);
   const letter = flightOf(R)?.distanceLetters ? "B" : undefined;
   const course = courseOf(job.track);
   const L = courseLengthM(course);
+  const lengthMm = course.segments.reduce((a, sg) => a + sg.length, 0) * 1000;
   const frozen = new Map<string, RaceSkill>(job.ids.map((id) => [id, freezeSkill(content, id)]));
   const acc: UniqueSums = {};
   const add = (k: string, v: number) => {
@@ -113,10 +134,12 @@ export function runUniqueJob(job: UniqueJob): UniqueSums {
     for (const id of job.ids) {
       const sk = frozen.get(id);
       if (!sk) throw new Error(`skill ${id} not frozen`);
+      const own = skillsForRace(R, content, [sk], role.p, lengthMm);
       const entries: RaceEntry[] = plain.map((e) =>
-        e.runnerId === me ? { ...e, skills: [sk] } : e,
+        e.runnerId === me ? { ...e, skills: own } : e,
       );
-      const log = race(R, course, entries, seed, "full");
+      // a skill her position or the distance keeps out is the race without it: no need to run it
+      const log = own.length === 0 ? base : race(R, course, entries, seed, "full");
       const q = log.results.findIndex((r) => r.runnerId === me);
       const r1 = log.results[q];
       if (!r0 || !r1 || r0.finishMilli === null || r1.finishMilli === null) {

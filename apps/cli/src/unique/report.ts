@@ -18,6 +18,8 @@ import {
 export type SavedRun = {
   readonly schema: "falconess-unique-report/1";
   readonly commit: string;
+  /** The ruleset raced; absent in runs saved before it was a flag (`UNIQUE_RULESET` then). */
+  readonly ruleset?: string;
   readonly bases: readonly string[];
   readonly levels: readonly number[];
   readonly tracks: readonly string[];
@@ -108,9 +110,12 @@ export function renderReport(
   };
 
   const md: string[] = [];
-  md.push(`# Lo que vale cada habilidad activa en la carrera v3 · ${label}`, "");
   md.push(
-    `Commit \`${run.commit}\` · \`apps/cli/src/unique-report.ts\` · bases ${run.bases.join(" y ")} · niveles ${run.levels.join(", ")} · ${run.tracks.length} pistas · ${run.races} carreras por celda (${dec(run.seconds / 60, 1)} min). Campo parejo de las barandas (ADR-0010, letras en B); en cada carrera una corredora, la sujeta (una posición distinta por carrera, cada una en un cuarto), lleva una sola habilidad y se compara con la misma carrera sin ella.`,
+    `# Lo que vale cada habilidad activa en la carrera ${run.ruleset ?? "v3"} · ${label}`,
+    "",
+  );
+  md.push(
+    `Commit \`${run.commit}\`${run.ruleset ? ` · ruleset ${run.ruleset}` : ""} · \`apps/cli/src/unique-report.ts\` · bases ${run.bases.join(" y ")} · niveles ${run.levels.join(", ")} · ${run.tracks.length} pistas · ${run.races} carreras por celda (${dec(run.seconds / 60, 1)} min). Campo parejo de las barandas (ADR-0010, letras en B); en cada carrera una corredora, la sujeta (una posición distinta por carrera, cada una en un cuarto), lleva una sola habilidad y se compara con la misma carrera sin ella.`,
     "",
     "Metros: cuánto antes llega la sujeta con la habilidad, (t0 − t1) / t0 × largo, media ± IC 95 %. Puntos: cambio de su parte de las victorias, en puntos (sin habilidad, 12,5 %). Dispara: carreras en que se activó. En el aire: de esas, cuántas se activaron volando y se guardaron hasta tocar tierra (L7). A la meta: metros desde la primera activación hasta la meta.",
     "",

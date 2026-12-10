@@ -71,6 +71,7 @@ export {
   rivalPool,
   type SimulateOptions,
   simulateRace,
+  skillsForRace,
   TECHNIQUE_OFF,
   type TechniqueKnobs,
   techniqueOf,

@@ -1,6 +1,6 @@
 /** Public API of the race engine (docs/race-engine.md 23). */
 export { type SimulateOptions, simulateRace } from "./engine.js";
-export { freezeEntry, freezeSkill, raceSkillId } from "./entry.js";
+export { freezeEntry, freezeSkill, raceSkillId, skillsForRace } from "./entry.js";
 export {
   type GenerateFieldArgs,
   type GoalRaceSetup,

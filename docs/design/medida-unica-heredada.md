@@ -186,3 +186,10 @@ Escribe `out/unique/unique-<nombre>.{json,md}` (≈ 6 min con 4 hilos). `--from 
 tablas de una corrida guardada sin correr carreras. También `--races` (por celda, 360), `--bases`,
 `--levels`, `--tracks`, `--workers`, `--shard` y `--out`. Sale con 1 si una habilidad que no se
 activó movió la carrera.
+
+`--ruleset v5` (F-7c.0) corre la v5: solo mide las habilidades que la v5 tiene (`rulesets` y las
+retiradas del taller), y cada una entra a la carrera como en una temporada (`skillsForRace`,
+ADR-0028 §7): queda afuera si la posición de la sujeta o la distancia de la pista no coinciden con
+su condición (esa carrera cuenta 0 m, sin correrla), y dura × largo / 2000 m. Las columnas por
+posición y la tabla por pista leen cada condición; el «Metros» del resumen es la media sobre las
+cuatro posiciones.
