@@ -1,0 +1,15 @@
+{
+  "id": "curve-breath",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 100,
+  "rulesets": ["v5"],
+  "textKey": "skill.curve-breath",
+  "trigger": {
+    "segment": "curves"
+  },
+  "effect": {
+    "energyRefund": 8
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "sprint-kick",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.sprint-kick",
+  "trigger": {
+    "phase": "final",
+    "distance": "sprint"
+  },
+  "effect": {
+    "speed": 0.5,
+    "durationTicks": 35
+  }
+}

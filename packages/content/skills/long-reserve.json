@@ -1,0 +1,16 @@
+{
+  "id": "long-reserve",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.long-reserve",
+  "trigger": {
+    "phase": "middle",
+    "distance": "long"
+  },
+  "effect": {
+    "energyRefund": 12
+  }
+}

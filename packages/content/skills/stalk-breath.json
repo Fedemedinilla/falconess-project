@@ -1,0 +1,17 @@
+{
+  "id": "stalk-breath",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.stalk-breath",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "stalk",
+    "positionRange": [0.4, 0.8]
+  },
+  "effect": {
+    "energyRefund": 10
+  }
+}

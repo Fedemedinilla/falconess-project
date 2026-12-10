@@ -1,0 +1,18 @@
+{
+  "id": "stalk-break",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 80,
+  "rulesets": ["v5"],
+  "textKey": "skill.stalk-break",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "stalk",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "accel": 0.4,
+    "durationTicks": 30
+  }
+}

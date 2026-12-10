@@ -1,0 +1,18 @@
+{
+  "id": "lead-kick",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 80,
+  "rulesets": ["v5"],
+  "textKey": "skill.lead-kick",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "lead",
+    "positionRange": [0, 0.15]
+  },
+  "effect": {
+    "speed": 0.6,
+    "durationTicks": 40
+  }
+}
