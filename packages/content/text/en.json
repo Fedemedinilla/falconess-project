@@ -2124,5 +2124,21 @@
   "skill.long-kick": "Long haul",
   "skill.long-kick.brief": "More speed in the final stretch of a Long race",
   "skill.stalk-break": "Breaking out",
-  "skill.stalk-break.brief": "Accelerates in the final stretch when running Stalk"
+  "skill.stalk-break.brief": "Accelerates in the final stretch when running Stalk",
+  "skill.curve-breath-gold": "Master curve",
+  "skill.curve-breath-gold.brief": "Regains a lot of energy in a curve",
+  "skill.pack-breath-gold": "Silk wheel",
+  "skill.pack-breath-gold.brief": "Regains a lot of energy in the pack",
+  "skill.closer-breath-gold": "Reserve tail",
+  "skill.closer-breath-gold.brief": "Regains a lot of energy at the back as Closer",
+  "skill.lead-kick-gold": "Impossible escape",
+  "skill.lead-kick-gold.brief": "Much more speed at the end when in front",
+  "skill.closer-kick-gold": "Falcon's finish",
+  "skill.closer-kick-gold.brief": "Much more speed at the end from behind",
+  "skill.medium-kick-gold": "Perfect medium",
+  "skill.medium-kick-gold.brief": "Much more speed at the end of a Medium race",
+  "skill.stalk-break-gold": "Open gap",
+  "skill.stalk-break-gold.brief": "Strong acceleration at the end when running Stalk",
+  "skill.clean-start-gold": "Lightning start",
+  "skill.clean-start-gold.brief": "A much better start off the line"
 }

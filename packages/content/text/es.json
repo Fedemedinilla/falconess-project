@@ -2124,5 +2124,21 @@
   "skill.long-kick": "Fondo largo",
   "skill.long-kick.brief": "Más velocidad al final de una Larga",
   "skill.stalk-break": "Salida del pelotón",
-  "skill.stalk-break.brief": "Acelera en el final si va al acecho"
+  "skill.stalk-break.brief": "Acelera en el final si va al acecho",
+  "skill.curve-breath-gold": "Curva maestra",
+  "skill.curve-breath-gold.brief": "Mucha energía en una curva",
+  "skill.pack-breath-gold": "Rueda de seda",
+  "skill.pack-breath-gold.brief": "Mucha energía en el pelotón",
+  "skill.closer-breath-gold": "Cola de reserva",
+  "skill.closer-breath-gold.brief": "Mucha energía atrás como Remate",
+  "skill.lead-kick-gold": "Fuga imposible",
+  "skill.lead-kick-gold.brief": "Mucha velocidad si va primera",
+  "skill.closer-kick-gold": "Remate de halcón",
+  "skill.closer-kick-gold.brief": "Mucha velocidad desde atrás",
+  "skill.medium-kick-gold": "Media perfecta",
+  "skill.medium-kick-gold.brief": "Mucha velocidad en una Media",
+  "skill.stalk-break-gold": "Hueco abierto",
+  "skill.stalk-break-gold.brief": "Acelera fuerte al acecho",
+  "skill.clean-start-gold": "Largada de rayo",
+  "skill.clean-start-gold.brief": "Arranque mucho mejor"
 }

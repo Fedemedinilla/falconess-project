@@ -1,0 +1,19 @@
+{
+  "id": "lead-kick-gold",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 200,
+  "upgradeOf": "lead-kick",
+  "rulesets": ["v5"],
+  "textKey": "skill.lead-kick-gold",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "lead",
+    "positionRange": [0, 0.15]
+  },
+  "effect": {
+    "speed": 1.2,
+    "durationTicks": 45
+  }
+}
