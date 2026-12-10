@@ -1,0 +1,18 @@
+{
+  "id": "pack-kick",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 80,
+  "rulesets": ["v5"],
+  "textKey": "skill.pack-kick",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "pack",
+    "positionRange": [0.2, 0.6]
+  },
+  "effect": {
+    "speed": 0.6,
+    "durationTicks": 40
+  }
+}

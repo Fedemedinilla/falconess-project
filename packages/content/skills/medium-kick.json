@@ -1,0 +1,17 @@
+{
+  "id": "medium-kick",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.medium-kick",
+  "trigger": {
+    "phase": "final",
+    "distance": "medium"
+  },
+  "effect": {
+    "speed": 0.5,
+    "durationTicks": 45
+  }
+}

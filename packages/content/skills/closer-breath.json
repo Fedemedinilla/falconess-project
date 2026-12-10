@@ -1,0 +1,17 @@
+{
+  "id": "closer-breath",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.closer-breath",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "closer",
+    "positionRange": [0.6, 1]
+  },
+  "effect": {
+    "energyRefund": 10
+  }
+}

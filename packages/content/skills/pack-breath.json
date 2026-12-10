@@ -1,0 +1,17 @@
+{
+  "id": "pack-breath",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.pack-breath",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "pack",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "energyRefund": 10
+  }
+}

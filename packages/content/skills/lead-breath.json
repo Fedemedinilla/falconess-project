@@ -1,0 +1,17 @@
+{
+  "id": "lead-breath",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 70,
+  "rulesets": ["v5"],
+  "textKey": "skill.lead-breath",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "lead",
+    "positionRange": [0, 0.2]
+  },
+  "effect": {
+    "energyRefund": 10
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "closer-kick",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 80,
+  "rulesets": ["v5"],
+  "textKey": "skill.closer-kick",
+  "trigger": {
+    "phase": "final",
+    "runningPosition": "closer",
+    "positionRange": [0.6, 1]
+  },
+  "effect": {
+    "speed": 0.7,
+    "durationTicks": 40
+  }
+}
