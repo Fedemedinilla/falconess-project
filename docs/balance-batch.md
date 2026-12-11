@@ -190,8 +190,8 @@ Since 2026-12-05 `.github/workflows/balance.yml` no longer runs this batch: it r
 guardrails of race v3 in full (`pnpm balance:barandas`, ADR-0010, `.github/workflows/balance.yml:1`)
 and fails when one does not pass. S1-S8 were written for the v1 race and measured v3 with v1-era
 targets: every PR's report said FAIL on S2 and gated nothing. The batch stays as a command, and the
-`batch-smoke` job of `ci.yml` still runs 1000 races on every push and pull request (DNF and the
-time budget, ADR-0023).
+`batch-smoke` job of `ci.yml` still runs 1000 races on every push, and on every pull request that
+touches packages/sim, schema or content (DNF and the time budget, ADR-0023; owner 2026-12-11).
 
 - Any DNF exits 1 and fails the job: it is an engine bug (§19), not balance. S7 counts the
   player's DNFs in its goal races (recorded with the course's `maxTicks`); the season keeps no

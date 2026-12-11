@@ -1,7 +1,8 @@
 # Balance guardrails of race v3 (ADR-0010, docs/design/barandas-balance.md, docs/commands.md).
 #
-# - Pull requests and pushes to playtest-ui or main that touch an input of the guardrails (sim,
-#   content, rng, schema, the harness, the reference policy) run `pnpm balance:barandas` in full:
+# - Pushes to playtest-ui or main that touch an input of the guardrails (sim, content, rng, schema,
+#   the harness, the reference policy), and pull requests labeled `balance` (or `balance-adr`), run
+#   `pnpm balance:barandas` in full (owner 2026-12-11: other PRs get ci.yml's barandas-quick):
 #   B1-B8 and E1 on both seed bases. A guardrail that fails, or has no data, fails the job
 #   (ADR-0010: "CI falla si alguna no pasa"); FRÁGIL passes. A change to text, scenes or chat alone
 #   (packages/content/text, story, chat) does not run it: no race or season reads them.
@@ -20,24 +21,13 @@ name: balance
 
 on:
   pull_request:
-    # labeled / unlabeled: adding or removing `balance-adr` re-runs the job
+    # no paths here (2026-12-11): the workflow starts on every PR and the job's `if:` decides, so a
+    # required check is «Skipped» (passed) instead of pending forever. labeled / unlabeled: adding or
+    # removing `balance` or `balance-adr` runs it again
     types: [opened, synchronize, reopened, labeled, unlabeled]
-    # the inputs of the guardrails; keep the push list the same
-    paths:
-      - "packages/sim/**"
-      - "packages/content/**"
-      - "!packages/content/text/**"
-      - "!packages/content/story/**"
-      - "!packages/content/chat/**"
-      - "packages/rng/**"
-      - "packages/schema/src/**"
-      - "apps/cli/src/balance/**"
-      - "apps/cli/src/balance-barandas.ts"
-      - "apps/cli/src/policy.ts"
-      - "apps/cli/src/args.ts"
-      - ".github/workflows/balance.yml"
   push:
     branches: [playtest-ui, main]
+    # the inputs of the guardrails; keep .github/scripts/ci-paths.sh's barandas list the same
     paths:
       - "packages/sim/**"
       - "packages/content/**"
@@ -56,13 +46,23 @@ on:
 permissions:
   contents: read
 
+# an event for another label (bug, docs…) gets a group of its own, so it never cancels a full run
+# in progress; a new commit or the label balance coming or going does
 concurrency:
-  group: balance-${{ github.event.pull_request.number || github.ref }}
+  group: balance-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') && github.event.label.name != 'balance' && github.event.label.name != 'balance-adr' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   barandas:
     name: barandas (B1-B8, E1)
+    # pushes and manual runs always; a PR only with the label balance or balance-adr, and a label
+    # event only when it is one of those two (owner 2026-12-11)
+    if: >-
+      github.event_name != 'pull_request' ||
+      ((contains(github.event.pull_request.labels.*.name, 'balance') ||
+      contains(github.event.pull_request.labels.*.name, 'balance-adr')) &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+      github.event.label.name == 'balance' || github.event.label.name == 'balance-adr'))
     runs-on: ubuntu-latest
     # without cache: 18 min on the fast 4-vCPU runner (AMD EPYC 9V45, PR #98); the slow one (EPYC
     # 7763, ×1.8 in the bench) should take ≈ 33 min (not measured yet). With every job cached, only
@@ -131,7 +131,7 @@ jobs:
           path: |
             out/barandas/barandas-ci.json
             out/barandas/barandas-ci.md
-          retention-days: 90
+          retention-days: 14
 
       # keep only the newest engine's results, so the cache does not grow with every engine
       - name: Prune the measurement cache

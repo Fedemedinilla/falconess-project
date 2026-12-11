@@ -23,8 +23,13 @@
 #   goldens hold) and on the harness itself (a guardrail with no data fails); B1-B7 on these
 #   samples are a smoke test, not a verdict. The full run (`pnpm balance:barandas`, ≈ 30-40 min)
 #   is the requirement of any balance change and goes with its PR (docs/commands.md).
-# - balance.yml runs the guardrails in full (ADR-0010) on PRs that touch their inputs, and fails
-#   when one does not pass (B7 there is report only, ADR-0023).
+# - balance.yml runs the guardrails in full (ADR-0010) on pushes that touch their inputs and on PRs
+#   labeled `balance`, and fails when one does not pass (B7 there is report only, ADR-0023).
+#
+# CI minutes (owner 2026-12-11): verify and barandas-quick run on every PR. On a PR, bench and
+# batch-smoke run only when it touches packages/sim, schema or content, and e2e only when it touches
+# what the page is built from (.github/scripts/ci-paths.sh, called by verify). A job its `if:` skips
+# reports «Skipped», which a required check counts as passed; on push every job runs.
 name: ci
 
 on:
@@ -44,8 +49,27 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read # the PR's changed files
+    outputs:
+      sim: ${{ steps.paths.outputs.sim }}
+      web: ${{ steps.paths.outputs.web }}
     steps:
       - uses: actions/checkout@v4
+      # which conditional jobs this PR needs; a failed listing prints an empty list, which runs them all
+      - name: Changed paths
+        id: paths
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' > "$RUNNER_TEMP/files.txt" || : > "$RUNNER_TEMP/files.txt"
+          bash .github/scripts/ci-paths.sh < "$RUNNER_TEMP/files.txt" > "$RUNNER_TEMP/paths.txt"
+          grep -E '^[a-z]+=' "$RUNNER_TEMP/paths.txt" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          grep '^::' "$RUNNER_TEMP/paths.txt" || true
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -64,6 +88,8 @@ jobs:
       - run: pnpm content:validate
 
   bench:
+    needs: verify
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.sim != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -85,6 +111,8 @@ jobs:
           BENCH_BUDGET_MS: "10"
 
   batch-smoke:
+    needs: verify
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.sim != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -129,6 +157,8 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.shard }}/2)
+    needs: verify
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.web != 'false') }}
     runs-on: ubuntu-latest
     # two shards (2026-12-05): the whole suite took 14-17 min of the 25 on one runner and grows with
     # each screen; Playwright splits the tests (fullyParallel) so each shard takes about half
