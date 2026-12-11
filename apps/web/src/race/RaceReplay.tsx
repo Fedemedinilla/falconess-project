@@ -1,4 +1,4 @@
-import { contentLabels, isFlightLog, type RaceLabels } from "@falconess/race-view";
+import { contentLabels, isFlightLog, type RaceLabels, type SkillStop } from "@falconess/race-view";
 import { DEFAULT_POSITION, type RaceLog, SEGMENT_TYPES } from "@falconess/schema";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useGlobalDetail } from "../app/explain";
@@ -258,7 +258,8 @@ function FlightFrame({
   idPrefix,
   onReveal,
   minSpeed,
-}: RaceReplayProps & { minSpeed?: number | undefined }) {
+  skillStop,
+}: RaceReplayProps & { minSpeed?: number | undefined; skillStop?: SkillStop | undefined }) {
   const view = useMemo(() => raceView(log, labels), [log, labels]);
   return (
     <div className={s.flightFrame}>
@@ -269,6 +270,7 @@ function FlightFrame({
         idPrefix={idPrefix}
         onReveal={onReveal}
         minSpeed={minSpeed}
+        skillStop={skillStop}
       />
     </div>
   );
@@ -299,10 +301,12 @@ export type ReplayProps = {
    * phone's «Rápido»: ×2). The lane chart (v1, v2) always starts at ×1.
    */
   minSpeed?: number | undefined;
+  /** How long her skills stop the flight view (F-7d, the phone's «Ritmo»); normal by default. */
+  skillStop?: SkillStop | undefined;
 };
 
 /** The replay of `log`, started afresh for every new log. */
-export function Replay({ log, labels, idPrefix, onReveal, minSpeed }: ReplayProps) {
+export function Replay({ log, labels, idPrefix, onReveal, minSpeed, skillStop }: ReplayProps) {
   // ruleset v3: the side view of the flight; v1 and v2 keep the lane chart
   if (isFlightLog(log) && log.frames !== undefined)
     return (
@@ -313,6 +317,7 @@ export function Replay({ log, labels, idPrefix, onReveal, minSpeed }: ReplayProp
         idPrefix={idPrefix}
         onReveal={onReveal}
         minSpeed={minSpeed}
+        skillStop={skillStop}
       />
     );
   return (

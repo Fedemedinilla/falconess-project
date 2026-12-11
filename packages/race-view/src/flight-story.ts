@@ -1,4 +1,5 @@
 import type { RaceEvent, RaceLog } from "@falconess/schema";
+import type { SkillMoment } from "./flight-skill.js";
 import { FLIGHT_PHASE, type FlightModel, positionAt } from "./flight-view.js";
 
 /**
@@ -178,6 +179,9 @@ export type OverlayId =
   | "nerveHeld"
   | "flinch"
   | "skillDive"
+  | "skill"
+  | "skillGold"
+  | "skillUnique"
   | "peak"
   | "payoff"
   | "touchLoss"
@@ -208,7 +212,16 @@ export type FlightOverlay = {
   event: RaceEvent;
   /** Passes in the dive surge (payoff). */
   n: number;
+  /** A skill's banner (F-7d): the skill, and the color it glows (her escudería's, for a unique). */
+  skill?: { readonly id: string; readonly color: string } | undefined;
 };
+
+/** A skill's glow (F-7d): white, gold, and a unique (or inherited one) in her escudería's color. */
+export const SKILL_WHITE = "#f4f7fb";
+export const SKILL_GOLD = "#ffc83d";
+
+/** Rows a skill's banner shows (the replay may stop inside them). */
+const SKILL_BANNER_ROWS = 22;
 
 /** A takeoff she is about to make (or a planned one she could not afford), for the countdown. */
 export type FlightAhead = {
@@ -218,8 +231,17 @@ export type FlightAhead = {
   event: Ev<"takeoff"> | Ev<"noLift">;
 };
 
-/** The banners and chips of the runner the camera follows, by race time. */
-export function flightOverlays(log: RaceLog, model: FlightModel, lane: number): FlightOverlay[] {
+/**
+ * The banners and chips of the runner the camera follows, by race time. `skills` are the race's
+ * skill moments (F-7d): hers get a banner with the skill's name; `uniqueColor` is her escudería's.
+ */
+export function flightOverlays(
+  log: RaceLog,
+  model: FlightModel,
+  lane: number,
+  skills: readonly SkillMoment[] = [],
+  uniqueColor: string = SKILL_WHITE,
+): FlightOverlay[] {
   const t = model.tracks[lane];
   if (t === undefined) return [];
   const ev = t.events;
@@ -321,6 +343,27 @@ export function flightOverlays(log: RaceLog, model: FlightModel, lane: number): 
       default:
         break;
     }
+  }
+  for (const m of skills) {
+    if (m.lane !== lane) continue;
+    // the activation it came from (the last one of that skill at or before its row)
+    let e: RaceEvent | undefined;
+    for (const q of ev)
+      if (q.kind === "skill" && q.skillId === m.skillId && q.tick <= m.tick) e = q;
+    if (e === undefined) continue;
+    const gold = m.tier === "gold";
+    const white = m.tier === "white";
+    O.push({
+      t0: m.tick,
+      t1: m.tick + SKILL_BANNER_ROWS,
+      kind: "banner",
+      id: white ? "skill" : gold ? "skillGold" : "skillUnique",
+      // a unique over a gold over a white fired at the same row (and over every other banner)
+      prio: white ? 7 : gold ? 8 : 9,
+      event: e,
+      n: 0,
+      skill: { id: m.skillId, color: white ? SKILL_WHITE : gold ? SKILL_GOLD : uniqueColor },
+    });
   }
   // what the others did to her
   for (const e of log.events ?? []) {

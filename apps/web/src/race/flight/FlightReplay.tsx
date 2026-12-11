@@ -13,7 +13,9 @@ import {
   flightMoments,
   flightOverlays,
   fpvVisor,
+  glowingAt,
   hpAt,
+  type Livery,
   lookMove,
   lookPress,
   lookRelease,
@@ -25,8 +27,16 @@ import {
   positionAt,
   type RaceLabels,
   rowOf,
+  SKILL_GOLD,
+  SKILL_STOP,
+  SKILL_WHITE,
+  type SkillMoment,
+  type SkillStop,
+  skillMoments,
   slowWindows,
   speedAt,
+  stopBetween,
+  stopFor,
 } from "@falconess/race-view";
 import type { RaceLog } from "@falconess/schema";
 import { distanceOfLength, flightOf, getRuleset } from "@falconess/sim";
@@ -357,7 +367,42 @@ export type FlightReplayProps = {
   onReveal?: (() => void) | undefined;
   /** The slowest speed to start at (the phone's «Rápido»: ×2); the last one chosen if faster. */
   minSpeed?: number | undefined;
+  /** How long her skills stop the replay (F-7d; the phone's «Ritmo»); normal pace by default. */
+  skillStop?: SkillStop | undefined;
 };
+
+/**
+ * Her escudería's color for her unique's glow: the livery's primary, or its secondary when the
+ * primary is too dark to show on the dark stage.
+ */
+function brightOf(l: Livery | undefined): string {
+  if (l === undefined) return SKILL_WHITE;
+  const n = Number.parseInt(l.primary.slice(1, 7), 16);
+  const lum = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+  return lum >= 90 ? l.primary : l.secondary;
+}
+
+/** The color a skill glows in: white, gold, or her escudería's for a unique (inherited too). */
+function glowColor(m: SkillMoment, uniqueColors: readonly string[]): string {
+  if (m.tier === "white") return SKILL_WHITE;
+  if (m.tier === "gold") return SKILL_GOLD;
+  return uniqueColors[m.lane] ?? SKILL_WHITE;
+}
+
+/** Who glows at `row` and in which color (F-7d): every runner, the player and the rivals. */
+function glowsAt(
+  skills: readonly SkillMoment[],
+  uniqueColors: readonly string[],
+  row: number,
+): Map<number, { color: string; unique: boolean }> {
+  const out = new Map<number, { color: string; unique: boolean }>();
+  for (const [lane, m] of glowingAt(skills, row))
+    out.set(lane, {
+      color: glowColor(m, uniqueColors),
+      unique: m.tier === "unique" || m.tier === "inherited",
+    });
+  return out;
+}
 
 /**
  * A ruleset v3 race replayed as the side view of its flight (the approved design7 mock): the
@@ -365,7 +410,14 @@ export type FlightReplayProps = {
  * her HUD (speed, band, energy, air, body and kick), whom to follow and the moments list. Once
  * the replay reaches the finish (or «Ir a la meta»), the classification and the «por qué».
  */
-export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: FlightReplayProps) {
+export function FlightReplay({
+  log,
+  labels,
+  idPrefix,
+  onReveal,
+  minSpeed,
+  skillStop = SKILL_STOP,
+}: FlightReplayProps) {
   const model = useMemo(() => flightModel(log), [log]);
   const view = useMemo(() => raceView(log, labels), [log, labels]);
   const [resultsClock] = useState(() => new ReplayClock(view.end));
@@ -383,6 +435,8 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
   const [row, setRow] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [cam, setCam] = useState<Cam>("side");
+  // the skill of hers the replay is stopped on (F-7d), "" when none
+  const [stopping, setStopping] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<FlightStage | null>(null);
   const fpvRef = useRef<FirstPersonStage | null>(null);
@@ -397,15 +451,29 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
     slow: !reduced,
     slowBudget: 0,
     hitstop: 0,
+    /** The skill of hers the replay is stopped on, and the row of the last stop (-1: none). */
+    stopSkill: "",
+    lastStop: -1,
     shake: 0,
     shakeAmp: 0,
     now: 0,
     cam: "side" as Cam,
   });
 
+  // her skills (F-7d): every activation, the color each runner's unique glows in, and her lane
+  const skills = useMemo(() => skillMoments(log, labels.skillTier), [log, labels]);
+  const uniqueColors = useMemo(
+    () =>
+      log.entries.map((e) =>
+        brightOf(e.falconessId === null ? undefined : labels.sponsorLivery(e.falconessId)),
+      ),
+    [log, labels],
+  );
+  const playerLane = view.player?.lane ?? -1;
   const overlays = useMemo<FlightOverlay[]>(
-    () => (model ? flightOverlays(log, model, focus) : []),
-    [log, model, focus],
+    () =>
+      model ? flightOverlays(log, model, focus, skills, uniqueColors[focus] ?? SKILL_WHITE) : [],
+    [log, model, focus, skills, uniqueColors],
   );
   const ahead = useMemo(() => flightAhead(log, focus), [log, focus]);
   const slow = useMemo(() => (model ? slowWindows(model, focus) : []), [model, focus]);
@@ -424,8 +492,8 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
   }, [revealed, resultsClock]);
 
   // the stage and its loop
-  const stateRef = useRef({ overlays, ahead, slow, focus });
-  stateRef.current = { overlays, ahead, slow, focus };
+  const stateRef = useRef({ overlays, ahead, slow, focus, skills, uniqueColors, skillStop });
+  stateRef.current = { overlays, ahead, slow, focus, skills, uniqueColors, skillStop };
   useEffect(() => {
     const cv = canvasRef.current;
     if (!cv || !model) return;
@@ -447,8 +515,13 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
       if (L.shake > 0) L.shake = Math.max(0, L.shake - dt);
       const st = stateRef.current;
       if (L.playing) {
-        if (L.hitstop > 0) L.hitstop -= dt;
-        else {
+        if (L.hitstop > 0) {
+          L.hitstop -= dt;
+          if (L.hitstop <= 0 && L.stopSkill !== "") {
+            L.stopSkill = "";
+            setStopping("");
+          }
+        } else {
           let rate = 15 * L.speed;
           const inSlow = L.slow && !reduced && st.slow.some(([a, b]) => L.row >= a && L.row <= b);
           if (inSlow && L.slowBudget < 4) {
@@ -468,6 +541,24 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
               (her?.style === "lance" ? 5 : 3.5) * Math.max(0.6, Math.min(1.3, imp.gainMms / 6500));
             L.row = imp.tick;
           }
+          // F-7d: one of her skills stops the replay a moment, only while the camera follows
+          // her (the rivals glow without it); with «reducir movimiento» it never freezes
+          if (st.focus === playerLane && !reduced) {
+            const from = prev === 0 && L.lastStop !== 0 ? -1 : prev;
+            const m = stopBetween(st.skills, playerLane, from, L.row, st.skillStop);
+            const secs = m ? stopFor(m, st.skillStop) : 0;
+            if (m && secs > 0) {
+              L.row = m.tick;
+              L.lastStop = m.tick;
+              L.hitstop = Math.max(L.hitstop, secs);
+              L.stopSkill = m.skillId;
+              setStopping(m.skillId);
+              // the HUD, the slider and the banner show the stopped row at once
+              shown = L.row;
+              shownAt = now;
+              setRow(L.row);
+            }
+          }
           if (L.row >= model.rows) {
             L.playing = false;
             setPlaying(false);
@@ -484,6 +575,7 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
         ahead: st.ahead,
         shake: L.shake,
         shakeAmp: L.shakeAmp,
+        glows: glowsAt(st.skills, st.uniqueColors, L.row),
       };
       if (L.cam === "fpv") {
         const lk = lookTick(lookRef.current, performance.now(), dt, reduced);
@@ -513,6 +605,7 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
         ahead: stateRef.current.ahead,
         shake: 0,
         shakeAmp: 0,
+        glows: glowsAt(stateRef.current.skills, stateRef.current.uniqueColors, L.row),
       },
       -1,
     );
@@ -547,7 +640,7 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
       stageRef.current = null;
       fpvRef.current = null;
     };
-  }, [log, model, words, reduced]);
+  }, [log, model, words, reduced, playerLane]);
 
   if (!model) return null;
   const her = model.tracks[focus] ?? model.tracks[0];
@@ -558,6 +651,9 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
     L.row = Math.max(0, Math.min(model.rows, r));
     L.hitstop = 0;
     L.shake = 0;
+    L.stopSkill = "";
+    L.lastStop = -1;
+    setStopping("");
     setRow(L.row);
   };
   const play = (on: boolean) => {
@@ -567,6 +663,7 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
       if (L.row >= model.rows) {
         L.row = 0;
         L.slowBudget = 0;
+        L.lastStop = -1;
       }
     }
     L.playing = on;
@@ -609,6 +706,8 @@ export function FlightReplay({ log, labels, idPrefix, onReveal, minSpeed }: Flig
       id={`${idPrefix}-vuelo`}
       data-row={Math.round(row)}
       data-banner={act.banner?.id ?? ""}
+      data-skill={act.banner?.skill?.id ?? ""}
+      data-skill-stop={stopping}
       data-focus={focus}
     >
       <div className={f.stage}>

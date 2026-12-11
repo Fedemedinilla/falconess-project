@@ -1,5 +1,6 @@
 import type { ContentIndex, Position, RaceEntry, SegmentType, Style } from "@falconess/schema";
 import type { AdviceStat } from "./advice.js";
+import { type SkillTier, skillTier } from "./flight-skill.js";
 
 /** A manufacturer's livery (content `palette`): the identity of its frames and runners. */
 export type Livery = { readonly primary: string; readonly secondary: string };
@@ -24,6 +25,10 @@ export type RaceLabels = {
   adviceStatName(stat: AdviceStat): string;
   /** The manufacturer's palette; undefined for one content does not know. */
   livery(manufacturerId: string): Livery | undefined;
+  /** How a skill shows in the flight replay (F-7d): white, gold, unique or inherited. */
+  skillTier(skillId: string): SkillTier;
+  /** Her escudería's palette (the Falconess's sponsor), for her unique's glow; undefined if none. */
+  sponsorLivery(falconessId: string): Livery | undefined;
 };
 
 export function contentLabels(content: ContentIndex): RaceLabels {
@@ -47,5 +52,10 @@ export function contentLabels(content: ContentIndex): RaceLabels {
     skillName: (id) => named(content.skills, id),
     adviceStatName: (stat) => content.t(stat === "workshop" ? "action.workshop" : `stat.${stat}`),
     livery: (id) => content.manufacturers.get(id)?.palette,
+    skillTier: (id) => skillTier(content, id),
+    sponsorLivery: (id) => {
+      const sponsor = content.falconess.get(id)?.sponsor;
+      return sponsor === undefined ? undefined : content.manufacturers.get(sponsor)?.palette;
+    },
   };
 }

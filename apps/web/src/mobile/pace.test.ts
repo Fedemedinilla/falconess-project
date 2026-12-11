@@ -57,6 +57,13 @@ describe("«Ritmo»: the pace store", () => {
     expect(paceScale("direct")).toBe(0.35);
   });
 
+  it("F-7d: her skills stop the race 0,6 s and 1 s (unique) on Normal, half on Rápido, not on Directo", async () => {
+    const { skillStopOf } = await freshPace(memoryStore());
+    expect(skillStopOf("normal")).toEqual({ skill: 0.6, unique: 1 });
+    expect(skillStopOf("fast")).toEqual({ skill: 0.3, unique: 0.5 });
+    expect(skillStopOf("direct")).toEqual({ skill: 0, unique: 0 });
+  });
+
   it("reads the stored pace on load, Normal when none or an unknown one is stored", async () => {
     expect((await freshPace(memoryStore({ [KEY]: "direct" }))).getPace()).toBe("direct");
     expect((await freshPace(memoryStore({ [KEY]: "fast" }))).getPace()).toBe("fast");

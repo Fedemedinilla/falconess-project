@@ -57,6 +57,9 @@ function skillName(id: string): string {
 export function overlayText(o: FlightOverlay): string {
   const e = o.event;
   const id = o.id;
+  // F-7d: her skill's name (a white, a gold or her unique)
+  if (o.skill !== undefined)
+    return ui(`ui.flight.ov.${id}`, { skill: upper(skillName(o.skill.id)) });
   switch (e.kind) {
     case "takeoff": {
       if (id === "takeoffCost") {
