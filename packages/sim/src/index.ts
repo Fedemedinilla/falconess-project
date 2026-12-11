@@ -161,7 +161,11 @@ export {
 } from "./season/training.js";
 export {
   canLearnForeignUnique,
+  goldFor,
   goldOf,
+  goldUnlocked,
+  KIT_OFF,
+  kitOf,
   learnCap,
   maxDurability,
   rerollCost,
@@ -169,6 +173,7 @@ export {
   skillAvailable,
   skillCost,
   storeLearned,
+  uniqueSkillsOf,
   upgradeAllows,
   WorkshopError,
 } from "./season/workshop.js";

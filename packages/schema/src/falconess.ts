@@ -101,6 +101,12 @@ export const Falconess = z.strictObject({
   preferredPosition: Position,
   uniqueSkills: z.array(Slug).max(2),
   /**
+   * ADR-0028 §8 (F-8, v5): her kit, up to two whites that have a gold. Their whites and golds
+   * start the season with a hint, and her kit's golds need no other hint. Older rulesets never
+   * read it.
+   */
+  skillKit: z.array(Slug).max(2).optional(),
+  /**
    * v3 (owner 2026-11-08, wings lose their stats): her signature frame's passive as her own
    * skill, racing with her on any wings. v1 and v2 never read it (there the frame carries it).
    */

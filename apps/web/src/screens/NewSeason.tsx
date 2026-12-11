@@ -1,6 +1,6 @@
 import type { ContentIndex, Falconess, RunInput } from "@falconess/schema";
 import { POSITIONS } from "@falconess/schema";
-import { STAT_ORDER, startSeason } from "@falconess/sim";
+import { STAT_ORDER, startSeason, uniqueSkillsOf } from "@falconess/sim";
 import { type FormEvent, useMemo, useState } from "react";
 import { ScreenExplainDefault } from "../app/ExplainDefault";
 import { useDetail, useGlobalDetail } from "../app/explain";
@@ -39,6 +39,8 @@ import { Letter } from "./shared/Letter";
 type RunnerCardProps = {
   falconess: Falconess;
   content: ContentIndex;
+  /** Her uniques in the ruleset the season starts on (`uniqueSkillsOf`). */
+  uniques: readonly string[];
   checked: boolean;
   onPick: () => void;
   scale: number;
@@ -49,7 +51,15 @@ type RunnerCardProps = {
  * A Falconess to pick: stats and growth, aptitudes, her unique skill and her goal races. The
  * skill's line is the one text the card shortens: its "Breve | Completo" sits on that row.
  */
-function RunnerCard({ falconess: f, content, checked, onPick, scale, narrow }: RunnerCardProps) {
+function RunnerCard({
+  falconess: f,
+  content,
+  uniques,
+  checked,
+  onPick,
+  scale,
+  narrow,
+}: RunnerCardProps) {
   const sponsor = content.getManufacturer(f.sponsor);
   const id = `nueva-corredora-${f.id}`;
   const [detail, setDetail] = useDetail(`${id}-explicacion`);
@@ -126,7 +136,7 @@ function RunnerCard({ falconess: f, content, checked, onPick, scale, narrow }: R
           </span>
         </span>
 
-        {f.uniqueSkills.map((skillId, i) => {
+        {uniques.map((skillId, i) => {
           const skill = content.getSkill(skillId);
           const brief = detail === "brief" ? gameBrief(skill.textKey) : undefined;
           return (
@@ -246,6 +256,7 @@ export function NewSeason() {
                 key={f.id}
                 falconess={f}
                 content={content}
+                uniques={uniqueSkillsOf(ctx, f)}
                 checked={f.id === falconessId}
                 onPick={() => setFalconessId(f.id)}
                 scale={scale}

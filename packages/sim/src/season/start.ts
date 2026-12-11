@@ -17,7 +17,7 @@ import { aptitudeRank, upgradeAptitude } from "../stats.js";
 import { type Draft, logInspiration, note, rngForInput, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollCrewPresence } from "./hangar.js";
-import { rollQuirks } from "./workshop.js";
+import { goldFor, kitOf, raiseHint, rollQuirks, uniqueSkillsOf } from "./workshop.js";
 
 type StartInput = Extract<RunInput, { kind: "start" }>;
 
@@ -109,6 +109,20 @@ function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[])
   for (const [id, pm] of Object.entries(hints))
     if (pm > 0) out[id] = Math.min(luck.skillDiscountMaxPm, pm);
   if (Object.keys(out).length > 0) d.skillHints = out;
+}
+
+/**
+ * ADR-0028 §8 (F-8): her kit's whites and their golds start with `kitHintPm` ‰ on top of the
+ * boxes' hints, up to their cap. No draw; off (0) the state is the one of before.
+ */
+function applyKitHints(ctx: SimContext, d: Draft, falconess: Falconess): void {
+  const pm = kitOf(ctx).kitHintPm;
+  if (pm <= 0) return;
+  for (const white of falconess.skillKit ?? []) {
+    raiseHint(ctx, d, white, pm, "add");
+    const gold = goldFor(ctx, white);
+    if (gold !== undefined) raiseHint(ctx, d, gold, pm, "add");
+  }
 }
 
 /** A distance a black box can lift: up to B, never to a specialist's A (owner 2026-11-09). */
@@ -205,7 +219,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     fatigue: 0,
     injuryTurns: 0,
     skillPoints: 0,
-    learnedSkills: [...falconess.uniqueSkills],
+    learnedSkills: uniqueSkillsOf(ctx, falconess),
     bond: {},
     hangar: [...input.hangar],
     equippedFrame: equipped,
@@ -233,6 +247,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
           )),
     ];
   applyAncestors(ctx, d, input.parents);
+  applyKitHints(ctx, d, falconess);
   // v3: the distance letters (no draw: the training stream above is untouched)
   const dist = seasonDistanceAptitudes(ctx.ruleset, falconess, input.parents);
   if (dist !== undefined) {

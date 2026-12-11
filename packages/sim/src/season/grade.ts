@@ -16,6 +16,7 @@ import type { Draft, SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollBoxStat } from "./inheritance.js";
 import { boxDistanceFactor } from "./start.js";
+import { uniqueSkillsOf } from "./workshop.js";
 
 export function seasonScore(ctx: SimContext, d: Draft): number {
   const S = ctx.ruleset.season;
@@ -185,7 +186,7 @@ function luckyBox(
 
   // unique: from grade A, by chance
   let unique: BoxFactors["unique"];
-  const own = falconess.uniqueSkills[0];
+  const own = uniqueSkillsOf(ctx, falconess)[0];
   const uniquePm = grade === "A" || grade === "S" || grade === "SS" ? luck.uniqueKeepPm[grade] : 0;
   if (own !== undefined && uniquePm !== undefined && uniquePm > 0) {
     const keep = rng.chancePermille("training", uniquePm);

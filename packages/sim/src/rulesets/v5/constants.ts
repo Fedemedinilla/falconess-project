@@ -12,6 +12,32 @@ export type WorkshopKnobs = {
   readonly skillsOnly: boolean;
   /** Skills this ruleset never teaches nor gives to rivals (their files stay for older rulesets). */
   readonly retiredSkills: readonly string[];
+  /** ADR-0028 §8 (F-8): a Falconess's kit and her crews' hints. Absent = all off (`KIT_OFF`). */
+  readonly kit?: KitKnobs;
+};
+
+/**
+ * ADR-0028 §8 (F-8, owner 2026-12-11), like a trainee's own skills and a support card's in
+ * Umamusume. Every ‰ is a discount on a skill's price; all of them share the cap of the boxes'
+ * hints (`skillDiscountMaxPm`).
+ */
+export type KitKnobs = {
+  /** Her kit's whites and their golds start the season with this hint. 0 = none. */
+  readonly kitHintPm: number;
+  /** A gold is learned only from her kit or with a hint (a box, a crew). False = every gold. */
+  readonly goldNeedsHint: boolean;
+  /**
+   * Each crew at the training she does gives, with `chancePm` ‰, the hint of one family of its
+   * list (`crew.hints`): `stepPm` ‰ on its white and on its gold. Drawn from its own stream
+   * (`${seed}/crew-hint/${turn}`), so no draw of the season moves. `chancePm` 0 = never.
+   */
+  readonly crewHint: { readonly chancePm: number; readonly stepPm: number };
+  /**
+   * The first time her bond with a crew reaches `bondMax`, its `crew.bondGold` and that gold's
+   * white get at least this hint, and the gold is unlocked. Learned in the workshop, never for
+   * free. 0 = never.
+   */
+  readonly bondGoldPm: number;
 };
 
 /**
@@ -21,6 +47,13 @@ export type WorkshopKnobs = {
 export const WORKSHOP: WorkshopKnobs = {
   skillsOnly: true,
   retiredSkills: ["cool-head", "iron-wings", "last-gasp", "lead-guard", "pack-shadow"],
+  // ADR-0028 §8: the kit rules are written (F-8a) and stay off until the kits land (F-8c)
+  kit: {
+    kitHintPm: 0,
+    goldNeedsHint: false,
+    crewHint: { chancePm: 0, stepPm: 100 },
+    bondGoldPm: 0,
+  },
 };
 
 /** ADR-0028 §7: the skill conditions of a ruleset. Absent = none (v1-v4). */
