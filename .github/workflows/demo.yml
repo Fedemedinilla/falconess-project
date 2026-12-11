@@ -1,4 +1,5 @@
-# The playable demo on GitHub Pages (owner 2026-11-12): every push to playtest-ui or main builds
+# The playable demo on GitHub Pages (owner 2026-11-12): every push to playtest-ui or main that
+# changes the page or what it is built from builds
 # the game (`pnpm --filter @falconess/web build`, files apart, so the music streams instead of
 # riding inside the page as in the single-file demo) and publishes it, so the latest Falconess is
 # always one link away:
@@ -11,6 +12,19 @@ name: demo
 on:
   push:
     branches: [playtest-ui, main]
+    # only when the page or what it is built from changes (owner 2026-12-11): every package goes into
+    # the page (sim, schema, rng, race-view, content), and the toolchain builds it
+    paths:
+      - "apps/web/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".nvmrc"
+      - ".npmrc"
+      - "tsconfig.json"
+      - "tsconfig.base.json"
+      - ".github/workflows/demo.yml"
   workflow_dispatch:
 
 permissions:
