@@ -23,6 +23,14 @@ body {
   user-select: none;
 }
 
+/* owner 2026-12-11: a modal <dialog> resets user-select to text (Chromium), so a menu's title came
+   up selected and a drag over a sheet selected words and broke its scroll; the sheets follow the
+   rule above. Before the fields' rule, so a field inside a sheet stays selectable. */
+dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 input,
 textarea,
 [contenteditable="true"] {
