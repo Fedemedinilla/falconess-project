@@ -50,7 +50,7 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   v2, and lowest stat on v1, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). A fail verdict is
   only reported: it exits 1 on a DNF or when the batch's wall time reaches `--max-wall-ms n`
   (`apps/cli/src/batch/gate.ts:51-66`; CI's batch-smoke uses 12000, ADR-0023,
-  `.github/workflows/ci.yml:102`).
+  `.github/workflows/ci.yml:130`).
 - `pnpm sim:season-batch -- --runs 500`: seasons with the ruleset's reference policy (v2: careful,
   v1: lowest stat, byte for byte the v1 output of `5f0fd65` apart from the `ruleset v1` header
   line, until ADR-0007 removed biomes and wind), stat curve and grades, goal races won and by place, goal pass rates. `--ruleset` as in
@@ -67,8 +67,17 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   `--record-invariance` rewrites the B8 references (lead + ADR). `--report-only B7`: measured and
   printed, but its FALLA does not fail the run (no data still does). CI runs the full guardrails
   in `.github/workflows/balance.yml` with `--report-only B7` (ADR-0023: speed is gated on a quiet
-  machine and by the `bench` job) on every PR and push that touches their inputs (text, scenes and
-  chat alone do not).
+  machine and by the `bench` job) on every push to playtest-ui or main that touches their inputs
+  (text, scenes and chat alone do not) and on PRs labeled `balance` (owner 2026-12-11, CI minutes:
+  other PRs get the `--quick` gate of `ci.yml`, and verify prints a notice when a PR touches the
+  inputs without the label). A PR that moves balance numbers carries the label, so its full run
+  goes with it before the merge.
+- CI minutes (owner 2026-12-11): `verify` (lint, typecheck, tests with purity and goldens, content)
+  and `barandas-quick` run on every PR. On a PR, `bench` and `batch-smoke` run only when it touches
+  packages/sim, schema or content, and `e2e` only when it touches what the page is built from
+  (`.github/scripts/ci-paths.sh`); on push every job runs. A skipped job reports «Skipped», which a
+  required check counts as passed. `demo.yml` publishes only when the page or its inputs change. No
+  artifact is kept over 14 days.
 - `pnpm econ:sim`: the economy simulator of E0 (docs/design/economia-e0.md): five player profiles
   play 84 days with the energy, the account's rules and the gacha; per season length (`--durations
   10,20,30,40`) seasons and boxes, silver feathers earned and spent, days to the featured, Gini.
