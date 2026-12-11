@@ -90,6 +90,18 @@ export {
   flightProblems,
 } from "./flight.js";
 export {
+  GLOW_ROWS,
+  glowingAt,
+  SKILL_STOP,
+  type SkillMoment,
+  type SkillStop,
+  type SkillTier,
+  skillMoments,
+  skillTier,
+  stopBetween,
+  stopFor,
+} from "./flight-skill.js";
+export {
   activeOverlays,
   type FlightAhead,
   type FlightMoment,
@@ -102,6 +114,8 @@ export {
   type MomentId,
   type OverlayId,
   type OverlayKind,
+  SKILL_GOLD,
+  SKILL_WHITE,
   slowWindows,
 } from "./flight-story.js";
 export {

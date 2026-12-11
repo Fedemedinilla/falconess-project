@@ -108,6 +108,7 @@ export const OVERLAY_COLOR: Partial<Record<FlightOverlay["id"], [string, string]
   hit: ["#ff5468", "#fff"],
 };
 export function overlayColor(o: FlightOverlay): [string, string] {
+  if (o.skill !== undefined) return [o.skill.color, "#0a0e16"];
   if (o.id === "takeoff" || o.id === "takeoffLow")
     return [o.event.kind === "takeoff" ? STYLE_COLOR[o.event.style] : "#fff", "#0a0e16"];
   return OVERLAY_COLOR[o.id] ?? ["#f4f7fb", "#0a0e16"];
@@ -173,6 +174,8 @@ export type StageState = {
   /** Screen shake left (s) and its amplitude, after an impact. */
   shake: number;
   shakeAmp: number;
+  /** F-7d: the runners whose skill just fired, by lane, and the color they glow in. */
+  glows?: ReadonlyMap<number, { readonly color: string; readonly unique: boolean }> | undefined;
 };
 
 const TOP = 92;
@@ -1139,6 +1142,9 @@ export class FlightStage {
         c.arc(x, hy, this.#figS(t) * 0.9, 0, TAU);
         c.fill();
       }
+      const glow = st.glows?.get(t.lane);
+      if (glow !== undefined)
+        this.#skillGlow(x, y - this.#figS(t) * 0.5, this.#figS(t), glow.color, glow.unique);
       c.globalAlpha = (mine ? 1 : 0.82) * (1 - 0.22 * this.#depth(t, a));
       heads[t.lane] = this.#fig(x, y, this.#figS(t), col, this.#pose(t, st.row));
       c.globalAlpha = 1;
@@ -1189,6 +1195,43 @@ export class FlightStage {
       }
     }
     this.#ticker();
+  }
+
+  /**
+   * F-7d: a skill's glow around a runner (white, gold or her escudería's color): a halo and a
+   * ring that pulses with the wall clock (steady with «reducir movimiento»).
+   */
+  #skillGlow(x: number, y: number, s: number, color: string, unique: boolean) {
+    const c = this.#ctx;
+    const pulse = this.#st.reduced ? 1 : 0.85 + 0.15 * Math.sin(this.#st.now * 14);
+    const r = s * 0.95 * pulse;
+    const g = c.createRadialGradient(x, y, s * 0.1, x, y, r);
+    g.addColorStop(0, this.#hexA(color, 0.55));
+    g.addColorStop(0.6, this.#hexA(color, 0.28));
+    g.addColorStop(1, this.#hexA(color, 0));
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fill();
+    c.strokeStyle = this.#hexA(color, 0.9);
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.arc(x, y, r * 0.78, 0, TAU);
+    c.stroke();
+    if (!unique) return;
+    // a unique has its own glow (owner 2026-12-09): eight rays around a second ring
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(x, y, r * 1.05, 0, TAU);
+    c.stroke();
+    const spin = this.#st.reduced ? 0 : this.#st.now * 1.5;
+    c.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = spin + (k * TAU) / 8;
+      c.moveTo(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15);
+      c.lineTo(x + Math.cos(a) * r * 1.45, y + Math.sin(a) * r * 1.45);
+    }
+    c.stroke();
   }
 
   /** The nearest in her band and line ahead (≤ 30 m), for the dirty air and its bracket. */
@@ -1744,7 +1787,8 @@ export class FlightStage {
     }
     if (banner) {
       const age = st.row - banner.t0;
-      const k = st.reduced ? 1 : clamp(age / 3, 0, 1);
+      // a skill's banner shows whole at once: the replay stops on its first row (F-7d)
+      const k = st.reduced || banner.skill !== undefined ? 1 : clamp(age / 3, 0, 1);
       const y = TOP - 30;
       const text = this.#w.overlay(banner);
       const [bg, ink] = overlayColor(banner);

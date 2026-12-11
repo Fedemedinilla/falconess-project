@@ -4,6 +4,7 @@
  * result and the week's effects; Directo goes from a race straight to its result (it can still be
  * watched), skips the transition into the race mode and keeps the result and the effects short.
  */
+import { SKILL_STOP, type SkillStop } from "@falconess/race-view";
 import { browserStore, readKey, writeKey } from "../game/storage";
 
 export type Pace = "normal" | "fast" | "direct";
@@ -50,4 +51,14 @@ export function nextPace(p: Pace): Pace {
 /** How long the timed parts of the training's result and the week's effects last (1 = normal). */
 export function paceScale(p: Pace = getPace()): number {
   return p === "normal" ? 1 : p === "fast" ? 0.6 : 0.35;
+}
+
+/**
+ * How long her skills stop the race replay (F-7d, owner 2026-12-09): the normal stop on Normal,
+ * half of it on Rápido, none on Directo.
+ */
+export function skillStopOf(p: Pace = getPace()): SkillStop {
+  if (p === "direct") return { skill: 0, unique: 0 };
+  if (p === "fast") return { skill: SKILL_STOP.skill / 2, unique: SKILL_STOP.unique / 2 };
+  return SKILL_STOP;
 }

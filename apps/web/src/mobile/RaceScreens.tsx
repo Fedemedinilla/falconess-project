@@ -27,6 +27,7 @@ import { Glyph } from "./Glyph";
 import { useLeaving } from "./LayerHost";
 import s from "./Mobile.module.css";
 import { held, MOTION } from "./motion";
+import { skillStopOf } from "./pace";
 import { TrackCardButton, TrackSheet } from "./TrackCard";
 import { trackCard } from "./track";
 import { usePace } from "./usePace";
@@ -273,6 +274,7 @@ export function RaceScreen({
                     idPrefix="m-carrera"
                     onReveal={() => onNext(play)}
                     minSpeed={pace === "fast" ? 2 : undefined}
+                    skillStop={skillStopOf(pace)}
                   />
                 </div>
               </LateReplay>
