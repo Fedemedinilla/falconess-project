@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -123,7 +124,7 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
     return out;
   }
 
-  it("runs on every PR and push that touches an input of the guardrails, on the PRs' base too", () => {
+  it("runs in full on every push that touches an input of the guardrails, on the PRs' base too", () => {
     const inputs = [
       "packages/sim/**",
       "packages/content/**",
@@ -134,16 +135,33 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
       "apps/cli/src/policy.ts",
       ".github/workflows/balance.yml",
     ];
-    for (const trigger of ["pull_request", "push"])
-      expect(paths(trigger)).toEqual(expect.arrayContaining(inputs));
-    expect(paths("push")).toEqual(paths("pull_request"));
+    expect(paths("push")).toEqual(expect.arrayContaining(inputs));
     expect(balance).toMatch(/branches: \[[^\]]*playtest-ui[^\]]*\]/);
+  });
+
+  it("starts on every PR (no paths: a check that never starts stays pending) and runs only with the label balance", () => {
+    // 2026-12-11 (CI minutes): a PR runs the full guardrails only when labeled `balance` (or
+    // `balance-adr`); otherwise the job is skipped by its `if:`, which a required check counts as passed
+    expect(paths("pull_request")).toEqual([]);
+    const job = balance.slice(balance.indexOf("\n  barandas:"));
+    const cond = /\n {4}if: >-\n((?: {6}.*\n)+)/.exec(job)?.[1] ?? "";
+    expect(cond).toContain("github.event_name != 'pull_request'");
+    expect(cond).toContain("contains(github.event.pull_request.labels.*.name, 'balance')");
+    expect(cond).toContain("contains(github.event.pull_request.labels.*.name, 'balance-adr')");
+    // another label being added or removed does not re-run it
+    expect(cond).toContain("github.event.label.name == 'balance'");
+  });
+
+  it("never lets an event for another label cancel a full run in progress", () => {
+    const group = /concurrency:\n {2}group: (.*)\n/.exec(balance)?.[1] ?? "";
+    expect(group).toContain("github.event.label.name");
+    expect(group).toContain("github.run_id");
   });
 
   it("skips a change to text, scenes or chat alone: no guardrail reads them", () => {
     for (const dir of ["text", "story", "chat"]) {
       expect(existsSync(join(ROOT, "packages/content", dir))).toBe(true);
-      for (const trigger of ["pull_request", "push"]) {
+      for (const trigger of ["push"]) {
         const list = paths(trigger);
         // a negative pattern only excludes what a positive one before it matched
         expect(list.indexOf(`!packages/content/${dir}/**`)).toBeGreaterThan(
@@ -178,5 +196,117 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
     expect(balance).toContain("actions/cache/save@v4");
     expect(balance).toContain("out/barandas/cache");
     expect(runs.some((cmd) => cmd.startsWith(RUNNER_CPU))).toBe(true);
+  });
+});
+
+/** The workflows that upload artifacts. */
+const WORKFLOWS = ["ci.yml", "balance.yml", "demo.yml"].map((name) => ({
+  name,
+  text: read(`.github/workflows/${name}`),
+}));
+
+describe("CI minutes (2026-12-11): the heavy jobs run less often, no check is switched off", () => {
+  const workflow = read(".github/workflows/ci.yml");
+  /** The text of one job of ci.yml, up to the next job. */
+  const job = (name: string) => {
+    const start = workflow.indexOf(`\n  ${name}:`);
+    const next = workflow.slice(start + 1).search(/\n {2}[\w-]+:\s*\n/);
+    return next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
+  };
+
+  it("keeps no artifact more than 14 days", () => {
+    for (const { name, text } of WORKFLOWS) {
+      const uploads = text.split("actions/upload-artifact@").length - 1;
+      const days = [...text.matchAll(/retention-days: (\d+)/g)].map((m) => Number(m[1]));
+      expect(days.length, name).toBe(uploads);
+      for (const d of days) expect(d, name).toBeLessThanOrEqual(14);
+    }
+  });
+
+  it("always runs verify: lint, typecheck, the tests (purity and goldens included) and content", () => {
+    expect(job("verify")).not.toMatch(/\n {4}if:/);
+    expect(job("verify")).not.toMatch(/\n {4}needs:/);
+    expect(job("barandas-quick")).not.toMatch(/\n {4}if:/);
+  });
+
+  it("runs bench and batch-smoke on a PR only when it touches the engine's packages, always on push", () => {
+    for (const name of ["bench", "batch-smoke"]) {
+      const text = job(name);
+      expect(text, name).toMatch(/\n {4}needs: verify\n/);
+      expect(text, name).toContain(
+        "if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.sim != 'false') }}",
+      );
+    }
+  });
+
+  it("runs e2e on a PR only when it touches what the page is built from, always on push", () => {
+    const text = job("e2e");
+    expect(text).toMatch(/\n {4}needs: verify\n/);
+    expect(text).toContain(
+      "if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.web != 'false') }}",
+    );
+  });
+
+  it("has verify publish which conditional jobs a PR needs", () => {
+    const text = job("verify");
+    expect(text).toContain("sim: ${{ steps.paths.outputs.sim }}");
+    expect(text).toContain("web: ${{ steps.paths.outputs.web }}");
+    expect(text).toContain("bash .github/scripts/ci-paths.sh");
+  });
+
+  it("publishes the demo only when the page or what it is built from changes", () => {
+    const demo = read(".github/workflows/demo.yml");
+    const push = demo.slice(demo.indexOf("\n  push:"), demo.indexOf("\n  workflow_dispatch:"));
+    for (const path of ["apps/web/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/demo.yml"])
+      expect(push).toContain(`"${path}"`);
+    expect(push).not.toContain("docs/");
+  });
+});
+
+describe("ci-paths.sh: which conditional jobs a PR's changed files need", () => {
+  const run = (files: string[], labels = "") =>
+    execFileSync("bash", [join(ROOT, ".github/scripts/ci-paths.sh")], {
+      input: files.map((f) => `${f}\n`).join(""),
+      env: { ...process.env, LABELS: labels },
+      encoding: "utf8",
+    });
+
+  it("runs nothing extra for docs, the roadmap or the repo tests", () => {
+    const out = run(["docs/traspaso/ACTUAL.md", "tests/repo/purity.test.ts", "apps/cli/src/names.ts"]);
+    expect(out).toContain("sim=false\n");
+    expect(out).toContain("web=false\n");
+  });
+
+  it("runs bench, batch-smoke and e2e for the engine, its schema and its content", () => {
+    for (const f of [
+      "packages/sim/src/race/engine.ts",
+      "packages/schema/src/index.ts",
+      "packages/content/skills/x.json",
+    ]) {
+      const out = run([f]);
+      expect(out, f).toContain("sim=true\n");
+      expect(out, f).toContain("web=true\n");
+    }
+  });
+
+  it("runs e2e but not the speed jobs for the page alone", () => {
+    const out = run(["apps/web/src/app/App.tsx"]);
+    expect(out).toContain("sim=false\n");
+    expect(out).toContain("web=true\n");
+  });
+
+  it("runs everything when the list is empty (the listing failed) or when CI itself changes", () => {
+    for (const files of [[], [".github/workflows/ci.yml"], [".github/scripts/ci-paths.sh"]]) {
+      const out = run(files);
+      expect(out).toContain("sim=true\n");
+      expect(out).toContain("web=true\n");
+    }
+  });
+
+  it("reminds a PR that touches the guardrails' inputs without the label balance", () => {
+    expect(run(["packages/sim/src/x.ts"])).toContain("::notice");
+    expect(run(["packages/sim/src/x.ts"], "balance")).not.toContain("::notice");
+    expect(run(["packages/content/text/es.json"])).not.toContain("::notice");
+    expect(run(["apps/cli/src/policy.ts"])).toContain("::notice");
   });
 });
