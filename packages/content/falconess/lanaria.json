@@ -22,7 +22,7 @@
     "closer": "A"
   },
   "preferredPosition": "closer",
-  "uniqueSkills": [],
+  "uniqueSkills": ["lanner-snap"],
   "distanceAptitude": {
     "sprint": "A",
     "mile": "B",

@@ -1,0 +1,18 @@
+{
+  "id": "chimango-rest-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.chimango-rest-inherited",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "pack"
+  },
+  "effect": {
+    "energyRefund": 13
+  },
+  "uniqueTo": "chimanga",
+  "inheritOf": "chimango-rest"
+}

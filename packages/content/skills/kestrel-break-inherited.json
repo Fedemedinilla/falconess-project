@@ -1,0 +1,20 @@
+{
+  "id": "kestrel-break-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.kestrel-break-inherited",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "speed": 0.6,
+    "accel": 0.18,
+    "durationTicks": 45
+  },
+  "uniqueTo": "primilla",
+  "inheritOf": "kestrel-break"
+}

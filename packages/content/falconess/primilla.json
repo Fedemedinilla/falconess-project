@@ -22,7 +22,7 @@
     "closer": "C"
   },
   "preferredPosition": "stalk",
-  "uniqueSkills": [],
+  "uniqueSkills": ["kestrel-break"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "B",

@@ -1,0 +1,19 @@
+{
+  "id": "lanner-snap-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.lanner-snap-inherited",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0.5, 1]
+  },
+  "effect": {
+    "speed": 0.96,
+    "durationTicks": 40
+  },
+  "uniqueTo": "lanaria",
+  "inheritOf": "lanner-snap"
+}

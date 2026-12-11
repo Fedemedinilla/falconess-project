@@ -1,0 +1,19 @@
+{
+  "id": "mixed-arc-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.mixed-arc-inherited",
+  "trigger": {
+    "segment": "curves",
+    "once": false
+  },
+  "effect": {
+    "speed": 0.3,
+    "durationTicks": 30
+  },
+  "uniqueTo": "mixta",
+  "inheritOf": "mixed-arc"
+}

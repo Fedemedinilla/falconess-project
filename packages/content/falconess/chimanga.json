@@ -22,7 +22,7 @@
     "closer": "D"
   },
   "preferredPosition": "pack",
-  "uniqueSkills": [],
+  "uniqueSkills": ["chimango-rest"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "C",

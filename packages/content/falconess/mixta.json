@@ -22,7 +22,7 @@
     "closer": "C"
   },
   "preferredPosition": "pack",
-  "uniqueSkills": [],
+  "uniqueSkills": ["mixed-arc"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "A",

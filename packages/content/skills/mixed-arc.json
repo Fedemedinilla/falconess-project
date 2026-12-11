@@ -1,0 +1,18 @@
+{
+  "id": "mixed-arc",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.mixed-arc",
+  "trigger": {
+    "segment": "curves",
+    "once": false
+  },
+  "effect": {
+    "speed": 0.5,
+    "durationTicks": 30
+  },
+  "uniqueTo": "mixta"
+}
