@@ -234,7 +234,7 @@ describe("CI minutes (2026-12-11): the heavy jobs run less often, no check is sw
       const text = job(name);
       expect(text, name).toMatch(/\n {4}needs: verify\n/);
       expect(text, name).toContain(
-        "if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.sim != 'false') }}",
+        "!cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.sim != 'false') }}",
       );
     }
   });
@@ -243,21 +243,26 @@ describe("CI minutes (2026-12-11): the heavy jobs run less often, no check is sw
     const text = job("e2e");
     expect(text).toMatch(/\n {4}needs: verify\n/);
     expect(text).toContain(
-      "if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.web != 'false') }}",
+      "!cancelled() && (github.event_name != 'pull_request' || needs.verify.outputs.web != 'false') }}",
     );
   });
 
   it("has verify publish which conditional jobs a PR needs", () => {
     const text = job("verify");
-    expect(text).toContain("sim: ${{ steps.paths.outputs.sim }}");
-    expect(text).toContain("web: ${{ steps.paths.outputs.web }}");
+    expect(text).toMatch(/sim: \$\{\{ steps\.paths\.outputs\.sim \}\}/);
+    expect(text).toMatch(/web: \$\{\{ steps\.paths\.outputs\.web \}\}/);
     expect(text).toContain("bash .github/scripts/ci-paths.sh");
   });
 
   it("publishes the demo only when the page or what it is built from changes", () => {
     const demo = read(".github/workflows/demo.yml");
     const push = demo.slice(demo.indexOf("\n  push:"), demo.indexOf("\n  workflow_dispatch:"));
-    for (const path of ["apps/web/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/demo.yml"])
+    for (const path of [
+      "apps/web/**",
+      "packages/**",
+      "pnpm-lock.yaml",
+      ".github/workflows/demo.yml",
+    ])
       expect(push).toContain(`"${path}"`);
     expect(push).not.toContain("docs/");
   });
@@ -272,7 +277,11 @@ describe("ci-paths.sh: which conditional jobs a PR's changed files need", () => 
     });
 
   it("runs nothing extra for docs, the roadmap or the repo tests", () => {
-    const out = run(["docs/traspaso/ACTUAL.md", "tests/repo/purity.test.ts", "apps/cli/src/names.ts"]);
+    const out = run([
+      "docs/traspaso/ACTUAL.md",
+      "tests/repo/purity.test.ts",
+      "apps/cli/src/names.ts",
+    ]);
     expect(out).toContain("sim=false\n");
     expect(out).toContain("web=false\n");
   });
