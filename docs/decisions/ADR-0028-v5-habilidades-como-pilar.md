@@ -83,6 +83,31 @@ habilidad: las habilidades no eran una decisión.
      dorada, y la dorada solo existe en rulesets donde existe su blanca. Como ocupa un lugar, en la
      nota de la temporada vale lo mismo que la blanca (`scorePerSkill`): el peso de una habilidad en
      la nota es de F-9. Sin contenido con `upgradeOf` (v1-v4) nada cambia.
+8. **Un kit por Falconess** (F-8, plan aprobado por el dueño el 2026-12-11), como las habilidades
+   propias de una trainee y las Support Cards de Umamusume. Todo vive en `Ruleset.workshop.kit`
+   (`KitKnobs`) y en F-8a queda apagado (`KIT_OFF`); sin `workshop` (v1-v4) no corre nada.
+   - **Kit:** `skillKit` en la Falconess, hasta dos blancas con dorada. Al empezar, cada blanca del
+     kit y su dorada reciben `kitHintPm` ‰ de pista, sumadas a las de las cajas y con su tope
+     (`skillDiscountMaxPm`).
+   - **La dorada pide pista** (`goldNeedsHint`): una dorada se aprende solo si su blanca está en el
+     kit o si una pista la trajo (caja, cuadrilla). Las blancas siguen abiertas para todas.
+   - **Pistas de cuadrilla:** `crew.hints` lista sus familias. Cada cuadrilla presente en el
+     entrenamiento que hizo da, con `crewHint.chancePm` ‰, la pista de una familia de su lista
+     (`stepPm` ‰ en la blanca y en la dorada). El sorteo usa su propio stream,
+     `${seed}/crew-hint/${turn}`, así que ningún sorteo de la temporada se mueve.
+   - **La dorada del vínculo** (dueño, 2026-12-11, como una Pal con la amistad al máximo): la
+     primera vez que el vínculo con una escudería llega a `bondMax` (100; el vínculo no baja, así
+     que es una vez por temporada), su cuadrilla enseña `crew.bondGold` y la blanca de esa dorada:
+     las dos quedan con al menos `bondGoldPm` ‰ y la dorada se desbloquea. No se aprenden gratis:
+     se compran en el taller y ocupan lugar recién al comprarlas. Una blanca ya aprendida no recibe
+     nada; con la dorada ya aprendida no pasa nada. El vínculo sube como en la v3 (14 por
+     entrenamiento con la cuadrilla, 10 por Salida).
+   - **Una única es de su ruleset:** `uniqueSkillsOf` filtra `uniqueSkills` con `skillAvailable`.
+     Una única que solo existe en la v5 no entra en una temporada v4 ni en su caja. Las únicas de
+     hoy no tienen `rulesets`, así que v1-v4 dan lo mismo.
+   - Las rivales siguen sin kit hasta F-10. Ningún campo se renombra: `skillKit`, `hints` y
+     `bondGold` son nuevos y opcionales, y el contenido se valida (cada uno es una familia con
+     dorada; `bondGold` es una dorada).
 
 ## Consecuencias
 

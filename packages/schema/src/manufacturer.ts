@@ -20,6 +20,16 @@ export const Crew = z.strictObject({
   trainingBonus: z.number().min(0.05).max(0.4),
   signatureEvent: Slug,
   textKey: TextKey,
+  /**
+   * ADR-0028 §8 (F-8, v5): the families (whites with a gold) whose hint the crew may give at a
+   * training. Older rulesets never read it.
+   */
+  hints: z.array(Slug).max(4).optional(),
+  /**
+   * ADR-0028 §8 (owner 2026-12-11, v5): the gold the crew teaches, with its white, the first
+   * time her bond reaches the top (a Pal's friendship). Older rulesets never read it.
+   */
+  bondGold: Slug.optional(),
 });
 export type Crew = z.infer<typeof Crew>;
 

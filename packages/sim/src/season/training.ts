@@ -12,7 +12,7 @@ import {
 import { crewBonusPm } from "./crew-sync.js";
 import { statCap } from "./difficulty.js";
 import { seasonKnobsOf } from "./draft-knobs.js";
-import { addBond } from "./hangar.js";
+import { addBond, rollCrewHints } from "./hangar.js";
 import {
   moodDriftPm,
   restOptions,
@@ -168,6 +168,7 @@ export function applyTraining(ctx: SimContext, d: Draft, kind: TrainingKind, rng
   d.facilityUses[kind] += 1;
   changeFatigue(ctx, d, S.fatigueCost[kind]);
   for (const m of d.crewPresence[kind] ?? []) addBond(ctx, d, m, S.bondPerTraining);
+  rollCrewHints(ctx, d, d.crewPresence[kind] ?? []);
 
   const driftPm = moodDriftPm(ctx.ruleset, trainingStreak(d));
   if (driftPm > 0 && rng.chancePermille("training", driftPm)) changeMood(d, -1, "drift");

@@ -2,6 +2,7 @@ import { Rng } from "@falconess/rng";
 import type { TrainingKind } from "@falconess/schema";
 import type { Draft, SimContext } from "./context.js";
 import { crewSyncOf } from "./crew-sync.js";
+import { goldFor, goldOf, kitOf, raiseHint } from "./workshop.js";
 
 const TRAINING_KINDS: readonly TrainingKind[] = [
   "train:agility",
@@ -56,5 +57,53 @@ export function rollCrewPresence(ctx: SimContext, d: Draft, rng: Rng): void {
 
 export function addBond(ctx: SimContext, d: Draft, mfrId: string, delta: number): void {
   const cur = d.bond[mfrId] ?? 0;
-  d.bond[mfrId] = Math.max(0, Math.min(ctx.ruleset.season.bondMax, cur + delta));
+  const max = ctx.ruleset.season.bondMax;
+  d.bond[mfrId] = Math.max(0, Math.min(max, cur + delta));
+  if (cur < max && d.bond[mfrId] === max) teachBondGold(ctx, d, mfrId);
+}
+
+/**
+ * ADR-0028 §8 (owner 2026-12-11, a Pal's friendship): the first time her bond with a crew reaches
+ * the top (the bond never drops, so once a season), the crew teaches its gold and that gold's
+ * white: both get at least `bondGoldPm` ‰ off and the gold is unlocked (it has a hint). She still
+ * learns them in the workshop. A white she learned gets nothing; a gold she learned, nothing.
+ */
+function teachBondGold(ctx: SimContext, d: Draft, mfrId: string): void {
+  const pm = kitOf(ctx).bondGoldPm;
+  const gold = ctx.content.getManufacturer(mfrId).crew.bondGold;
+  if (pm <= 0 || gold === undefined || d.learnedSkills.includes(gold)) return;
+  const white = ctx.content.skills.get(gold)?.upgradeOf;
+  if (
+    white !== undefined &&
+    !d.learnedSkills.includes(white) &&
+    !goldOf(ctx, d.learnedSkills, white)
+  )
+    raiseHint(ctx, d, white, pm, "atLeast");
+  raiseHint(ctx, d, gold, pm, "atLeast");
+}
+
+/**
+ * ADR-0028 §8 (F-8): each crew at the training she did gives, with `crewHint.chancePm` ‰, the
+ * hint of one family of its list (its white and its gold, `stepPm` ‰ each). Its own stream,
+ * `${seed}/crew-hint/${turn}`, in the order the crews stand: no draw of the season moves.
+ */
+export function rollCrewHints(ctx: SimContext, d: Draft, crews: readonly string[]): void {
+  const { chancePm, stepPm } = kitOf(ctx).crewHint;
+  if (chancePm <= 0) return;
+  const rng = new Rng(`${d.seed}/crew-hint/${d.turn}`);
+  for (const mfrId of crews) {
+    const families = ctx.content.getManufacturer(mfrId).crew.hints ?? [];
+    if (families.length === 0 || !rng.chancePermille("training", chancePm)) continue;
+    const white =
+      families[
+        rng.pickWeighted(
+          "training",
+          families.map(() => 1),
+        )
+      ];
+    if (white === undefined) continue;
+    raiseHint(ctx, d, white, stepPm, "add");
+    const gold = goldFor(ctx, white);
+    if (gold !== undefined) raiseHint(ctx, d, gold, stepPm, "add");
+  }
 }

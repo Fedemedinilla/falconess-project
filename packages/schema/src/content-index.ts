@@ -132,8 +132,22 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
     if (!text.has(key)) problems.push(`${where}: missing text key "${key}"`);
   };
 
+  // ADR-0028 §8: a kit's skill and a crew's hint are a family, a white with a gold
+  const goldOfWhite = new Map<string, string>();
+  for (const s of skills.values())
+    if (s.upgradeOf !== undefined) goldOfWhite.set(s.upgradeOf, s.id);
+  const needFamily = (id: string, where: string, what: string) => {
+    if (!skills.has(id)) need(skills, id, where, "skill");
+    else if (!goldOfWhite.has(id))
+      problems.push(`${where}: ${what} "${id}" is not a white with a gold`);
+  };
+
   for (const f of falconess.values()) {
     const w = `falconess/${f.id}`;
+    (f.skillKit ?? []).forEach((s, i) => {
+      if (f.skillKit?.indexOf(s) !== i) problems.push(`${w}: kit skill "${s}" twice`);
+      else needFamily(s, w, "kit skill");
+    });
     need(manufacturers, f.sponsor, w, "manufacturer");
     for (const s of f.uniqueSkills) need(skills, s, w, "skill");
     if (f.passive !== undefined) {
@@ -152,6 +166,13 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
     const w = `manufacturers/${m.id}`;
     for (const s of m.sponsors) need(falconess, s, w, "falconess");
     need(events, m.crew.signatureEvent, w, "event");
+    for (const h of m.crew.hints ?? []) needFamily(h, w, "hint");
+    const gold = m.crew.bondGold;
+    if (gold !== undefined) {
+      if (!skills.has(gold)) need(skills, gold, w, "skill");
+      else if (skills.get(gold)?.upgradeOf === undefined)
+        problems.push(`${w}: bond gold "${gold}" is not a gold`);
+    }
     needText(m.textKey, w);
     needText(m.crew.textKey, w);
   }

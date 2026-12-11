@@ -211,6 +211,14 @@ Se trabaja en paralelo, sin cambiar el foco:
     Alcotana y Eleonora ya tienen metas propias sobre la v4 (F-2); quedan sin medir de nuevo
     Azora, Chimanga, Lanaria, Mixta y Primilla, que llegan por banner;
   - ⬜ Coraje e Inteligencia, con el mismo método (`stats-con-verbo.md` §6).
+- 🟡 **La v5: las habilidades como pilar** (ADR-0028; tareas F-(n), mapa en `roadmap-2026`):
+  - ✅ F-7, las 23 habilidades nuevas, blancas y doradas, y la pausa al activarse (#130 a #137);
+  - 🟡 F-8, un kit por Falconess (únicas, dos familias, pistas de cuadrilla y la dorada del vínculo
+    al máximo; ADR-0028 §8): F-8a deja las reglas detrás de perillas apagadas;
+  - ⬜ F-9, la economía de la v5;
+  - ⬜ F-10, calibrar y activar la v5. Además de las barandas, entran (dueño, 2026-12-11) **el kit de
+    las rivales**, que en F-8 siguen sorteando habilidades como hoy, y las pantallas del kit
+    marcado en el taller, la dorada bloqueada, el aviso de pista y la dorada de cuadrilla.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):

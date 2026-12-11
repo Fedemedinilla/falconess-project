@@ -12,7 +12,7 @@ import {
   type PositionAptitudes,
   STYLES,
 } from "@falconess/schema";
-import type { Ruleset } from "@falconess/sim";
+import { type Ruleset, uniqueSkillsOf } from "@falconess/sim";
 import type { Catalog } from "./catalog.js";
 import type { NeutralFixtureArgs, RaceEnginePort } from "./engine-port.js";
 import type { EntryInput, FixtureBuild, RaceEntry, RaceSkill, RaceStats } from "./engine-types.js";
@@ -200,7 +200,7 @@ function buildS3(
     frameId,
     parts: [],
     quirks: [],
-    learnedSkills: [...f.uniqueSkills],
+    learnedSkills: uniqueSkillsOf(ctx, f),
     durability: null,
   });
   const freeze = (runnerId: string, frameId: string, lane: number) =>

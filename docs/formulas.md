@@ -366,6 +366,18 @@ con `durationRefM` 2000, al menos 1 tick si la ficha dura algo; más de 600 es u
 en orden de id (determinista). Rango: `clean-start` (30 ticks) da 24 en 1600 m, 30 en 2000 m, 54 en
 3600 m; `long-tide` (300) llega a 540 en la Travesía (tope 600). Solo con `ruleset.skills` (v5).
 
+### Kit y pistas de la v5 (ADR-0028 §8)
+
+Intención: que cada Falconess compre distinto, como una trainee de Umamusume con sus habilidades
+propias, y que la cuadrilla elegida pese en lo que aprende. Cada pista es un descuento en ‰ sobre el
+precio y todas suman con las de las cajas hasta `skillDiscountMaxPm` (500):
+`pista′ = min(500, pista + paso)`; la dorada del vínculo usa `pista′ = min(500, max(pista, bondGoldPm))`.
+El precio sigue siendo `fl(costo × (1000 − pista), 1000)`. Números provisorios de F-8 (F-9 los ajusta):
+kit 200 ‰ en sus dos blancas y sus dos doradas; pista de cuadrilla con 150 ‰ de chance por cuadrilla
+presente y 100 ‰ por pista; dorada del vínculo 500 ‰. Rango: `closer-kick` con el kit cuesta el 80 %;
+una familia que llega al tope cuesta la mitad; con 8 entrenamientos con la misma cuadrilla el vínculo
+llega a 100. Sin `workshop.kit` encendido (v1-v4 y la v5 de F-8a) nada cambia.
+
 ### Única heredada (ADR-0020 §4)
 
 Intención: la única que trae una caja se aprende, pero rinde menos que en su dueña (dueño,

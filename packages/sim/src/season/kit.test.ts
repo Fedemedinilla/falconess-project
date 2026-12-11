@@ -1,0 +1,321 @@
+import { loadRawContent, loadSeasonContent } from "@falconess/content";
+import {
+  buildContentIndex,
+  ContentError,
+  type ContentIndex,
+  type Falconess,
+  type Manufacturer,
+  type RunInput,
+  type SeasonState,
+  type Skill,
+} from "@falconess/schema";
+import { describe, expect, it } from "vitest";
+import { getRuleset, RULESET_V4, RULESET_V5, type Ruleset } from "../rulesets/index.js";
+import { type KitKnobs, WORKSHOP } from "../rulesets/v5/constants.js";
+import { advanceSeason } from "./advance.js";
+import type { SimContext } from "./context.js";
+import { startSeason } from "./start.js";
+import { KIT_OFF, kitOf, skillCost, uniqueSkillsOf } from "./workshop.js";
+
+/**
+ * F-8a (ADR-0028 §8): the rules of a Falconess's kit in the v5, behind knobs that this PR leaves
+ * off. Her kit's whites and golds start the season with a hint; a gold needs a hint (her kit, a
+ * box, a crew) to be learned; a crew present at a training may give the hint of one of its
+ * families; and the first time her bond with a crew reaches the top, the crew teaches its gold and
+ * that gold's white at the top discount (owner 2026-12-11: not learned for free). v1-v4 never read
+ * any of it, and a unique of a ruleset is only hers in that ruleset.
+ */
+
+/** The knobs on, with the plan's provisional numbers (F-9 sets the real ones). */
+const ON: KitKnobs = {
+  kitHintPm: 200,
+  goldNeedsHint: true,
+  crewHint: { chancePm: 1000, stepPm: 100 },
+  bondGoldPm: 500,
+};
+const withKit = (kit: KitKnobs): Ruleset => ({
+  ...RULESET_V5,
+  workshop: { ...WORKSHOP, kit },
+});
+
+/** Peregrina's kit and Koryu's crew as F-8c writes them, laid over the real content. */
+function kitContent(base: ContentIndex): ContentIndex {
+  const peregrina: Falconess = {
+    ...base.getFalconess("peregrina"),
+    skillKit: ["closer-kick", "clean-start"],
+  };
+  const k = base.getManufacturer("koryu");
+  const koryu: Manufacturer = {
+    ...k,
+    crew: {
+      ...k.crew,
+      hints: ["closer-kick", "clean-start", "closer-breath"],
+      bondGold: "closer-kick-gold",
+    },
+  };
+  return {
+    ...base,
+    getFalconess: (id) => (id === "peregrina" ? peregrina : base.getFalconess(id)),
+    getManufacturer: (id) => (id === "koryu" ? koryu : base.getManufacturer(id)),
+  };
+}
+
+const V5_CONTENT = kitContent(loadSeasonContent("v5"));
+const ctxOf = (ruleset: Ruleset, content: ContentIndex = V5_CONTENT): SimContext => ({
+  ruleset,
+  content,
+});
+const V5 = ctxOf(RULESET_V5);
+const V5_ON = ctxOf(withKit(ON));
+
+const START: Extract<RunInput, { kind: "start" }> = {
+  kind: "start",
+  falconessId: "peregrina",
+  hangar: ["shiden", "mule", "kite", "falke"],
+  parents: [],
+};
+
+/** A season with Koryu's crew standing at the agility training, her bond `bond`. */
+function atKoryu(ctx: SimContext, bond: number, extra: Partial<SeasonState> = {}): SeasonState {
+  const s = startSeason(ctx, "kit-crew", START);
+  return {
+    ...s,
+    crewPresence: { ...s.crewPresence, "train:agility": ["koryu"] },
+    bond: { koryu: bond },
+    ...extra,
+  };
+}
+
+const learn = (skillId: string): RunInput => ({
+  kind: "workshop:visit",
+  ops: [{ op: "learn-skill", skillId }],
+});
+
+describe("F-8a: the kit rules (ADR-0028 §8)", () => {
+  it("are off in the v5 of this PR and absent in v4", () => {
+    expect(kitOf(V5)).toEqual(KIT_OFF);
+    expect(kitOf(ctxOf(RULESET_V4))).toEqual(KIT_OFF);
+    expect(RULESET_V4.workshop).toBeUndefined();
+  });
+
+  it("off, a kit in the content changes nothing: the same season byte for byte", () => {
+    const plain = ctxOf(RULESET_V5, loadSeasonContent("v5"));
+    const inputs: RunInput[] = [
+      { kind: "train:agility" },
+      { kind: "train:simulator" },
+      { kind: "outing" },
+    ];
+    let a = startSeason(V5, "kit-off", START);
+    let b = startSeason(plain, "kit-off", START);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    for (const input of inputs) {
+      a = advanceSeason(V5, a, input);
+      b = advanceSeason(plain, b, input);
+    }
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    // and a gold outside her kit is learned without a hint, as today
+    const s = { ...a, skillPoints: 2000 };
+    const white = advanceSeason(V5, s, learn("medium-kick"));
+    expect(advanceSeason(V5, white, learn("medium-kick-gold")).learnedSkills).toContain(
+      "medium-kick-gold",
+    );
+  });
+
+  it("her kit's whites and golds start with a hint", () => {
+    const s = startSeason(V5_ON, "kit-start", START);
+    expect(s.skillHints).toEqual({
+      "closer-kick": 200,
+      "closer-kick-gold": 200,
+      "clean-start": 200,
+      "clean-start-gold": 200,
+    });
+    const full = V5.content.getSkill("closer-kick").cost;
+    expect(skillCost(V5_ON, s, "closer-kick")).toBe(Math.floor((full * 800) / 1000));
+    // a Falconess with no kit starts with none
+    const other = startSeason(V5_ON, "kit-start", { ...START, falconessId: "cernicala" });
+    expect(other.skillHints).toBeUndefined();
+  });
+
+  it("a gold needs a hint: her kit's goes, another one only with its hint", () => {
+    const s = { ...startSeason(V5_ON, "kit-gold", START), skillPoints: 2000 };
+    const kit = advanceSeason(V5_ON, advanceSeason(V5_ON, s, learn("closer-kick")), {
+      ...learn("closer-kick-gold"),
+    });
+    expect(kit.learnedSkills).toContain("closer-kick-gold");
+
+    const white = advanceSeason(V5_ON, s, learn("medium-kick"));
+    expect(() => advanceSeason(V5_ON, white, learn("medium-kick-gold"))).toThrow(/needs a hint/);
+    const hinted = { ...white, skillHints: { ...white.skillHints, "medium-kick-gold": 100 } };
+    expect(advanceSeason(V5_ON, hinted, learn("medium-kick-gold")).learnedSkills).toContain(
+      "medium-kick-gold",
+    );
+    // the whites stay open to every Falconess
+    expect(white.learnedSkills).toContain("medium-kick");
+  });
+
+  it("a crew at her training may give a family's hint, from a stream of its own", () => {
+    const off = withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } });
+    const s = atKoryu(V5_ON, 0);
+    const hinted = advanceSeason(V5_ON, s, { kind: "train:agility" });
+    const plain = advanceSeason(ctxOf(off), s, { kind: "train:agility" });
+    // the week is the same but for the hint: stats, vigor, mood, bond and every draw
+    expect({ ...hinted, skillHints: undefined }).toEqual({ ...plain, skillHints: undefined });
+    const before = s.skillHints ?? {};
+    const after = hinted.skillHints ?? {};
+    const raised = Object.keys(after).filter((id) => (after[id] ?? 0) > (before[id] ?? 0));
+    // one family of Koryu's list: its white and its gold, 100 ‰ each
+    expect(raised).toHaveLength(2);
+    const [white, gold] = raised.sort();
+    expect(["closer-kick", "clean-start", "closer-breath"]).toContain(white);
+    expect(gold).toBe(`${white}-gold`);
+    for (const id of raised) expect((after[id] ?? 0) - (before[id] ?? 0)).toBe(100);
+  });
+
+  it("a crew's hints stop at the top discount", () => {
+    const near = Object.fromEntries(
+      ["closer-kick", "clean-start", "closer-breath"].flatMap((w) => [
+        [w, 450],
+        [`${w}-gold`, 450],
+      ]),
+    );
+    const s = atKoryu(V5_ON, 0, { skillHints: near });
+    const t = advanceSeason(V5_ON, s, { kind: "train:agility" });
+    expect(Object.values(t.skillHints ?? {}).sort()).toEqual([450, 450, 450, 450, 500, 500]);
+  });
+
+  it("the first time the bond reaches the top, the crew teaches its gold and that gold's white", () => {
+    const noHints = withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } });
+    const ctx = ctxOf(noHints);
+    const s = atKoryu(ctx, 90);
+    const t = advanceSeason(ctx, s, { kind: "train:agility" });
+    expect(t.bond.koryu).toBe(100);
+    expect(t.skillHints?.["closer-kick-gold"]).toBe(500);
+    expect(t.skillHints?.["closer-kick"]).toBe(500);
+    // taught is not learned: no slot, no skill
+    expect(t.learnedSkills).toEqual(s.learnedSkills);
+    // already at the top: nothing more
+    const again = advanceSeason(ctx, { ...t, skillHints: {} }, { kind: "train:agility" });
+    expect(again.skillHints).toEqual({});
+  });
+
+  it("an outing to the top teaches too; a learned white leaves only the gold, a learned gold nothing", () => {
+    const ctx = ctxOf(withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } }));
+    const s = atKoryu(ctx, 95);
+    const white = { ...s, learnedSkills: [...s.learnedSkills, "closer-kick"] };
+    const t = advanceSeason(ctx, white, { kind: "outing", manufacturer: "koryu" });
+    expect(t.skillHints?.["closer-kick-gold"]).toBe(500);
+    expect(t.skillHints?.["closer-kick"]).toBe(200); // her kit's, untouched
+    const gold = { ...s, learnedSkills: [...s.learnedSkills, "closer-kick-gold"] };
+    const g = advanceSeason(ctx, gold, { kind: "outing", manufacturer: "koryu" });
+    expect(g.skillHints).toEqual(s.skillHints);
+  });
+
+  it("v4 never reads a kit, a crew's hints or its gold", () => {
+    const v4 = ctxOf(RULESET_V4, kitContent(loadSeasonContent("v4")));
+    const plain = ctxOf(RULESET_V4, loadSeasonContent("v4"));
+    let a = atKoryu(v4, 90);
+    let b = atKoryu(plain, 90);
+    for (const input of [{ kind: "train:agility" }, { kind: "outing" }] as RunInput[]) {
+      a = advanceSeason(v4, a, input);
+      b = advanceSeason(plain, b, input);
+    }
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.skillHints).toBeUndefined();
+  });
+});
+
+describe("F-8a: a unique of a ruleset is hers only there", () => {
+  /** A unique for Lanaria that exists only in the v5, as F-8b.1 adds them. */
+  function withV5Unique(base: ContentIndex): ContentIndex {
+    const og = base.getSkill("stoop-strike");
+    const unique: Skill = { ...og, id: "test-v5-unique", uniqueTo: "lanaria", rulesets: ["v5"] };
+    const lanaria: Falconess = { ...base.getFalconess("lanaria"), uniqueSkills: [unique.id] };
+    const skills = new Map(base.skills);
+    skills.set(unique.id, unique);
+    return {
+      ...base,
+      skills,
+      getSkill: (id) => (id === unique.id ? unique : base.getSkill(id)),
+      getFalconess: (id) => (id === "lanaria" ? lanaria : base.getFalconess(id)),
+    };
+  }
+
+  it("starts learned in a v5 season and not in a v4 one", () => {
+    const start = { ...START, falconessId: "lanaria" };
+    const v5 = ctxOf(RULESET_V5, withV5Unique(loadSeasonContent("v5")));
+    const v4 = ctxOf(RULESET_V4, withV5Unique(loadSeasonContent("v4")));
+    expect(startSeason(v5, "u", start).learnedSkills).toEqual(["test-v5-unique"]);
+    expect(startSeason(v4, "u", start).learnedSkills).toEqual([]);
+    expect(uniqueSkillsOf(v4, v4.content.getFalconess("lanaria"))).toEqual([]);
+    expect(uniqueSkillsOf(v5, v5.content.getFalconess("lanaria"))).toEqual(["test-v5-unique"]);
+  });
+
+  it("leaves today's uniques as they are in every ruleset", () => {
+    for (const ruleset of ["v1", "v2", "v3", "v4", "v5"]) {
+      const ctx = ctxOf(getRuleset(ruleset), loadSeasonContent(ruleset));
+      for (const f of ctx.content.falconess.values())
+        expect(uniqueSkillsOf(ctx, f), `${ruleset} ${f.id}`).toEqual(f.uniqueSkills);
+    }
+  });
+});
+
+describe("F-8a: the content of a kit (ADR-0028 §8)", () => {
+  type Raw = ReturnType<typeof loadRawContent>;
+  /** The raw content with `edit` applied to one entity, for a validation error. */
+  function rawWith(kind: "falconess" | "manufacturers", id: string, edit: object): Raw {
+    const raw = loadRawContent();
+    return {
+      ...raw,
+      [kind]: raw[kind].map((x) =>
+        (x as { id: string }).id === id ? { ...(x as object), ...edit } : x,
+      ),
+    };
+  }
+  const problems = (raw: Raw): readonly string[] => {
+    try {
+      buildContentIndex(raw);
+      return [];
+    } catch (e) {
+      if (e instanceof ContentError) return e.problems;
+      throw e;
+    }
+  };
+  const koryuCrew = (crew: object) => {
+    const k = loadRawContent().manufacturers.find((x) => (x as { id: string }).id === "koryu");
+    return { crew: { ...(k as { crew: object }).crew, ...crew } };
+  };
+
+  it("takes a kit of whites with a gold, and a crew's families and gold", () => {
+    const raw = rawWith("falconess", "peregrina", { skillKit: ["closer-kick", "clean-start"] });
+    const both = {
+      ...raw,
+      manufacturers: rawWith(
+        "manufacturers",
+        "koryu",
+        koryuCrew({ hints: ["closer-kick"], bondGold: "closer-kick-gold" }),
+      ).manufacturers,
+    };
+    expect(problems(both)).toEqual([]);
+  });
+
+  it("rejects a kit skill that is unknown, a gold or a white with no gold", () => {
+    expect(problems(rawWith("falconess", "peregrina", { skillKit: ["nope"] }))).toEqual([
+      'falconess/peregrina: unknown skill "nope"',
+    ]);
+    expect(problems(rawWith("falconess", "peregrina", { skillKit: ["closer-kick-gold"] }))).toEqual(
+      ['falconess/peregrina: kit skill "closer-kick-gold" is not a white with a gold'],
+    );
+    expect(
+      problems(rawWith("falconess", "peregrina", { skillKit: ["clean-start", "clean-start"] })),
+    ).toEqual(['falconess/peregrina: kit skill "clean-start" twice']);
+  });
+
+  it("rejects a crew's family that is not a white with a gold, and a bond gold that is no gold", () => {
+    expect(
+      problems(rawWith("manufacturers", "koryu", koryuCrew({ hints: ["closer-kick-gold"] }))),
+    ).toEqual(['manufacturers/koryu: hint "closer-kick-gold" is not a white with a gold']);
+    expect(
+      problems(rawWith("manufacturers", "koryu", koryuCrew({ bondGold: "closer-kick" }))),
+    ).toEqual(['manufacturers/koryu: bond gold "closer-kick" is not a gold']);
+  });
+});

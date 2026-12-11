@@ -1,8 +1,9 @@
 import type { Rng } from "@falconess/rng";
-import type { RunInput, SeasonState, WorkshopOp } from "@falconess/schema";
+import type { Falconess, RunInput, SeasonState, WorkshopOp } from "@falconess/schema";
 import { installPart, resolveFrameBuild } from "../frame-build.js";
 import { raceSkillId } from "../race/entry.js";
 import { flightOf } from "../race/flight.js";
+import type { KitKnobs } from "../rulesets/v5/constants.js";
 import { changeFatigue, type Draft, note, type SimContext } from "./context.js";
 
 export function rerollCost(ctx: SimContext, d: Draft): number {
@@ -113,6 +114,8 @@ function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
     throw new WorkshopError(`${skillId} already learned`);
   // ADR-0028 §7: a gold goes over its white and takes its place; a white under a gold is done
   const white = skill.upgradeOf;
+  if (white !== undefined && !goldUnlocked(ctx, d, skillId))
+    throw new WorkshopError(`${skillId} needs a hint: it is not in her kit`);
   if (white !== undefined && !d.learnedSkills.includes(white))
     throw new WorkshopError(`${skillId} upgrades ${white}: learn ${white} first`);
   const gold = goldOf(ctx, d.learnedSkills, skillId);
@@ -177,6 +180,74 @@ export function skillAvailable(
   if (ctx.ruleset.workshop?.retiredSkills.includes(skillId) === true) return false;
   const rulesets = ctx.content.skills.get(skillId)?.rulesets;
   return rulesets === undefined || rulesets.includes(ctx.ruleset.version);
+}
+
+/**
+ * The uniques of a Falconess in this ruleset (F-8a): a unique another ruleset brings (`rulesets`)
+ * is not hers here. Today's uniques have no `rulesets`, so every ruleset keeps all of them.
+ */
+export function uniqueSkillsOf(
+  ctx: Pick<SimContext, "ruleset" | "content">,
+  falconess: Pick<Falconess, "uniqueSkills">,
+): string[] {
+  return falconess.uniqueSkills.filter((id) => skillAvailable(ctx, id));
+}
+
+/** ADR-0028 §8: the kit rules all off, as v1-v4 (no `workshop`) and the v5 until F-8c. */
+export const KIT_OFF: KitKnobs = {
+  kitHintPm: 0,
+  goldNeedsHint: false,
+  crewHint: { chancePm: 0, stepPm: 100 },
+  bondGoldPm: 0,
+};
+
+export function kitOf(ctx: Pick<SimContext, "ruleset">): KitKnobs {
+  return ctx.ruleset.workshop?.kit ?? KIT_OFF;
+}
+
+/** ADR-0028 §8: the gold over `whiteId` in this ruleset, if any. */
+export function goldFor(
+  ctx: Pick<SimContext, "ruleset" | "content">,
+  whiteId: string,
+): string | undefined {
+  for (const s of ctx.content.skills.values())
+    if (s.upgradeOf === whiteId && skillAvailable(ctx, s.id)) return s.id;
+  return undefined;
+}
+
+/**
+ * ADR-0028 §8: whether she may learn the gold `skillId` as far as hints go: always with
+ * `goldNeedsHint` off, else when its white is in her kit or a hint (box, crew) brought it.
+ */
+export function goldUnlocked(
+  ctx: Pick<SimContext, "ruleset" | "content">,
+  state: Pick<SeasonState, "falconessId" | "skillHints">,
+  skillId: string,
+): boolean {
+  if (!kitOf(ctx).goldNeedsHint) return true;
+  const white = ctx.content.skills.get(skillId)?.upgradeOf;
+  if (white === undefined) return true;
+  if (ctx.content.getFalconess(state.falconessId).skillKit?.includes(white) === true) return true;
+  return state.skillHints?.[skillId] !== undefined;
+}
+
+/**
+ * ADR-0028 §8: raise the hint on `skillId` to `pm` ‰ (`atLeast`) or by `pm` ‰, up to the boxes'
+ * cap (`skillDiscountMaxPm`). A skill not in this ruleset gets none.
+ */
+export function raiseHint(
+  ctx: Pick<SimContext, "ruleset" | "content">,
+  d: Pick<Draft, "skillHints">,
+  skillId: string,
+  pm: number,
+  how: "add" | "atLeast",
+): void {
+  if (pm <= 0 || !skillAvailable(ctx, skillId)) return;
+  const cap = ctx.ruleset.season.inheritance?.luck?.skillDiscountMaxPm ?? 1000;
+  const cur = d.skillHints?.[skillId];
+  const next = Math.min(cap, how === "add" ? (cur ?? 0) + pm : Math.max(cur ?? 0, pm));
+  if (cur === next) return;
+  d.skillHints = { ...d.skillHints, [skillId]: next };
 }
 
 /** ADR-0028 (v5): a workshop that only teaches skills rejects every other op. */

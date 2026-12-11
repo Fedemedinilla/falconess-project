@@ -1,5 +1,5 @@
 import type { Falconess } from "@falconess/schema";
-import type { SimContext } from "@falconess/sim";
+import { type SimContext, uniqueSkillsOf } from "@falconess/sim";
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { rawText } from "../../content/load";
 import { gameText, ui } from "../../text/ui";
@@ -138,7 +138,7 @@ export function PickSteps({
   }, [picked, sheet, reduced, roster]);
   const openIndex = roster.findIndex((r) => r.id === picked);
   const quote = rawText(`ui.m.pick.quote.${f.id}`) ?? ui(`ui.m.pick.line.${f.id}`);
-  const unique = f.uniqueSkills[0];
+  const unique = uniqueSkillsOf(ctx, f)[0];
 
   return (
     <div className={p.pick} data-stage={stage} data-dir={dir} id="m-elegir" ref={root}>
