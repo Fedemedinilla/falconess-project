@@ -1,5 +1,5 @@
-import { loadContent } from "@falconess/content";
-import { RULESET_V1, RULESET_V2, type SimContext } from "@falconess/sim";
+import { loadContent, loadSeasonContent } from "@falconess/content";
+import { RULESET_V1, RULESET_V2, RULESET_V4, RULESET_V5, type SimContext } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { goalFlagged, goalPassRate } from "./goal-rate.js";
 import {
@@ -99,5 +99,39 @@ describe("pnpm sim:season-batch", () => {
     expect(goalFlagged(3, 4)).toBe(true);
     expect(goalFlagged(27, 28)).toBe(false); // 27 % of all seasons, 96 % of those that ran it
     expect(goalFlagged(0, 0)).toBe(false);
+  });
+
+  // F-9a (plan of F-9, owner 2026-12-12): what the season does with skill points and hints
+  describe("the skill economy (v5 kit, F-9a)", () => {
+    const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+    const v4: SimContext = { ruleset: RULESET_V4, content: loadSeasonContent("v4") };
+    const runs = 4;
+
+    it("counts points earned and spent, the last goal week, golds, kit and hints by source", () => {
+      const m = runSeasonBatch(v5, "cernicala", runs);
+      expect(runSeasonBatch(v5, "cernicala", runs)).toEqual(m);
+      const e = m.economy;
+      expect(e).toBeDefined();
+      if (!e) return;
+      // what she earned less what she spent is what she has left
+      expect(e.earned - e.spent).toBe(m.ptsLeft);
+      expect(e.earnedLast).toBeGreaterThan(0);
+      expect(e.earnedLast).toBeLessThanOrEqual(e.earned);
+      // her kit's two whites and two golds start with a hint; no parents in the batch
+      expect(e.hints.start).toBe(4 * runs);
+      expect(e.hints.crew).toBeGreaterThan(0);
+      expect(e.golds).toBeLessThanOrEqual(e.kitLearned + e.hints.crew + e.hints.bond);
+      expect(e.kitLearned).toBeGreaterThan(0);
+      const text = renderSeasonBatch(m).join("\n");
+      expect(text).toMatch(
+        /skill economy \(report only\): points earned \d+ {2}spent \d+ {2}earned in the last goal week or after \d+ {2}golds [\d.]+ {2}from her kit [\d.]+ {2}hints: start [\d.]+ {2}crew [\d.]+ {2}bond [\d.]+ per season/,
+      );
+    });
+
+    it("is not measured nor printed without the kit rules (v4)", () => {
+      const m = runSeasonBatch(v4, "cernicala", 2);
+      expect(m.economy).toBeUndefined();
+      expect(renderSeasonBatch(m).join("\n")).not.toContain("skill economy");
+    });
   });
 });
