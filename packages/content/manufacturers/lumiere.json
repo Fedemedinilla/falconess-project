@@ -9,7 +9,9 @@
     "stats": ["technique", "agility"],
     "trainingBonus": 0.15,
     "signatureEvent": "lumiere-calibration-1",
-    "textKey": "crew.lumiere"
+    "textKey": "crew.lumiere",
+    "hints": ["lead-kick", "curve-breath", "medium-kick"],
+    "bondGold": "curve-breath-gold"
   },
   "weak": {
     "segments": ["jump"]

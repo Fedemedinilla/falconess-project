@@ -23,6 +23,7 @@
   },
   "preferredPosition": "stalk",
   "uniqueSkills": ["wind-hover", "wind-hover-v5"],
+  "skillKit": ["stalk-break", "curve-breath"],
   "passive": "still-air",
   "distanceAptitude": {
     "sprint": "C",

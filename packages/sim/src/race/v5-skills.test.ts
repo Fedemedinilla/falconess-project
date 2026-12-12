@@ -10,11 +10,12 @@ import {
 } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { RULESET_V4, RULESET_V5, type Ruleset } from "../rulesets/index.js";
+import { WORKSHOP } from "../rulesets/v5/constants.js";
 import { advanceSeason } from "../season/advance.js";
 import type { Draft, SimContext } from "../season/context.js";
 import { applyEffects } from "../season/events.js";
 import { startSeason } from "../season/start.js";
-import { skillAvailable, WorkshopError } from "../season/workshop.js";
+import { KIT_OFF, skillAvailable, WorkshopError } from "../season/workshop.js";
 import { freezeEntry, freezeSkill, skillsForRace } from "./entry.js";
 import { generateField, playerEntryInput } from "./field.js";
 
@@ -218,6 +219,11 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
     kind: "workshop:visit",
     ops: ids.map((skillId) => ({ op: "learn-skill" as const, skillId })),
   });
+  // §7 alone: the kit's hint rule (§8, on since F-8c) would lock a gold outside her kit
+  const OPEN: SimContext = {
+    ...V5,
+    ruleset: { ...RULESET_V5, workshop: { ...WORKSHOP, kit: KIT_OFF } },
+  };
   const fresh = (points: number, learned: string[] = []): SeasonState => ({
     ...startSeason(V5, "v5-gold", START),
     skillPoints: points,
@@ -225,14 +231,14 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
   });
 
   it("is never learned without its white", () => {
-    expect(() => advanceSeason(V5, fresh(500), learn("test-gold"))).toThrow(
+    expect(() => advanceSeason(OPEN, fresh(500), learn("test-gold"))).toThrow(
       /learn test-white first/,
     );
   });
 
   it("takes its white's place: same slot, same count, its own price", () => {
     const s = advanceSeason(
-      V5,
+      OPEN,
       fresh(500, ["stoop-strike", "test-white", "clean-start"]),
       learn("test-gold"),
     );
@@ -250,9 +256,9 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
       "water-skimmer",
     ];
     expect(full.length).toBe(RULESET_V5.season.maxLearnedSkills);
-    const s = advanceSeason(V5, fresh(500, full), learn("test-gold"));
+    const s = advanceSeason(OPEN, fresh(500, full), learn("test-gold"));
     expect(s.learnedSkills).toHaveLength(6);
-    expect(() => advanceSeason(V5, s, learn("test-white"))).toThrow(/already upgraded/);
+    expect(() => advanceSeason(OPEN, s, learn("test-white"))).toThrow(/already upgraded/);
   });
 
   it("comes from an event only over its white", () => {

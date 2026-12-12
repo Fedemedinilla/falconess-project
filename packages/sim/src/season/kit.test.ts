@@ -68,7 +68,8 @@ const ctxOf = (ruleset: Ruleset, content: ContentIndex = V5_CONTENT): SimContext
   ruleset,
   content,
 });
-const V5 = ctxOf(RULESET_V5);
+/** The v5 with its kit knobs off (`KIT_OFF`), as it was before F-8c turned them on. */
+const V5 = ctxOf(withKit(KIT_OFF));
 const V5_ON = ctxOf(withKit(ON));
 
 const START: Extract<RunInput, { kind: "start" }> = {
@@ -95,14 +96,14 @@ const learn = (skillId: string): RunInput => ({
 });
 
 describe("F-8a: the kit rules (ADR-0028 §8)", () => {
-  it("are off in the v5 of this PR and absent in v4", () => {
+  it("can be turned off in the v5 and are absent in v4", () => {
     expect(kitOf(V5)).toEqual(KIT_OFF);
     expect(kitOf(ctxOf(RULESET_V4))).toEqual(KIT_OFF);
     expect(RULESET_V4.workshop).toBeUndefined();
   });
 
   it("off, a kit in the content changes nothing: the same season byte for byte", () => {
-    const plain = ctxOf(RULESET_V5, loadSeasonContent("v5"));
+    const plain = ctxOf(withKit(KIT_OFF), loadSeasonContent("v5"));
     const inputs: RunInput[] = [
       { kind: "train:agility" },
       { kind: "train:simulator" },
@@ -134,9 +135,14 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
     });
     const full = V5.content.getSkill("closer-kick").cost;
     expect(skillCost(V5_ON, s, "closer-kick")).toBe(Math.floor((full * 800) / 1000));
-    // a Falconess with no kit starts with none
+    // another Falconess starts with her own kit's hints (F-8c), none of Peregrina's
     const other = startSeason(V5_ON, "kit-start", { ...START, falconessId: "cernicala" });
-    expect(other.skillHints).toBeUndefined();
+    expect(Object.keys(other.skillHints ?? {}).sort()).toEqual([
+      "curve-breath",
+      "curve-breath-gold",
+      "stalk-break",
+      "stalk-break-gold",
+    ]);
   });
 
   it("a gold needs a hint: her kit's goes, another one only with its hint", () => {
@@ -481,6 +487,94 @@ describe("Suspensión and Zancada in the v5 (F-8b.2)", () => {
       expect(v5.content.getFalconess(owner).uniqueSkills, owner).toEqual([old, id]);
       expect(startSeason(v5, "u5", start(owner)).learnedSkills, owner).toEqual([id]);
       expect(startSeason(v4, "u5", start(owner)).learnedSkills, owner).toEqual([old]);
+    }
+  });
+});
+
+/**
+ * F-8c (ADR-0028 §8, plan approved 2026-12-11): the ten kits and the crews' hints of the plan's
+ * tables, and the kit knobs on with the plan's provisional numbers (F-9 sets the real ones).
+ */
+const KITS: Record<string, readonly [string, string]> = {
+  peregrina: ["closer-kick", "clean-start"],
+  lanaria: ["closer-kick", "closer-breath"],
+  azora: ["closer-breath", "medium-kick"],
+  cernicala: ["stalk-break", "curve-breath"],
+  primilla: ["stalk-break", "medium-kick"],
+  caracara: ["pack-breath", "curve-breath"],
+  chimanga: ["pack-breath", "clean-start"],
+  mixta: ["medium-kick", "curve-breath"],
+  alcotana: ["lead-kick", "clean-start"],
+  eleonora: ["lead-kick", "curve-breath"],
+};
+const CREWS: Record<string, { hints: readonly string[]; bondGold: string }> = {
+  koryu: { hints: ["closer-kick", "clean-start", "closer-breath"], bondGold: "closer-kick-gold" },
+  altair: { hints: ["stalk-break", "curve-breath", "medium-kick"], bondGold: "stalk-break-gold" },
+  boneyard: { hints: ["pack-breath", "curve-breath", "clean-start"], bondGold: "pack-breath-gold" },
+  lumiere: { hints: ["lead-kick", "curve-breath", "medium-kick"], bondGold: "curve-breath-gold" },
+  steinhaus: { hints: ["lead-kick", "clean-start", "closer-breath"], bondGold: "lead-kick-gold" },
+};
+
+describe("F-8c: the ten kits and the crews' hints", () => {
+  const real = loadSeasonContent("v5");
+  const v5 = ctxOf(RULESET_V5, real);
+
+  it("turns the kit knobs on in the v5 with the plan's numbers, and v4 stays off", () => {
+    expect(WORKSHOP.kit).toEqual({
+      kitHintPm: 200,
+      goldNeedsHint: true,
+      crewHint: { chancePm: 150, stepPm: 100 },
+      bondGoldPm: 500,
+    });
+    expect(kitOf(ctxOf(RULESET_V4))).toEqual(KIT_OFF);
+  });
+
+  it("gives each of the ten her kit of the plan, ten different pairs, no family in more than four", () => {
+    expect([...real.falconess.keys()].sort()).toEqual(Object.keys(KITS).sort());
+    for (const [id, kit] of Object.entries(KITS))
+      expect(real.getFalconess(id).skillKit, id).toEqual([...kit]);
+    const pairs = Object.values(KITS).map((k) => [...k].sort().join("+"));
+    expect(new Set(pairs).size).toBe(10);
+    const uses = new Map<string, number>();
+    for (const k of Object.values(KITS)) for (const s of k) uses.set(s, (uses.get(s) ?? 0) + 1);
+    for (const [s, n] of uses) expect(n, s).toBeLessThanOrEqual(4);
+  });
+
+  it("gives each crew its families and its bond gold, one of its own families", () => {
+    expect([...real.manufacturers.keys()].sort()).toEqual(Object.keys(CREWS).sort());
+    for (const [id, crew] of Object.entries(CREWS)) {
+      const c = real.getManufacturer(id).crew;
+      expect(c.hints, id).toEqual([...crew.hints]);
+      expect(c.bondGold, id).toBe(crew.bondGold);
+      expect(crew.hints, id).toContain(real.getSkill(crew.bondGold).upgradeOf);
+    }
+  });
+
+  it("names only whites and golds that exist in the v5", () => {
+    const whites = [...Object.values(KITS).flat(), ...Object.values(CREWS).flatMap((c) => c.hints)];
+    for (const w of whites) {
+      expect(skillAvailable(v5, w), w).toBe(true);
+      expect(real.getSkill(w).upgradeOf, w).toBeUndefined();
+      const gold = [...real.skills.values()].find(
+        (s) => s.upgradeOf === w && skillAvailable(v5, s.id),
+      );
+      expect(gold, `${w} has a v5 gold`).toBeDefined();
+    }
+    for (const c of Object.values(CREWS))
+      expect(skillAvailable(v5, c.bondGold), c.bondGold).toBe(true);
+  });
+
+  it("starts a real v5 season with her kit's hints, and a v4 season with none", () => {
+    for (const [id, kit] of Object.entries(KITS)) {
+      const input = { ...START, falconessId: id };
+      const s5 = startSeason(v5, `kit-${id}`, input);
+      for (const w of kit) {
+        expect(s5.skillHints?.[w], `${id} ${w}`).toBe(200);
+        const gold = [...real.skills.values()].find((s) => s.upgradeOf === w);
+        expect(gold && s5.skillHints?.[gold.id], `${id} ${w} gold`).toBe(200);
+      }
+      const s4 = startSeason(ctxOf(RULESET_V4, loadSeasonContent("v4")), `kit-${id}`, input);
+      expect(s4.skillHints ?? {}, id).toEqual({});
     }
   });
 });

@@ -23,6 +23,7 @@
   },
   "preferredPosition": "closer",
   "uniqueSkills": ["lanner-snap"],
+  "skillKit": ["closer-kick", "closer-breath"],
   "distanceAptitude": {
     "sprint": "A",
     "mile": "B",
