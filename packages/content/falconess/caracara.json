@@ -23,6 +23,7 @@
   },
   "preferredPosition": "pack",
   "uniqueSkills": ["scavenger-stride", "scavenger-stride-v5"],
+  "skillKit": ["pack-breath", "curve-breath"],
   "passive": "scrap-armor",
   "distanceAptitude": {
     "sprint": "C",

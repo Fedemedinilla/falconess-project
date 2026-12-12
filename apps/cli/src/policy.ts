@@ -13,8 +13,10 @@ import {
   crewSyncOf,
   distanceOfLength,
   flightOf,
+  goldUnlocked,
   hangarManufacturers,
   inSync,
+  kitOf,
   learnCap,
   lowestStat,
   RULESET_V1,
@@ -65,7 +67,8 @@ export function needsRepair(ctx: SimContext, state: SeasonState): boolean {
  * owns (`uniqueTo` unset) that are not learned yet and whose trigger can fire on a goal course
  * still ahead (goal turn ≥ the state's turn). A `segment` trigger needs that segment type on one of
  * those courses; phase, position, heat and energy triggers can fire on any course. Cheapest first,
- * ties by id. Empty after the last goal race.
+ * ties by id; with the kit rules on (v5, ADR-0028 §8) the hinted ones (her kit, a crew, a box)
+ * come first and a gold she has no hint for is left out. Empty after the last goal race.
  */
 export function usefulGenericActives(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   const courses = seasonGoalsOf(ctx, state)
@@ -80,13 +83,20 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
     if (state.learnedSkills.includes(skill.id)) continue;
     // §7: a gold over a white she has, never a white already upgraded
     if (!upgradeAllows(ctx, state.learnedSkills, skill.id)) continue;
+    // §8 (F-8c): a gold she has no hint for is locked
+    if (!goldUnlocked(ctx, state, skill.id)) continue;
     const segment = skill.trigger.segment;
     if (segment !== undefined && !courses.some((c) => c.segments.some((s) => s.type === segment)))
       continue;
     // at the price she pays: a box's discount comes off (ADR-0020)
     out.push({ ...skill, cost: skillCost(ctx, state, skill.id) });
   }
-  return out.sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // §8 (F-8c): with the kit rules on, what her kit and her hints bring goes first
+  const kitFirst = kitOf(ctx).kitHintPm > 0;
+  const first = (s: ActiveSkill) => (kitFirst && state.skillHints?.[s.id] !== undefined ? 0 : 1);
+  return out.sort(
+    (a, b) => first(a) - first(b) || a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
 }
 
 /**

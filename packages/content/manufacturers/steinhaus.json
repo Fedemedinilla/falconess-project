@@ -9,7 +9,9 @@
     "stats": ["stamina", "courage"],
     "trainingBonus": 0.15,
     "signatureEvent": "steinhaus-maintenance-1",
-    "textKey": "crew.steinhaus"
+    "textKey": "crew.steinhaus",
+    "hints": ["lead-kick", "clean-start", "closer-breath"],
+    "bondGold": "lead-kick-gold"
   },
   "weak": {
     "everywhere": true

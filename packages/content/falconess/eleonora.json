@@ -23,6 +23,7 @@
   },
   "preferredPosition": "lead",
   "uniqueSkills": ["long-tide"],
+  "skillKit": ["lead-kick", "curve-breath"],
   "distanceAptitude": {
     "sprint": "D",
     "mile": "C",

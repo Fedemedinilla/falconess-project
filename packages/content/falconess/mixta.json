@@ -23,6 +23,7 @@
   },
   "preferredPosition": "pack",
   "uniqueSkills": ["mixed-arc"],
+  "skillKit": ["medium-kick", "curve-breath"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "A",

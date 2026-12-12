@@ -9,7 +9,9 @@
     "stats": ["intelligence"],
     "trainingBonus": 0.2,
     "signatureEvent": "altair-contract-1",
-    "textKey": "crew.altair"
+    "textKey": "crew.altair",
+    "hints": ["stalk-break", "curve-breath", "medium-kick"],
+    "bondGold": "stalk-break-gold"
   },
   "home": {
     "traits": ["long"]

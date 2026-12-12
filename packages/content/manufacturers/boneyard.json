@@ -9,7 +9,9 @@
     "stats": ["courage", "technique"],
     "trainingBonus": 0.15,
     "signatureEvent": "boneyard-botch-1",
-    "textKey": "crew.boneyard"
+    "textKey": "crew.boneyard",
+    "hints": ["pack-breath", "curve-breath", "clean-start"],
+    "bondGold": "pack-breath-gold"
   },
   "home": {
     "traits": ["obstacles"]

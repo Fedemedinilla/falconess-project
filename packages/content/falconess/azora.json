@@ -23,6 +23,7 @@
   },
   "preferredPosition": "closer",
   "uniqueSkills": ["azure-glide"],
+  "skillKit": ["closer-breath", "medium-kick"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "B",

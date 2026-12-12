@@ -135,9 +135,14 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
     });
     const full = V5.content.getSkill("closer-kick").cost;
     expect(skillCost(V5_ON, s, "closer-kick")).toBe(Math.floor((full * 800) / 1000));
-    // a Falconess with no kit starts with none
+    // another Falconess starts with her own kit's hints (F-8c), none of Peregrina's
     const other = startSeason(V5_ON, "kit-start", { ...START, falconessId: "cernicala" });
-    expect(other.skillHints).toBeUndefined();
+    expect(Object.keys(other.skillHints ?? {}).sort()).toEqual([
+      "curve-breath",
+      "curve-breath-gold",
+      "stalk-break",
+      "stalk-break-gold",
+    ]);
   });
 
   it("a gold needs a hint: her kit's goes, another one only with its hint", () => {

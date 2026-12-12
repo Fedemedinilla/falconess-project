@@ -61,12 +61,13 @@ export const WORKSHOP: WorkshopKnobs = {
     "wind-hover",
     "wind-hover-inherited",
   ],
-  // ADR-0028 §8: the kit rules are written (F-8a) and stay off until the kits land (F-8c)
+  // ADR-0028 §8: the kit rules (F-8a), on since the kits landed (F-8c) with the plan's
+  // provisional numbers; F-9 sets the economy's real ones
   kit: {
-    kitHintPm: 0,
-    goldNeedsHint: false,
-    crewHint: { chancePm: 0, stepPm: 100 },
-    bondGoldPm: 0,
+    kitHintPm: 200,
+    goldNeedsHint: true,
+    crewHint: { chancePm: 150, stepPm: 100 },
+    bondGoldPm: 500,
   },
 };
 

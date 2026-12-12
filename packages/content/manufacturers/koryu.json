@@ -9,7 +9,9 @@
     "stats": ["agility", "intelligence"],
     "trainingBonus": 0.15,
     "signatureEvent": "koryu-data-session-1",
-    "textKey": "crew.koryu"
+    "textKey": "crew.koryu",
+    "hints": ["closer-kick", "clean-start", "closer-breath"],
+    "bondGold": "closer-kick-gold"
   },
   "home": {
     "everywhere": true,

@@ -23,6 +23,7 @@
   },
   "preferredPosition": "stalk",
   "uniqueSkills": ["kestrel-break"],
+  "skillKit": ["stalk-break", "medium-kick"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "B",
