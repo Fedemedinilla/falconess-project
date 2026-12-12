@@ -92,7 +92,8 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
     out.push({ ...skill, cost: skillCost(ctx, state, skill.id) });
   }
   // §8 (F-8c): with the kit rules on, what her kit and her hints bring goes first
-  const kitFirst = kitOf(ctx).kitHintPm > 0;
+  const kit = kitOf(ctx);
+  const kitFirst = kit.kitHintPm > 0 || kit.goldNeedsHint;
   const first = (s: ActiveSkill) => (kitFirst && state.skillHints?.[s.id] !== undefined ? 0 : 1);
   return out.sort(
     (a, b) => first(a) - first(b) || a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
