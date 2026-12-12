@@ -1,4 +1,4 @@
-import { loadContent } from "@falconess/content";
+import { loadContent, loadSeasonContent } from "@falconess/content";
 import type { SeasonState, StatName } from "@falconess/schema";
 import {
   advanceSeason,
@@ -6,8 +6,11 @@ import {
   RULESET_V1,
   RULESET_V2,
   RULESET_V3,
+  RULESET_V4,
+  RULESET_V5,
   type SimContext,
   STAT_ORDER,
+  skillCost,
   startSeason,
   trainingRisk,
 } from "@falconess/sim";
@@ -382,5 +385,61 @@ describe("attentive policy on v3: learns as soon as she can pay (ADR-0018)", () 
     const two = { ...s, skillPoints: 1000 };
     expect(skillsToLearn(v2, two).length).toBeGreaterThanOrEqual(2);
     expect(attentivePolicy(v2, two).kind).toBe("workshop");
+  });
+});
+
+describe("the reference policy and the v5 kits (F-8c, ADR-0028 §8)", () => {
+  const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+  const v4: SimContext = { ruleset: RULESET_V4, content: loadSeasonContent("v4") };
+  const fresh = (c: SimContext, falconessId: string, skillPoints = 0): SeasonState => ({
+    ...startSeason(c, "policy-kit", {
+      kind: "start",
+      falconessId,
+      hangar: [...REFERENCE_HANGAR],
+      parents: [],
+    }),
+    skillPoints,
+  });
+  const isGold = (c: SimContext, id: string) => c.content.getSkill(id).upgradeOf !== undefined;
+
+  it("learns her kit's hinted skills first, then the cheapest others", () => {
+    const s = fresh(v5, "peregrina", 400);
+    const kit = v5.content.getFalconess("peregrina").skillKit ?? [];
+    const learn = skillsToLearn(v5, s);
+    expect(learn.slice(0, kit.length).sort()).toEqual([...kit].sort());
+    const hinted = (id: string) => s.skillHints?.[id] !== undefined;
+    const order = usefulGenericActives(v5, s).map((k) => hinted(k.id));
+    expect(order).toEqual([...order].sort((a, b) => Number(b) - Number(a)));
+  });
+
+  it("never offers a gold she has no hint for", () => {
+    const s = fresh(v5, "lanaria", 3000);
+    const learned = { ...s, learnedSkills: [...s.learnedSkills, "medium-kick", "lead-kick"] };
+    const offered = usefulGenericActives(v5, learned).map((k) => k.id);
+    expect(offered).not.toContain("medium-kick-gold");
+    expect(offered).not.toContain("lead-kick-gold");
+    const gold = offered.filter((id) => isGold(v5, id));
+    expect(gold.every((id) => learned.skillHints?.[id] !== undefined)).toBe(true);
+  });
+
+  it("plays whole v5 seasons of the ten, buying only golds she may learn", () => {
+    for (const id of v5.content.falconess.keys()) {
+      let s = fresh(v5, id);
+      for (let n = 0; s.status === "active"; n++) {
+        expect(n, id).toBeLessThan(500);
+        s = advanceSeason(v5, s, referencePolicy(v5, s));
+      }
+      for (const k of s.learnedSkills.filter((k) => isGold(v5, k)))
+        expect(s.skillHints?.[k], `${id} ${k}`).toBeDefined();
+    }
+  });
+
+  it("keeps the v4's cheapest-first order: no kit there", () => {
+    const s = fresh(v4, "peregrina", 400);
+    const costs = usefulGenericActives(v4, s).map((k) => k.cost);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+    expect(usefulGenericActives(v4, s).map((k) => k.cost)).toEqual(
+      usefulGenericActives(v4, s).map((k) => skillCost(v4, s, k.id)),
+    );
   });
 });
