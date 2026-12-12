@@ -1,0 +1,17 @@
+{
+  "id": "chimango-rest",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.chimango-rest",
+  "trigger": {
+    "phase": "middle",
+    "runningPosition": "pack"
+  },
+  "effect": {
+    "energyRefund": 22
+  },
+  "uniqueTo": "chimanga"
+}

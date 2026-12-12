@@ -1,0 +1,19 @@
+{
+  "id": "kestrel-break",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.kestrel-break",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "speed": 1.0,
+    "accel": 0.3,
+    "durationTicks": 45
+  },
+  "uniqueTo": "primilla"
+}

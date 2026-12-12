@@ -1,0 +1,19 @@
+{
+  "id": "azure-glide-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.azure-glide-inherited",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0.5, 1]
+  },
+  "effect": {
+    "speed": 0.27,
+    "durationTicks": 160
+  },
+  "uniqueTo": "azora",
+  "inheritOf": "azure-glide"
+}

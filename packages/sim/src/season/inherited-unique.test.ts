@@ -52,8 +52,13 @@ describe("a unique skill learned from a box (ADR-0020 §4)", () => {
   it("each inherited version is its unique at 60 % of the effect, same trigger and length", () => {
     const variants = [...ctx.content.skills.values()].filter((s) => s.inheritOf !== undefined);
     expect(variants.map((s) => s.id).sort()).toEqual([
+      "azure-glide-inherited",
+      "chimango-rest-inherited",
       "hobby-dash-inherited",
+      "kestrel-break-inherited",
+      "lanner-snap-inherited",
       "long-tide-inherited",
+      "mixed-arc-inherited",
       "scavenger-stride-inherited",
       "stoop-strike-inherited",
       "wind-hover-inherited",

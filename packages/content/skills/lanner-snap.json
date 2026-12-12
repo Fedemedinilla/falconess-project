@@ -1,0 +1,18 @@
+{
+  "id": "lanner-snap",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.lanner-snap",
+  "trigger": {
+    "phase": "final",
+    "positionRange": [0.5, 1]
+  },
+  "effect": {
+    "speed": 1.6,
+    "durationTicks": 40
+  },
+  "uniqueTo": "lanaria"
+}
