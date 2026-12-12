@@ -8,7 +8,8 @@
  * «Pasada 2») and the goal pass-rate table (per goal: the share of the seasons that reached the
  * race and passed it, flagged under 80 % as a diagnostic, the share of them that won it, plus the
  * share of all seasons that reached and that passed it), and the specialization of the completed
- * seasons (report only: stats ≥ 800 and ≥ 1000, the gap between the 2nd and 3rd stat). Seeds `batch-0` … `batch-(N−1)`. The
+ * seasons (report only: stats ≥ 800 and ≥ 1000, the gap between the 2nd and 3rd stat). With the
+ * kit rules (v5, ADR-0028 §8) it adds the skill economy (`SkillEconomy`, F-9a). Seeds `batch-0` … `batch-(N−1)`. The
  * ruleset defaults to `CURRENT_RULESET` (ADR-0006); `--ruleset v1` measures the old rules.
  */
 import type { Grade, RunInput, SeasonGoal, SeasonState } from "@falconess/schema";
@@ -68,7 +69,87 @@ export type SeasonBatchSummary = {
   ptsLeft: number;
   /** Specialization (report only, owner 2026-11-10): the final stats of the completed seasons. */
   specialization: Specialization;
+  /** F-9a: the skill economy, only on a ruleset with the kit rules (v5). */
+  economy?: SkillEconomy;
 };
+
+/**
+ * F-9a (plan of F-9, owner 2026-12-12), report only, summed over the seasons: skill points earned
+ * and spent (each input's rise or fall), the points earned in the last goal week or after (the
+ * reference policy buys nothing once the last goal is behind), the golds and the skills of her kit
+ * learned at season end, and the hints by source, one per skill whose hint rose: at the start (her
+ * kit, the boxes), at a crew's training, and from a bond that reached the top.
+ */
+export type SkillEconomy = {
+  earned: number;
+  spent: number;
+  earnedLast: number;
+  golds: number;
+  kitLearned: number;
+  hints: { start: number; crew: number; bond: number };
+};
+
+const emptyEconomy = (): SkillEconomy => ({
+  earned: 0,
+  spent: 0,
+  earnedLast: 0,
+  golds: 0,
+  kitLearned: 0,
+  hints: { start: 0, crew: 0, bond: 0 },
+});
+
+/** The skills whose hint rose from `before` to `after`. */
+function raisedHints(before: SeasonState, after: SeasonState): string[] {
+  const was = before.skillHints ?? {};
+  return Object.entries(after.skillHints ?? {})
+    .filter(([id, pm]) => pm > (was[id] ?? -1))
+    .map(([id]) => id);
+}
+
+/** The bond golds, and their whites, of the crews whose bond reached the top in this input. */
+function bondTaught(ctx: SimContext, before: SeasonState, after: SeasonState): Set<string> {
+  const max = ctx.ruleset.season.bondMax;
+  const out = new Set<string>();
+  for (const [mfrId, bond] of Object.entries(after.bond ?? {})) {
+    if (bond < max || (before.bond?.[mfrId] ?? 0) >= max) continue;
+    const gold = ctx.content.getManufacturer(mfrId).crew.bondGold;
+    if (gold === undefined) continue;
+    out.add(gold);
+    const white = ctx.content.skills.get(gold)?.upgradeOf;
+    if (white !== undefined) out.add(white);
+  }
+  return out;
+}
+
+/** One input's share of the economy (`before` → `after`), with `lastGoal` the last goal's week. */
+function addEconomyStep(
+  ctx: SimContext,
+  e: SkillEconomy,
+  before: SeasonState,
+  after: SeasonState,
+  lastGoal: number,
+): void {
+  const delta = after.skillPoints - before.skillPoints;
+  if (delta > 0) {
+    e.earned += delta;
+    if (before.turn >= lastGoal) e.earnedLast += delta;
+  } else e.spent -= delta;
+  const bond = bondTaught(ctx, before, after);
+  for (const id of raisedHints(before, after)) {
+    if (bond.has(id)) e.hints.bond++;
+    else e.hints.crew++;
+  }
+}
+
+/** What she learned, at season end: golds and the skills of her kit (a white or its gold). */
+function addEconomyEnd(ctx: SimContext, e: SkillEconomy, s: SeasonState): void {
+  const kit = ctx.content.getFalconess(s.falconessId).skillKit ?? [];
+  for (const id of s.learnedSkills) {
+    const white = ctx.content.skills.get(id)?.upgradeOf;
+    if (white !== undefined) e.golds++;
+    if (kit.includes(white ?? id)) e.kitLearned++;
+  }
+}
 
 /**
  * «Especialización» (report only): over completed seasons, how many final stats reach 800 and 1000
@@ -129,11 +210,15 @@ export function runSeasonBatch(
     ptsLeft: 0,
     specialization: { seasons: 0, atLeast800: 0, atLeast1000: 0, gap2nd3rd: 0 },
   };
+  const economy = ctx.ruleset.workshop?.kit === undefined ? undefined : emptyEconomy();
+  if (economy) out.economy = economy;
+  const lastGoal = Math.max(0, ...goals.map((g) => g.turn));
   const places: number[] = [];
   for (let i = 0; i < runs; i++) {
     const start: RunInput = { kind: "start", falconessId, hangar: [...hangar], parents: [] };
     let s = newSeason(ctx, `${seedPrefix}-${i}`, start);
     let seen = 0;
+    if (economy) economy.hints.start += Object.keys(s.skillHints ?? {}).length;
     while (s.status === "active") {
       const row = out.curve.find((c) => c.turn === s.turn);
       if (row && seen !== s.turn) {
@@ -143,8 +228,11 @@ export function runSeasonBatch(
       }
       const input = policy(ctx, s);
       if (input.kind === "train:simulator") out.simulatorWeeks++;
+      const before = s;
       s = advanceSeason(ctx, s, input);
+      if (economy) addEconomyStep(ctx, economy, before, s, lastGoal);
     }
+    if (economy) addEconomyEnd(ctx, economy, s);
     out.skillsLearned += s.learnedSkills.length;
     out.ptsLeft += s.skillPoints;
     const grade = s.grade ?? "G";
@@ -209,6 +297,13 @@ export function renderSeasonBatch(m: SeasonBatchSummary): string[] {
   lines.push(
     `  skills learned ${(m.skillsLearned / Math.max(1, m.runs)).toFixed(2)} per season (unique included)  skill points left ${mean(m.ptsLeft, m.runs)}  simulator weeks ${(m.simulatorWeeks / Math.max(1, m.runs)).toFixed(1)}`,
   );
+  const e = m.economy;
+  if (e) {
+    const per = (n: number) => (n / Math.max(1, m.runs)).toFixed(2);
+    lines.push(
+      `  skill economy (report only): points earned ${mean(e.earned, m.runs)}  spent ${mean(e.spent, m.runs)}  earned in the last goal week or after ${mean(e.earnedLast, m.runs)}  golds ${per(e.golds)}  from her kit ${per(e.kitLearned)}  hints: start ${per(e.hints.start)}  crew ${per(e.hints.crew)}  bond ${per(e.hints.bond)} per season`,
+    );
+  }
   const sp = m.specialization;
   if (sp.seasons > 0)
     lines.push(
