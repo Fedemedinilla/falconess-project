@@ -105,6 +105,11 @@ habilidad: las habilidades no eran una decisión.
    - **Una única es de su ruleset:** `uniqueSkillsOf` filtra `uniqueSkills` con `skillAvailable`.
      Una única que solo existe en la v5 no entra en una temporada v4 ni en su caja. Las únicas de
      hoy no tienen `rulesets`, así que v1-v4 dan lo mismo.
+   - **Suspensión y Zancada en la v5** (F-8b.2): `wind-hover-v5` y `scavenger-stride-v5` son las de
+     siempre sin el enfriamiento y sin la protección de las alas, que la v5 no tiene. Las viejas, y
+     sus heredadas, se retiran en la v5 (§4). Cernícala y Caracara listan las dos versiones y cada
+     ruleset toma la suya. No se usa `rulesets` en las viejas porque el lote de carrera no mide las
+     habilidades con `rulesets` y la v4 se habría movido.
    - Las rivales siguen sin kit hasta F-10. Ningún campo se renombra: `skillKit`, `hints` y
      `bondGold` son nuevos y opcionales, y el contenido se valida (cada uno es una familia con
      dorada; `bondGold` es una dorada).

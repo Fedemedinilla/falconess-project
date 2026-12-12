@@ -1,0 +1,17 @@
+{
+  "id": "scavenger-stride-v5",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.scavenger-stride-v5",
+  "trigger": {
+    "segment": "jump"
+  },
+  "effect": {
+    "speed": 0.6,
+    "durationTicks": 90
+  },
+  "uniqueTo": "caracara"
+}

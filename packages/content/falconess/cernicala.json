@@ -22,7 +22,7 @@
     "closer": "C"
   },
   "preferredPosition": "stalk",
-  "uniqueSkills": ["wind-hover"],
+  "uniqueSkills": ["wind-hover", "wind-hover-v5"],
   "passive": "still-air",
   "distanceAptitude": {
     "sprint": "C",

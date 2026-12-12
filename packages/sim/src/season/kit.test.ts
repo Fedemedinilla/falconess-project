@@ -254,19 +254,22 @@ describe("F-8a: a unique of a ruleset is hers only there", () => {
   });
 
   it("leaves today's uniques as they are in every ruleset; the v5's only in the v5", () => {
-    // F-8b.1: the five uniques of the v5 (rulesets ["v5"])
+    // F-8b.1 and F-8b.2: the uniques of the v5 (rulesets ["v5"]), and the two it retires (§4)
     const v5Only = new Set([
       "lanner-snap",
       "kestrel-break",
       "chimango-rest",
       "azure-glide",
       "mixed-arc",
+      "wind-hover-v5",
+      "scavenger-stride-v5",
     ]);
+    const retired = new Set(["wind-hover", "scavenger-stride"]);
     for (const ruleset of ["v1", "v2", "v3", "v4", "v5"]) {
       const ctx = ctxOf(getRuleset(ruleset), loadSeasonContent(ruleset));
       for (const f of ctx.content.falconess.values())
         expect(uniqueSkillsOf(ctx, f), `${ruleset} ${f.id}`).toEqual(
-          ruleset === "v5" ? f.uniqueSkills : f.uniqueSkills.filter((id) => !v5Only.has(id)),
+          f.uniqueSkills.filter((id) => (ruleset === "v5" ? !retired.has(id) : !v5Only.has(id))),
         );
     }
   });
@@ -433,5 +436,51 @@ describe("the five new uniques (F-8b.1)", () => {
     // Mixta: a little speed on each curve
     expect(t(UNIQUES.mixta).trigger.segment).toBe("curves");
     expect(t(UNIQUES.mixta).trigger.once).toBe(false);
+  });
+});
+
+/**
+ * F-8b.2 (ADR-0028 §4 and §8): Cernícala's and Caracara's uniques get a v5 version without the
+ * heat they cooled (Suspensión en el pelotón) and without the wings' guard (Zancada carroñera),
+ * which the v5 does not have. The old versions are retired in the v5 (§4), and v1-v4 keep them.
+ */
+const V5_VERSIONS = {
+  cernicala: ["wind-hover", "wind-hover-v5"],
+  caracara: ["scavenger-stride", "scavenger-stride-v5"],
+} as const;
+
+describe("Suspensión and Zancada in the v5 (F-8b.2)", () => {
+  it("each has a v5 version without heat or wings' guard; the old one is retired in the v5", () => {
+    for (const [owner, [old, id]] of Object.entries(V5_VERSIONS)) {
+      const o = v5.content.getSkill(old);
+      const n = v5.content.getSkill(id);
+      if (o.kind !== "active" || n.kind !== "active") throw new Error(id);
+      expect(n.uniqueTo, id).toBe(owner);
+      expect(n.rarity, id).toBe("SSR");
+      expect(n.rulesets, id).toEqual(["v5"]);
+      expect(n.trigger, id).toEqual(o.trigger);
+      expect(n.effect, id).toEqual({ ...o.effect, heatCool: 0, durabilityGuard: false });
+      expect(skillAvailable(v5, id), id).toBe(true);
+      expect(skillAvailable(v4, id), id).toBe(false);
+      expect(skillAvailable(v5, old), old).toBe(false);
+      expect(skillAvailable(v4, old), old).toBe(true);
+      expect(RULESET_V5.workshop?.retiredSkills, old).toContain(old);
+
+      const h = v5.content.getSkill(`${id}-inherited`);
+      if (h.kind !== "active") throw new Error(`${id}-inherited`);
+      expect(h.inheritOf, id).toBe(id);
+      expect(h.rulesets, id).toEqual(["v5"]);
+      expect(h.effect.speed, id).toBe(Math.round(n.effect.speed * 600) / 1000);
+      expect(h.effect.energyRefund, id).toBe(Math.round((n.effect.energyRefund * 600) / 1000));
+      expect(skillAvailable(v5, `${old}-inherited`), old).toBe(false);
+    }
+  });
+
+  it("their owners start the v5 with the v5 version and the v4 with the old one", () => {
+    for (const [owner, [old, id]] of Object.entries(V5_VERSIONS)) {
+      expect(v5.content.getFalconess(owner).uniqueSkills, owner).toEqual([old, id]);
+      expect(startSeason(v5, "u5", start(owner)).learnedSkills, owner).toEqual([id]);
+      expect(startSeason(v4, "u5", start(owner)).learnedSkills, owner).toEqual([old]);
+    }
   });
 });

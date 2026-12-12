@@ -22,7 +22,7 @@
     "closer": "D"
   },
   "preferredPosition": "pack",
-  "uniqueSkills": ["scavenger-stride"],
+  "uniqueSkills": ["scavenger-stride", "scavenger-stride-v5"],
   "passive": "scrap-armor",
   "distanceAptitude": {
     "sprint": "C",

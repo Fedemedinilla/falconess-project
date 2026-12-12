@@ -74,8 +74,12 @@ describe("MVP content", () => {
 
   it("each principal has exactly one unique active skill and an A in her preferred position", () => {
     for (const f of PRINCIPALS) {
-      expect(f.uniqueSkills.length).toBe(1);
-      const sk = idx.getSkill(f.uniqueSkills[0] ?? "");
+      // F-8b.2: a second one is her unique's v5 version (`rulesets: ["v5"]`)
+      const own = f.uniqueSkills.filter((id) => idx.getSkill(id).rulesets === undefined);
+      expect(own.length).toBe(1);
+      for (const id of f.uniqueSkills.filter((x) => !own.includes(x)))
+        expect(idx.getSkill(id).rulesets, id).toEqual(["v5"]);
+      const sk = idx.getSkill(own[0] ?? "");
       expect(sk.kind).toBe("active");
       expect(sk.uniqueTo).toBe(f.id);
       expect(f.positionAptitude[f.preferredPosition]).toBe("A");
@@ -246,8 +250,10 @@ describe("the two launch Falconess beyond the principals", () => {
     ]);
     for (const id of pool?.items ?? []) {
       const f = idx.getFalconess(id);
-      expect(f.uniqueSkills, id).toHaveLength(1);
-      const own = idx.getSkill(f.uniqueSkills[0] ?? "");
+      // F-8b.2: and, for Cernícala and Caracara, its v5 version
+      const mine = f.uniqueSkills.filter((s) => idx.getSkill(s).rulesets === undefined);
+      expect(mine, id).toHaveLength(1);
+      const own = idx.getSkill(mine[0] ?? "");
       expect([own.kind, own.uniqueTo], id).toEqual(["active", id]);
       const inh = [...idx.skills.values()].filter((s) => s.inheritOf === own.id);
       expect(

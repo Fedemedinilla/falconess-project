@@ -43,10 +43,24 @@ export type KitKnobs = {
 /**
  * ADR-0028 §2-§4: cool-head cools heat, iron-wings guards durability (which never wears since v3).
  * §7 (F-7b): lead-guard, last-gasp and pack-shadow are replaced by the new position skills.
+ * §8 (F-8b.2): wind-hover cools heat and scavenger-stride guards the wings; their owners race
+ * the v5 versions (`wind-hover-v5`, `scavenger-stride-v5`).
  */
 export const WORKSHOP: WorkshopKnobs = {
   skillsOnly: true,
-  retiredSkills: ["cool-head", "iron-wings", "last-gasp", "lead-guard", "pack-shadow"],
+  retiredSkills: [
+    "cool-head",
+    "iron-wings",
+    "last-gasp",
+    "lead-guard",
+    "pack-shadow",
+    // F-8b.2: Cernícala's and Caracara's uniques race their v5 versions (`-v5`), without the
+    // heat they cooled and the wings' guard
+    "scavenger-stride",
+    "scavenger-stride-inherited",
+    "wind-hover",
+    "wind-hover-inherited",
+  ],
   // ADR-0028 §8: the kit rules are written (F-8a) and stay off until the kits land (F-8c)
   kit: {
     kitHintPm: 0,

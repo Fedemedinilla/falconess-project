@@ -60,8 +60,10 @@ describe("a unique skill learned from a box (ADR-0020 §4)", () => {
       "long-tide-inherited",
       "mixed-arc-inherited",
       "scavenger-stride-inherited",
+      "scavenger-stride-v5-inherited",
       "stoop-strike-inherited",
       "wind-hover-inherited",
+      "wind-hover-v5-inherited",
     ]);
     const pm = (x: number): number => Math.round(x * 600) / 1000;
     for (const v of variants) {

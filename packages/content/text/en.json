@@ -2163,5 +2163,13 @@
   "skill.mixed-arc": "Mixed Arc",
   "skill.mixed-arc.brief": "More speed on every curve",
   "skill.mixed-arc-inherited": "Mixed Arc (inherited)",
-  "skill.mixed-arc-inherited.brief": "Inherited: more speed on curves"
+  "skill.mixed-arc-inherited.brief": "Inherited: more speed on curves",
+  "skill.wind-hover-v5": "Pack Hover",
+  "skill.wind-hover-v5.brief": "Recovers energy mid-pack",
+  "skill.wind-hover-v5-inherited": "Pack Hover (inherited)",
+  "skill.wind-hover-v5-inherited.brief": "Inherited: recovers energy mid-pack",
+  "skill.scavenger-stride-v5": "Scavenger Stride",
+  "skill.scavenger-stride-v5.brief": "Faster on jumps",
+  "skill.scavenger-stride-v5-inherited": "Scavenger Stride (inherited)",
+  "skill.scavenger-stride-v5-inherited.brief": "Inherited: faster on jumps"
 }
