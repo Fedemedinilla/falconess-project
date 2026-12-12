@@ -14,6 +14,12 @@ export type WorkshopKnobs = {
   readonly retiredSkills: readonly string[];
   /** ADR-0028 §8 (F-8): a Falconess's kit and her crews' hints. Absent = all off (`KIT_OFF`). */
   readonly kit?: KitKnobs;
+  /**
+   * F-9b: what each skill this workshop teaches costs, before any hint; it wins over the skill's
+   * `cost` (which the older rulesets keep reading). A skill missing here costs its `cost`. Absent
+   * = every skill at its `cost` (v1-v4).
+   */
+  readonly skillPrices?: Readonly<Record<string, number>>;
 };
 
 /**
@@ -68,6 +74,44 @@ export const WORKSHOP: WorkshopKnobs = {
     goldNeedsHint: true,
     crewHint: { chancePm: 150, stepPm: 100 },
     bondGoldPm: 500,
+  },
+  // F-9b (plan F-9 «Precios», option B, owner 2026-12-12): by step, a white tied to a position or
+  // a distance 80, a generic white 100, a gold 160. Here and not in each skill's `cost`, because
+  // seven of the generic whites are also the v4's and its prices stay
+  skillPrices: {
+    // position and distance whites
+    "closer-breath": 80,
+    "closer-kick": 80,
+    "lead-breath": 80,
+    "lead-kick": 80,
+    "long-kick": 80,
+    "long-reserve": 80,
+    "medium-kick": 80,
+    "mile-kick": 80,
+    "pack-breath": 80,
+    "pack-kick": 80,
+    "sprint-kick": 80,
+    "stalk-break": 80,
+    "stalk-breath": 80,
+    "stalk-kick": 80,
+    // generic whites (all but curve-breath also sold in the v4, at their own `cost` there)
+    "canyon-sense": 100,
+    "clean-start": 100,
+    "corner-carver": 100,
+    "curve-breath": 100,
+    "gravity-friend": 100,
+    "hill-lungs": 100,
+    "second-wind": 100,
+    "water-skimmer": 100,
+    // golds
+    "clean-start-gold": 160,
+    "closer-breath-gold": 160,
+    "closer-kick-gold": 160,
+    "curve-breath-gold": 160,
+    "lead-kick-gold": 160,
+    "medium-kick-gold": 160,
+    "pack-breath-gold": 160,
+    "stalk-break-gold": 160,
   },
 };
 

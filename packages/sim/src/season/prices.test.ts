@@ -31,7 +31,7 @@ function taught(ctx: SimContext): Skill[] {
 /** The step the plan gives a skill. */
 function step(s: Skill): number {
   if (s.upgradeOf !== undefined) return 160;
-  const t = s.trigger;
+  const t = s.kind === "active" ? s.trigger : undefined;
   return t?.runningPosition !== undefined || t?.distance !== undefined ? 80 : 100;
 }
 

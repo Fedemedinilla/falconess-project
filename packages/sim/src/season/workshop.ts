@@ -67,7 +67,8 @@ function equipFrame(ctx: SimContext, d: Draft, frameId: string): void {
 /**
  * What learning `skillId` costs her this season: its price, less what the boxes she inherited
  * knock off it (ADR-0020, `skillHints`). Another Falconess's unique skill costs
- * `uniqueLearnCost` before its discount; it can only be learned when a box brought it.
+ * `uniqueLearnCost` before its discount; it can only be learned when a box brought it. A ruleset
+ * with its own price table (`workshop.skillPrices`, v5 F-9b) prices its skills there.
  */
 export function skillCost(
   ctx: SimContext,
@@ -77,7 +78,8 @@ export function skillCost(
   const skill = ctx.content.getSkill(skillId);
   const luck = ctx.ruleset.season.inheritance?.luck;
   const foreign = skill.uniqueTo !== undefined && skill.uniqueTo !== state.falconessId;
-  const base = foreign ? (luck?.uniqueLearnCost ?? skill.cost) : skill.cost;
+  const own = ctx.ruleset.workshop?.skillPrices?.[skillId] ?? skill.cost;
+  const base = foreign ? (luck?.uniqueLearnCost ?? skill.cost) : own;
   const off = state.skillHints?.[skillId] ?? 0;
   return Math.floor((base * (1000 - off)) / 1000);
 }
