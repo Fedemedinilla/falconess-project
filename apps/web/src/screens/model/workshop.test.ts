@@ -253,7 +253,10 @@ describe("the v5 workshop only teaches skills (ADR-0028)", () => {
     const v4 = { ruleset: RULESET_V4, content: getContent() };
     const ids5 = learnableSkills(v5, start(RULESET_V5)).map((k) => k.id);
     const ids4 = learnableSkills(v4, start(RULESET_V4)).map((k) => k.id);
-    const retired = RULESET_V5.workshop?.retiredSkills ?? [];
+    // F-8b.2: the retired uniques are Cernícala's and Caracara's, never on Peregrina's list
+    const retired = (RULESET_V5.workshop?.retiredSkills ?? []).filter(
+      (id) => getContent().getSkill(id).uniqueTo === undefined,
+    );
     expect(retired.length).toBe(5);
     for (const id of retired) {
       expect(ids5).not.toContain(id);

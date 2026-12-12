@@ -2163,5 +2163,13 @@
   "skill.mixed-arc": "Curva mixta",
   "skill.mixed-arc.brief": "Velocidad en cada curva",
   "skill.mixed-arc-inherited": "Curva mixta (heredada)",
-  "skill.mixed-arc-inherited.brief": "Heredada: velocidad en curvas"
+  "skill.mixed-arc-inherited.brief": "Heredada: velocidad en curvas",
+  "skill.wind-hover-v5": "Suspensión en el pelotón",
+  "skill.wind-hover-v5.brief": "Recupera energía en mitad del pelotón",
+  "skill.wind-hover-v5-inherited": "Suspensión en el pelotón (heredada)",
+  "skill.wind-hover-v5-inherited.brief": "Heredada: recupera energía en mitad del pelotón",
+  "skill.scavenger-stride-v5": "Zancada carroñera",
+  "skill.scavenger-stride-v5.brief": "Más rápida en los saltos",
+  "skill.scavenger-stride-v5-inherited": "Zancada carroñera (heredada)",
+  "skill.scavenger-stride-v5-inherited.brief": "Heredada: rápida en saltos"
 }

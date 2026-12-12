@@ -77,6 +77,8 @@ describe("ruleset v5 (ADR-0028)", () => {
     for (const skillId of RULESET_V5.workshop?.retiredSkills ?? []) {
       expect(skillAvailable(V5, skillId)).toBe(false);
       expect(skillAvailable(V4, skillId)).toBe(true);
+      // F-8b.2: a retired unique is its owner's (kit.test.ts); Peregrina learns the generics
+      if (V4.content.getSkill(skillId).uniqueTo !== undefined) continue;
       const learn: RunInput = { kind: "workshop:visit", ops: [{ op: "learn-skill", skillId }] };
       expect(() => advanceSeason(V5, withPoints(V5, 500), learn)).toThrow(WorkshopError);
       expect(advanceSeason(V4, withPoints(V4, 500), learn).learnedSkills).toContain(skillId);
@@ -87,6 +89,10 @@ describe("ruleset v5 (ADR-0028)", () => {
       "last-gasp",
       "lead-guard",
       "pack-shadow",
+      "scavenger-stride",
+      "scavenger-stride-inherited",
+      "wind-hover",
+      "wind-hover-inherited",
     ]);
   });
 

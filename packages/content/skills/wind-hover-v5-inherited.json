@@ -1,0 +1,18 @@
+{
+  "id": "wind-hover-v5-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.wind-hover-v5-inherited",
+  "trigger": {
+    "phase": "middle",
+    "positionRange": [0.3, 0.7]
+  },
+  "effect": {
+    "energyRefund": 9
+  },
+  "uniqueTo": "cernicala",
+  "inheritOf": "wind-hover-v5"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "scavenger-stride-v5-inherited",
+  "version": 1,
+  "kind": "active",
+  "rarity": "SSR",
+  "cost": 0,
+  "rulesets": ["v5"],
+  "textKey": "skill.scavenger-stride-v5-inherited",
+  "trigger": {
+    "segment": "jump"
+  },
+  "effect": {
+    "speed": 0.36,
+    "durationTicks": 90
+  },
+  "uniqueTo": "caracara",
+  "inheritOf": "scavenger-stride-v5"
+}
