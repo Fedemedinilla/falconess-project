@@ -133,7 +133,7 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
       "clean-start": 200,
       "clean-start-gold": 200,
     });
-    const full = V5.content.getSkill("closer-kick").cost;
+    const full = WORKSHOP.skillPrices?.["closer-kick"] ?? 0;
     expect(skillCost(V5_ON, s, "closer-kick")).toBe(Math.floor((full * 800) / 1000));
     // another Falconess starts with her own kit's hints (F-8c), none of Peregrina's
     const other = startSeason(V5_ON, "kit-start", { ...START, falconessId: "cernicala" });

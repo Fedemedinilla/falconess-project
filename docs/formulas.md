@@ -378,6 +378,17 @@ presente y 100 ‰ por pista; dorada del vínculo 500 ‰. Rango: `closer-kick` 
 una familia que llega al tope cuesta la mitad; con 8 entrenamientos con la misma cuadrilla el vínculo
 llega a 100. Sin `workshop.kit` encendido (v1-v4 y la v5 de F-8a) nada cambia.
 
+### Precios de la v5 (ADR-0028 §9, F-9b)
+
+Intención: que el precio diga qué tan amplia es una habilidad. Una blanca atada a una posición o a
+una distancia sirve en menos carreras que una genérica, y una dorada reemplaza a su blanca con más
+efecto. La v5 los toma de su tabla (`workshop.skillPrices`) en vez del `costo` de cada habilidad:
+blanca de posición o distancia 80, blanca genérica 100, dorada 160. El precio pagado es
+`fl(tabla × (1000 − pista), 1000)`; una habilidad que no está en la tabla usa su `costo`. Rango:
+de 40 (una blanca de posición en el tope de pista) a 160; una dorada comprada sobre su blanca suma 240 o 260 sin
+pistas. Sin `skillPrices` (v1-v4) nada cambia: las siete blancas que comparte con la v4 cuestan
+60-100 ahí.
+
 ### Única heredada (ADR-0020 §4)
 
 Intención: la única que trae una caja se aprende, pero rinde menos que en su dueña (dueño,

@@ -113,6 +113,14 @@ habilidad: las habilidades no eran una decisión.
    - Las rivales siguen sin kit hasta F-10. Ningún campo se renombra: `skillKit`, `hints` y
      `bondGold` son nuevos y opcionales, y el contenido se valida (cada uno es una familia con
      dorada; `bondGold` es una dorada).
+9. **Precios de la v5** (F-9b, plan F-9 «Precios», opción B, dueño 2026-12-12): la v5 cobra sus
+   habilidades por escalones en su propia tabla, `Ruleset.workshop.skillPrices`: una blanca de
+   posición o de distancia 80, una blanca genérica 100 y una dorada 160. `skillCost` toma el precio
+   de la tabla antes que el `cost` de la habilidad, y la pista descuenta su ‰ sobre ese precio. La
+   tabla vive en el ruleset y no en cada archivo porque siete blancas genéricas (`canyon-sense`,
+   `clean-start`, `corner-carver`, `gravity-friend`, `hill-lungs`, `second-wind`,
+   `water-skimmer`) también se venden en la v4, que conserva su `cost`. La única de otra Falconess
+   sigue costando `uniqueLearnCost`. Sin `skillPrices` (v1-v4) nada cambia.
 
 ## Consecuencias
 
