@@ -519,14 +519,25 @@ describe("F-8c: the ten kits and the crews' hints", () => {
   const real = loadSeasonContent("v5");
   const v5 = ctxOf(RULESET_V5, real);
 
-  it("turns the kit knobs on in the v5 with the plan's numbers, and v4 stays off", () => {
+  it("turns the kit knobs on in the v5 with F-9c.1's numbers, and v4 stays off", () => {
+    // F-9c.1 (plan F-9c, owner 2026-12-13): a crew's hint half as often, the bond gold at 300 ‰
     expect(WORKSHOP.kit).toEqual({
       kitHintPm: 200,
       goldNeedsHint: true,
-      crewHint: { chancePm: 150, stepPm: 100 },
-      bondGoldPm: 500,
+      crewHint: { chancePm: 75, stepPm: 100 },
+      bondGoldPm: 300,
     });
     expect(kitOf(ctxOf(RULESET_V4))).toEqual(KIT_OFF);
+  });
+
+  it("F-9c.1: Koryu's bond at the top leaves its gold and white at 300 ‰, over her kit's 200", () => {
+    const ctx = ctxOf(withKit({ ...kitOf(v5), crewHint: { chancePm: 0, stepPm: 100 } }), real);
+    const s = atKoryu(ctx, 90);
+    expect(s.skillHints?.["closer-kick-gold"]).toBe(200);
+    const t = advanceSeason(ctx, s, { kind: "train:agility" });
+    expect(t.bond.koryu).toBe(100);
+    expect(t.skillHints?.["closer-kick-gold"]).toBe(300);
+    expect(t.skillHints?.["closer-kick"]).toBe(300);
   });
 
   it("gives each of the ten her kit of the plan, ten different pairs, no family in more than four", () => {
