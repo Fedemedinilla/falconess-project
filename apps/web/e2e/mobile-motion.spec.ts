@@ -1869,6 +1869,22 @@ function stampsNow(page: Page): Promise<StampFit[]> {
   }, STAMP);
 }
 
+/**
+ * The tablet's frame changes its width over 280 ms when the window grows past a phone's (L5, F26),
+ * and the stamps are fitted again one frame behind it (WeekFx's ResizeObserver): a measure taken
+ * while it runs reads a cell that has already narrowed (CI, de77dbf: «¡MOTIVADA!» 174 px in a
+ * 173 px cell; measured here, the frame still at 399 px on its way to 390).
+ */
+async function expectFrameStill(page: Page, where: string): Promise<void> {
+  const running = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a instanceof CSSTransition && a.playState === "running")
+      .map((a) => (a as CSSTransition).transitionProperty),
+  );
+  expect(running, `${where}: the frame is still changing its size`).toEqual([]);
+}
+
 /** No stamp breaks a word, and none is wider than its cell. */
 function expectFitted(stamps: readonly StampFit[], where: string): void {
   expect(stamps.length, where).toBeGreaterThan(0);
@@ -1917,6 +1933,7 @@ test("a stamp breaks only between words: every effect's stamp, in es and in en, 
   ]) {
     await page.setViewportSize(size);
     await twoFrames(page);
+    await expectFrameStill(page, `${size.width} px`);
     expectFitted(await stampsNow(page), `${size.width} px, as they came`);
     // every other stamp in their place, at the full size and at a long one's: they fit again as
     // the layer's size changes
