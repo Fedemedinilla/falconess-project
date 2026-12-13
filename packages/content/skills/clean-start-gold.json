@@ -2,7 +2,7 @@
   "id": "clean-start-gold",
   "version": 1,
   "kind": "active",
-  "rarity": "R",
+  "rarity": "SR",
   "cost": 160,
   "upgradeOf": "clean-start",
   "rulesets": ["v5"],

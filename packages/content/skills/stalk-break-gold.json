@@ -2,7 +2,7 @@
   "id": "stalk-break-gold",
   "version": 1,
   "kind": "active",
-  "rarity": "R",
+  "rarity": "SR",
   "cost": 180,
   "upgradeOf": "stalk-break",
   "rulesets": ["v5"],

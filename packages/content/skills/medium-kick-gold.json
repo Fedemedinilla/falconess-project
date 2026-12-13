@@ -2,7 +2,7 @@
   "id": "medium-kick-gold",
   "version": 1,
   "kind": "active",
-  "rarity": "R",
+  "rarity": "SR",
   "cost": 180,
   "upgradeOf": "medium-kick",
   "rulesets": ["v5"],
