@@ -372,10 +372,11 @@ Intención: que cada Falconess compre distinto, como una trainee de Umamusume co
 propias, y que la cuadrilla elegida pese en lo que aprende. Cada pista es un descuento en ‰ sobre el
 precio y todas suman con las de las cajas hasta `skillDiscountMaxPm` (500):
 `pista′ = min(500, pista + paso)`; la dorada del vínculo usa `pista′ = min(500, max(pista, bondGoldPm))`.
-El precio sigue siendo `fl(costo × (1000 − pista), 1000)`. Números provisorios de F-8 (F-9 los ajusta):
-kit 200 ‰ en sus dos blancas y sus dos doradas; pista de cuadrilla con 150 ‰ de chance por cuadrilla
-presente y 100 ‰ por pista; dorada del vínculo 500 ‰. Rango: `closer-kick` con el kit cuesta el 80 %;
-una familia que llega al tope cuesta la mitad; con 8 entrenamientos con la misma cuadrilla el vínculo
+El precio sigue siendo `fl(costo × (1000 − pista), 1000)`. Números de F-9c.1 (plan F-9c, dueño
+2026-12-13): kit 200 ‰ en sus dos blancas y sus dos doradas; pista de cuadrilla con 75 ‰ de chance
+por cuadrilla presente (era 150) y 100 ‰ por pista; dorada del vínculo 300 ‰ (era 500), así que una
+dorada de 160 cuesta 112 al llegar el vínculo. Rango: `closer-kick` con el kit cuesta el 80 %; una
+familia que llega al tope cuesta la mitad; con 8 entrenamientos con la misma cuadrilla el vínculo
 llega a 100. Sin `workshop.kit` encendido (v1-v4 y la v5 de F-8a) nada cambia.
 
 ### Precios de la v5 (ADR-0028 §9, F-9b)

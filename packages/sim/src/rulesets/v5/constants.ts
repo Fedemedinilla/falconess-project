@@ -67,13 +67,14 @@ export const WORKSHOP: WorkshopKnobs = {
     "wind-hover",
     "wind-hover-inherited",
   ],
-  // ADR-0028 §8: the kit rules (F-8a), on since the kits landed (F-8c) with the plan's
-  // provisional numbers; F-9 sets the economy's real ones
+  // ADR-0028 §8: the kit rules (F-8a), on since the kits landed (F-8c). F-9c.1 (plan F-9c, owner
+  // 2026-12-13): a crew's hint half as often (150 → 75 ‰) and a bond gold at 300 ‰ (was 500), so
+  // a hint is rarer and the bond's gold costs 112 instead of 80
   kit: {
     kitHintPm: 200,
     goldNeedsHint: true,
-    crewHint: { chancePm: 150, stepPm: 100 },
-    bondGoldPm: 500,
+    crewHint: { chancePm: 75, stepPm: 100 },
+    bondGoldPm: 300,
   },
   // F-9b (plan F-9 «Precios», option B, owner 2026-12-12): by step, a white tied to a position or
   // a distance 80, a generic white 100, a gold 160. Here and not in each skill's `cost`, because
