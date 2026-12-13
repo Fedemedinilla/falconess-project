@@ -1885,6 +1885,19 @@ async function expectFrameStill(page: Page, where: string): Promise<void> {
   expect(running, `${where}: the frame is still changing its size`).toEqual([]);
 }
 
+/** Waits for the frame's size transitions to end (a cancelled one counts as ended), then two frames. */
+async function frameSettled(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished.catch(() => undefined)),
+    ).then(() => undefined),
+  );
+  await twoFrames(page);
+}
+
 /** No stamp breaks a word, and none is wider than its cell. */
 function expectFitted(stamps: readonly StampFit[], where: string): void {
   expect(stamps.length, where).toBeGreaterThan(0);
@@ -1932,7 +1945,7 @@ test("a stamp breaks only between words: every effect's stamp, in es and in en, 
     { width: 1024, height: 768 },
   ]) {
     await page.setViewportSize(size);
-    await twoFrames(page);
+    await frameSettled(page);
     await expectFrameStill(page, `${size.width} px`);
     expectFitted(await stampsNow(page), `${size.width} px, as they came`);
     // every other stamp in their place, at the full size and at a long one's: they fit again as
