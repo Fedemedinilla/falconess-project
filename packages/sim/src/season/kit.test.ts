@@ -534,6 +534,7 @@ describe("F-8c: the ten kits and the crews' hints", () => {
     const ctx = ctxOf(withKit({ ...kitOf(v5), crewHint: { chancePm: 0, stepPm: 100 } }), real);
     const s = atKoryu(ctx, 90);
     expect(s.skillHints?.["closer-kick-gold"]).toBe(200);
+    expect(s.skillHints?.["closer-kick"]).toBe(200);
     const t = advanceSeason(ctx, s, { kind: "train:agility" });
     expect(t.bond.koryu).toBe(100);
     expect(t.skillHints?.["closer-kick-gold"]).toBe(300);
