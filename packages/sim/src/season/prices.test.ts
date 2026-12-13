@@ -1,5 +1,5 @@
 import { loadSeasonContent } from "@falconess/content";
-import type { Skill } from "@falconess/schema";
+import type { RunInput, Skill } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { RULESET_V4, RULESET_V5 } from "../rulesets/index.js";
 import { WORKSHOP } from "../rulesets/v5/constants.js";
@@ -113,12 +113,12 @@ describe("F-9b.2: the v5 golds are SR", () => {
  * `scorePerGold` 40 in the season's score and a white 20, as before; v1-v4 count every skill 20.
  */
 describe("F-9c.2: a gold counts 40 in the v5 season score", () => {
-  const start = {
+  const start: Extract<RunInput, { kind: "start" }> = {
     kind: "start",
     falconessId: "peregrina",
     hangar: ["shiden", "mule", "kite", "falke"],
     parents: [],
-  } as const;
+  };
   const withSkills = (ctx: SimContext, learned: string[]) => {
     const d = draft(startSeason(ctx, "score-gold", start));
     return { ...d, learnedSkills: learned };

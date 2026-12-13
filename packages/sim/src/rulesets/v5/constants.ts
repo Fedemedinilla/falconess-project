@@ -20,6 +20,11 @@ export type WorkshopKnobs = {
    * = every skill at its `cost` (v1-v4).
    */
   readonly skillPrices?: Readonly<Record<string, number>>;
+  /**
+   * F-9c.2: what a learned gold (`upgradeOf`) adds to the season's score, instead of
+   * `scorePerSkill`. Absent = every skill at `scorePerSkill` (v1-v4).
+   */
+  readonly scorePerGold?: number;
 };
 
 /**
@@ -114,6 +119,9 @@ export const WORKSHOP: WorkshopKnobs = {
     "pack-breath-gold": 160,
     "stalk-break-gold": 160,
   },
+  // F-9c.2 (plan F-9c «Nota», option A, owner 2026-12-13): a gold takes its white's place and
+  // counts double in the season's score; a white stays at `scorePerSkill` (20)
+  scorePerGold: 40,
 };
 
 /** ADR-0028 §7: the skill conditions of a ruleset. Absent = none (v1-v4). */
