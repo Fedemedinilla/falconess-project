@@ -2,7 +2,7 @@
   "id": "lead-kick-gold",
   "version": 1,
   "kind": "active",
-  "rarity": "R",
+  "rarity": "SR",
   "cost": 200,
   "upgradeOf": "lead-kick",
   "rulesets": ["v5"],

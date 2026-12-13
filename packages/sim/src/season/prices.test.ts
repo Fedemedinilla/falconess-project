@@ -89,3 +89,19 @@ describe("F-9b: the v5 skill prices", () => {
     expect(skillCost(V5, START, other?.id ?? "")).toBe(luck?.uniqueLearnCost ?? other?.cost);
   });
 });
+
+/**
+ * F-9b.2 (plan F-9 «Rareza de las doradas», option B, owner 2026-12-12): a gold is SR, so a box
+ * keeps it with the SR's chance (`skillKeepPm`, twice the R's); its white stays R.
+ */
+describe("F-9b.2: the v5 golds are SR", () => {
+  it("every gold the v5 teaches is SR and every white R", () => {
+    for (const s of taught(V5))
+      expect([s.id, s.rarity]).toEqual([s.id, s.upgradeOf !== undefined ? "SR" : "R"]);
+  });
+
+  it("a box keeps an SR skill more often than an R one", () => {
+    const keep = V5.ruleset.season.inheritance?.luck?.skillKeepPm;
+    expect(keep?.SR ?? 0).toBeGreaterThan(keep?.R ?? 0);
+  });
+});

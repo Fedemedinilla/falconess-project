@@ -2,7 +2,7 @@
   "id": "closer-kick-gold",
   "version": 1,
   "kind": "active",
-  "rarity": "R",
+  "rarity": "SR",
   "cost": 200,
   "upgradeOf": "closer-kick",
   "rulesets": ["v5"],

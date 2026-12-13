@@ -121,6 +121,9 @@ habilidad: las habilidades no eran una decisión.
    `clean-start`, `corner-carver`, `gravity-friend`, `hill-lungs`, `second-wind`,
    `water-skimmer`) también se venden en la v4, que conserva su `cost`. La única de otra Falconess
    sigue costando `uniqueLearnCost`. Sin `skillPrices` (v1-v4) nada cambia.
+   Las ocho doradas son SR (F-9b.2, opción B del plan): una caja guarda una dorada con la chance de
+   una SR (`skillKeepPm`, 400 ‰ contra 200 ‰ de una R) y su blanca sigue siendo R. Las doradas
+   solo existen en la v5, así que la v4 no se mueve.
 
 ## Consecuencias
 
