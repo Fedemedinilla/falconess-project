@@ -134,6 +134,8 @@ describe("F-9c.2: a gold counts 40 in the v5 season score", () => {
 
   it("leaves the v4 at 20 for every skill", () => {
     expect(skillScore(V4, ["clean-start", "corner-carver"])).toBe(40);
+    // a gold id, were one ever learned there, still counts 20
+    expect(skillScore(V4, ["closer-kick-gold"])).toBe(20);
     const a = withSkills(V4, ["clean-start", "corner-carver"]);
     expect(seasonScore(V4, a) - seasonScore(V4, withSkills(V4, []))).toBe(40);
   });

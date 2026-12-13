@@ -27,7 +27,7 @@ export function skillScore(ctx: SimContext, learned: readonly string[]): number 
   const gold = ctx.ruleset.workshop?.scorePerGold;
   let score = 0;
   for (const id of learned)
-    score += gold !== undefined && ctx.content.getSkill(id).upgradeOf !== undefined ? gold : per;
+    score += gold !== undefined && ctx.content.skills.get(id)?.upgradeOf !== undefined ? gold : per;
   return score;
 }
 
