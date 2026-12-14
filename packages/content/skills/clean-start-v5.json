@@ -5,7 +5,7 @@
   "rarity": "R",
   "cost": 100,
   "rulesets": ["v5"],
-  "textKey": "skill.clean-start",
+  "textKey": "skill.clean-start-v5",
   "trigger": {
     "phase": "start"
   },
