@@ -1,9 +1,11 @@
 import { loadSeasonContent } from "@falconess/content";
-import type { Skill } from "@falconess/schema";
+import type { RunInput, Skill } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { RULESET_V4, RULESET_V5 } from "../rulesets/index.js";
 import { WORKSHOP } from "../rulesets/v5/constants.js";
-import type { SimContext } from "./context.js";
+import { draft, type SimContext } from "./context.js";
+import { seasonScore, skillScore } from "./grade.js";
+import { startSeason } from "./start.js";
 import { skillAvailable, skillCost } from "./workshop.js";
 
 /**
@@ -103,5 +105,38 @@ describe("F-9b.2: the v5 golds are SR", () => {
   it("a box keeps an SR skill more often than an R one", () => {
     const keep = V5.ruleset.season.inheritance?.luck?.skillKeepPm;
     expect(keep?.SR ?? 0).toBeGreaterThan(keep?.R ?? 0);
+  });
+});
+
+/**
+ * F-9c.2 (plan F-9c «Nota», option A, owner 2026-12-13): in the v5 a learned gold counts
+ * `scorePerGold` 40 in the season's score and a white 20, as before; v1-v4 count every skill 20.
+ */
+describe("F-9c.2: a gold counts 40 in the v5 season score", () => {
+  const start: Extract<RunInput, { kind: "start" }> = {
+    kind: "start",
+    falconessId: "peregrina",
+    hangar: ["shiden", "mule", "kite", "falke"],
+    parents: [],
+  };
+  const withSkills = (ctx: SimContext, learned: string[]) => {
+    const d = draft(startSeason(ctx, "score-gold", start));
+    return { ...d, learnedSkills: learned };
+  };
+
+  it("counts a gold 40 and a white 20 in the v5", () => {
+    expect(WORKSHOP.scorePerGold).toBe(40);
+    expect(skillScore(V5, ["closer-kick-gold", "clean-start"])).toBe(60);
+    const white = withSkills(V5, ["closer-kick", "clean-start"]);
+    const gold = withSkills(V5, ["closer-kick-gold", "clean-start"]);
+    expect(seasonScore(V5, gold) - seasonScore(V5, white)).toBe(20);
+  });
+
+  it("leaves the v4 at 20 for every skill", () => {
+    expect(skillScore(V4, ["clean-start", "corner-carver"])).toBe(40);
+    // a gold id, were one ever learned there, still counts 20
+    expect(skillScore(V4, ["closer-kick-gold"])).toBe(20);
+    const a = withSkills(V4, ["clean-start", "corner-carver"]);
+    expect(seasonScore(V4, a) - seasonScore(V4, withSkills(V4, []))).toBe(40);
   });
 });

@@ -18,9 +18,22 @@ import { rollBoxStat } from "./inheritance.js";
 import { boxDistanceFactor } from "./start.js";
 import { uniqueSkillsOf } from "./workshop.js";
 
+/**
+ * What her learned skills add to the season's score: `scorePerSkill` each, and a gold
+ * `workshop.scorePerGold` where the ruleset has one (v5, F-9c.2).
+ */
+export function skillScore(ctx: SimContext, learned: readonly string[]): number {
+  const per = ctx.ruleset.season.scorePerSkill;
+  const gold = ctx.ruleset.workshop?.scorePerGold;
+  let score = 0;
+  for (const id of learned)
+    score += gold !== undefined && ctx.content.skills.get(id)?.upgradeOf !== undefined ? gold : per;
+  return score;
+}
+
 export function seasonScore(ctx: SimContext, d: Draft): number {
   const S = ctx.ruleset.season;
-  let score = statTotal(d.stats) + d.learnedSkills.length * S.scorePerSkill;
+  let score = statTotal(d.stats) + skillScore(ctx, d.learnedSkills);
   for (const r of d.raceResults) {
     if (r.place === 1) score += S.scoreWinBonus;
     else if (r.place <= 3) score += S.scorePodiumBonus;

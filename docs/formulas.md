@@ -390,6 +390,14 @@ de 40 (una blanca de posición en el tope de pista) a 160; una dorada comprada s
 pistas. Sin `skillPrices` (v1-v4) nada cambia: las siete blancas que comparte con la v4 cuestan
 60-100 ahí.
 
+### Habilidades en la nota de la v5 (ADR-0028 §9, F-9c.2)
+
+Intención: que comprar una dorada se note en la nota y no solo en la carrera. La parte de habilidades
+de la nota es `Σ (scorePerGold si es dorada, si no scorePerSkill)` sobre las aprendidas: 40 una
+dorada y 20 las demás (la única incluida). La dorada reemplaza a su blanca en la lista, así que cada
+una suma 20 más que antes. Rango medido en `3a15f38`: 0,6-1,9 doradas por temporada, de +12 a +38 de
+nota media. Sin `scorePerGold` (v1-v4) toda habilidad vale 20.
+
 ### Única heredada (ADR-0020 §4)
 
 Intención: la única que trae una caja se aprende, pero rinde menos que en su dueña (dueño,

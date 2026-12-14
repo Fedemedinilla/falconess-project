@@ -19,6 +19,7 @@ import {
   type SimContext,
   STAT_ORDER,
   seasonScore,
+  skillScore,
   statTotal,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
@@ -239,7 +240,7 @@ export function runSeasonBatch(
     out.grades[grade] = (out.grades[grade] ?? 0) + 1;
     for (const k of STAT_ORDER) out.statSums[k] = (out.statSums[k] ?? 0) + s.stats[k];
     const stats = statTotal(s.stats);
-    const skills = s.learnedSkills.length * ctx.ruleset.season.scorePerSkill;
+    const skills = skillScore(ctx, s.learnedSkills);
     out.score.stats += stats;
     out.score.skills += skills;
     out.score.races += seasonScore(ctx, s) - stats - skills;

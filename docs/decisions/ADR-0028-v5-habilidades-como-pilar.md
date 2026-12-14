@@ -124,6 +124,9 @@ habilidad: las habilidades no eran una decisión.
    Las ocho doradas son SR (F-9b.2, opción B del plan): una caja guarda una dorada con la chance de
    una SR (`skillKeepPm`, 400 ‰ contra 200 ‰ de una R) y su blanca sigue siendo R. Las doradas
    solo existen en la v5, así que la v4 no se mueve.
+   En la nota de la temporada una dorada aprendida suma `workshop.scorePerGold` 40 en vez de
+   `scorePerSkill` 20 (F-9c.2, plan F-9c, dueño 2026-12-13); la blanca sigue en 20. Así se cumple
+   lo que §7 dejaba para F-9. Sin `scorePerGold` (v1-v4) toda habilidad vale 20.
 
 ## Consecuencias
 

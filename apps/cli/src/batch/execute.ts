@@ -12,6 +12,7 @@ import {
   raceMaxTicks,
   type SimContext,
   seasonScore,
+  skillScore,
   statTotal,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
@@ -151,7 +152,7 @@ function runSeason(
   ctx.timing.seasons += 1;
   if (s.grade === undefined) throw new Error(`season ${job.seed} ended without a grade`);
   const stats = statTotal(s.stats);
-  const skills = s.learnedSkills.length * ctx.ruleset.season.scorePerSkill;
+  const skills = skillScore(ctx, s.learnedSkills);
   const total = seasonScore(sim, s);
   const goals = ctx.content.getFalconess(job.falconess).seasonGoals.map((g) => ({
     turn: g.turn,
