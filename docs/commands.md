@@ -64,6 +64,8 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   full, for every balance change** (paste the table in the PR). `-- --quick`: small samples, the CI
   gate on B8 (0 bytes) and on the harness, never a balance verdict. `--workers n`,
   `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
+  `--ruleset vN` (F-10.0) measures another flight ruleset (v3 or later) with the same gates and adds
+  `-vN` to the label (the F-10 PRs report v5 with it while CI keeps measuring `measurement.ruleset`);
   `--record-invariance` rewrites the B8 references (lead + ADR). `--report-only B7`: measured and
   printed, but its FALLA does not fail the run (no data still does). CI runs the full guardrails
   in `.github/workflows/balance.yml` with `--report-only B7` (ADR-0023: speed is gated on a quiet
