@@ -195,3 +195,25 @@ export function e1Outcome(
 
 /** The ADR that owns E1 (its threshold and, since 2026-11-28, its method). */
 export const ADR0012_E1 = "docs/decisions/ADR-0012-dificultades-y-copa.md";
+
+/**
+ * The ruleset `balance:barandas` measures (F-10.0): `--ruleset` when given, else `barandas.json`'s
+ * `measurement.ruleset`. Only a flight ruleset (v3 or later) that `exists`: v2 is B6's reference
+ * and v1 has no flight. The gates stay the same; B8 does not depend on it (it pins v1-v3).
+ */
+export function measuredRuleset(
+  specRuleset: string,
+  flag: string,
+  exists: (version: string) => boolean,
+): string {
+  const rs = flag === "" ? specRuleset : flag;
+  const n = /^v(\d+)$/.exec(rs);
+  if (n === null || Number(n[1]) < 3 || !exists(rs))
+    throw new Error(`--ruleset: "${rs}" is not a known flight ruleset (v3 or later)`);
+  return rs;
+}
+
+/** The label suffix of a run on a ruleset other than `barandas.json`'s, so reports do not clash. */
+export function rulesetLabelSuffix(specRuleset: string, rs: string): string {
+  return rs === specRuleset ? "" : `-${rs}`;
+}

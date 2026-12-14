@@ -7,7 +7,7 @@
  *
  *   pnpm balance:barandas [-- --quick] [--label <name>] [--workers 4] [--bench-runs 5]
  *                         [--skip-b8] [--out out/barandas] [--record-invariance]
- *                         [--report-only B7]
+ *                         [--report-only B7] [--ruleset v5]
  *
  * Prints the B1..B8 and E1 table (PASA / FALLA / FRÁGIL / SIN DATOS) and writes
  * `<out>/barandas-<label>.json` and `.md`. Full mode exits 1 if a guardrail fails or could not be
@@ -18,6 +18,8 @@
  * `--report-only <ids>` (comma-separated) measures and prints those guardrails but a FALLA of theirs
  * does not fail the run (CI passes `B7`: speed is gated on a quiet machine, ADR-0023); with no data
  * they still fail it.
+ * `--ruleset vN` (F-10.0) measures another flight ruleset (v3 or later) with the same gates; the
+ * label gets `-vN` (default `measurement.ruleset`). B8 is the same either way.
  * `--record-invariance` rewrites `balance/invariance.json` from this checkout (leader only, with
  * an ADR: it moves the B8 references).
  */
@@ -30,8 +32,14 @@ import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { loadCalendar, loadSeasonContent } from "@falconess/content";
 import type { Difficulty, StatName } from "@falconess/schema";
+import { getRuleset } from "@falconess/sim";
 import { argPath, argString, parseArgs } from "./args.js";
-import { ALL_GUARDRAIL_IDS, guardrailVerdict } from "./balance/barandas.js";
+import {
+  ALL_GUARDRAIL_IDS,
+  guardrailVerdict,
+  measuredRuleset,
+  rulesetLabelSuffix,
+} from "./balance/barandas.js";
 import {
   type B8Check,
   type BarandasSpec,
@@ -67,6 +75,21 @@ const WORKERS = Number(
 );
 
 const SPEC = JSON.parse(readFileSync(join(HERE, "barandas.json"), "utf8")) as BarandasSpec;
+const rulesetExists = (v: string) => {
+  try {
+    getRuleset(v);
+    return true;
+  } catch {
+    return false;
+  }
+};
+let RS: string;
+try {
+  RS = measuredRuleset(SPEC.measurement.ruleset, argString(args, "ruleset", ""), rulesetExists);
+} catch (e) {
+  console.error(e instanceof Error ? e.message : String(e));
+  process.exit(2);
+}
 const INV_FILE = join(HERE, "invariance.json");
 const gate = (id: string) => SPEC.guardrails.find((g) => g.id === id)?.gate ?? {};
 const BASES = SPEC.measurement.seedBases;
@@ -112,6 +135,7 @@ const HEAD = git("rev-parse", "--short", "HEAD") || "sin-git";
 const DIRTY = git("status", "--porcelain", "--", "packages", "apps/cli") !== "";
 const LABEL =
   argString(args, "label", `${HEAD}${DIRTY ? "-dirty" : ""}`) +
+  rulesetLabelSuffix(SPEC.measurement.ruleset, RS) +
   (args.draft !== undefined ? `-${argString(args, "draft", "")}` : "") +
   (QUICK ? "-quick" : "");
 const CACHE = join(OUT, "cache", ENGINE);
@@ -128,9 +152,8 @@ if (args["record-invariance"] === true) {
 }
 
 // ---- jobs ----
-// the measured ruleset (barandas.json); a draft (drafts.ts) is measured on it under its own cache
+// the measured ruleset (barandas.json, or `--ruleset`); a draft (drafts.ts) is measured on it under its own cache
 // keys. Job groups and bench fields keep the label «v3» for «the measured flight ruleset» against v2.
-const RS = SPEC.measurement.ruleset;
 const DRAFT = argString(args, "draft", "");
 const V3 = DRAFT === "" ? RS : `${RS}+${DRAFT}`;
 const jobs: BalanceJob[] = [];
@@ -365,7 +388,7 @@ const verdict = guardrailVerdict(
 const pad = (s: string, n: number) => s + " ".repeat(Math.max(0, n - s.length));
 const verdictLine = `${verdict.pass ? "PASA" : `FALLA (${verdict.blocking.join(", ")})`}${verdict.fragile.length ? ` · frágiles: ${verdict.fragile.join(", ")}` : ""}${verdict.reportOnly.length ? ` · fallan sin bloquear (solo informe): ${verdict.reportOnly.join(", ")}` : ""}`;
 const table = [
-  `Barandas ADR-0010 y E1 (ADR-0012) · ${LABEL} · motor ${ENGINE} · bases ${BASES.join(", ")}${QUICK ? " · RÁPIDO (humo, no veredicto)" : ""}`,
+  `Barandas ADR-0010 y E1 (ADR-0012) · ${LABEL} · ruleset ${RS} · motor ${ENGINE} · bases ${BASES.join(", ")}${QUICK ? " · RÁPIDO (humo, no veredicto)" : ""}`,
   ...ALL_GUARDRAIL_IDS.map((id) => {
     const r = results.find((x) => x.id === id);
     return `${id}  ${pad(r?.name ?? "", 33)} ${pad(r?.status ?? "SIN DATOS", 9)} ${r?.key ?? ""}`;
@@ -375,7 +398,7 @@ const table = [
 const md = [
   `# Barandas de balance · ${LABEL}`,
   "",
-  `Commit \`${HEAD}\`${DIRTY ? " (con cambios sin commit)" : ""}, motor \`${ENGINE}\`. Medida según \`apps/cli/src/balance/barandas.json\` (ADR-0010): bases ${BASES.join(" y ")}, campo equal y default, niveles ${LEVELS.join(", ")}, ${CAT.length} pistas, ${N} carreras por celda, ${SEASONS} temporadas por Falconess y base, Wilson 95 %. Frágil = pasa pero el intervalo cruza el umbral (no bloquea).${REPORT_ONLY_IDS.length ? ` Solo informe en esta corrida (una FALLA no bloquea): ${REPORT_ONLY_IDS.join(", ")}.` : ""}${QUICK ? " **Corrida rápida: humo, no es un veredicto.**" : ""}`,
+  `Commit \`${HEAD}\`${DIRTY ? " (con cambios sin commit)" : ""}, motor \`${ENGINE}\`. Medida según \`apps/cli/src/balance/barandas.json\` (ADR-0010) sobre el ruleset ${RS}${RS === SPEC.measurement.ruleset ? "" : " (`--ruleset`)"}: bases ${BASES.join(" y ")}, campo equal y default, niveles ${LEVELS.join(", ")}, ${CAT.length} pistas, ${N} carreras por celda, ${SEASONS} temporadas por Falconess y base, Wilson 95 %. Frágil = pasa pero el intervalo cruza el umbral (no bloquea).${REPORT_ONLY_IDS.length ? ` Solo informe en esta corrida (una FALLA no bloquea): ${REPORT_ONLY_IDS.join(", ")}.` : ""}${QUICK ? " **Corrida rápida: humo, no es un veredicto.**" : ""}`,
   "",
   "| # | Baranda | Estado | Número clave |",
   "|---|---|---|---|",
