@@ -163,8 +163,11 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
   });
 
   /** The gold that sits on a white (ADR-0028 §7). */
-  const goldOfWhite = (white: string) =>
-    [...V5_ON.content.skills.values()].find((k) => k.upgradeOf === white)?.id ?? `${white}-gold`;
+  const goldOfWhite = (white: string): string => {
+    const gold = [...V5_ON.content.skills.values()].find((k) => k.upgradeOf === white)?.id;
+    if (gold === undefined) throw new Error(`${white} has no gold`);
+    return gold;
+  };
 
   it("a crew at her training may give a family's hint, from a stream of its own", () => {
     const off = withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } });
