@@ -62,9 +62,9 @@ describe("ruleset v5 (ADR-0028)", () => {
       expect(() => advanceSeason(V5, s, input), input.kind).toThrow(/only teaches skills/);
     const learned = advanceSeason(V5, s, {
       kind: "workshop:visit",
-      ops: [{ op: "learn-skill", skillId: "clean-start" }],
+      ops: [{ op: "learn-skill", skillId: "clean-start-v5" }],
     });
-    expect(learned.learnedSkills).toContain("clean-start");
+    expect(learned.learnedSkills).toContain("clean-start-v5");
     // v4 still swaps wings
     const v4 = advanceSeason(V4, withPoints(V4, 0), {
       kind: "workshop:visit",
@@ -93,6 +93,7 @@ describe("ruleset v5 (ADR-0028)", () => {
       "scavenger-stride-inherited",
       "wind-hover",
       "wind-hover-inherited",
+      "clean-start",
     ]);
   });
 

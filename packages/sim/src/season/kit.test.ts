@@ -45,14 +45,14 @@ const withKit = (kit: KitKnobs): Ruleset => ({
 function kitContent(base: ContentIndex): ContentIndex {
   const peregrina: Falconess = {
     ...base.getFalconess("peregrina"),
-    skillKit: ["closer-kick", "clean-start"],
+    skillKit: ["closer-kick", "clean-start-v5"],
   };
   const k = base.getManufacturer("koryu");
   const koryu: Manufacturer = {
     ...k,
     crew: {
       ...k.crew,
-      hints: ["closer-kick", "clean-start", "closer-breath"],
+      hints: ["closer-kick", "clean-start-v5", "closer-breath"],
       bondGold: "closer-kick-gold",
     },
   };
@@ -130,7 +130,7 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
     expect(s.skillHints).toEqual({
       "closer-kick": 200,
       "closer-kick-gold": 200,
-      "clean-start": 200,
+      "clean-start-v5": 200,
       "clean-start-gold": 200,
     });
     const full = WORKSHOP.skillPrices?.["closer-kick"] ?? 0;
@@ -162,6 +162,13 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
     expect(white.learnedSkills).toContain("medium-kick");
   });
 
+  /** The gold that sits on a white (ADR-0028 §7). */
+  const goldOfWhite = (white: string): string => {
+    const gold = [...V5_ON.content.skills.values()].find((k) => k.upgradeOf === white)?.id;
+    if (gold === undefined) throw new Error(`${white} has no gold`);
+    return gold;
+  };
+
   it("a crew at her training may give a family's hint, from a stream of its own", () => {
     const off = withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } });
     const s = atKoryu(V5_ON, 0);
@@ -174,17 +181,18 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
     const raised = Object.keys(after).filter((id) => (after[id] ?? 0) > (before[id] ?? 0));
     // one family of Koryu's list: its white and its gold, 100 ‰ each
     expect(raised).toHaveLength(2);
-    const [white, gold] = raised.sort();
-    expect(["closer-kick", "clean-start", "closer-breath"]).toContain(white);
-    expect(gold).toBe(`${white}-gold`);
+    const white = raised.find((id) => V5_ON.content.skills.get(id)?.upgradeOf === undefined);
+    expect(["closer-kick", "clean-start-v5", "closer-breath"]).toContain(white);
+    // F-10.1: clean-start-v5's gold keeps its id, clean-start-gold
+    expect(raised.filter((id) => id !== white)).toEqual([goldOfWhite(white ?? "")]);
     for (const id of raised) expect((after[id] ?? 0) - (before[id] ?? 0)).toBe(100);
   });
 
   it("a crew's hints stop at the top discount", () => {
     const near = Object.fromEntries(
-      ["closer-kick", "clean-start", "closer-breath"].flatMap((w) => [
+      ["closer-kick", "clean-start-v5", "closer-breath"].flatMap((w) => [
         [w, 450],
-        [`${w}-gold`, 450],
+        [goldOfWhite(w), 450],
       ]),
     );
     const s = atKoryu(V5_ON, 0, { skillHints: near });
@@ -308,7 +316,7 @@ describe("F-8a: the content of a kit (ADR-0028 §8)", () => {
   };
 
   it("takes a kit of whites with a gold, and a crew's families and gold", () => {
-    const raw = rawWith("falconess", "peregrina", { skillKit: ["closer-kick", "clean-start"] });
+    const raw = rawWith("falconess", "peregrina", { skillKit: ["closer-kick", "clean-start-v5"] });
     const both = {
       ...raw,
       manufacturers: rawWith(
@@ -328,8 +336,10 @@ describe("F-8a: the content of a kit (ADR-0028 §8)", () => {
       ['falconess/peregrina: kit skill "closer-kick-gold" is not a white with a gold'],
     );
     expect(
-      problems(rawWith("falconess", "peregrina", { skillKit: ["clean-start", "clean-start"] })),
-    ).toEqual(['falconess/peregrina: kit skill "clean-start" twice']);
+      problems(
+        rawWith("falconess", "peregrina", { skillKit: ["clean-start-v5", "clean-start-v5"] }),
+      ),
+    ).toEqual(['falconess/peregrina: kit skill "clean-start-v5" twice']);
   });
 
   it("rejects a crew's family that is not a white with a gold, and a bond gold that is no gold", () => {
@@ -496,23 +506,32 @@ describe("Suspensión and Zancada in the v5 (F-8b.2)", () => {
  * tables, and the kit knobs on with the plan's provisional numbers (F-9 sets the real ones).
  */
 const KITS: Record<string, readonly [string, string]> = {
-  peregrina: ["closer-kick", "clean-start"],
+  peregrina: ["closer-kick", "clean-start-v5"],
   lanaria: ["closer-kick", "closer-breath"],
   azora: ["closer-breath", "medium-kick"],
   cernicala: ["stalk-break", "curve-breath"],
   primilla: ["stalk-break", "medium-kick"],
   caracara: ["pack-breath", "curve-breath"],
-  chimanga: ["pack-breath", "clean-start"],
+  chimanga: ["pack-breath", "clean-start-v5"],
   mixta: ["medium-kick", "curve-breath"],
-  alcotana: ["lead-kick", "clean-start"],
+  alcotana: ["lead-kick", "clean-start-v5"],
   eleonora: ["lead-kick", "curve-breath"],
 };
 const CREWS: Record<string, { hints: readonly string[]; bondGold: string }> = {
-  koryu: { hints: ["closer-kick", "clean-start", "closer-breath"], bondGold: "closer-kick-gold" },
+  koryu: {
+    hints: ["closer-kick", "clean-start-v5", "closer-breath"],
+    bondGold: "closer-kick-gold",
+  },
   altair: { hints: ["stalk-break", "curve-breath", "medium-kick"], bondGold: "stalk-break-gold" },
-  boneyard: { hints: ["pack-breath", "curve-breath", "clean-start"], bondGold: "pack-breath-gold" },
+  boneyard: {
+    hints: ["pack-breath", "curve-breath", "clean-start-v5"],
+    bondGold: "pack-breath-gold",
+  },
   lumiere: { hints: ["lead-kick", "curve-breath", "medium-kick"], bondGold: "curve-breath-gold" },
-  steinhaus: { hints: ["lead-kick", "clean-start", "closer-breath"], bondGold: "lead-kick-gold" },
+  steinhaus: {
+    hints: ["lead-kick", "clean-start-v5", "closer-breath"],
+    bondGold: "lead-kick-gold",
+  },
 };
 
 describe("F-8c: the ten kits and the crews' hints", () => {

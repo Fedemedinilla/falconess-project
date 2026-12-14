@@ -387,8 +387,10 @@ efecto. La v5 los toma de su tabla (`workshop.skillPrices`) en vez del `costo` d
 blanca de posición o distancia 80, blanca genérica 100, dorada 160. El precio pagado es
 `fl(tabla × (1000 − pista), 1000)`; una habilidad que no está en la tabla usa su `costo`. Rango:
 de 40 (una blanca de posición en el tope de pista) a 160; una dorada comprada sobre su blanca suma 240 o 260 sin
-pistas. Sin `skillPrices` (v1-v4) nada cambia: las siete blancas que comparte con la v4 cuestan
-60-100 ahí.
+pistas. Sin `skillPrices` (v1-v4) nada cambia: las seis blancas que comparte con la v4 cuestan
+60-100 ahí. Desde F-10.1 la v5 retira `clean-start` y corre `clean-start-v5` (aceleración 0,05
+durante 30 ticks, ≈ 1,0 m, precio 100); su dorada `clean-start-gold` pasa a 0,1 durante 35 ticks
+(≈ 2,3 m). La v4 conserva `clean-start` a 0,3.
 
 ### Habilidades en la nota de la v5 (ADR-0028 §9, F-9c.2)
 

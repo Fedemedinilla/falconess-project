@@ -10,7 +10,7 @@
     "trainingBonus": 0.15,
     "signatureEvent": "boneyard-botch-1",
     "textKey": "crew.boneyard",
-    "hints": ["pack-breath", "curve-breath", "clean-start"],
+    "hints": ["pack-breath", "curve-breath", "clean-start-v5"],
     "bondGold": "pack-breath-gold"
   },
   "home": {

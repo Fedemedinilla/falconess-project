@@ -10,7 +10,7 @@
     "trainingBonus": 0.15,
     "signatureEvent": "koryu-data-session-1",
     "textKey": "crew.koryu",
-    "hints": ["closer-kick", "clean-start", "closer-breath"],
+    "hints": ["closer-kick", "clean-start-v5", "closer-breath"],
     "bondGold": "closer-kick-gold"
   },
   "home": {
