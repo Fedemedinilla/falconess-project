@@ -119,6 +119,10 @@ describe("MVP content", () => {
     }
   });
 
+  it("every skill's text key is skill.<id>: the web reads a skill's name from its id (F-10.1)", () => {
+    for (const s of idx.skills.values()) expect(s.textKey, s.id).toBe(`skill.${s.id}`);
+  });
+
   it("handwritten story events exist for each principal", () => {
     for (const f of PRINCIPALS) {
       // her scenes with a choice; the luck events that name her (auto, ADR-0006) are not scenes
