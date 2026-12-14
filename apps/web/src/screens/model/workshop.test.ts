@@ -257,7 +257,8 @@ describe("the v5 workshop only teaches skills (ADR-0028)", () => {
     const retired = (RULESET_V5.workshop?.retiredSkills ?? []).filter(
       (id) => getContent().getSkill(id).uniqueTo === undefined,
     );
-    expect(retired.length).toBe(5);
+    // F-10.1: clean-start, which the v5 races as clean-start-v5
+    expect(retired.length).toBe(6);
     for (const id of retired) {
       expect(ids5).not.toContain(id);
       expect(ids4).toContain(id);

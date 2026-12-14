@@ -23,7 +23,7 @@
   },
   "preferredPosition": "pack",
   "uniqueSkills": ["chimango-rest"],
-  "skillKit": ["pack-breath", "clean-start"],
+  "skillKit": ["pack-breath", "clean-start-v5"],
   "distanceAptitude": {
     "sprint": "C",
     "mile": "C",

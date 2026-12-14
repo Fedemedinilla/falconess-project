@@ -23,7 +23,7 @@
   },
   "preferredPosition": "closer",
   "uniqueSkills": ["stoop-strike"],
-  "skillKit": ["closer-kick", "clean-start"],
+  "skillKit": ["closer-kick", "clean-start-v5"],
   "passive": "talon-lock",
   "distanceAptitude": {
     "sprint": "A",

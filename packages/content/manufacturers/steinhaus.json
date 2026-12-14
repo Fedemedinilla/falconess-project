@@ -10,7 +10,7 @@
     "trainingBonus": 0.15,
     "signatureEvent": "steinhaus-maintenance-1",
     "textKey": "crew.steinhaus",
-    "hints": ["lead-kick", "clean-start", "closer-breath"],
+    "hints": ["lead-kick", "clean-start-v5", "closer-breath"],
     "bondGold": "lead-kick-gold"
   },
   "weak": {

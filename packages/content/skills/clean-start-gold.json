@@ -4,14 +4,14 @@
   "kind": "active",
   "rarity": "SR",
   "cost": 160,
-  "upgradeOf": "clean-start",
+  "upgradeOf": "clean-start-v5",
   "rulesets": ["v5"],
   "textKey": "skill.clean-start-gold",
   "trigger": {
     "phase": "start"
   },
   "effect": {
-    "accel": 0.6,
+    "accel": 0.1,
     "durationTicks": 35
   }
 }

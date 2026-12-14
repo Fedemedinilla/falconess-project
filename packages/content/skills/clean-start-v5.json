@@ -1,0 +1,16 @@
+{
+  "id": "clean-start-v5",
+  "version": 1,
+  "kind": "active",
+  "rarity": "R",
+  "cost": 100,
+  "rulesets": ["v5"],
+  "textKey": "skill.clean-start",
+  "trigger": {
+    "phase": "start"
+  },
+  "effect": {
+    "accel": 0.05,
+    "durationTicks": 30
+  }
+}

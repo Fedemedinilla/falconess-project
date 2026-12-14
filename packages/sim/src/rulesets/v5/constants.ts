@@ -71,6 +71,9 @@ export const WORKSHOP: WorkshopKnobs = {
     "scavenger-stride-inherited",
     "wind-hover",
     "wind-hover-inherited",
+    // F-10.1 (plan F-10, owner 2026-12-14): Salida limpia was worth +5,4 m in the v5 against
+    // ≈ 1 m for a generic white; the v5 races `clean-start-v5` (accel 0.05) and the v4 keeps this one
+    "clean-start",
   ],
   // ADR-0028 §8: the kit rules (F-8a), on since the kits landed (F-8c). F-9c.1 (plan F-9c, owner
   // 2026-12-13): a crew's hint half as often (150 → 75 ‰) and a bond gold at 300 ‰ (was 500), so
@@ -102,7 +105,7 @@ export const WORKSHOP: WorkshopKnobs = {
     "stalk-kick": 80,
     // generic whites (all but curve-breath also sold in the v4, at their own `cost` there)
     "canyon-sense": 100,
-    "clean-start": 100,
+    "clean-start-v5": 100,
     "corner-carver": 100,
     "curve-breath": 100,
     "gravity-friend": 100,

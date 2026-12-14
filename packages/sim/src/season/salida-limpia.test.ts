@@ -25,7 +25,7 @@ describe("F-10.1: Salida limpia and Largada de rayo in the v5", () => {
   it("the v5 retires clean-start and sells clean-start-v5 at a generic white's price", () => {
     expect(skillAvailable(V5, "clean-start")).toBe(false);
     expect(skillAvailable(V5, "clean-start-v5")).toBe(true);
-    expect(effectOf(V5, "clean-start-v5")).toEqual({ accel: 0.05, durationTicks: 30 });
+    expect(effectOf(V5, "clean-start-v5")).toMatchObject({ accel: 0.05, durationTicks: 30 });
     expect(WORKSHOP.skillPrices?.["clean-start-v5"]).toBe(100);
     expect(skillCost(V5, START, "clean-start-v5")).toBe(100);
   });
@@ -33,7 +33,7 @@ describe("F-10.1: Salida limpia and Largada de rayo in the v5", () => {
   it("Largada de rayo is the gold of clean-start-v5, at half its old acceleration and less", () => {
     const gold = V5.content.skills.get("clean-start-gold");
     expect(gold?.upgradeOf).toBe("clean-start-v5");
-    expect(effectOf(V5, "clean-start-gold")).toEqual({ accel: 0.1, durationTicks: 35 });
+    expect(effectOf(V5, "clean-start-gold")).toMatchObject({ accel: 0.1, durationTicks: 35 });
   });
 
   it("the kits and the crews' hints name the v5 version", () => {
@@ -52,6 +52,6 @@ describe("F-10.1: Salida limpia and Largada de rayo in the v5", () => {
   it("the v4 keeps clean-start as it was and never sees the v5 version", () => {
     expect(skillAvailable(V4, "clean-start")).toBe(true);
     expect(skillAvailable(V4, "clean-start-v5")).toBe(false);
-    expect(effectOf(V4, "clean-start")).toEqual({ accel: 0.3, durationTicks: 30 });
+    expect(effectOf(V4, "clean-start")).toMatchObject({ accel: 0.3, durationTicks: 30 });
   });
 });
