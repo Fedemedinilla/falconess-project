@@ -86,7 +86,8 @@ export const WORKSHOP: WorkshopKnobs = {
   },
   // F-9b (plan F-9 «Precios», option B, owner 2026-12-12): by step, a white tied to a position or
   // a distance 80, a generic white 100, a gold 160. Here and not in each skill's `cost`, because
-  // seven of the generic whites are also the v4's and its prices stay
+  // six of the generic whites are also the v4's and its prices stay (seven until F-10.1 retired
+  // clean-start)
   skillPrices: {
     // position and distance whites
     "closer-breath": 80,
@@ -103,7 +104,8 @@ export const WORKSHOP: WorkshopKnobs = {
     "stalk-break": 80,
     "stalk-breath": 80,
     "stalk-kick": 80,
-    // generic whites (all but curve-breath also sold in the v4, at their own `cost` there)
+    // generic whites (all but curve-breath and clean-start-v5 also sold in the v4, at their own
+    // `cost` there)
     "canyon-sense": 100,
     "clean-start-v5": 100,
     "corner-carver": 100,
