@@ -6,11 +6,11 @@ import { skillAvailable } from "./workshop.js";
 
 /**
  * F-10.2 (plan F-10, owner 2026-12-14): Escapada final and Fuga imposible fired in 31 % of the
- * Lead's races (window 0-0,15, first place only) and were worth +0,43 / +0,96 m against 0,72 / 1,44
+ * Lead's races (window 0-0,15: places 1-2 of 8) and were worth +0,43 / +0,96 m against 0,72 / 1,44
  * for the other kicks of their price; Salida del pelotón and Hueco abierto were an acceleration
  * where everyone is already at speed (+0,15 / +0,23 m in Stalk). Escapada and Fuga open to the
- * front half (0-0,5); Salida and Hueco become speed from the back half of the field (0,5-0,9), so
- * they do not overlap Salto de acecho (0,3-0,7).
+ * front half (0-0,5: places 1-4 of 8); Salida and Hueco become speed from behind (0,6-1,0: places
+ * 6-8, second F-10.2 card), so they never fire with Salto de acecho (0,3-0,7: places 4-5).
  */
 
 const V5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
@@ -30,19 +30,28 @@ describe("F-10.2: the Lead's kick and the Stalk's break in the v5", () => {
     expect(active("lead-kick-gold").effect).toMatchObject({ speed: 1.2, durationTicks: 45 });
   });
 
-  it("Salida del pelotón and Hueco abierto are speed from the back half, not an acceleration", () => {
+  it("Salida del pelotón and Hueco abierto are speed from behind (places 6-8), not an acceleration", () => {
     for (const id of ["stalk-break", "stalk-break-gold"]) {
       expect(active(id).trigger, id).toMatchObject({
         phase: "final",
         runningPosition: "stalk",
-        positionRange: [0.5, 0.9],
+        positionRange: [0.6, 1],
       });
       expect(active(id).effect.accel, id).toBe(0);
     }
     expect(active("stalk-break").effect).toMatchObject({ speed: 0.6, durationTicks: 40 });
     expect(active("stalk-break-gold").effect).toMatchObject({ speed: 1.2, durationTicks: 45 });
-    // Salto de acecho keeps its own window
+    // Salto de acecho keeps its own window, and no place of a field of 8 falls in both
     expect(active("stalk-kick").trigger.positionRange).toEqual([0.3, 0.7]);
+    const frac = (place: number) => Math.floor(((place - 1) * 1000) / 7) / 1000;
+    const inRange = (id: string, place: number) => {
+      const [lo, hi] = active(id).trigger.positionRange ?? [0, 1];
+      return lo <= frac(place) && frac(place) <= hi;
+    };
+    const places = [1, 2, 3, 4, 5, 6, 7, 8];
+    expect(places.filter((p) => inRange("stalk-kick", p))).toEqual([4, 5]);
+    expect(places.filter((p) => inRange("stalk-break", p))).toEqual([6, 7, 8]);
+    expect(places.filter((p) => inRange("lead-kick", p))).toEqual([1, 2, 3, 4]);
   });
 
   it("the four are the v5's alone: the v4 never sees them", () => {
