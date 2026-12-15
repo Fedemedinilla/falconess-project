@@ -15,7 +15,7 @@ import type {
   SpecialistField,
   Style,
 } from "@falconess/schema";
-import { DEFAULT_POSITION } from "@falconess/schema";
+import { DEFAULT_POSITION, POSITIONS } from "@falconess/schema";
 import { resolveFrameBuild } from "../frame-build.js";
 import type { Ruleset } from "../rulesets/index.js";
 import type { SimContext } from "../season/context.js";
@@ -37,6 +37,11 @@ export type GenerateFieldArgs = {
   readonly fieldPm?: number;
   /** ADR-0015: every rival a specialist of this race (her stat shares and distance letter). */
   readonly specialists?: SpecialistField;
+  /**
+   * ADR-0029: rivals whose position is set by the caller, by runner id (the mirror runs in the
+   * player's, a named rival in her own). Read only with `positions.mixedField` (v5).
+   */
+  readonly fixedPositions?: Readonly<Record<string, Position>>;
 };
 
 /** What a goal race needs (21.2): the course, its seed and the frozen field in lane order. */
@@ -93,6 +98,47 @@ function rivalAptitudes(
   };
 }
 
+/**
+ * ADR-0029 (v5): the position of each rival of a mixed field, `rival-1` first. The field's
+ * positions go in turn (lead, pack, stalk, closer, then again) up to `n`; the player's and each
+ * fixed rival's are taken out once (when one is left), and the rest are shuffled by their own
+ * `Rng(`${raceSeed}/positions`)`, so no draw of `/field` moves. A fixed rival keeps hers.
+ */
+function mixedPositions(content: ContentIndex, args: GenerateFieldArgs, n: number): Position[] {
+  const quota: Position[] = Array.from(
+    { length: n },
+    (_, i) => POSITIONS[i % POSITIONS.length] ?? "pack",
+  );
+  const takeOut = (p: Position) => {
+    const i = quota.indexOf(p);
+    if (i >= 0) quota.splice(i, 1);
+  };
+  const player = args.player;
+  takeOut(player.position ?? DEFAULT_POSITION[content.getFrame(player.frameId).style]);
+  const fixed = args.fixedPositions ?? {};
+  const fixedOf = (k: number) => fixed[`rival-${k}`];
+  for (let k = 1; k < n; k++) {
+    const p = fixedOf(k);
+    if (p !== undefined) takeOut(p);
+  }
+  const rest = new Rng(`${args.raceSeed}/positions`).shuffle("race", quota);
+  const out: Position[] = [];
+  let j = 0;
+  for (let k = 1; k < n; k++) {
+    const p = fixedOf(k) ?? rest[j++];
+    if (p === undefined) throw new Error("mixed field: no position left");
+    out.push(p);
+  }
+  return out;
+}
+
+/** ADR-0029 (v5): the generic frames whose style runs `position` by default, id order. */
+function positionPool(content: ContentIndex, position: Position): Frame[] {
+  return [...content.frames.values()]
+    .filter((f) => f.signatureOf === undefined && DEFAULT_POSITION[f.style] === position)
+    .sort((a, b) => compareIds(a.id, b.id));
+}
+
 /** ADR-0015: a specialist field's letter at every distance (v3; v1/v2 have no distance letters). */
 function specialize<T extends { distanceAptitude?: DistanceAptitudes }>(
   apt: T,
@@ -112,6 +158,10 @@ function specialize<T extends { distanceAptitude?: DistanceAptitudes }>(
  * exact order: the player's lane; then per rival lane ascending: frame, total noise, five stat
  * jitters (STAT_ORDER), the skill shuffle (always taken, even when no skill is kept). The race and
  * the season draws never shift. Entries come back sorted by lane.
+ *
+ * ADR-0029 (v5, `positions.mixedField`): each rival draws her frame, with the same single draw,
+ * among the generic frames of her position's style (`mixedPositions`, `positionPool`) instead of
+ * the PW class; the rest of the draws are the same.
  */
 export function generateField(
   ruleset: Ruleset,
@@ -123,8 +173,11 @@ export function generateField(
   const S = ruleset.season;
   const frng = new Rng(`${raceSeed}/field`);
   const n = course.entries;
-  const pool = rivalPool(ruleset, content, player.frameId);
-  if (pool.length === 0) throw new Error(`no rival frame for ${player.frameId}'s class`);
+  const mixed = ruleset.positions?.mixedField === true ? mixedPositions(content, args, n) : null;
+  const pool = mixed === null ? rivalPool(ruleset, content, player.frameId) : [];
+  if (mixed === null && pool.length === 0)
+    throw new Error(`no rival frame for ${player.frameId}'s class`);
+  const pools = new Map(POSITIONS.map((p) => [p, mixed === null ? [] : positionPool(content, p)]));
   // ADR-0028: only the skills of this ruleset are drawn (every skill in v1-v4)
   const skillPool = [...content.skills.values()]
     .filter(
@@ -145,7 +198,9 @@ export function generateField(
   for (let lane = 0; lane < n; lane++) {
     if (lane === playerLane) continue;
     k += 1;
-    const frame = pool[frng.nextInt("race", pool.length)];
+    const position = mixed?.[k - 1];
+    const from = position === undefined ? pool : (pools.get(position) ?? []);
+    const frame = from[frng.nextInt("race", from.length)];
     if (frame === undefined) throw new Error("rival pool draw out of range");
     const weights = args.specialists?.sharesPm ?? F.rivalWeights[frame.style];
     const total = Math.floor(
@@ -232,6 +287,14 @@ export function goalRaceSetup(
   const course = ctx.content.getCourse(goal.courseId);
   const raceSeed = `${state.seed}/race/${goal.turn}`;
   const player = playerEntryInput(state, position);
+  const named = goal.namedRival;
+  const M = mirrorOf(ctx, goal);
+  // ADR-0029: the mirror runs in the player's position and a named rival in her own
+  const fixed: Record<string, Position> = {};
+  if (M !== undefined)
+    fixed["rival-1"] =
+      player.position ?? DEFAULT_POSITION[ctx.content.getFrame(player.frameId).style];
+  if (named !== undefined) fixed[M !== undefined ? "rival-2" : "rival-1"] = named.position;
   const entries = generateField(ctx.ruleset, ctx.content, {
     course,
     turn: goal.turn,
@@ -239,18 +302,17 @@ export function goalRaceSetup(
     player,
     ...(goal.fieldPm === undefined ? {} : { fieldPm: goal.fieldPm }),
     ...(goal.field === undefined ? {} : { specialists: goal.field }),
+    ...(Object.keys(fixed).length === 0 ? {} : { fixedPositions: fixed }),
   });
   // ADR-0015: a named rival takes the lane and wings of the first rival the mirror does not use
-  const named = goal.namedRival;
   if (named !== undefined) {
-    const slotId = mirrorOf(ctx, goal) !== undefined ? "rival-2" : "rival-1";
+    const slotId = M !== undefined ? "rival-2" : "rival-1";
     const i = entries.findIndex((e) => e.runnerId === slotId);
     const slot = entries[i];
     if (slot === undefined) throw new Error(`goal race ${raceSeed}: no lane for ${named.id}`);
     const input = namedRivalInput(ctx, player, goal.turn, slot.frameId, named);
     entries[i] = freezeEntry(ctx.ruleset, ctx.content, input, course, slot.laneIndex);
   }
-  const M = mirrorOf(ctx, goal);
   if (M === undefined) return { course, raceSeed, entries };
   // ADR-0012: the Copa's rival takes the lane and wings of «rival-1» (the field's draws stay as
   // they were), built on the player's Falconess

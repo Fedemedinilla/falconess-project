@@ -143,3 +143,19 @@ export type SkillKnobs = {
  * 3600 m, runs a skill 1.8 times longer). Running position and distance conditions are on with it.
  */
 export const SKILLS: SkillKnobs = { durationRefM: 2000 };
+
+/** ADR-0029: how a ruleset makes the runners keep their positions. Absent = as before (v1-v4). */
+export type PositionKnobs = {
+  /**
+   * A goal field runs the positions in turn (lead, pack, stalk, closer, then again), the player's
+   * and any fixed rival's taken out first, the rest shuffled by `${raceSeed}/positions`. Every
+   * rival draws generic wings of her position's style (no PW band). Off = the PW class (21.1).
+   */
+  readonly mixedField: boolean;
+};
+
+/**
+ * F-10.P1 (posiciones v5, option C, owner 2026-12-15): two of each position in a field of 8. A
+ * one-position field let the player's position win by default (Peregrina raced 7 closers).
+ */
+export const POSITIONS: PositionKnobs = { mixedField: true };
