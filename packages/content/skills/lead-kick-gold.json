@@ -10,7 +10,7 @@
   "trigger": {
     "phase": "final",
     "runningPosition": "lead",
-    "positionRange": [0, 0.15]
+    "positionRange": [0, 0.5]
   },
   "effect": {
     "speed": 1.2,

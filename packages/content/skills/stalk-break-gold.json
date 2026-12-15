@@ -10,10 +10,10 @@
   "trigger": {
     "phase": "final",
     "runningPosition": "stalk",
-    "positionRange": [0.3, 0.7]
+    "positionRange": [0.5, 0.9]
   },
   "effect": {
-    "accel": 0.8,
-    "durationTicks": 35
+    "speed": 1.2,
+    "durationTicks": 45
   }
 }

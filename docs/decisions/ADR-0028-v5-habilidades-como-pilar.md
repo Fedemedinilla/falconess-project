@@ -125,6 +125,11 @@ habilidad: las habilidades no eran una decisión.
    +11,7 m en la v5, contra ≈ 1 m de una genérica de 100. La v5 retira `clean-start` (la v4 la
    conserva) y corre `clean-start-v5` (aceleración 0,05, ≈ 1,0 m); la dorada queda sobre ella con
    0,1 (≈ 2,3 m). Desde ahí son seis las blancas genéricas que la v5 comparte con la v4.
+   F-10.2 (opción A, dueño 2026-12-15): Escapada final y Fuga imposible disparan en la mitad de
+   adelante (`positionRange` 0-0,5; antes solo la primera, en el 31 % de las carreras de Punta) y
+   valen 0,72 y 1,60 m, como las otras patadas. Salida del pelotón y Hueco abierto pasan de
+   aceleración a velocidad (0,6 y 1,2) desde la mitad de atrás (0,5-0,9), sin pisarse con Salto
+   de acecho (0,3-0,7): 0,66 y 1,49 m.
    Las ocho doradas son SR (F-9b.2, opción B del plan): una caja guarda una dorada con la chance de
    una SR (`skillKeepPm`, 400 ‰ contra 200 ‰ de una R) y su blanca sigue siendo R. Las doradas
    solo existen en la v5, así que la v4 no se mueve.
