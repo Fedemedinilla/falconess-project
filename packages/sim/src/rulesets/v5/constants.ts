@@ -152,10 +152,28 @@ export type PositionKnobs = {
    * rival draws generic wings of her position's style (no PW band). Off = the PW class (21.1).
    */
   readonly mixedField: boolean;
+  /** ADR-0029 §P2: a runner ahead of her window holds back until the final; absent = never. */
+  readonly hold?: HoldKnobs;
+};
+
+/**
+ * ADR-0029 §P2: before `finalStart`, a runner whose `posFrac` is below her position's window
+ * (further forward) runs her cruise at `cruisePm` ‰, wants no boost and drains `hpPm` ‰ of her
+ * hp. `windowLoPm` is the window's front edge per position code (lead, pack, stalk, closer).
+ */
+export type HoldKnobs = {
+  readonly cruisePm: number;
+  readonly hpPm: number;
+  readonly windowLoPm: readonly [number, number, number, number];
 };
 
 /**
  * F-10.P1 (posiciones v5, option C, owner 2026-12-15): two of each position in a field of 8. A
  * one-position field let the player's position win by default (Peregrina raced 7 closers).
  */
-export const POSITIONS: PositionKnobs = { mixedField: true };
+export const POSITIONS: PositionKnobs = {
+  mixedField: true,
+  // F-10.P2 (owner 2026-12-16, «como el prototipo»): 91,5 % and 60 %; windows of a field of 8
+  // (lead 1-3, pack 2-5, stalk 4-7, closer 6-8): front edges 0, 142, 428 and 714 ‰
+  hold: { cruisePm: 915, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
+};

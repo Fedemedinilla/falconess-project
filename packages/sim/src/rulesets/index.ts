@@ -19,7 +19,7 @@ import * as V2 from "./v2/constants.js";
 import type { FlightConstants } from "./v3/constants.js";
 import * as V3 from "./v3/constants.js";
 import * as V4 from "./v4/constants.js";
-import type { PositionKnobs, SkillKnobs, WorkshopKnobs } from "./v5/constants.js";
+import type { HoldKnobs, PositionKnobs, SkillKnobs, WorkshopKnobs } from "./v5/constants.js";
 import * as V5 from "./v5/constants.js";
 
 export type Ruleset = {
@@ -139,6 +139,7 @@ export type { CrewSyncConstants } from "./v1/constants.js";
 export type {
   FieldConstants,
   FlightConstants,
+  HoldKnobs,
   PositionKnobs,
   RaceConstants,
   SeasonConstants,
