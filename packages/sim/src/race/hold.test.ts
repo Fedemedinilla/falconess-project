@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { RULESET_V5, type Ruleset } from "../rulesets/index.js";
 import { simulateRace } from "./engine.js";
 import { freezeEntry } from "./entry.js";
-import { generateField, PLAYER_RUNNER_ID } from "./field.js";
+import { PLAYER_RUNNER_ID } from "./field.js";
 
 /** F-10.P2 (ADR-0029 §P2): before the final a runner ahead of her window holds back. */
 const content = loadSeasonContent("v5");
@@ -31,16 +31,18 @@ function input(runnerId: string, frameId: string): EntryInput {
   };
 }
 
-function mixedField(seed: string): RaceEntry[] {
-  return generateField(RULESET_V5, content, {
-    course: COURSE,
-    turn: 24,
-    raceSeed: seed,
-    player: input(PLAYER_RUNNER_ID, "etoile"),
-  });
-}
+/** An even field, two of each position on generic wings, every stat and letter alike. */
+const EVEN = ["falke", "horizon", "erzherzog", "hayate", "nimbus", "sylphe", "etoile", "shiden"];
+const evenField = (): RaceEntry[] =>
+  EVEN.map((frameId, lane) =>
+    freezeEntry(RULESET_V5, content, input(`rival-${lane + 1}`, frameId), COURSE, lane),
+  );
 
-/** Middle-phase rows where a stalk or closer runs ahead of her window, and their hp at the final. */
+/**
+ * Middle-phase rows where a stalk or closer runs two places or more ahead of her window (at the
+ * edge she is let go and comes back, so one place ahead is the hold working), and her hp at the
+ * final.
+ */
 function aheadAndHp(log: RaceLog, entries: readonly RaceEntry[]) {
   const F = log.frames;
   if (F === undefined) throw new Error("no frames");
@@ -63,7 +65,7 @@ function aheadAndHp(log: RaceLog, entries: readonly RaceEntry[]) {
       }
       const front = pos.filter((q) => q > p).length;
       rows += 1;
-      if (front < (FRONT[e.position] ?? 0)) ahead += 1;
+      if (front < (FRONT[e.position] ?? 0) - 1) ahead += 1;
     });
   }
   return { ahead, rows, hp };
@@ -74,7 +76,7 @@ describe("hold back ahead of the window (v5, F-10.P2)", () => {
     let on = { ahead: 0, rows: 0, hp: 0 };
     let off = { ahead: 0, rows: 0, hp: 0 };
     for (const seed of SEEDS) {
-      const entries = mixedField(seed);
+      const entries = evenField();
       const a = aheadAndHp(
         simulateRace(RULESET_V5, entries, COURSE, seed, { detail: "full" }),
         entries,
@@ -86,7 +88,7 @@ describe("hold back ahead of the window (v5, F-10.P2)", () => {
       on = { ahead: on.ahead + a.ahead, rows: on.rows + a.rows, hp: on.hp + a.hp };
       off = { ahead: off.ahead + b.ahead, rows: off.rows + b.rows, hp: off.hp + b.hp };
     }
-    expect(on.ahead / on.rows).toBeLessThan((0.6 * off.ahead) / off.rows);
+    expect(on.ahead / on.rows).toBeLessThan((0.3 * off.ahead) / off.rows);
     // held, she drains 60 % of her hp: the back reaches the final with more of it
     expect(on.hp).toBeGreaterThan(off.hp);
   });
