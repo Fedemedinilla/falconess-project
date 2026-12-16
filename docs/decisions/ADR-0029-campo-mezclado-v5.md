@@ -73,3 +73,66 @@ La opción C lo corrige con la contención y el ritmo por tramo (P2 y P3).
 - B4 de la v5 falla mientras no entren P2 a P4. La v5 no está activa (`CURRENT_RULESET` es la v4),
   y las metas se recalibran después (F-10.5 y F-10.6), con las posiciones ya arregladas.
 - F-10.1 y F-10.2 se vuelven a medir después de P4, y recién ahí sigue F-10.3.
+
+## P2 · Contención y ahorro de físico (F-10.P2)
+
+- **Estado:** aceptada por el dueño (2026-12-16). En la tarjeta del plan de F-10.P2 eligió «Como
+  el prototipo: 91,5 % y 60 %».
+
+### Decisión
+
+1. **Perilla `Ruleset.positions.hold`** (`HoldKnobs`, `rulesets/v5/constants.ts`):
+   `cruisePm` 915, `hpPm` 600, `windowLoPm` 0 / 142 / 428 / 714 (el borde delantero de la ventana
+   de cada posición en un campo de 8). Ausente en la v1 a la v4.
+2. **Quién se contiene** (`holdsBack`, `packages/sim/src/race/engine.ts`): antes de `finalStart`, la
+   corredora cuyo `posFrac` está por debajo del borde de su ventana, o sea que va más adelante. La
+   Punta nunca, porque su ventana empieza en el frente. Un tick cuyo orden tiene un empate no
+   contiene a nadie: en la largada todas están en 0.
+3. **Qué hace la contenida.** Corre su crucero al 91,5 %, en tierra (`tgt`) y en el aire (`ta`,
+   después de la caché por celda). No quiere boost: `decide` le saca el `want`, el modo queda igual
+   y el acumulador de un plan se llena y dispara al soltarla. Gasta el 60 % del desgaste y del goteo
+   de físico, y el registro anota el goteo que paga.
+
+### Medido
+
+Antes 852cecc (P1), después 43c4639, la misma máquina.
+
+`pnpm balance:barandas -- --ruleset v5`:
+
+| Baranda | Antes                     | Después                    |
+| ------- | ------------------------- | -------------------------- |
+| B1      | FRÁGIL, 16,4-37,2 %       | FALLA, 3,4-63,3 %          |
+| B2      | FRÁGIL, casas mín. 1      | FALLA, casas mín. 0        |
+| B3      | FRÁGIL, Acecho 27,6 %     | FALLA, Punta 750 51,3 %    |
+| B4      | FALLA, brecha 17,7 / 17,2 | PASA, brecha 6,8 / 7,6     |
+| B5      | PASA, margen 3,2 m        | FALLA, margen −5,5 m       |
+| B6      | PASA                      | PASA                       |
+| B7      | PASA, 4,74 ms             | FALLA, 5,83 ms (ver abajo) |
+| B8      | PASA, 0 bytes             | PASA, 0 bytes              |
+| E1      | FALLA, Peregrina 100 %    | FALLA, Peregrina 100 %     |
+
+B7 es tiempo de la máquina: corriendo los mismos 60 campos de `crossing` con y sin la perilla en el
+mismo proceso, el p95 da 15,03 y 15,00 ms y los ticks 1,001 veces.
+
+`pnpm sim:batch -- --runs 10000 --ruleset v5`: S1 pasa a fallar (dive 27,7 → 11,0 %, glide 24,1 →
+48,3 %), y cambian de veredicto 16 celdas de S1, S2, S4, S5 y S8. S7: Caracara 48,3 → 63,3,
+Cernícala 55,0 → 48,3 y Peregrina 58,3 → 55,0.
+
+Posiciones (`medir.mts`, 100 temporadas por Falconess, campo de 8):
+
+|                                                                             | Antes               | Después             |
+| --------------------------------------------------------------------------- | ------------------- | ------------------- |
+| Campo parejo, en su ventana en el medio (Punta / Pelotón / Acecho / Remate) | 44 / 53 / 60 / 45 % | 74 / 82 / 82 / 85 % |
+| Campo parejo, gana (Punta / Pelotón / Acecho / Remate)                      | 12 / 11 / 13 / 15 % | 26 / 10 / 10 / 5 %  |
+| Remate jugadora, 1.ª al cerrar el medio                                     | 69 %                | 32 %                |
+| Caracara, 1.ª al cerrar el medio (referencia / dueño)                       | 28 / 75 %           | 18 / 43 %           |
+
+### Consecuencias
+
+- Las posiciones se respetan en el medio, pero la Punta, que nunca se contiene, gana de más. Eso
+  hunde la S1 y las barandas de carrera de la v5 hasta P3 (ritmo por tramo y Agilidad en la
+  final). Con el prototipo de P3, la Punta vuelve a 10 % en campo parejo.
+- La contención no tiene evento propio en el registro. Si la página tiene que mostrarla, se amplía
+  el registro con su ADR.
+- `windowLoPm` está pensada para 8 corredoras. Con otro tamaño de campo, los bordes caen en otros
+  puestos.

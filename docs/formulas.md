@@ -533,6 +533,15 @@ rival con nombre en la suya) y el resto se mezcla con `Rng(`${raceSeed}/position
 sortea, con el mismo único sorteo de bastidor, entre los genéricos del estilo de su posición. Rango:
 en 8, dos de cada posición; con tres fijas en una misma posición, esa lleva 3 y una de las otras 1.
 
+Contención (v5, ADR-0029 §P2, `positions.hold`). Intención: que nadie corra por delante de su
+ventana antes de la final, y que la que espera guarde físico para ella. Antes de `finalStart`, una
+corredora cuyo `posFrac` está por debajo del borde delantero de su ventana (`windowLoPm`: Punta 0,
+Pelotón 142, Acecho 428 y Remate 714 ‰, las ventanas de un campo de 8) corre su crucero al
+`cruisePm` (915 ‰), en tierra y en el aire, no quiere boost y gasta `hpPm` (600 ‰) del físico
+(desgaste y goteo). Un tick con empate en el orden (la largada) no contiene a nadie. Rango: en un
+campo parejo, cada posición pasa en su ventana el 74-85 % del medio (antes 44-60 %), y la Punta
+gana el 26 % hasta que entre P3.
+
 ### Métricas del lote (D14)
 
 Intención: que `pnpm sim:batch` juzgue cada métrica de BRIEF §12 con un tamaño de muestra que quepa
