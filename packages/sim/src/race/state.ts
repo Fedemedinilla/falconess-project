@@ -1055,8 +1055,7 @@ export function buildTables(
     const sp0 = R.stylePace[physName];
     // ADR-0029 §P3 (v5): her position's pace per phase on top of the wing's
     const pp = ruleset.positions?.pacePm?.[T.position[i] ?? 0];
-    const sp =
-      pp === undefined ? sp0 : sp0.map((v, ph) => Math.floor((v * (pp[ph] ?? 1000)) / 1000));
+    const sp = pp === undefined ? sp0 : sp0.map((v, ph) => floorDiv(v * (pp[ph] ?? 1000), 1000));
     for (let b = 0; b < 2; b++) {
       const pw = powerVariant(R, e.powerToWeight, b);
       const pwc = variantPower(R, R.pwCruiseWeight, pw, b);
