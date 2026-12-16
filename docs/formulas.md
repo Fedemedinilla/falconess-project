@@ -539,8 +539,17 @@ corredora cuyo `posFrac` está por debajo del borde delantero de su ventana (`wi
 Pelotón 142, Acecho 428 y Remate 714 ‰, las ventanas de un campo de 8) corre su crucero al
 `cruisePm` (915 ‰), en tierra y en el aire, no quiere boost y gasta `hpPm` (600 ‰) del físico
 (desgaste y goteo). Un tick con empate en el orden (la largada) no contiene a nadie. Rango: en un
-campo parejo, cada posición pasa en su ventana el 74-85 % del medio (antes 44-60 %), y la Punta
-gana el 26 % hasta que entre P3.
+campo parejo, cada posición pasa en su ventana el 74-85 % del medio (antes 44-60 %); con la
+contención sola la Punta ganaba el 26 %, y el ritmo por tramo lo equilibra.
+
+Ritmo por tramo y Agilidad de referencia (v5, ADR-0029 §P3, `positions.pacePm` y
+`positions.refAgilityBeforeFinal`). Intención: que cada posición tenga su forma de correr (la Punta
+sale y se apaga, la Remate guarda y remata) y que antes de la final una jugadora más fuerte no se
+vaya adelante solo por la Agilidad. El crucero de cada tramo multiplica el `stylePace` del ala por
+el ‰ de su posición (largada / medio / final): Punta 1000 / 985 / 975, Pelotón 985 / 995 / 990,
+Acecho 965 / 1000 / 1000 y Remate 950 / 1000 / 1005. En la largada y el medio, `vA` sale de la
+Agilidad 600 en vez de la suya; la final lee la suya (con su letra de distancia). Las curvas
+(`techCurveSkill`) y la línea de afuera siguen leyendo la Agilidad propia en todos los tramos.
 
 ### Métricas del lote (D14)
 
