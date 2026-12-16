@@ -2,7 +2,7 @@ import { ceilDiv, floorDiv, Rng, scale } from "@falconess/rng";
 import type { Course, RaceEntry, RaceLog, SprintPlanCause } from "@falconess/schema";
 import { SprintPlanCause as PlanCauses, RACE_FRAME_FLAGS } from "@falconess/schema";
 import { endBurst } from "../rules/index.js";
-import type { RaceConstants, Ruleset } from "../rulesets/index.js";
+import type { HoldKnobs, RaceConstants, Ruleset } from "../rulesets/index.js";
 import {
   BAND_CEILING,
   BAND_HIGH,
@@ -133,6 +133,8 @@ type Ctx = {
   readonly vBase: number;
   /** Technique knobs (stats-con-verbo.md): the dash stops at her own end instead of past it. */
   readonly dashExact: boolean;
+  /** ADR-0029 §P2 (v5): holding back ahead of the window before the final; null = never. */
+  readonly hold: HoldKnobs | null;
   /** Per lane: 1 until her start dash ends (the `cleanStart` log, only with `dashExact`). */
   startDash: Uint8Array;
   readonly posPerMm: number;
@@ -292,6 +294,7 @@ function runRace(
     rec,
     vBase: units.vBase,
     dashExact: techniqueOf(ruleset).dashTechPm > 0,
+    hold: ruleset.positions?.hold ?? null,
     posPerMm: units.posPerMm,
     velPerMms: units.velPerMms,
     pulseCostMe: Math.floor((R.kE * R.pulseCostMult) / 1000),
@@ -535,7 +538,9 @@ function runnerTick(c: Ctx, i: number): boolean {
   }
 
   // B7. decision: mode, accumulator, gates, licence, free boost, pulse state machine (9, 12)
-  decide(R, G, T, S, i, t, ph, over, c.ctl);
+  // ADR-0029 §P2: ahead of her window before the final she wants no boost (cruise and hp below)
+  const held = holdsBack(c, i, pos);
+  decide(R, G, T, S, i, t, ph, over, c.ctl, held);
 
   // B8. speed (5)
   const b = S.b[i] ?? 0;
@@ -544,6 +549,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   const style = T.phys[i] ?? 0;
   const pack = inPack(R, S, i);
   let tgt = (exhausted ? T.vMin : T.vC)[ibps(i, b, ph, seg)] ?? 0;
+  if (held && !exhausted && c.hold !== null) tgt = Math.floor((tgt * c.hold.cruisePm) / 1000);
   // the kick on low hp: she paces her final cruise to reach the line on what she has
   const cut = S.paceCut[i] ?? 0;
   if (cut > 0 && ph === PH_FINAL && !exhausted)
@@ -593,6 +599,7 @@ function runnerTick(c: Ctx, i: number): boolean {
       seg,
       exhausted,
       drafting ? (airBand ? wingOf(F, T.style[i] ?? 0).draftPm : R.style.hoverDraftPm) : 1000,
+      held,
     );
   const boostOn = S.boostOn[i] === 1;
   const pulseTick = S.isPulseTick[i] === 1;
@@ -682,7 +689,8 @@ function runnerTick(c: Ctx, i: number): boolean {
   // the kick on low hp: the drip stops at her floor (the drain itself never does)
   if (drip > 0 && F?.hpHitFloor === true)
     drip = Math.min(drip, Math.max(0, (S.hp[i] ?? 0) - drain0 - (S.hpFloor[i] ?? 0)));
-  const drain = drain0 + drip;
+  let drain = drain0 + drip;
+  if (held && c.hold !== null) drain = Math.floor((drain * c.hold.hpPm) / 1000);
   const hp = sub0(S.hp[i] ?? 0, drain);
   if (drip > 0) {
     S.hpCost[i] = (S.hpCost[i] ?? 0) + Math.min(drip, S.hp[i] ?? 0);
@@ -1017,6 +1025,7 @@ function airCruiseTick(
   seg: number,
   exhausted: boolean,
   draftPm: number,
+  held: boolean,
 ): number {
   const { R, T, S } = c;
   const F = c.F;
@@ -1065,9 +1074,21 @@ function airCruiseTick(
     c.cruiseCut[i] = cut;
     c.cruiseTa[i] = ta;
   }
+  // ADR-0029 §P2: held back, after the cache (the cached cell does not know she is held)
+  if (held && !exhausted && c.hold !== null) ta = Math.floor((ta * c.hold.cruisePm) / 1000);
   const v = approachVu(S.vCore[i] ?? 0, ta, T.acc[ibs(i, b, seg)] ?? 0, R.kDecel);
   S.vCore[i] = v;
   return v;
+}
+
+/**
+ * ADR-0029 §P2 (v5): before `finalStart` a runner ahead of her window's front edge (`posFrac`
+ * below `windowLoPm` of her position: further forward) holds back. Never with `hold` absent.
+ */
+function holdsBack(c: Ctx, i: number, pos: number): boolean {
+  const H = c.hold;
+  if (H === null || pos >= c.G.finalStart) return false;
+  return (c.S.posFrac[i] ?? 0) < (H.windowLoPm[c.T.position[i] ?? 0] ?? 0);
 }
 
 /**

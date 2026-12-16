@@ -360,7 +360,7 @@ export function licenceOk(
  * jump-blocked ticks), apply the gates of 9.3 (true values, never perceived), then either run the
  * Kōryū state machine or take the continuous decision with free-first-boost. Writes the tick's
  * `boostOn`, `isPulseTick`, `freeTick`, `burstChain`; the speed step applies thrust, air and stoop.
- * `over` is the tick's overheat flag (step B5).
+ * `over` is the tick's overheat flag (step B5); `held` (ADR-0029 §P2, v5) takes her want away.
  */
 export function decide(
   R: RaceConstants,
@@ -372,6 +372,7 @@ export function decide(
   ph: number,
   over: boolean,
   ctl: Controller,
+  held = false,
 ): void {
   S.boostOn[i] = 0;
   S.isPulseTick[i] = 0;
@@ -407,6 +408,8 @@ export function decide(
     if (!airborne && !onJump) P.acc[i] = Math.min(unit + level, (P.acc[i] ?? 0) + level);
     want = (P.acc[i] ?? 0) >= unit;
   }
+  // ADR-0029 §P2 (v5): held back ahead of her window, she wants no boost (the mode stays)
+  if (held) want = false;
 
   // gates (9.3)
   const canThrust = (flags & F_EXHAUSTED) === 0 && !airborne && !onJump;
