@@ -134,9 +134,11 @@ function mixedPositions(content: ContentIndex, args: GenerateFieldArgs, n: numbe
 
 /** ADR-0029 (v5): the generic frames whose style runs `position` by default, id order. */
 function positionPool(content: ContentIndex, position: Position): Frame[] {
-  return [...content.frames.values()]
+  const pool = [...content.frames.values()]
     .filter((f) => f.signatureOf === undefined && DEFAULT_POSITION[f.style] === position)
     .sort((a, b) => compareIds(a.id, b.id));
+  if (pool.length === 0) throw new Error(`no generic frame runs ${position} by default`);
+  return pool;
 }
 
 /** ADR-0015: a specialist field's letter at every distance (v3; v1/v2 have no distance letters). */

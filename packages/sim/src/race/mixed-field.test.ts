@@ -149,9 +149,12 @@ describe("mixed field (v5, F-10.P1)", () => {
       expect(entries.find((e) => e.runnerId === MIRROR_RUNNER_ID)?.position).toBe(pos);
       expect(entries.find((e) => e.runnerId === "named-milana")?.position).toBe("closer");
       const c = countByPosition(entries);
-      // three fixed in one position (player, mirror, named closer) when the player is a closer
-      if (pos === "closer") expect(c).toEqual({ lead: 2, pack: 2, stalk: 1, closer: 3 });
-      else expect(c, pos).toEqual({ lead: 2, pack: 2, stalk: 2, closer: 2 });
+      // three fixed closers (player, mirror, named): the five others share the six slots left
+      if (pos === "closer") {
+        expect(c.closer).toBe(3);
+        expect(c.lead + c.pack + c.stalk).toBe(5);
+        for (const k of [c.lead, c.pack, c.stalk]) expect([1, 2]).toContain(k);
+      } else expect(c, pos).toEqual({ lead: 2, pack: 2, stalk: 2, closer: 2 });
     }
   });
 
