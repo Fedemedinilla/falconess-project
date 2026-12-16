@@ -525,6 +525,14 @@ es su PW base y queda dentro de la banda;
 curva del stub, 95 + 9 × turno, dejaba la primera meta a la par; 60 + 8 × turno, razón 0,71-0,74,
 hacía casi automáticas las carreras objetivo). Constantes: `FIELD.*`.
 
+Campo mezclado (v5, ADR-0029, `positions.mixedField`). Intención: que ninguna posición gane una
+meta por descarte. Las posiciones van en ronda (Punta, Pelotón, Acecho, Remate y otra vez) hasta
+`n`, así que con un `n` que no es múltiplo de 4 los lugares de más caen en Punta y después en
+Pelotón. Se saca una vez la de la jugadora y la de cada rival fija (Némesis en la de la jugadora,
+rival con nombre en la suya) y el resto se mezcla con `Rng(`${raceSeed}/positions`)`. Cada rival
+sortea, con el mismo único sorteo de bastidor, entre los genéricos del estilo de su posición. Rango:
+en 8, dos de cada posición; con tres fijas en una misma posición, esa lleva 3 y una de las otras 1.
+
 ### Métricas del lote (D14)
 
 Intención: que `pnpm sim:batch` juzgue cada métrica de BRIEF §12 con un tamaño de muestra que quepa

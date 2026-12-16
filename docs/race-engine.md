@@ -1910,6 +1910,15 @@ generateField(ruleset, content, { course, turn, raceSeed, player: EntryInput }):
   return all entries sorted by laneIndex
 ```
 
+**v5, ADR-0029 (`ruleset.positions.mixedField`).** The rivals are no longer drawn from the PW
+class (since v3 every frame races on the neutral profile, so the class only made the field one
+position). Before the lane loop the field's positions go in turn (lead, pack, stalk, closer, then
+again) up to `n`; the player's position and each fixed rival's (`fixedPositions`: the mirror in
+the player's, a named rival in her own) are taken out once, and the rest are shuffled by
+`new Rng(`${raceSeed}/positions`)`. Rival `k` then draws its frame, with the same single
+`frng.nextInt`, among the generic frames whose style's default position is hers (id order). A
+field of 8 runs two of each position, the player included. Every other draw is unchanged.
+
 `F.rivalWeights` (‰, each row sums to 1000; agility / stamina / technique / courage /
 intelligence): glide 240/210/170/180/200, dive 250/180/170/220/180, hover 220/200/170/170/240,
 ground 200/230/220/190/160. The relative curve is the stub's (`5 × (95 + 9 t) ± 20 %`).

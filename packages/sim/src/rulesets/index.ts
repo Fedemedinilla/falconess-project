@@ -19,7 +19,7 @@ import * as V2 from "./v2/constants.js";
 import type { FlightConstants } from "./v3/constants.js";
 import * as V3 from "./v3/constants.js";
 import * as V4 from "./v4/constants.js";
-import type { SkillKnobs, WorkshopKnobs } from "./v5/constants.js";
+import type { PositionKnobs, SkillKnobs, WorkshopKnobs } from "./v5/constants.js";
 import * as V5 from "./v5/constants.js";
 
 export type Ruleset = {
@@ -46,6 +46,8 @@ export type Ruleset = {
   readonly workshop?: WorkshopKnobs;
   /** ADR-0028 §7 (v5): running position, distance and length-scaled duration; absent = none. */
   readonly skills?: SkillKnobs;
+  /** ADR-0029 (v5): the field runs every position; absent = the PW class field (v1-v4). */
+  readonly positions?: PositionKnobs;
 };
 
 /** A ruleset with flight (v3 and later). */
@@ -112,6 +114,7 @@ export const RULESET_V5: RulesetV3 = {
   version: V5.RULESET_VERSION,
   workshop: V5.WORKSHOP,
   skills: V5.SKILLS,
+  positions: V5.POSITIONS,
 };
 
 /** The ruleset new runs start on. Saved runs keep the version they started with. */
@@ -136,6 +139,7 @@ export type { CrewSyncConstants } from "./v1/constants.js";
 export type {
   FieldConstants,
   FlightConstants,
+  PositionKnobs,
   RaceConstants,
   SeasonConstants,
   SkillKnobs,
