@@ -689,8 +689,10 @@ function runnerTick(c: Ctx, i: number): boolean {
   // the kick on low hp: the drip stops at her floor (the drain itself never does)
   if (drip > 0 && F?.hpHitFloor === true)
     drip = Math.min(drip, Math.max(0, (S.hp[i] ?? 0) - drain0 - (S.hpFloor[i] ?? 0)));
-  let drain = drain0 + drip;
-  if (held && c.hold !== null) drain = Math.floor((drain * c.hold.hpPm) / 1000);
+  // ADR-0029 §P2: held back she drains hpPm ‰ of both, and the ledger books the drip she pays
+  const hpPm = held && c.hold !== null ? c.hold.hpPm : 1000;
+  if (hpPm !== 1000) drip = Math.floor((drip * hpPm) / 1000);
+  const drain = (hpPm === 1000 ? drain0 : Math.floor((drain0 * hpPm) / 1000)) + drip;
   const hp = sub0(S.hp[i] ?? 0, drain);
   if (drip > 0) {
     S.hpCost[i] = (S.hpCost[i] ?? 0) + Math.min(drip, S.hp[i] ?? 0);
@@ -1083,11 +1085,16 @@ function airCruiseTick(
 
 /**
  * ADR-0029 §P2 (v5): before `finalStart` a runner ahead of her window's front edge (`posFrac`
- * below `windowLoPm` of her position: further forward) holds back. Never with `hold` absent.
+ * below `windowLoPm` of her position: further forward) holds back. Never with `hold` absent, and
+ * never on a tick whose ranks came from a tie. A held runner wants no boost, so a plan's level
+ * boost waits (its accumulator fills to `unit + level` and fires on release) and a burst already
+ * running ends its ticks; neither replans.
  */
 function holdsBack(c: Ctx, i: number, pos: number): boolean {
   const H = c.hold;
   if (H === null || pos >= c.G.finalStart) return false;
+  // a tie (the start line: all at 0) is no order, so nobody is ahead of her window then
+  if (c.S.rankOrder[MAX_LANES + 1] !== 1) return false;
   return (c.S.posFrac[i] ?? 0) < (H.windowLoPm[c.T.position[i] ?? 0] ?? 0);
 }
 
