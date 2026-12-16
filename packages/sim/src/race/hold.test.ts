@@ -8,7 +8,18 @@ import { PLAYER_RUNNER_ID } from "./field.js";
 
 /** F-10.P2 (ADR-0029 §P2): before the final a runner ahead of her window holds back. */
 const content = loadSeasonContent("v5");
-const NO_HOLD: Ruleset = { ...RULESET_V5, positions: { mixedField: true } };
+const P = RULESET_V5.positions;
+/** v5 with every position knob but the hold. */
+const NO_HOLD: Ruleset = {
+  ...RULESET_V5,
+  positions: {
+    mixedField: true,
+    ...(P?.pacePm === undefined ? {} : { pacePm: P.pacePm }),
+    ...(P?.refAgilityBeforeFinal === undefined
+      ? {}
+      : { refAgilityBeforeFinal: P.refAgilityBeforeFinal }),
+  },
+};
 const SEEDS = Array.from({ length: 24 }, (_, i) => `hold-${i}`);
 const COURSE = content.getCourse("sprint");
 const STATS = { agility: 500, stamina: 500, technique: 500, courage: 500, intelligence: 500 };
@@ -89,8 +100,25 @@ describe("hold back ahead of the window (v5, F-10.P2)", () => {
       off = { ahead: off.ahead + b.ahead, rows: off.rows + b.rows, hp: off.hp + b.hp };
     }
     expect(on.ahead / on.rows).toBeLessThan((0.3 * off.ahead) / off.rows);
-    // held, she drains 60 % of her hp: the back reaches the final with more of it
-    expect(on.hp).toBeGreaterThan(off.hp);
+  });
+
+  it("drains hpPm of her hp while held: the back reaches the final with more of it", () => {
+    const H = RULESET_V5.positions?.hold;
+    if (H === undefined) throw new Error("v5 has no hold");
+    const FULL: Ruleset = {
+      ...RULESET_V5,
+      positions: { ...RULESET_V5.positions, mixedField: true, hold: { ...H, hpPm: 1000 } },
+    };
+    let saved = 0;
+    let full = 0;
+    for (const seed of SEEDS) {
+      const entries = evenField();
+      const run = (r: Ruleset) =>
+        aheadAndHp(simulateRace(r, entries, COURSE, seed, { detail: "full" }), entries).hp;
+      saved += run(RULESET_V5);
+      full += run(FULL);
+    }
+    expect(saved).toBeGreaterThan(full);
   });
 
   it("never holds a lead: her window starts at the front", () => {

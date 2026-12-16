@@ -105,7 +105,8 @@ describe("pnpm sim:season-batch", () => {
   describe("the skill economy (v5 kit, F-9a)", () => {
     const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
     const v4: SimContext = { ruleset: RULESET_V4, content: loadSeasonContent("v4") };
-    const runs = 4;
+    // 8: with F-10.P3 (ADR-0029) none of Cernícala's first 4 v5 seasons reaches her last goal week
+    const runs = 8;
 
     it("counts points earned and spent, the last goal week, golds, kit and hints by source", () => {
       const m = runSeasonBatch(v5, "cernicala", runs);
