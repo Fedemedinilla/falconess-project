@@ -1035,7 +1035,11 @@ export function buildTables(
     const vA0 = agilityCruiseVu(R, VBASE, agility);
     T.vA[i] = vA0;
     // distance letters like Umamusume (letters.ts): the final phase reads her letter's agility
+    // ADR-0029 §P3 (v5): before the final she cruises on the reference agility
+    const refAgi = ruleset.positions?.refAgilityBeforeFinal;
+    const vARef = refAgi === undefined ? vA0 : agilityCruiseVu(R, VBASE, refAgi);
     const vAPh = [0, 1, 2].map((ph) => {
+      if (refAgi !== undefined && ph < 2) return vARef;
       const a = letterAgility(LK, agility, e.distanceAptitude, ph);
       return a === agility ? vA0 : agilityCruiseVu(R, VBASE, a);
     });
@@ -1048,7 +1052,11 @@ export function buildTables(
     const dist = F !== null ? distanceCode(F, G.lengthMm) : 0;
     T.distPm[i] = dPm;
     T.distAirPm[i] = F !== null ? floorDiv(dPm * (F.distanceAirPm[dist] ?? 0), 1000) : 0;
-    const sp = R.stylePace[physName];
+    const sp0 = R.stylePace[physName];
+    // ADR-0029 §P3 (v5): her position's pace per phase on top of the wing's
+    const pp = ruleset.positions?.pacePm?.[T.position[i] ?? 0];
+    const sp =
+      pp === undefined ? sp0 : sp0.map((v, ph) => Math.floor((v * (pp[ph] ?? 1000)) / 1000));
     for (let b = 0; b < 2; b++) {
       const pw = powerVariant(R, e.powerToWeight, b);
       const pwc = variantPower(R, R.pwCruiseWeight, pw, b);
