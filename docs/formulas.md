@@ -542,6 +542,15 @@ Pelotón 142, Acecho 428 y Remate 714 ‰, las ventanas de un campo de 8) corre 
 campo parejo, cada posición pasa en su ventana el 74-85 % del medio (antes 44-60 %), y la Punta
 gana el 26 % hasta que entre P3.
 
+Técnica en el remate (v5, ADR-0029 §P4, `positions.techFinal`, borrador). Intención: que la
+Técnica empuje al Acecho y a la Remate en la final sin sesgar las posiciones por nivel de stats.
+En la final, el ritmo del ala de su posición gana `fl(pm[posición] × clamp(T − media, −relMax,
+relMax), 1000)` ‰, donde `media` es la media entera de sus cinco stats (`pm` Acecho 60 y Remate 100,
+`relMax` 400; la Punta y el Pelotón 0). Vale en tierra y en el aire. Un campo parejo no gana nada
+a ningún nivel. Rango: a la Remate, la máxima es +4 % del ritmo de la final; +100 de Técnica sobre
+un reparto parejo da +8 ‰ y, en un campo parejo, 2,5-6,8 m más que sin la perilla (sprint,
+crossing y ridge a 300, 450 y 750).
+
 ### Métricas del lote (D14)
 
 Intención: que `pnpm sim:batch` juzgue cada métrica de BRIEF §12 con un tamaño de muestra que quepa

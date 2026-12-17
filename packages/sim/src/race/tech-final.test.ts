@@ -29,7 +29,10 @@ function cruise(ruleset: Ruleset, entries: RaceEntry[]) {
   for (let i = 1; i < entries.length; i++)
     for (let k = 0; k < block; k++) A.U[i * block + k] = A.U[k] ?? 0;
   buildTables(ruleset, entries, G, A);
-  return (i: number, ph: number, s = 0) => A.tables.vC[ibps(i, 0, ph, s)] ?? 0;
+  const at = (i: number, ph: number, s = 0) => A.tables.vC[ibps(i, 0, ph, s)] ?? 0;
+  return Object.assign(at, {
+    air: (i: number, ph: number, s = 0) => A.tables.vCAir[ibps(i, 0, ph, s)] ?? 0,
+  });
 }
 
 const entry = (lane: number, position: Position, level: number, technique: number) =>
@@ -55,6 +58,24 @@ describe("technique in the final (v5, F-10.P4)", () => {
     expect(on(2, 2)).toBeGreaterThan(off(2, 2));
     // the closer, whose race is the final, gets more of it than the stalk
     expect(on(3, 2) - off(3, 2)).toBeGreaterThan(on(2, 2) - off(2, 2));
+  });
+
+  it("carries the term to her air cruise too", () => {
+    const entries = [entry(0, "closer", 600, 800)];
+    const on = cruise(RULESET_V5, entries);
+    const off = cruise(NO_TECH, entries);
+    expect(on.air(0, 1)).toBe(off.air(0, 1));
+    expect(on.air(0, 2)).toBeGreaterThan(off.air(0, 2));
+  });
+
+  it("stops growing at relMax", () => {
+    const gain = (technique: number) => {
+      const e = [entry(0, "closer", 300, technique)];
+      return cruise(RULESET_V5, e)(0, 2) - cruise(NO_TECH, e)(0, 2);
+    };
+    // over her mean by 600 and by 960: both past the clamp of 400
+    expect(gain(1050)).toBe(gain(1500));
+    expect(gain(1050)).toBeGreaterThan(gain(600));
   });
 
   it("slows a closer whose technique is under her mean", () => {
