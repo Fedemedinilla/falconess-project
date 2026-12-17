@@ -136,3 +136,64 @@ Posiciones (`medir.mts`, 100 temporadas por Falconess, campo de 8):
   el registro con su ADR.
 - `windowLoPm` está pensada para 8 corredoras. Con otro tamaño de campo, los bordes caen en otros
   puestos.
+
+## P4 · Técnica en el remate (F-10.P4)
+
+- **Estado:** borrador en rama, sin PR hasta que entre P3 (plan de la noche del dueño,
+  2026-12-17). La tarjeta del plan propone «Técnica sobre su media» y espera respuesta.
+
+### Decisión propuesta
+
+1. **Perilla `Ruleset.positions.techFinal`** (`TechFinalKnobs`, `rulesets/v5/constants.ts`): en la
+   final, el ritmo del ala de su posición gana `fl(pm[posición] × clamp(T − media, −relMax,
+   relMax), 1000)` ‰ (`buildTables`, `packages/sim/src/race/state.ts`). `media` es la media entera
+   de sus cinco stats; `pm` Punta 0, Pelotón 0, Acecho 60 y Remate 100; `relMax` 400.
+2. Contra su propia media y no contra un número fijo: un término absoluto que actúa en una parte
+   de la carrera sesga las posiciones por nivel (design7). Un reparto parejo no gana nada a ningún
+   nivel, y una Técnica por debajo de su media la frena.
+3. Vale en tierra y en el aire (`vC`, `vCAir`). Ausente en la v1 a la v4 (B8: 0 bytes).
+
+### Medido
+
+Sale de 68b4e92 (P2), sin P3. Después 4ff3fc9, la misma máquina.
+
+`pnpm balance:barandas -- --ruleset v5`:
+
+| Baranda | Antes (P2)                      | Después                              |
+| ------- | ------------------------------- | ------------------------------------ |
+| B1      | FALLA, 3,4-63,3 %               | FALLA, 3,4-63,3 %                    |
+| B2      | FALLA, casas mín. 0             | FALLA, casas mín. 0                  |
+| B3      | FALLA, Punta 750 51,3 %         | FALLA, Punta 750 51,3 %              |
+| B4      | PASA, brecha 6,8 / 7,6          | FRÁGIL, brecha 7,4 / 8,7             |
+| B5      | FALLA, +100 Agi 20-48 m, −5,5 m | FALLA, +100 Agi 19,8-47,8 m, −5,4 m  |
+| B6      | PASA                            | PASA                                 |
+| B7      | FALLA (tiempo de la máquina)    | FALLA, 6,18 ms                       |
+| B8      | PASA, 0 bytes                   | PASA, 0 bytes                        |
+| E1      | FALLA, Peregrina 100 %          | FALLA, Cernícala 75,9, Peregrina 100 |
+
+`pnpm sim:batch -- --runs 10000 --ruleset v5`: solo cambia S7. Caracara 63,3 → 66,7, Cernícala
+48,3 → 46,7 y Peregrina 55,0 → 46,7 (las dos de no concluyente a falla).
+
+Valor de +100 de Técnica, en metros, en un campo parejo de ocho genéricas (dos por posición, 40
+carreras pareadas por casilla, `.work/p4/tval.mts`), sin la perilla → con ella:
+
+| Pista    | Nivel | Punta | Pelotón | Acecho      | Remate      |
+| -------- | ----- | ----- | ------- | ----------- | ----------- |
+| sprint   | 300   | 25,8  | 6,2     | 9,7 → 11,3  | 7,1 → 9,6   |
+| sprint   | 450   | 22,8  | 4,9     | 9,4 → 11,1  | 0,2 → 2,8   |
+| sprint   | 750   | 14,8  | 3,8     | 2,9 → 4,2   | 3,4 → 6,1   |
+| crossing | 300   | 31,0  | 26,4    | 34,4 → 37,1 | 29,0 → 31,7 |
+| crossing | 450   | 23,6  | 22,4    | 25,8 → 28,6 | 27,6 → 32,3 |
+| crossing | 750   | 15,7  | 20,3    | 15,1 → 18,6 | 14,0 → 20,8 |
+| ridge    | 300   | 26,8  | 23,6    | 26,5 → 28,3 | 34,0 → 37,5 |
+| ridge    | 450   | 23,2  | 8,9     | 12,5 → 15,0 | 8,6 → 13,0  |
+| ridge    | 750   | 14,1  | 1,1     | 3,4 → 6,5   | 5,9 → 10,1  |
+
+Con `pm` Acecho 100 y Remate 180 (medido aparte) la Remate llega a 4,7-26,7 m.
+
+### Consecuencias
+
+- La Técnica le rinde más a la Remate y al Acecho (+1,3 a +6,8 m), pero en el sprint la Punta
+  sigue sacándole más (la salida limpia). Subir `pm` es la palanca si hace falta más.
+- B5 no se mueve: la Técnica no pasa a ser la 2.ª stat. Las barandas que fallan son las de P2, que
+  P3 tiene que corregir; P4 se vuelve a medir sobre P3 cuando entre.
