@@ -205,8 +205,8 @@ nivel):
   va con otra palanca (la contención o las metas), no con la Agilidad de referencia.
 ## P4 · Técnica en el remate (F-10.P4)
 
-- **Estado:** borrador en rama, sin PR hasta que entre P3 (plan de la noche del dueño,
-  2026-12-17). La tarjeta del plan propone «Técnica sobre su media» y espera respuesta.
+- **Estado:** aceptada por el dueño (2026-12-17, tarjeta del plan: «Técnica sobre su media»). El
+  PR espera a que entre P3 (plan de la noche del dueño).
 
 ### Decisión propuesta
 
