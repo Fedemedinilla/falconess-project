@@ -136,3 +136,63 @@ Posiciones (`medir.mts`, 100 temporadas por Falconess, campo de 8):
   el registro con su ADR.
 - `windowLoPm` está pensada para 8 corredoras. Con otro tamaño de campo, los bordes caen en otros
   puestos.
+
+## P3 · Ritmo por tramo y Agilidad de referencia (F-10.P3)
+
+- **Estado:** propuesta, sin PR. El dueño eligió el plan «Ritmo + Agilidad 600 hasta la final»
+  (2026-12-16), y su plan de la noche dice que, si B5 cae fuerte, el PR no se abre. B5 cayó fuerte
+  (abajo), así que la rama espera su decisión.
+
+### Decisión propuesta
+
+1. **Perilla `Ruleset.positions.pacePm`** (`rulesets/v5/constants.ts`): el ritmo de cada posición
+   en la largada, el medio y la final, en ‰: Punta 1000 / 985 / 975, Pelotón 985 / 995 / 990,
+   Acecho 965 / 1000 / 1000 y Remate 950 / 1000 / 1005. Multiplica el `stylePace` del ala en
+   `buildTables` (`packages/sim/src/race/state.ts`).
+2. **Perilla `Ruleset.positions.refAgilityBeforeFinal`** 600: antes de la final, el crucero de
+   todas sale de Agilidad 600 (`vAPh` de los tramos 0 y 1). La Agilidad propia vale en la final.
+3. Ausentes en la v1 a la v4 (B8: 0 bytes).
+
+Lo que todavía lee la Agilidad propia antes de la final, según el sim-reviewer: las curvas
+(`techCurveSkill`) y la línea de afuera (`lnOutPm`). Y el plan de energía del sprint presupuesta
+todo lo anterior a la final con el crucero del medio, así que en la largada es una aproximación;
+cambiarlo movería la v3 y la v4.
+
+### Medido
+
+Antes 68b4e92 (P2), después 2c98870, la misma máquina.
+
+`pnpm balance:barandas -- --ruleset v5`:
+
+| Baranda | Antes                           | Después                               |
+| ------- | ------------------------------- | ------------------------------------- |
+| B1      | FALLA, 3,4-63,3 %               | FALLA, 6,9-65,5 %                     |
+| B2      | FALLA                           | FALLA                                 |
+| B3      | FALLA, Punta 750 51,3 %         | FALLA, Acecho 600 35,2 %              |
+| B4      | PASA, brecha 6,8 / 7,6          | FRÁGIL, brecha 11,9 / 11,2            |
+| B5      | FALLA, +100 Agi 20-48 m, −5,5 m | FALLA, +100 Agi 11,1-24,1 m, −31,0 m  |
+| B6      | PASA                            | PASA                                  |
+| B7      | FALLA (tiempo de la máquina)    | FALLA, 6,21 ms                        |
+| B8      | PASA, 0 bytes                   | PASA, 0 bytes                         |
+| E1      | FALLA, Peregrina 100 %          | FALLA, Cernícala 80,6, Peregrina 98,3 |
+
+`pnpm sim:batch -- --runs 10000 --ruleset v5`: S1 pasa (glide 48,3 → 18,2 %, dive 11,0 → 26,5 %).
+S7 falla en las tres: Caracara 63,3 → 43,3, Cernícala 48,3 → 40,0, Peregrina 55,0 → 33,3.
+
+Posiciones (`medir.mts`, 100 temporadas por Falconess):
+
+|                                                        | Con P2             | Con P3              |
+| ------------------------------------------------------ | ------------------ | ------------------- |
+| Campo parejo, gana (Punta / Pelotón / Acecho / Remate) | 26 / 10 / 10 / 5 % | 10 / 10 / 17 / 13 % |
+| Dueño, Remate 1.ª al cerrar el medio                   | 68 %               | 20 %                |
+| Dueño, Caracara 1.ª al cerrar el medio                 | 43 %               | 19 %                |
+
+Variante medida, sin rama de PR: la Agilidad antes de la final a mitad de camino entre la propia y
+600 (`refAgilityMixPm` 500). B5 +100 Agi 16,4-33,2 m (margen −15,6 m), B4 FRÁGIL (10,5 / 7,8),
+E1 Cernícala 83,5. Al nivel del dueño, Remate 54 % y Caracara 33 %.
+
+### Consecuencias
+
+- El ritmo arregla la Punta en campo parejo y la S1, pero la Agilidad 600 entera le saca a la
+  Agilidad la mitad de su valor (B5). Las opciones para el dueño: 600 entera con el umbral de B5
+  revisado en un ADR, la mezcla, o solo el ritmo.
