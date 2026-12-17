@@ -1,4 +1,4 @@
-import { ceilDiv, floorDiv, U32_RANGE, uPm, uRange } from "@falconess/rng";
+import { ceilDiv, clamp, floorDiv, U32_RANGE, uPm, uRange } from "@falconess/rng";
 import type { Course, RaceEntry, RacePhase, SegmentType } from "@falconess/schema";
 import { POSITIONS, RACE_RULES, SEGMENT_TYPES, STYLES } from "@falconess/schema";
 import { compileRule, createPulseState, initPulseLane, type PulseState } from "../rules/index.js";
@@ -1048,7 +1048,23 @@ export function buildTables(
     const dist = F !== null ? distanceCode(F, G.lengthMm) : 0;
     T.distPm[i] = dPm;
     T.distAirPm[i] = F !== null ? floorDiv(dPm * (F.distanceAirPm[dist] ?? 0), 1000) : 0;
-    const sp = R.stylePace[physName];
+    // F-10.P4 (ADR-0029 §P4): the final pace of her position gains her technique over her mean
+    const sp0 = R.stylePace[physName];
+    const tf = ruleset.positions?.techFinal;
+    const tfPm =
+      tf === undefined
+        ? 0
+        : floorDiv(
+            (tf.pm[pc] ?? 0) *
+              clamp(
+                technique - floorDiv(agility + stamina + technique + courage + intelligence, 5),
+                -tf.relMax,
+                tf.relMax,
+              ),
+            1000,
+          );
+    const sp =
+      tfPm === 0 ? sp0 : sp0.map((v, ph) => (ph === 2 ? floorDiv(v * (1000 + tfPm), 1000) : v));
     for (let b = 0; b < 2; b++) {
       const pw = powerVariant(R, e.powerToWeight, b);
       const pwc = variantPower(R, R.pwCruiseWeight, pw, b);

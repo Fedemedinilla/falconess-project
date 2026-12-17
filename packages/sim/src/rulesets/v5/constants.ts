@@ -154,6 +154,19 @@ export type PositionKnobs = {
   readonly mixedField: boolean;
   /** ADR-0029 §P2: a runner ahead of her window holds back until the final; absent = never. */
   readonly hold?: HoldKnobs;
+  /** ADR-0029 §P4: technique over her mean pushes the final cruise; absent = never. */
+  readonly techFinal?: TechFinalKnobs;
+};
+
+/**
+ * ADR-0029 §P4: in the final phase the cruise pace of her position gains
+ * `fl(pm[position] × clamp(T − mean, −relMax, relMax), 1000)` ‰, where `mean` is the mean of her
+ * five stats (an even build gets nothing at any level). `pm` per position code (lead, pack,
+ * stalk, closer).
+ */
+export type TechFinalKnobs = {
+  readonly pm: readonly [number, number, number, number];
+  readonly relMax: number;
 };
 
 /**
@@ -176,4 +189,6 @@ export const POSITIONS: PositionKnobs = {
   // F-10.P2 (owner 2026-12-16, «como el prototipo»): 91,5 % and 60 %; windows of a field of 8
   // (lead 1-3, pack 2-5, stalk 4-7, closer 6-8): front edges 0, 142, 428 and 714 ‰
   hold: { cruisePm: 915, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
+  // F-10.P4 (draft, card 2026-12-17): technique over her mean, for the stalk and the closer
+  techFinal: { pm: [0, 0, 60, 100], relMax: 400 },
 };
