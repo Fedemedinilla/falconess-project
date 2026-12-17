@@ -1,6 +1,6 @@
 # Roadmap de Falconess
 
-Versión 1.3 · 2026-12-08 · Fuente de verdad del diseño: `docs/BRIEF.md` y
+Versión 1.4 · 2026-12-17 · Fuente de verdad del diseño: `docs/BRIEF.md` y
 `docs/design/flujo-de-juego.md`.
 
 Reemplaza al plan del MVP de 30 días, que se siguió hasta su fase 2 y quedó atrás con el cambio de
@@ -213,12 +213,30 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ⬜ Coraje e Inteligencia, con el mismo método (`stats-con-verbo.md` §6).
 - 🟡 **La v5: las habilidades como pilar** (ADR-0028; tareas F-(n), mapa en `roadmap-2026`):
   - ✅ F-7, las 23 habilidades nuevas, blancas y doradas, y la pausa al activarse (#130 a #137);
-  - 🟡 F-8, un kit por Falconess (únicas, dos familias, pistas de cuadrilla y la dorada del vínculo
-    al máximo; ADR-0028 §8): F-8a deja las reglas detrás de perillas apagadas;
-  - ⬜ F-9, la economía de la v5;
-  - ⬜ F-10, calibrar y activar la v5. Además de las barandas, entran (dueño, 2026-12-11) **el kit de
+  - ✅ F-8, un kit por Falconess (únicas, dos familias, pistas de cuadrilla y la dorada del vínculo
+    al máximo; ADR-0028 §8): las reglas detrás de perillas apagadas (F-8a, #140), las cinco únicas
+    nuevas (F-8b.1, #141), Suspensión y Zancada (F-8b.2, #142) y los diez kits con sus pistas de
+    cuadrilla (F-8c, #144);
+  - ✅ F-9, la economía de la v5: la economía de habilidades en el informe de temporada (F-9a, #145),
+    los precios por escalones 80 / 100 / 160 (F-9b, #146), las doradas como SR (F-9b.2, #147), la
+    pista de cuadrilla a 75 ‰ y la dorada del vínculo a 300 ‰ (F-9c.1, #150) y la dorada a 40 en la
+    nota (F-9c.2, #151);
+  - 🟡 F-10, calibrar y activar la v5. Además de las barandas, entran (dueño, 2026-12-11) **el kit de
     las rivales**, que en F-8 siguen sorteando habilidades como hoy, y las pantallas del kit
-    marcado en el taller, la dorada bloqueada, el aviso de pista y la dorada de cuadrilla.
+    marcado en el taller, la dorada bloqueada, el aviso de pista y la dorada de cuadrilla:
+    - ✅ F-10.0, `balance:barandas --ruleset` para medir la v5 (#152);
+    - ✅ F-10.1, Salida limpia ≈1 m y Largada de rayo ≈2,3 m (#153);
+    - ✅ F-10.2, las ventanas de Escapada final y Salida del pelotón (#154);
+    - ✅ F-10.P1, las posiciones (ADR-0029, opción C del dueño del 2026-12-15): el campo de una
+      meta corre todas las posiciones (#155);
+    - ✅ F-10.P2, contención antes de la ventana y ahorro de físico (#156);
+    - ⬜ F-10.P3, ritmo por posición y tramo, y crucero con Agilidad 600 antes de la final;
+    - ⬜ F-10.P4, Técnica en el remate, después de P3;
+    - ⬜ 👤 F-10.3, las devoluciones de Ahorro de cola, Cola de reserva, Zancada y Suspensión
+      (decididas el 2026-12-15, en pausa hasta que el dueño la retome); antes se vuelven a medir
+      F-10.1 y F-10.2 con las posiciones nuevas;
+    - ⬜ el resto: las metas de la v5 (el final Exigente de Peregrina sin rival), el kit de las
+      rivales, las pantallas del kit y la activación.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
