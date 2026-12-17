@@ -227,12 +227,11 @@ Se trabaja en paralelo, sin cambiar el foco:
     - ✅ F-10.0, `balance:barandas --ruleset` para medir la v5 (#152);
     - ✅ F-10.1, Salida limpia ≈1 m y Largada de rayo ≈2,3 m (#153);
     - ✅ F-10.2, las ventanas de Escapada final y Salida del pelotón (#154);
-    - las posiciones (ADR-0029; el dueño eligió la opción C el 2026-12-15 y puso F-10.3 en pausa
-      hasta cerrarlas):
-      - ✅ F-10.P1, el campo de una meta corre todas las posiciones (#155);
-      - ✅ F-10.P2, contención antes de la ventana y ahorro de físico (#156);
-      - ⬜ F-10.P3, ritmo por posición y tramo, y crucero con Agilidad 600 antes de la final;
-      - ⬜ F-10.P4, Técnica en el remate, después de P3;
+    - ✅ F-10.P1, las posiciones (ADR-0029, opción C del dueño del 2026-12-15): el campo de una
+      meta corre todas las posiciones (#155);
+    - ✅ F-10.P2, contención antes de la ventana y ahorro de físico (#156);
+    - ⬜ F-10.P3, ritmo por posición y tramo, y crucero con Agilidad 600 antes de la final;
+    - ⬜ F-10.P4, Técnica en el remate, después de P3;
     - ⬜ 👤 F-10.3, las devoluciones de Ahorro de cola, Cola de reserva, Zancada y Suspensión
       (decididas el 2026-12-15, en pausa hasta que el dueño la retome); antes se vuelven a medir
       F-10.1 y F-10.2 con las posiciones nuevas;
