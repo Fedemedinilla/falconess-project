@@ -7,11 +7,11 @@
   "rulesets": ["v5"],
   "textKey": "skill.closer-breath",
   "trigger": {
-    "phase": "middle",
+    "phase": "final",
     "runningPosition": "closer",
     "positionRange": [0.6, 1]
   },
   "effect": {
-    "energyRefund": 10
+    "energyRefund": 13
   }
 }

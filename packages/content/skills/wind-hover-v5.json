@@ -7,11 +7,11 @@
   "rulesets": ["v5"],
   "textKey": "skill.wind-hover-v5",
   "trigger": {
-    "phase": "middle",
+    "phase": "final",
     "positionRange": [0.3, 0.7]
   },
   "effect": {
-    "energyRefund": 15
+    "energyRefund": 20
   },
   "uniqueTo": "cernicala"
 }

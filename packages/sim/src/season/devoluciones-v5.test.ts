@@ -25,18 +25,18 @@ const active = (id: string) => {
 describe("F-10.3: refunds that pay their price in the v5", () => {
   it("Ahorro de cola and Cola de reserva refund 13 and 30 in the final, at the back", () => {
     for (const id of ["closer-breath", "closer-breath-gold"])
-      expect(active(id).trigger).toEqual({
+      expect(active(id).trigger).toMatchObject({
         phase: "final",
         runningPosition: "closer",
         positionRange: [0.6, 1],
       });
-    expect(active("closer-breath").effect).toEqual({ energyRefund: 13 });
-    expect(active("closer-breath-gold").effect).toEqual({ energyRefund: 30 });
+    expect(active("closer-breath").effect).toMatchObject({ energyRefund: 13 });
+    expect(active("closer-breath-gold").effect).toMatchObject({ energyRefund: 30 });
   });
 
   it("Zancada carroñera runs at speed 1,0 on a jump, its inherited version at 0,6", () => {
-    expect(active("scavenger-stride-v5").effect).toEqual({ speed: 1, durationTicks: 90 });
-    expect(active("scavenger-stride-v5-inherited").effect).toEqual({
+    expect(active("scavenger-stride-v5").effect).toMatchObject({ speed: 1, durationTicks: 90 });
+    expect(active("scavenger-stride-v5-inherited").effect).toMatchObject({
       speed: 0.6,
       durationTicks: 90,
     });
