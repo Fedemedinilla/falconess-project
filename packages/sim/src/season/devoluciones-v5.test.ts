@@ -11,7 +11,8 @@ import type { SimContext } from "./context.js";
  * Zancada carroñera 0,53 m in Caracara's Pack and Suspensión en el pelotón 0,84 m in Cernícala's
  * Stalk. The owner's three cards: the closer refunds move to the final (13 and 30), Zancada goes to
  * speed 1,0 (inherited 0,6) and Suspensión to the final with 20 (inherited 12). An inherited
- * version keeps 60 % of the effect.
+ * version keeps 60 % of the effect. Zancada at 1,0 still gave 0,84 m in the Pack (half is 0,94), so
+ * it goes to 1,2 (0,96 m; owner via the Manager, 2026-12-18).
  */
 
 const V5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
@@ -34,10 +35,10 @@ describe("F-10.3: refunds that pay their price in the v5", () => {
     expect(active("closer-breath-gold").effect).toMatchObject({ energyRefund: 30 });
   });
 
-  it("Zancada carroñera runs at speed 1,0 on a jump, its inherited version at 0,6", () => {
-    expect(active("scavenger-stride-v5").effect).toMatchObject({ speed: 1, durationTicks: 90 });
+  it("Zancada carroñera runs at speed 1,2 on a jump, its inherited version at 0,72", () => {
+    expect(active("scavenger-stride-v5").effect).toMatchObject({ speed: 1.2, durationTicks: 90 });
     expect(active("scavenger-stride-v5-inherited").effect).toMatchObject({
-      speed: 0.6,
+      speed: 0.72,
       durationTicks: 90,
     });
   });
