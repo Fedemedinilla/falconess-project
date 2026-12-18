@@ -17,7 +17,11 @@ const COURSE = content.getCourse("sprint");
 const P = RULESET_V5.positions;
 const NO_TECH: Ruleset = {
   ...RULESET_V5,
-  positions: { mixedField: true, ...(P?.hold ? { hold: P.hold } : {}) },
+  positions: {
+    mixedField: true,
+    ...(P?.hold ? { hold: P.hold } : {}),
+    ...(P?.pacePm ? { pacePm: P.pacePm } : {}),
+  },
 };
 
 /** The cruise table of each entry, every runner on the same pre-drawn block. */
