@@ -1048,7 +1048,10 @@ export function buildTables(
     const dist = F !== null ? distanceCode(F, G.lengthMm) : 0;
     T.distPm[i] = dPm;
     T.distAirPm[i] = F !== null ? floorDiv(dPm * (F.distanceAirPm[dist] ?? 0), 1000) : 0;
-    const sp = R.stylePace[physName];
+    const sp0 = R.stylePace[physName];
+    // ADR-0029 §P3 (v5): her position's pace per phase on top of the wing's
+    const pp = ruleset.positions?.pacePm?.[T.position[i] ?? 0];
+    const sp = pp === undefined ? sp0 : sp0.map((v, ph) => floorDiv(v * (pp[ph] ?? 1000), 1000));
     for (let b = 0; b < 2; b++) {
       const pw = powerVariant(R, e.powerToWeight, b);
       const pwc = variantPower(R, R.pwCruiseWeight, pw, b);

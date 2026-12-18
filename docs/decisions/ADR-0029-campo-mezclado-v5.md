@@ -136,3 +136,70 @@ Posiciones (`medir.mts`, 100 temporadas por Falconess, campo de 8):
   el registro con su ADR.
 - `windowLoPm` está pensada para 8 corredoras. Con otro tamaño de campo, los bordes caen en otros
   puestos.
+
+## P3 · Ritmo por tramo (F-10.P3)
+
+- **Estado:** aceptada por el dueño. El 2026-12-16 eligió el plan «Ritmo + Agilidad 600 hasta la
+  final». Con la Agilidad 600 entera B5 cayó fuerte, y el 2026-12-18 (vía el Manager) la descartó:
+  entre «solo ritmo» y la mezcla 50/50 iba la que dejara B5 más cerca de pasar. Ganó «solo ritmo».
+
+### Decisión
+
+1. **Perilla `Ruleset.positions.pacePm`** (`rulesets/v5/constants.ts`): el ritmo de cada posición
+   en la largada, el medio y la final, en ‰: Punta 1000 / 985 / 975, Pelotón 985 / 995 / 990,
+   Acecho 965 / 1000 / 1000 y Remate 950 / 1000 / 1005. Multiplica el `stylePace` del ala en
+   `buildTables` (`packages/sim/src/race/state.ts`), en tierra y en el aire.
+2. La Agilidad propia vale en los tres tramos: no hay Agilidad de referencia.
+3. Ausente en la v1 a la v4 (B8: 0 bytes).
+
+El plan de energía del sprint presupuesta todo lo anterior a la final con el crucero del medio, así
+que en la largada es una aproximación (sim-reviewer); cambiarlo movería la v3 y la v4.
+
+### Medido: las tres variantes
+
+Las tres salen de 68b4e92 (P2) y se midieron en la misma máquina. «600 entera» es el plan del
+2026-12-16 (antes de la final el crucero sale de Agilidad 600). «Mezcla» pone la Agilidad antes de
+la final a mitad de camino entre la propia y 600. «Solo ritmo» es la que entra.
+
+`pnpm balance:barandas -- --ruleset v5`:
+
+| Baranda | P2 (68b4e92)              | 600 entera                  | Mezcla 50/50                | Solo ritmo                 |
+| ------- | ------------------------- | --------------------------- | --------------------------- | -------------------------- |
+| B1      | FALLA, 3,4-63,3 %         | FALLA, 6,9-65,5 %           | FALLA, 8,8-57,8 %           | FALLA, 9,8-53,9 %          |
+| B2      | FALLA, casas mín. 0       | FALLA                       | FALLA, casas mín. 0         | FALLA, casas mín. 0        |
+| B3      | FALLA, Punta 750 51,3 %   | FALLA, Acecho 600 35,2 %    | FALLA, Acecho 600 35,2 %    | FALLA, Acecho 750 36,2 %   |
+| B4      | PASA, brecha 6,8 / 7,6    | FRÁGIL, 11,9 / 11,2         | FRÁGIL, 10,5 / 7,8          | FRÁGIL, 9,9 / 9,3          |
+| B5      | FALLA, 20-48 m, −5,5 m    | FALLA, 11,1-24,1 m, −31,0 m | FALLA, 16,4-33,2 m, −15,6 m | FALLA, 20,0-49,9 m, −4,3 m |
+| B6      | PASA                      | PASA                        | PASA                        | PASA                       |
+| B7      | FALLA (tiempo de máquina) | FALLA, 6,21 ms              | FALLA, 10,95 ms             | FALLA, 5,42 ms             |
+| B8      | PASA, 0 bytes             | PASA, 0 bytes               | PASA, 0 bytes               | PASA, 0 bytes              |
+| E1      | FALLA, Peregrina 100 %    | FALLA, Cernícala 80,6 %     | FALLA, Cernícala 83,5 %     | FALLA, Cernícala 85,9 %    |
+
+B5 dice «Agilidad +100» en metros y el margen mínimo sobre la 2.ª stat. B7 mide el tiempo de la
+máquina, no el motor (§P2); lo pasa a razón contra la v2 un ADR aparte.
+
+`pnpm sim:batch -- --runs 10000 --ruleset v5` (contra 68b4e92):
+
+| Métrica                             | P2                 | 600 entera         | Mezcla             | Solo ritmo         |
+| ----------------------------------- | ------------------ | ------------------ | ------------------ | ------------------ |
+| S1 glide / dive                     | 48,3 / 11,0 %      | 18,2 / 26,5 %      | 18,2 / 26,5 %      | 18,2 / 26,5 %      |
+| S7 Caracara / Cernícala / Peregrina | 63,3 / 48,3 / 55,0 | 43,3 / 40,0 / 33,3 | 55,0 / 45,0 / 45,0 | 65,0 / 61,7 / 61,7 |
+
+Posiciones (`medir.mts`, 100 temporadas por Falconess, campo parejo de 90 carreras por pista y
+nivel):
+
+|                                                        | 600 entera          | Mezcla             | Solo ritmo          |
+| ------------------------------------------------------ | ------------------- | ------------------ | ------------------- |
+| Campo parejo, gana (Punta / Pelotón / Acecho / Remate) | 10 / 10 / 17 / 13 % | 9 / 10 / 17 / 14 % | 10 / 10 / 18 / 13 % |
+| Jugadora de referencia, Remate 1.ª al cerrar el medio  | 7 %                 | 22 %               | 41 %                |
+| Dueño, Remate 1.ª al cerrar el medio / en su ventana   | 20 / 34 %           | 54 / 16 %          | 73 / 7 %            |
+| Dueño, Caracara 1.ª al cerrar el medio                 | 19 %                | 33 %               | 50 %                |
+
+### Consecuencias
+
+- El ritmo solo arregla la Punta del campo parejo (de 26 a 10 %) y la S1, y deja B5 apenas mejor
+  que con P2.
+- Con la Agilidad propia antes de la final, una jugadora más fuerte que el campo se va adelante
+  igual: la Remate del dueño va 1.ª al cerrar el medio en el 73 % (con P2, 68 %). Las posiciones
+  se respetan entre pares, no cuando la jugadora es mucho más fuerte. Si eso hay que corregirlo,
+  va con otra palanca (la contención o las metas), no con la Agilidad de referencia.
