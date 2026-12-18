@@ -86,8 +86,12 @@ describe("hold back by the lead (v5, F-10.P5)", () => {
     expect(deep.first / deep.rows).toBeLessThan((0.5 * flat.first) / flat.rows);
   });
 
-  it("holds lighter than the flat 91,5 % at her window's edge", () => {
+  it("holds lighter than the flat 91,5 % at her window's edge and stays above 80 % at the front", () => {
     expect(H.cruisePm).toBeGreaterThan(915);
-    expect(H.depthPm ?? 0).toBeGreaterThan(0);
+    expect(H.cruisePm).toBeLessThanOrEqual(1000);
+    // the deepest hold: a closer leading the field (posFrac 0, her window from 714)
+    const deepest = H.cruisePm - Math.floor(((H.depthPm ?? 0) * Math.max(...H.windowLoPm)) / 1000);
+    expect(deepest).toBeLessThan(915);
+    expect(deepest).toBeGreaterThan(800);
   });
 });
