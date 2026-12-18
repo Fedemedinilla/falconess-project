@@ -467,7 +467,7 @@ const V5_VERSIONS = {
 /** F-10.3 (owner 2026-12-15): what the v5 version changes on top of the old one. */
 const F10_3: Record<string, { trigger?: object; effect?: object }> = {
   "wind-hover-v5": { trigger: { phase: "final" }, effect: { energyRefund: 20 } },
-  "scavenger-stride-v5": { effect: { speed: 1 } },
+  "scavenger-stride-v5": { effect: { speed: 1.2 } },
 };
 
 describe("Suspensión and Zancada in the v5 (F-8b.2)", () => {

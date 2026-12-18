@@ -10,7 +10,7 @@
     "segment": "jump"
   },
   "effect": {
-    "speed": 1,
+    "speed": 1.2,
     "durationTicks": 90
   },
   "uniqueTo": "caracara"
