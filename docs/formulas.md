@@ -542,14 +542,12 @@ Pelotón 142, Acecho 428 y Remate 714 ‰, las ventanas de un campo de 8) corre 
 campo parejo, cada posición pasa en su ventana el 74-85 % del medio (antes 44-60 %); con la
 contención sola la Punta ganaba el 26 %, y el ritmo por tramo lo equilibra.
 
-Ritmo por tramo y Agilidad de referencia (v5, ADR-0029 §P3, `positions.pacePm` y
-`positions.refAgilityBeforeFinal`). Intención: que cada posición tenga su forma de correr (la Punta
-sale y se apaga, la Remate guarda y remata) y que antes de la final una jugadora más fuerte no se
-vaya adelante solo por la Agilidad. El crucero de cada tramo multiplica el `stylePace` del ala por
-el ‰ de su posición (largada / medio / final): Punta 1000 / 985 / 975, Pelotón 985 / 995 / 990,
-Acecho 965 / 1000 / 1000 y Remate 950 / 1000 / 1005. En la largada y el medio, `vA` sale de la
-Agilidad 600 en vez de la suya; la final lee la suya (con su letra de distancia). Las curvas
-(`techCurveSkill`) y la línea de afuera siguen leyendo la Agilidad propia en todos los tramos.
+Ritmo por tramo (v5, ADR-0029 §P3, `positions.pacePm`). Intención: que cada posición tenga su
+forma de correr (la Punta sale y se apaga, la Remate guarda y remata). El crucero de cada tramo
+multiplica el `stylePace` del ala por el ‰ de su posición (largada / medio / final): Punta 1000 /
+985 / 975, Pelotón 985 / 995 / 990, Acecho 965 / 1000 / 1000 y Remate 950 / 1000 / 1005. La
+Agilidad propia vale en los tres tramos. Rango: en un campo parejo, la victoria queda en 10-18 %
+por posición (con la contención sola, la Punta ganaba el 26 %).
 
 ### Métricas del lote (D14)
 
