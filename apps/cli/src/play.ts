@@ -31,6 +31,7 @@ import {
   positionAnswer,
   positionMenu,
   raceWings,
+  skillPriceList,
   statsLine,
   trainingMenu,
   turnSummary,
@@ -66,14 +67,7 @@ async function workshopMenu(s: SeasonState): Promise<WorkshopOp[] | undefined> {
   );
   console.log(`  hangar: ${s.hangar.join(", ")}`);
   console.log(`  piezas: ${[...c.parts.keys()].join(", ")}`);
-  console.log(
-    `  habilidades (coste): ${[...c.skills.values()]
-      .filter(
-        (k) => k.kind === "active" && k.uniqueTo === undefined && !s.learnedSkills.includes(k.id),
-      )
-      .map((k) => `${k.id}(${k.cost})`)
-      .join(", ")}`,
-  );
+  console.log(skillPriceList(ctx, s));
   for (;;) {
     const line = await ask("  taller> ");
     const [cmd, arg] = line.split(/\s+/);

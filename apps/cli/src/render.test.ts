@@ -1,4 +1,4 @@
-import { loadContent } from "@falconess/content";
+import { loadContent, loadSeasonContent } from "@falconess/content";
 import type { RunInput } from "@falconess/schema";
 import {
   advanceSeason,
@@ -6,7 +6,10 @@ import {
   getRuleset,
   RULESET_V1,
   RULESET_V2,
+  RULESET_V4,
+  RULESET_V5,
   type SimContext,
+  skillCost,
   startSeason,
   trainingRisk,
 } from "@falconess/sim";
@@ -20,6 +23,7 @@ import {
   positionAnswer,
   positionMenu,
   raceWings,
+  skillPriceList,
   trainingMenu,
   turnSummary,
   vigorBar,
@@ -264,5 +268,32 @@ describe("workshopInput: the workshop of `pnpm play` (ADR-0018)", () => {
       kind: "workshop",
       ops: [...repair],
     });
+  });
+});
+
+describe("skillPriceList: the prices the workshop of `pnpm play` shows (F-10.4)", () => {
+  const start = (ctx: SimContext) => startSeason(ctx, "prices", START);
+  /** `id(price)` entries of the line, by id. */
+  const prices = (line: string) =>
+    new Map([...line.matchAll(/([a-z0-9-]+)\((\d+)\)/g)].map((m) => [m[1] ?? "", Number(m[2])]));
+
+  it("on v5 it shows what learning costs her (price table, kit hints), not the JSON's cost", () => {
+    const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+    const s = start(v5);
+    const listed = prices(skillPriceList(v5, s));
+    expect(listed.size).toBeGreaterThan(0);
+    let differ = 0;
+    for (const [id, price] of listed) {
+      expect(price).toBe(skillCost(v5, s, id));
+      if (price !== v5.content.getSkill(id).cost) differ++;
+    }
+    expect(differ).toBeGreaterThan(0);
+  });
+
+  it("on v4, with no price table, the price is still the JSON's cost", () => {
+    const v4: SimContext = { ruleset: RULESET_V4, content: loadSeasonContent("v4") };
+    const listed = prices(skillPriceList(v4, start(v4)));
+    expect(listed.size).toBeGreaterThan(0);
+    for (const [id, price] of listed) expect(price).toBe(v4.content.getSkill(id).cost);
   });
 });

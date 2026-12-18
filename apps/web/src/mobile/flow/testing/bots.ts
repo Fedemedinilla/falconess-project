@@ -14,7 +14,7 @@ import {
   type SeasonState,
   type TrainingKind,
 } from "@falconess/schema";
-import { CURRENT_RULESET, type SimContext } from "@falconess/sim";
+import { CURRENT_RULESET, type SimContext, skillCost } from "@falconess/sim";
 import { testParents } from "../../../gm/testBoxes";
 import { vigorOf } from "../../../screens/model/actions";
 import { isRaceWeek, type WeekActionInput } from "../../../screens/model/position";
@@ -73,13 +73,18 @@ const TRAINING: Readonly<Record<(typeof LOWEST)[number], TrainingKind>> = {
 export const restHeavy: IdlePolicy = (_ctx, s) =>
   s.turn % 3 === 0 ? { kind: "train", training: "train:agility" } : { kind: "rest" };
 
-/** The cheapest active skill she could learn, if any is left (the sim may still refuse it). */
-function cheapestSkill(ctx: SimContext, s: SeasonState): string | undefined {
+/**
+ * The cheapest active skill she could learn, if any is left (the sim may still refuse it), at what
+ * learning it costs her (`skillCost`: the v5 price table less her hints, F-10.4), not the JSON's
+ * `cost`.
+ */
+export function cheapestSkill(ctx: SimContext, s: SeasonState): string | undefined {
   let best: { id: string; cost: number } | undefined;
   for (const [id, skill] of ctx.content.skills) {
     if (skill.kind !== "active" || s.learnedSkills.includes(id)) continue;
     if (skill.uniqueTo !== undefined && skill.uniqueTo !== s.falconessId) continue;
-    if (!best || skill.cost < best.cost) best = { id, cost: skill.cost };
+    const cost = skillCost(ctx, s, id);
+    if (!best || cost < best.cost) best = { id, cost };
   }
   return best?.id;
 }
