@@ -66,10 +66,10 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   `--bench-runs n`, `--label x`, `--skip-b8`, `--out dir` (`balance-barandas.ts:8-9`);
   `--ruleset vN` (F-10.0) measures another flight ruleset (v3 or later) with the same gates and adds
   `-vN` to the label (the F-10 PRs report v5 with it while CI keeps measuring `measurement.ruleset`);
-  `--record-invariance` rewrites the B8 references (lead + ADR). `--report-only B7`: measured and
-  printed, but its FALLA does not fail the run (no data still does). CI runs the full guardrails
-  in `.github/workflows/balance.yml` with `--report-only B7` (ADR-0023: speed is gated on a quiet
-  machine and by the `bench` job) on every push to playtest-ui or main that touches their inputs
+  `--record-invariance` rewrites the B8 references (lead + ADR). `--report-only <ids>`: measured and
+  printed, but their FALLA does not fail the run (no data still does). B7 gates the p50 ratio
+  against v2 (≤ 1.75, ADR-0030), which the machine's speed does not move, so CI runs the full
+  guardrails in `.github/workflows/balance.yml` with every guardrail gating, on every push to playtest-ui or main that touches their inputs
   (text, scenes and chat alone do not) and on PRs labeled `balance` (owner 2026-12-11, CI minutes:
   other PRs get the `--quick` gate of `ci.yml`, and verify prints a notice when a PR touches the
   inputs without the label). A PR that moves balance numbers carries the label, so its full run
