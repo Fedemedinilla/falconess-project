@@ -275,9 +275,7 @@ describe("skillPriceList: the prices the workshop of `pnpm play` shows (F-10.4)"
   const start = (ctx: SimContext) => startSeason(ctx, "prices", START);
   /** `id(price)` entries of the line, by id. */
   const prices = (line: string) =>
-    new Map(
-      [...line.matchAll(/([a-z0-9-]+)\((\d+)\)/g)].map((m) => [m[1] ?? "", Number(m[2])]),
-    );
+    new Map([...line.matchAll(/([a-z0-9-]+)\((\d+)\)/g)].map((m) => [m[1] ?? "", Number(m[2])]));
 
   it("on v5 it shows what learning costs her (price table, kit hints), not the JSON's cost", () => {
     const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
