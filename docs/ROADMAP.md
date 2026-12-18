@@ -137,8 +137,11 @@ Pasos, en orden:
 
 `economia-roadmap.md` E3.
 
-1. ⬜ **Velocidad del motor** (issue #14, B7): la carrera v3 en pista larga tarda 6–7 ms contra el
-   objetivo de 5. Pagar antes de validar carreras en el servidor.
+1. ⬜ **Velocidad del motor** (issue #14): optimizar `runnerTick` y el controlador sin cambiar
+   resultados (v3 y v4 byte a byte, B8). Hoy la v5 cuesta 1,62-1,66 veces la v2 por carrera; la meta
+   es ≈ 1,50, los 5 ms del teléfono. Desde ADR-0030 la baranda B7 mide esa razón (umbral 1,75) para
+   que no siga subiendo; al llegar a la meta, el umbral baja con otro ADR. Perfil y puntos calientes
+   en `docs/design/perfil-velocidad-motor.md`. Pagar antes de validar carreras en el servidor.
 2. ⬜ **Supabase:**
    - cuentas, billetera y `economy_ledger` de doble entrada, con RLS y pgTAP;
    - la temporada validada reproduciendo sus entradas;

@@ -181,3 +181,25 @@ Las tres opciones del issue #14 siguen abiertas. Lo que agrega esta medida:
 
 El p50 es más estable que el p95 en cualquiera de las tres: en la §5 la diferencia de F-10.P2 se ve
 igual en las tres corridas con el p50 y se mezcla con el ruido en el p95.
+
+## 10. Lo que se eligió: la razón de p50 (2026-12-18)
+
+Federico eligió medir B7 como razón contra la v2 (ADR-0030); la optimización queda pendiente en el
+ROADMAP. Antes de fijar el umbral se midió qué razón aguanta una máquina ruidosa: `ratio.mts`
+(archivos del proyecto, `b7-perfil/`) repite una corrida de B7 tal cual la hace
+`apps/cli/src/balance/jobs.ts` (700 carreras de v2 y del ruleset alternadas, sin las 50 primeras),
+un proceso nuevo por corrida. Contenedor de 4 núcleos, `Intel(R) Xeon(R) Processor @ 2.30GHz`
+(otra máquina que la de §3), Node 22.24.0. «Cargada» es la misma máquina con tres núcleos ocupados
+por un bucle.
+
+| Corridas (v5 en `67023c8`) | p50 v5 (ms) | Razón p50 | p95 v5 (ms) | Razón p95 |
+| -------------------------- | ----------- | --------- | ----------- | --------- |
+| 10, máquina quieta         | 3,77-3,91   | 1,62-1,66 | 3,99-4,19   | 1,62-1,67 |
+| 10, máquina cargada        | 3,80-3,90   | 1,62-1,66 | 4,75-5,39   | 1,78-2,02 |
+- **La razón de p50 no se mueve con la carga; la de p95 sube hasta 2,02.** La cola es de la
+  máquina (§6), y la carga la agranda más en el ruleset más lento. Por eso B7 juzga la razón de
+  p50 (ADR-0030 §1).
+- Por ruleset, 5 corridas cada uno: v3 1,59-1,60, v4 1,59-1,61, la v5 de `67023c8` 1,62-1,66 y la
+  v5 de la rama de F-10.P3 (`8647115`) 1,66-1,68.
+- Esta máquina es más rápida que la de §3: la v5 da 4,0-4,2 ms de p95 y pasaría el umbral viejo de
+  5 ms. Lo que en un contenedor pasa, en el otro falla, con el mismo código.

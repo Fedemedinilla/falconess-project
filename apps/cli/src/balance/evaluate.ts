@@ -6,6 +6,7 @@
 import { type Calendar, calendarOptionalRuns } from "@falconess/schema";
 import {
   type AnyGuardrailId,
+  b7Outcome,
   crosses,
   e1Outcome,
   type GuardrailStatus,
@@ -30,7 +31,8 @@ export type BarandasSpec = {
 };
 
 export type Merged = Record<string, { acc: Record<string, number>; t?: number[][] }>;
-export type BenchRun = { detail: string; v3: number; v2: number };
+/** One B7 run: p95 (`v3`, `v2`) and p50 in ms of the measured ruleset and of v2, one worker. */
+export type BenchRun = { detail: string; v3: number; v2: number; p50v3: number; p50v2: number };
 export type B8Check = { id: string; ok: boolean; detail: string };
 
 export type GuardrailResult = {
@@ -427,24 +429,23 @@ export function evaluateGuardrails(I: EvalInput): GuardrailResult[] {
     });
   }
   {
-    // B7
+    // B7 (ADR-0030): the p50 ratio against v2, measured in the same worker; the ms are a report
     const g = gate("B7");
-    const maxMs = gnum(g, "maxP95Ms");
-    const res = I.bench.filter((x) => x.detail === g.detail).map((x) => x.v3);
+    const maxRatio = gnum(g, "maxP50RatioV2");
+    const runs = I.bench.filter((x) => x.detail === g.detail);
+    const o = b7Outcome(runs, maxRatio);
+    const p95 = runs.map((x) => x.v3);
+    const p50 = runs.map((x) => x.p50v3);
     const full = I.bench.filter((x) => x.detail === "full").map((x) => x.v3);
-    const ratio = median(I.bench.map((x) => x.v3 / x.v2));
-    const p = median(res);
-    const ok = res.length ? p < maxMs : null;
-    const fragile = ok === true && Math.max(...res) >= maxMs;
     push({
       id: "B7",
       name: name("B7"),
-      ok,
-      fragile,
-      key: `p95 ${r2(p)} ms (${I.longest}, ${res.length} corridas)`,
+      ok: o.ok,
+      fragile: o.fragile,
+      key: `razón p50 ${r2(o.ratio)} × v2 (${I.longest}, ${runs.length} corridas)`,
       notes: [
-        `p95 v3 ${String(g.detail)} en ${I.longest} (${I.lengthM(I.longest)} m): ${res.map(r2).join(" · ")} ms; mediana ${r2(p)}.`,
-        `Informe: full ${full.map(r2).join(" · ")} ms (mediana ${r2(median(full))}); razón v3/v2 ${r2(ratio)} (no bloquea).`,
+        `Razón p50 contra v2, ${String(g.detail)} en ${I.longest} (${I.lengthM(I.longest)} m): ${o.ratios.map(r2).join(" · ")}; mediana ${r2(o.ratio)} (umbral ${r2(maxRatio)}).`,
+        `Informe, ms de esta máquina: p50 ${p50.map(r2).join(" · ")} (mediana ${r2(median(p50))}); p95 ${p95.map(r2).join(" · ")} (mediana ${r2(median(p95))}); full p95 mediana ${r2(median(full))}; razón p95 ${r2(median(runs.map((x) => x.v3 / x.v2)))} (no bloquean).`,
       ],
     });
   }

@@ -7,7 +7,7 @@
  *
  *   pnpm balance:barandas [-- --quick] [--label <name>] [--workers 4] [--bench-runs 5]
  *                         [--skip-b8] [--out out/barandas] [--record-invariance]
- *                         [--report-only B7] [--ruleset v5]
+ *                         [--report-only B5] [--ruleset v5]
  *
  * Prints the B1..B8 and E1 table (PASA / FALLA / FRÁGIL / SIN DATOS) and writes
  * `<out>/barandas-<label>.json` and `.md`. Full mode exits 1 if a guardrail fails or could not be
@@ -16,8 +16,8 @@
  * Job results are cached in `<out>/cache/<engine key>`; the key hashes the sim, schema, rng and
  * content sources, the reference policy and this harness, so a new engine never reads old results.
  * `--report-only <ids>` (comma-separated) measures and prints those guardrails but a FALLA of theirs
- * does not fail the run (CI passes `B7`: speed is gated on a quiet machine, ADR-0023); with no data
- * they still fail it.
+ * does not fail the run; with no data they still fail it. B7 needs none on CI's runners: it gates
+ * the ratio against v2, which a slow or busy machine does not move (ADR-0030).
  * `--ruleset vN` (F-10.0) measures another flight ruleset (v3 or later) with the same gates; the
  * label gets `-vN` (default `measurement.ruleset`). B8 is the same either way.
  * `--record-invariance` rewrites `balance/invariance.json` from this checkout (leader only, with
@@ -316,7 +316,13 @@ for (let k = 0; k < BENCH_RUNS; k++)
         detail,
         k1: QUICK ? 100 : 700,
       });
-      bench.push({ detail, v3: r.acc.p95v3 ?? Number.NaN, v2: r.acc.p95v2 ?? Number.NaN });
+      bench.push({
+        detail,
+        v3: r.acc.p95v3 ?? Number.NaN,
+        v2: r.acc.p95v2 ?? Number.NaN,
+        p50v3: r.acc.p50v3 ?? Number.NaN,
+        p50v2: r.acc.p50v2 ?? Number.NaN,
+      });
     } finally {
       await w.terminate();
     }

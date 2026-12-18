@@ -33,7 +33,7 @@ export function guardrailStatus(o: GuardrailOutcome): GuardrailStatus {
  * ADR-0010 §2: a change goes in only if the eight pass (and E1, ADR-0012). FRÁGIL passes (it is noted, not blocking);
  * FALLA blocks, and so does SIN DATOS (an unmeasured guardrail cannot be said to pass) or a
  * guardrail missing from the list. A `reportOnly` guardrail that fails is listed and does not block
- * (B7 on CI's shared runners, ADR-0023: speed is gated on a quiet machine); with no data it blocks.
+ * (a guardrail whose threshold an ADR is moving); with no data it blocks.
  */
 export function guardrailVerdict(
   statuses: Partial<Record<AnyGuardrailId, GuardrailStatus>>,
@@ -112,7 +112,7 @@ const num = (g: Record<string, unknown>, k: string): number => {
 /**
  * The numbers each guardrail of `barandas.json` must share with ADR-0010's table: B1 its floor,
  * ceiling, 9 tracks and 4 levels; B2 one home within 2 points; B3 22-28 % at its levels; B4 60 %
- * and 12 points; B5 the +100; B6 1.05; B7 5 ms; B8 0 bytes.
+ * and 12 points; B5 the +100; B6 1.05; B7 1.75 × v2 (ADR-0030); B8 0 bytes.
  */
 export function specThresholdNumbers(spec: GuardrailSpec): Partial<Record<GuardrailId, number[]>> {
   const gate = (id: GuardrailId) => {
@@ -141,7 +141,7 @@ export function specThresholdNumbers(spec: GuardrailSpec): Partial<Record<Guardr
     B4: [num(b4, "wilsonLowMinPct"), num(b4, "maxSpreadPts")],
     B5: [num(gate("B5"), "bumpPts")],
     B6: [num(gate("B6"), "maxSigmaRatioV2")],
-    B7: [num(gate("B7"), "maxP95Ms")],
+    B7: [num(gate("B7"), "maxP50RatioV2")],
     B8: [num(gate("B8"), "maxDiffBytes")],
   };
   const out: Partial<Record<GuardrailId, number[]>> = {};
@@ -154,6 +154,29 @@ export type E1Row = { falconess: string; base: string; runs: number; completed: 
 
 /** The E1 cell's numbers and its own verdict. */
 export type E1Cell = E1Row & { pct: number; lo: number; hi: number; ok: boolean; fragile: boolean };
+
+/** One B7 bench run: the p50 in ms of the measured ruleset and of v2, alternated in one worker. */
+export type B7Run = { p50v3: number; p50v2: number };
+
+/**
+ * B7 (ADR-0030): what the engine costs against v2, not the machine's milliseconds. Each run gives
+ * the ratio of the two p50s, measured in the same worker so a slow or busy machine slows both;
+ * B7 passes when the median ratio is at most `maxRatio`, and a run at or past it marks the pass
+ * FRÁGIL. A run without a time (or a v2 at 0) leaves B7 unmeasured (`ok` null).
+ */
+export function b7Outcome(
+  runs: readonly B7Run[],
+  maxRatio: number,
+): GuardrailOutcome & { ratio: number; ratios: number[] } {
+  const ratios = runs.map((r) => r.p50v3 / r.p50v2);
+  if (ratios.length === 0 || ratios.some((x) => !Number.isFinite(x)))
+    return { ok: null, fragile: false, ratio: Number.NaN, ratios };
+  const s = [...ratios].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  const ratio = s.length % 2 ? (s[m] ?? Number.NaN) : ((s[m - 1] ?? 0) + (s[m] ?? 0)) / 2;
+  const ok = ratio <= maxRatio;
+  return { ok, fragile: ok && ratios.some((x) => x >= maxRatio), ratio, ratios };
+}
 
 /**
  * E1 (ADR-0012 §4, method approved by the owner on 2026-11-28): the share of Exigente seasons

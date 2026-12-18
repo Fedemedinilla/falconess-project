@@ -155,12 +155,17 @@ del prototipo, commit `f08bde5`).
 ### B7 · El motor rinde en un teléfono
 
 - **Protege:** que una carrera se simule rápido en el dispositivo del jugador.
-- **Cálculo:** `pnpm bench`, carrera de 8 corredoras en la pista más larga, percentil 95.
-- **Umbral:** p95 por debajo de **5 ms**. La relación contra v2 (hoy 1,47 veces) se informa, pero no
-  bloquea.
+- **Cálculo (ADR-0030, desde el 2026-12-18):** carrera de 8 corredoras en la pista más larga, el
+  ruleset medido y la v2 alternados en el mismo worker; por corrida, la razón entre sus p50. Mediana
+  de 5 corridas. Una máquina lenta o cargada frena a las dos, así que la razón no se mueve.
+- **Umbral:** razón ≤ **1,75**. Frágil si alguna corrida da ≥ 1,75. Los ms (p50, p95, `full`) y la
+  razón de p95 se informan y no bloquean. Antes el umbral era un p95 < 5 ms en una máquina quieta.
 - **Si falla:** optimizar sin cambiar resultados; el registro tiene que salir idéntico byte a byte
   antes y después.
-- **Hoy:** **falla.** 5,21 ms (mediana de 5 corridas en la Travesía, 3600 m). El 4,77 ms anotado
+- **Medido el 2026-12-18** (`docs/design/perfil-velocidad-motor.md` §10): v3 y v4 1,59-1,61, v5
+  1,62-1,66, la v5 con F-10.P3 1,66-1,68. La meta del motor sigue siendo ≈ 1,50 (los 5 ms del
+  teléfono), pendiente en el ROADMAP.
+- **Antes (p95 en ms, 2026-11-10):** fallaba con 5,21 ms (mediana de 5 corridas en la Travesía, 3600 m). El 4,77 ms anotado
   antes era otra medida (la mediana de las cuatro pistas de PERF-1). La máquina de pruebas da corridas
   sueltas entre 4,9 y 7,5 ms; se toma la mediana.
 

@@ -277,7 +277,8 @@ export function runBalanceJob(job: BalanceJob): JobResult {
       return { acc };
     }
     case "bench": {
-      // B7: p95 of an 8-runner race on the job's track, v2 against this ruleset, same entries
+      // B7: p50 and p95 of an 8-runner race on the job's track, v2 alternated with this ruleset,
+      // same entries (ADR-0030 gates the p50 ratio; the p95 ms are reported)
       const course = courseOf(job.track);
       const RB = getRuleset("v2");
       const entries = entriesOf(equalRoles(7), 600, 0, letter);
@@ -291,11 +292,18 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           race(rs, course, entries, `bench/${k % 50}`, job.detail);
           times[name].push(performance.now() - t0);
         }
-      const p95 = (a: number[]) => {
-        const s = [...a].sort((x, y) => x - y);
-        return s[Math.floor(s.length * 0.95)] ?? Number.NaN;
+      const at = (a: number[], q: number) => {
+        const s = a.slice(50).sort((x, y) => x - y);
+        return s[Math.floor(s.length * q)] ?? Number.NaN;
       };
-      return { acc: { p95v2: p95(times.v2.slice(50)), p95v3: p95(times.v3.slice(50)) } };
+      return {
+        acc: {
+          p95v2: at(times.v2, 0.95),
+          p95v3: at(times.v3, 0.95),
+          p50v2: at(times.v2, 0.5),
+          p50v3: at(times.v3, 0.5),
+        },
+      };
     }
   }
 }
