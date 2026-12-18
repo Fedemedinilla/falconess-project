@@ -159,6 +159,19 @@ export type PositionKnobs = {
    * middle, final), on top of the wing's `stylePace`; absent = 1000 everywhere.
    */
   readonly pacePm?: readonly (readonly [number, number, number])[];
+  /** ADR-0029 §P4: technique over her mean pushes the final cruise; absent = never. */
+  readonly techFinal?: TechFinalKnobs;
+};
+
+/**
+ * ADR-0029 §P4: in the final phase the cruise pace of her position gains
+ * `fl(pm[position] × clamp(T − mean, −relMax, relMax), 1000)` ‰, where `mean` is the mean of her
+ * five stats (an even build gets nothing at any level). `pm` per position code (lead, pack,
+ * stalk, closer).
+ */
+export type TechFinalKnobs = {
+  readonly pm: readonly [number, number, number, number];
+  readonly relMax: number;
 };
 
 /**
@@ -189,4 +202,6 @@ export const POSITIONS: PositionKnobs = {
     [965, 1000, 1000],
     [950, 1000, 1005],
   ],
+  // F-10.P4 (owner 2026-12-17, «Técnica sobre su media»): for the stalk and the closer
+  techFinal: { pm: [0, 0, 60, 100], relMax: 400 },
 };
