@@ -424,6 +424,13 @@ const FIELD_V1 = {
   },
 } as const;
 export type RaceConstants = Widen<typeof RACE_V1>;
-export type FieldConstants = Widen<typeof FIELD_V1>;
+export type FieldConstants = Widen<typeof FIELD_V1> & {
+  /**
+   * ADR-0028 §10 (v5, F-10.5): a rival draws her skills only among the whites and generics that
+   * fire for her race position and the course's distance, never a gold, from her own stream
+   * (`${raceSeed}/rival-kit`). Absent = the whole generic pool (v1-v4).
+   */
+  readonly rivalKit?: boolean;
+};
 export const RACE: RaceConstants = RACE_V1;
 export const FIELD: FieldConstants = FIELD_V1;

@@ -2,6 +2,7 @@ import { clamp, floorDiv, toPermille } from "@falconess/rng";
 import type {
   ContentIndex,
   Course,
+  Distance,
   EntryInput,
   Position,
   RaceEntry,
@@ -81,6 +82,21 @@ export function addStatDeltas(ruleset: Ruleset, stats: RaceStats, delta: RaceSta
 /** `RaceSkillEffect.durationTicks` max: a longer stretched skill is a content error, not a clamp. */
 const MAX_SKILL_TICKS = 600;
 
+/** ADR-0028 §7: whether an active's position and distance conditions let it enter this race. */
+export function firesIn(
+  trigger: {
+    readonly runningPosition?: Position | undefined;
+    readonly distance?: Distance | undefined;
+  },
+  position: Position,
+  distance: Distance,
+): boolean {
+  return (
+    (trigger.runningPosition === undefined || trigger.runningPosition === position) &&
+    (trigger.distance === undefined || trigger.distance === distance)
+  );
+}
+
 /**
  * ADR-0028 §7 (v5, `ruleset.skills`): the frozen actives that enter this race. A skill whose
  * `runningPosition` is not the race position, or whose `distance` is not the course's, stays out;
@@ -106,9 +122,7 @@ export function skillsForRace(
   for (const s of skills) {
     const skill = content.getSkill(s.id);
     if (skill.kind !== "active") continue;
-    const tr = skill.trigger;
-    if (tr.runningPosition !== undefined && tr.runningPosition !== position) continue;
-    if (tr.distance !== undefined && tr.distance !== distance) continue;
+    if (!firesIn(skill.trigger, position, distance)) continue;
     const ticks = s.effect.durationTicks;
     // a lasting skill stays lasting on a short course (0 ticks would make it instant)
     const durationTicks =

@@ -21,8 +21,8 @@ import type { Ruleset } from "../rulesets/index.js";
 import type { SimContext } from "../season/context.js";
 import { goldOf, skillAvailable } from "../season/workshop.js";
 import { STAT_ORDER } from "../stats.js";
-import { compareIds, freezeEntry } from "./entry.js";
-import { flightOf } from "./flight.js";
+import { compareIds, firesIn, freezeEntry } from "./entry.js";
+import { distanceOfLength, flightOf } from "./flight.js";
 
 /** `generateField` arguments (docs/race-engine.md 21.1, 23). */
 export type GenerateFieldArgs = {
@@ -152,6 +152,33 @@ function specialize<T extends { distanceAptitude?: DistanceAptitudes }>(
 }
 
 /**
+ * ADR-0028 §10 (v5, `field.rivalKit`, F-10.5): by race position, the skills a rival may draw: the
+ * generic pool less its golds (a gold needs a hint, owner 2026-12-18) and less what cannot fire for
+ * that position on this course's distance (`skillsForRace`). Id order, like the pool.
+ */
+function rivalKitPools(
+  ruleset: Ruleset,
+  content: ContentIndex,
+  course: GenerateFieldArgs["course"],
+  skillPool: readonly string[],
+): Map<Position, string[]> {
+  const fl = flightOf(ruleset);
+  if (fl === null) throw new Error(`ruleset ${ruleset.version}: the rivals' kit needs flight`);
+  const distance = distanceOfLength(fl, course.segments.reduce((a, sg) => a + sg.length, 0) * 1000);
+  const out = new Map<Position, string[]>();
+  for (const position of POSITIONS)
+    out.set(
+      position,
+      skillPool.filter((id) => {
+        const skill = content.getSkill(id);
+        if (skill.kind !== "active" || skill.upgradeOf !== undefined) return false;
+        return firesIn(skill.trigger, position, distance);
+      }),
+    );
+  return out;
+}
+
+/**
  * Field of a goal race (docs/race-engine.md 21.1): the player plus `course.entries − 1` rivals on
  * generic frames of her PW class, with stats on the rival curve `5 × (rivalBase + rivalPerTurn ×
  * turn)` (± `rivalNoise` ‰ on the total, style weights, ± `rivalStatJitter` ‰ per stat),
@@ -164,6 +191,10 @@ function specialize<T extends { distanceAptitude?: DistanceAptitudes }>(
  * ADR-0029 (v5, `positions.mixedField`): each rival draws her frame, with the same single draw,
  * among the generic frames of her position's style (`mixedPositions`, `positionPool`) instead of
  * the PW class; the rest of the draws are the same.
+ *
+ * ADR-0028 §10 (v5, `field.rivalKit`): each rival's skills come instead from her kit pool
+ * (`rivalKitPools`, by her position), shuffled by `Rng(`${raceSeed}/rival-kit`)`, stream `race`, in
+ * rival order; the `/field` shuffle is still taken, so no other draw moves.
  */
 export function generateField(
   ruleset: Ruleset,
@@ -193,6 +224,8 @@ export function generateField(
   const curve = F.rivalBase + F.rivalPerTurn * turn;
   const mu = args.fieldPm === undefined ? curve : Math.floor((curve * args.fieldPm) / 1000);
   const skillCount = Math.min(F.rivalMaxSkills, Math.floor(turn / F.rivalTurnsPerSkill));
+  const kit = F.rivalKit === true ? rivalKitPools(ruleset, content, course, skillPool) : null;
+  const krng = new Rng(`${raceSeed}/rival-kit`);
 
   const playerLane = frng.nextInt("race", n);
   const entries: RaceEntry[] = [];
@@ -225,8 +258,15 @@ export function generateField(
       baseStats[stat] = clamp(raw, S.statMin, S.statMax);
     }
     const drawn = frng.shuffle("race", skillPool).slice(0, skillCount);
-    // ADR-0028 §7: a gold takes its white's place (no draw moves; v1-v4 have no gold)
-    const learnedSkills = drawn.filter((id) => goldOf({ content }, drawn, id) === undefined);
+    // ADR-0028 §7: a gold takes its white's place (no draw moves; v1-v4 have no gold). §10 (v5):
+    // the kit draws again from her own pool and stream; the shuffle above is still taken.
+    const own = kit?.get(DEFAULT_POSITION[frame.style]);
+    const learnedSkills =
+      own === undefined
+        ? drawn.filter((id) => goldOf({ content }, drawn, id) === undefined)
+        : krng.shuffle("race", own).slice(0, skillCount);
+    if (own !== undefined && own.length < skillCount)
+      throw new Error(`rivals' kit: ${own.length} skills for ${frame.style}, ${skillCount} drawn`);
     const input: EntryInput = {
       runnerId: `rival-${k}`,
       kind: "rival",

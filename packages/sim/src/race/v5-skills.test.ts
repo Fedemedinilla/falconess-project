@@ -272,6 +272,7 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
   });
 
   it("never gives a rival both the white and its gold, and moves no draw", () => {
+    const POOL_V5 = { ...RULESET_V5, field: { ...RULESET_V5.field, rivalKit: false } };
     // a pair with no condition, so what is drawn is what races
     const pair = GOLD_SKILLS.map((k) => ({ ...k, trigger: { phase: "middle" } }));
     const withPair = withSkills(loadSeasonContent("v5"), pair);
@@ -284,8 +285,9 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
     let both = 0;
     for (let i = 0; i < 300; i++) {
       const args = { course, turn: 47, raceSeed: `v5-gold/${i}`, player: playerEntryInput(state) };
-      const a = generateField(RULESET_V5, withPair, args);
-      const b = generateField(RULESET_V5, whiteOnly, args);
+      // the whole-pool draw of §7: with the rivals' kit (§10) a rival never draws a gold
+      const a = generateField(POOL_V5, withPair, args);
+      const b = generateField(POOL_V5, whiteOnly, args);
       a.forEach((e, k) => {
         const ids = e.skills.map((x) => x.id);
         const plain = (b[k]?.skills ?? []).map((x) => x.id);
