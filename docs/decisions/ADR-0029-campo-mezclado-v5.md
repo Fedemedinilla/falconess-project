@@ -205,13 +205,13 @@ nivel):
   va con otra palanca (la contención o las metas), no con la Agilidad de referencia.
 ## P4 · Técnica en el remate (F-10.P4)
 
-- **Estado:** aceptada por el dueño (2026-12-17, tarjeta del plan: «Técnica sobre su media»). El
-  PR espera a que entre P3 (plan de la noche del dueño).
+- **Estado:** aceptada por el dueño (2026-12-17, tarjeta del plan: «Técnica sobre su media»).
+  Va sobre P3 «solo ritmo» (#161).
 
-### Decisión propuesta
+### Decisión
 
 1. **Perilla `Ruleset.positions.techFinal`** (`TechFinalKnobs`, `rulesets/v5/constants.ts`): en la
-   final, el ritmo del ala de su posición gana `fl(pm[posición] × clamp(T − media, −relMax,
+   final, el ritmo de su posición (el `stylePace` del ala por `pacePm`, §P3) gana `fl(pm[posición] × clamp(T − media, −relMax,
    relMax), 1000)` ‰ (`buildTables`, `packages/sim/src/race/state.ts`). `media` es la media entera
    de sus cinco stats; `pm` Punta 0, Pelotón 0, Acecho 60 y Remate 100; `relMax` 400.
 2. Contra su propia media y no contra un número fijo: un término absoluto que actúa en una parte
@@ -221,45 +221,51 @@ nivel):
 
 ### Medido
 
-Sale de 68b4e92 (P2), sin P3. Después 4ff3fc9, la misma máquina.
+Sobre P3: antes 07d223a, después la rama de este PR, la misma máquina.
 
 `pnpm balance:barandas -- --ruleset v5`:
 
-| Baranda | Antes (P2)                      | Después                              |
-| ------- | ------------------------------- | ------------------------------------ |
-| B1      | FALLA, 3,4-63,3 %               | FALLA, 3,4-63,3 %                    |
-| B2      | FALLA, casas mín. 0             | FALLA, casas mín. 0                  |
-| B3      | FALLA, Punta 750 51,3 %         | FALLA, Punta 750 51,3 %              |
-| B4      | PASA, brecha 6,8 / 7,6          | FRÁGIL, brecha 7,4 / 8,7             |
-| B5      | FALLA, +100 Agi 20-48 m, −5,5 m | FALLA, +100 Agi 19,8-47,8 m, −5,4 m  |
-| B6      | PASA                            | PASA                                 |
-| B7      | FALLA (tiempo de la máquina)    | FALLA, 6,18 ms                       |
-| B8      | PASA, 0 bytes                   | PASA, 0 bytes                        |
-| E1      | FALLA, Peregrina 100 %          | FALLA, Cernícala 75,9, Peregrina 100 |
+| Baranda | Antes (P3)                           | Después (P3 + P4)                    |
+| ------- | ------------------------------------ | ------------------------------------ |
+| B1      | FALLA, 9,8-53,9 %                    | FALLA, 9,8-53,9 %                    |
+| B2      | FALLA, casas mín. 0                  | FALLA, casas mín. 0                  |
+| B3      | FALLA, Acecho 750 36,2 %             | FALLA, Acecho 750 36,2 %             |
+| B4      | FRÁGIL, brecha 9,9 / 9,3             | FRÁGIL, brecha 10,2 / 9,5            |
+| B5      | FALLA, +100 Agi 20,0-49,9 m, −4,3 m  | FALLA, +100 Agi 19,6-49,3 m, −4,2 m  |
+| B6      | PASA                                 | PASA                                 |
+| B7      | PASA, razón 1,64 × v2                | PASA, razón 1,66 × v2 (tope 1,75)    |
+| B8      | PASA, 0 bytes                        | PASA, 0 bytes                        |
+| E1      | FALLA, Cernícala 85,9, Peregrina 100 | FALLA, Cernícala 84,8, Peregrina 100 |
 
-`pnpm sim:batch -- --runs 10000 --ruleset v5`: solo cambia S7. Caracara 63,3 → 66,7, Cernícala
-48,3 → 46,7 y Peregrina 55,0 → 46,7 (las dos de no concluyente a falla).
+`pnpm sim:batch -- --runs 10000 --ruleset v5`: ninguna celda cambia de veredicto. S7: Caracara 65,0 →
+68,3, Cernícala 61,7 → 58,3, Peregrina 61,7 → 61,7.
+
+Posiciones (`medir.mts`): iguales a P3, porque el término solo actúa en la final y un campo parejo
+no gana nada. La Remate del dueño sigue 1.ª al cerrar el medio en el 73 %.
 
 Valor de +100 de Técnica, en metros, en un campo parejo de ocho genéricas (dos por posición, 40
-carreras pareadas por casilla, `.work/p4/tval.mts`), sin la perilla → con ella:
+carreras pareadas por casilla, `.work/p4/tval.mts`), sobre P3, sin la perilla → con ella:
 
 | Pista    | Nivel | Punta | Pelotón | Acecho      | Remate      |
 | -------- | ----- | ----- | ------- | ----------- | ----------- |
-| sprint   | 300   | 25,8  | 6,2     | 9,7 → 11,3  | 7,1 → 9,6   |
-| sprint   | 450   | 22,8  | 4,9     | 9,4 → 11,1  | 0,2 → 2,8   |
-| sprint   | 750   | 14,8  | 3,8     | 2,9 → 4,2   | 3,4 → 6,1   |
-| crossing | 300   | 31,0  | 26,4    | 34,4 → 37,1 | 29,0 → 31,7 |
-| crossing | 450   | 23,6  | 22,4    | 25,8 → 28,6 | 27,6 → 32,3 |
-| crossing | 750   | 15,7  | 20,3    | 15,1 → 18,6 | 14,0 → 20,8 |
-| ridge    | 300   | 26,8  | 23,6    | 26,5 → 28,3 | 34,0 → 37,5 |
-| ridge    | 450   | 23,2  | 8,9     | 12,5 → 15,0 | 8,6 → 13,0  |
-| ridge    | 750   | 14,1  | 1,1     | 3,4 → 6,5   | 5,9 → 10,1  |
+| sprint   | 300   | 25,5  | 6,4     | 5,2 → 6,8   | 6,0 → 8,7   |
+| sprint   | 450   | 20,7  | 2,9     | 6,3 → 7,9   | 7,9 → 10,7  |
+| sprint   | 750   | 13,4  | 4,5     | 3,5 → 5,3   | 7,2 → 10,1  |
+| crossing | 300   | 34,5  | 20,9    | 26,9 → 29,5 | 15,0 → 19,4 |
+| crossing | 450   | 21,2  | 16,8    | 17,8 → 20,5 | 12,2 → 15,4 |
+| crossing | 750   | 13,9  | 16,2    | 13,1 → 16,4 | 6,7 → 14,1  |
+| ridge    | 300   | 24,9  | 21,4    | 26,7 → 28,7 | 28,2 → 31,4 |
+| ridge    | 450   | 23,0  | 8,8     | 11,6 → 14,3 | 12,4 → 18,4 |
+| ridge    | 750   | 12,9  | 2,3     | 0,6 → 3,7   | 2,4 → 7,1   |
 
-Con `pm` Acecho 100 y Remate 180 (medido aparte) la Remate llega a 4,7-26,7 m.
+Con `pm` Acecho 100 y Remate 180 (medido aparte) la Remate llega a 10,4-34,1 m.
+
+Medido antes sobre P2 sola (68b4e92 → 4ff3fc9): B5 −5,5 → −5,4 m, B4 PASA → FRÁGIL (7,4 / 8,7), y
+la Remate +1,3 a +6,8 m.
 
 ### Consecuencias
 
 - La Técnica le rinde más a la Remate y al Acecho (+1,3 a +6,8 m), pero en el sprint la Punta
   sigue sacándole más (la salida limpia). Subir `pm` es la palanca si hace falta más.
-- B5 no se mueve: la Técnica no pasa a ser la 2.ª stat. Las barandas que fallan son las de P2, que
-  P3 tiene que corregir; P4 se vuelve a medir sobre P3 cuando entre.
+- B5 no se mueve: la Técnica no pasa a ser la 2.ª stat. Las barandas que fallan ya fallaban con
+  P3; B7 queda en 1,66 × v2, bajo el tope de 1,75.
