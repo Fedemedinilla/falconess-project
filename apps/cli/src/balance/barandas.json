@@ -119,16 +119,16 @@
       "id": "B7",
       "name": "El motor rinde en un teléfono",
       "protects": "que una carrera se simule rápido en el dispositivo del jugador",
-      "metric": "p95 de una carrera v3 de 8 corredoras en la pista más larga del catálogo (detalle results, como la puerta de pnpm bench), mediana de varias corridas porque la máquina es ruidosa",
+      "metric": "razón entre el p50 del ruleset medido y el de v2 en una carrera de 8 corredoras en la pista más larga del catálogo (detalle results), las dos alternadas en el mismo worker, mediana de varias corridas: una máquina lenta o cargada frena a las dos (ADR-0030)",
       "gate": {
         "track": "longest",
         "detail": "results",
         "runs": 5,
         "statistic": "median",
-        "maxP95Ms": 5
+        "maxP50RatioV2": 1.75
       },
-      "report": "razón contra v2 y el detalle full (no bloquean)",
-      "fragileRule": "la mediana pasa pero alguna corrida da ≥ 5 ms"
+      "report": "los ms de la máquina (p50, p95 y el detalle full) y la razón de p95 (no bloquean)",
+      "fragileRule": "la mediana pasa pero alguna corrida da una razón ≥ 1,75"
     },
     {
       "id": "B8",

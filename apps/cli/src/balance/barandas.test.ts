@@ -4,6 +4,7 @@ import {
   ADR0012_E1,
   ALL_GUARDRAIL_IDS,
   adrThresholdNumbers,
+  b7Outcome,
   crosses,
   e1Outcome,
   GUARDRAIL_IDS,
@@ -100,6 +101,36 @@ describe("barandas: the verdict rules", () => {
       "| B7  | Rendimiento | `pnpm bench` p95 < 5 ms |",
     ].join("\n");
     expect(adrThresholdNumbers(md)).toEqual({ B6: [1.05], B7: [5] });
+  });
+});
+
+describe("B7 (ADR-0030): the engine's cost as a ratio against v2", () => {
+  /** One bench run: the measured ruleset's and v2's p50 in ms, alternated in the same worker. */
+  const run = (v3: number, v2: number) => ({ p50v3: v3, p50v2: v2 });
+
+  it("passes on the median of the runs' p50 ratios, whatever the machine's milliseconds", () => {
+    const quiet = [run(3.8, 2.3), run(3.8, 2.31), run(3.79, 2.3), run(3.82, 2.32), run(3.8, 2.29)];
+    const o = b7Outcome(quiet, 1.75);
+    expect(o.ok).toBe(true);
+    expect(o.fragile).toBe(false);
+    expect(o.ratio).toBeCloseTo(3.79 / 2.3, 9); // the middle of the five ratios
+    // the slow CI runner (×1.8 on both sides) gives the same verdict: 6.8 ms are not a failure
+    const slow = quiet.map((r) => run(r.p50v3 * 1.8, r.p50v2 * 1.8));
+    expect(b7Outcome(slow, 1.75)).toMatchObject({ ok: true, fragile: false });
+    expect(b7Outcome(slow, 1.75).ratio).toBeCloseTo(o.ratio, 9);
+  });
+
+  it("fails a ruleset that costs more than the threshold times v2, and a run at it is FRÁGIL", () => {
+    expect(b7Outcome([run(4.1, 2.3), run(4.12, 2.3), run(4.08, 2.3)], 1.75).ok).toBe(false);
+    const edge = b7Outcome([run(3.8, 2.3), run(4.03, 2.3), run(3.81, 2.3)], 1.75);
+    expect(edge).toMatchObject({ ok: true, fragile: true });
+    expect(b7Outcome([run(3.5, 2)], 1.75).ok).toBe(true); // 1.75 itself passes
+  });
+
+  it("is unmeasured without runs or with a run that has no time", () => {
+    expect(b7Outcome([], 1.75).ok).toBeNull();
+    expect(b7Outcome([run(3.8, 2.3), run(Number.NaN, 2.3)], 1.75).ok).toBeNull();
+    expect(b7Outcome([run(3.8, 0)], 1.75).ok).toBeNull();
   });
 });
 
