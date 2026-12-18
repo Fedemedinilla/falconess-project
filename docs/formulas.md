@@ -533,14 +533,16 @@ rival con nombre en la suya) y el resto se mezcla con `Rng(`${raceSeed}/position
 sortea, con el mismo único sorteo de bastidor, entre los genéricos del estilo de su posición. Rango:
 en 8, dos de cada posición; con tres fijas en una misma posición, esa lleva 3 y una de las otras 1.
 
-Contención (v5, ADR-0029 §P2, `positions.hold`). Intención: que nadie corra por delante de su
-ventana antes de la final, y que la que espera guarde físico para ella. Antes de `finalStart`, una
-corredora cuyo `posFrac` está por debajo del borde delantero de su ventana (`windowLoPm`: Punta 0,
-Pelotón 142, Acecho 428 y Remate 714 ‰, las ventanas de un campo de 8) corre su crucero al
-`cruisePm` (915 ‰), en tierra y en el aire, no quiere boost y gasta `hpPm` (600 ‰) del físico
-(desgaste y goteo). Un tick con empate en el orden (la largada) no contiene a nadie. Rango: en un
-campo parejo, cada posición pasa en su ventana el 74-85 % del medio (antes 44-60 %); con la
-contención sola la Punta ganaba el 26 %, y el ritmo por tramo lo equilibra.
+Contención (v5, ADR-0029 §P2 y §P5, `positions.hold`). Intención: que nadie corra por delante de
+su ventana antes de la final, que la que espera guarde físico para ella y que cuanto más adelante
+vaya, más se frene. Antes de `finalStart`, una corredora cuyo `posFrac` está por debajo del borde
+delantero de su ventana (`windowLoPm`: Punta 0, Pelotón 142, Acecho 428 y Remate 714 ‰, las ventanas
+de un campo de 8) corre su crucero al `cruisePm − fl(depthPm × (windowLo − posFrac), 1000)` ‰ (935 y
+140: 93,5 % en el borde, ≈ 83,6 % para una Remate que va primera), en tierra y en el aire, no quiere
+boost y gasta `hpPm` (600 ‰) del físico (desgaste y goteo). Un tick con empate en el orden (la
+largada) no contiene a nadie. Rango: en un campo parejo, cada posición pasa en su ventana el 74-85 %
+del medio (antes 44-60 %); la Remate al nivel del dueño va 1.ª al cerrar el medio en ≈ 23 % (con la
+contención pareja de P2, 73 %).
 
 Ritmo por tramo (v5, ADR-0029 §P3, `positions.pacePm`). Intención: que cada posición tenga su
 forma de correr (la Punta sale y se apaga, la Remate guarda y remata). El crucero de cada tramo

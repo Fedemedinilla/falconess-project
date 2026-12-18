@@ -549,7 +549,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   const style = T.phys[i] ?? 0;
   const pack = inPack(R, S, i);
   let tgt = (exhausted ? T.vMin : T.vC)[ibps(i, b, ph, seg)] ?? 0;
-  if (held && !exhausted && c.hold !== null) tgt = Math.floor((tgt * c.hold.cruisePm) / 1000);
+  if (held && !exhausted && c.hold !== null) tgt = Math.floor((tgt * holdPm(c, i)) / 1000);
   // the kick on low hp: she paces her final cruise to reach the line on what she has
   const cut = S.paceCut[i] ?? 0;
   if (cut > 0 && ph === PH_FINAL && !exhausted)
@@ -1077,7 +1077,7 @@ function airCruiseTick(
     c.cruiseTa[i] = ta;
   }
   // ADR-0029 §P2: held back, after the cache (the cached cell does not know she is held)
-  if (held && !exhausted && c.hold !== null) ta = Math.floor((ta * c.hold.cruisePm) / 1000);
+  if (held && !exhausted && c.hold !== null) ta = Math.floor((ta * holdPm(c, i)) / 1000);
   const v = approachVu(S.vCore[i] ?? 0, ta, T.acc[ibs(i, b, seg)] ?? 0, R.kDecel);
   S.vCore[i] = v;
   return v;
@@ -1090,6 +1090,18 @@ function airCruiseTick(
  * boost waits (its accumulator fills to `unit + level` and fires on release) and a burst already
  * running ends its ticks; neither replans.
  */
+/**
+ * ADR-0029 §P5 (v5): the ‰ of her cruise while held, lower the further ahead of her window's
+ * front edge she runs. Only called when she holds back (so `hold` is set and she is ahead).
+ */
+function holdPm(c: Ctx, i: number): number {
+  const H = c.hold;
+  if (H === null) return 1000;
+  const lo = H.windowLoPm[c.T.position[i] ?? 0] ?? 0;
+  const ahead = Math.max(0, lo - (c.S.posFrac[i] ?? 0));
+  return H.cruisePm - Math.floor(((H.depthPm ?? 0) * ahead) / 1000);
+}
+
 function holdsBack(c: Ctx, i: number, pos: number): boolean {
   const H = c.hold;
   if (H === null || pos >= c.G.finalStart) return false;

@@ -269,3 +269,66 @@ la Remate +1,3 a +6,8 m.
   sigue sacándole más (la salida limpia). Subir `pm` es la palanca si hace falta más.
 - B5 no se mueve: la Técnica no pasa a ser la 2.ª stat. Las barandas que fallan ya fallaban con
   P3; B7 queda en 1,66 × v2, bajo el tope de 1,75.
+
+## P5 · Contención según la ventaja (F-10.P5)
+
+- **Estado:** aceptada por el dueño (2026-12-18, vía el Manager: opción 1 del plan para la Remate
+  del dueño, «contención según la ventaja»).
+
+### Contexto
+
+Con P1-P4 y F-10.3, una jugadora mucho más fuerte que el campo se escapa igual: la Remate al nivel
+del dueño (× 1,2) iba 1.ª al cerrar el medio en el 73 % de sus metas, y en su ventana solo el 7 %.
+La contención pareja de P2 (91,5 %) no le alcanza, y una pareja más dura frena también a la
+jugadora de referencia: a 850 la Remate del dueño baja a 27 %, pero B4 cae a 52,3 % (Peregrina), B5
+a −11,0 m y E1 a 69,9 %. A 800, B4 da 27,6 %. Con más ahorro de físico (40 %) o más final (Acecho
+1015, Remate 1030) Peregrina sigue en 54 %.
+
+### Decisión
+
+1. **`Ruleset.positions.hold.depthPm`** (`HoldKnobs`, `rulesets/v5/constants.ts`): la contenida
+   corre a `cruisePm − fl(depthPm × (windowLo − posFrac), 1000)` ‰ de su crucero (`holdPm`,
+   `packages/sim/src/race/engine.ts`), en tierra y en el aire. En la v5, `cruisePm` 935 y `depthPm`
+   140: 93,5 % en el borde de su ventana y ≈ 83,6 % para una Remate que va primera.
+2. Sin `depthPm` queda la contención pareja de P2. La v1 a la v4 no tienen `hold` (B8: 0 bytes).
+
+### Medido
+
+Antes c783578, después esta rama, la misma máquina.
+
+`pnpm balance:barandas -- --ruleset v5`:
+
+| Baranda | Antes                                 | Después                                 |
+| ------- | ------------------------------------- | --------------------------------------- |
+| B1      | FALLA, 9,8-53,9 %                     | FALLA, 9,8-48,9 %                       |
+| B2      | FALLA, casas mín. 0                   | FALLA, casas mín. 0                     |
+| B3      | FALLA, Acecho 750 36,2 %              | FALLA, Acecho 750 36,4 %                |
+| B4      | FRÁGIL, cota 78,9 %, brecha 9,6 / 8,9 | FRÁGIL, cota 74,6 %, brecha 11,5 / 10,5 |
+| B5      | FALLA, −4,2 m                         | FALLA, −4,7 m (Agi +100 18,9-48,0 m)    |
+| B6      | PASA                                  | PASA                                    |
+| B7      | PASA, 1,66 × v2                       | PASA, 1,72 × v2 (tope 1,75)             |
+| B8      | PASA, 0 bytes                         | PASA, 0 bytes                           |
+| E1      | FALLA, Cernícala 85,6, Peregrina 100  | FALLA, Cernícala 85,0, Peregrina 98,9   |
+
+`pnpm sim:batch -- --runs 10000 --ruleset v5`: cambian seis celdas, ninguna de S7 (Caracara 68,3,
+Cernícala 61,7, Peregrina 56,7 %). S1 hover pasa de no concluyente a falla (36,8 → 37,8 %) y
+`gravity-friend/ridge` de no concluyente a falla (−0,37 → −1,36 m).
+
+Posiciones (`medir.mts`, 100 temporadas por Falconess):
+
+|                                              | Antes               | Después             |
+| -------------------------------------------- | ------------------- | ------------------- |
+| Remate del dueño, 1.ª al cerrar el medio     | 73 %                | 23 %                |
+| Remate del dueño, en su ventana / gana       | 7 / 97 %            | 11 / 94 %           |
+| Remate de referencia, 1.ª al cerrar el medio | 41 %                | 4 %                 |
+| Acecho del dueño, 1.ª al cerrar el medio     | 39 %                | 20 %                |
+| Campo parejo, gana (P / Pe / A / R)          | 10 / 10 / 18 / 13 % | 10 / 10 / 18 / 11 % |
+
+### Consecuencias
+
+- La que se escapa lejos se frena y la que va cerca de su ventana casi no cambia: B4, B5 y E1 se
+  mueven menos de un punto o de un metro.
+- La Remate del dueño sigue ganando el 94 % (llega por detrás y remata), pero pocas veces corre
+  en su ventana (11 %): va entre el Pelotón y el Acecho. Si hay que meterla más atrás, la palanca
+  es `depthPm`.
+- El crucero contenido no tiene piso en `vMin` (tampoco en P2).
