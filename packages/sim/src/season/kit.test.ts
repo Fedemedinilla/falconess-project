@@ -464,6 +464,11 @@ const V5_VERSIONS = {
   cernicala: ["wind-hover", "wind-hover-v5"],
   caracara: ["scavenger-stride", "scavenger-stride-v5"],
 } as const;
+/** F-10.3 (owner 2026-12-15): what the v5 version changes on top of the old one. */
+const F10_3: Record<string, { trigger?: object; effect?: object }> = {
+  "wind-hover-v5": { trigger: { phase: "final" }, effect: { energyRefund: 20 } },
+  "scavenger-stride-v5": { effect: { speed: 1 } },
+};
 
 describe("Suspensión and Zancada in the v5 (F-8b.2)", () => {
   it("each has a v5 version without heat or wings' guard; the old one is retired in the v5", () => {
@@ -474,8 +479,13 @@ describe("Suspensión and Zancada in the v5 (F-8b.2)", () => {
       expect(n.uniqueTo, id).toBe(owner);
       expect(n.rarity, id).toBe("SSR");
       expect(n.rulesets, id).toEqual(["v5"]);
-      expect(n.trigger, id).toEqual(o.trigger);
-      expect(n.effect, id).toEqual({ ...o.effect, heatCool: 0, durabilityGuard: false });
+      expect(n.trigger, id).toEqual({ ...o.trigger, ...F10_3[id]?.trigger });
+      expect(n.effect, id).toEqual({
+        ...o.effect,
+        heatCool: 0,
+        durabilityGuard: false,
+        ...F10_3[id]?.effect,
+      });
       expect(skillAvailable(v5, id), id).toBe(true);
       expect(skillAvailable(v4, id), id).toBe(false);
       expect(skillAvailable(v5, old), old).toBe(false);
