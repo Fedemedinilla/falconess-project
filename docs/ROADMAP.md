@@ -239,7 +239,9 @@ Se trabaja en paralelo, sin cambiar el foco:
       final (#162);
     - ✅ F-10.1 y F-10.2 medidas de nuevo con las posiciones nuevas: siguen en rango (#163);
     - ✅ F-10.3, devoluciones al final (Ahorro de cola 13, Cola de reserva 30, Suspensión 20) y
-      Zancada a velocidad 1,0 (#163);
+      Zancada a velocidad 1,2 (#163, #165);
+    - ✅ F-10.P5, contención según la ventaja: la Remate del dueño va 1.ª al cerrar el medio en el
+      23 % de sus metas, antes 73 % (#166);
     - ⬜ el resto: las metas de la v5 (el final Exigente de Peregrina sin rival), el kit de las
       rivales, las pantallas del kit y la activación.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
