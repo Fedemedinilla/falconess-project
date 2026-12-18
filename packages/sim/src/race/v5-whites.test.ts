@@ -79,7 +79,10 @@ describe("the v5 white skills (F-7c.1)", () => {
           .map((s) => (s.kind === "active" ? s.trigger[key] : undefined))
           .filter((x) => x !== undefined),
       );
-    expect([...by("runningPosition", "middle")].sort()).toEqual([...POSITIONS].sort());
+    // F-10.3 (owner 2026-12-15): Ahorro de cola, the closer's breath, refunds in the final
+    expect([...by("runningPosition", "middle")].sort()).toEqual(
+      POSITIONS.filter((p) => p !== "closer").sort(),
+    );
     expect([...by("runningPosition", "final")].sort()).toEqual([...POSITIONS].sort());
     expect([...by("distance", "final")].sort()).toEqual(["long", "medium", "mile", "sprint"]);
   });
