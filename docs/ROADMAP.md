@@ -233,11 +233,13 @@ Se trabaja en paralelo, sin cambiar el foco:
     - ✅ F-10.P1, las posiciones (ADR-0029, opción C del dueño del 2026-12-15): el campo de una
       meta corre todas las posiciones (#155);
     - ✅ F-10.P2, contención antes de la ventana y ahorro de físico (#156);
-    - ⬜ F-10.P3, ritmo por posición y tramo, y crucero con Agilidad 600 antes de la final;
-    - ⬜ F-10.P4, Técnica en el remate, después de P3;
-    - ⬜ 👤 F-10.3, las devoluciones de Ahorro de cola, Cola de reserva, Zancada y Suspensión
-      (decididas el 2026-12-15, en pausa hasta que el dueño la retome); antes se vuelven a medir
-      F-10.1 y F-10.2 con las posiciones nuevas;
+    - ✅ F-10.P3, ritmo por posición y tramo, «solo ritmo»: la Agilidad 600 entera quedó
+      descartada por B5 (#161);
+    - ✅ F-10.P4, Técnica en el remate, la Técnica sobre su media empuja a Acecho y Remate en la
+      final (#162);
+    - ✅ F-10.1 y F-10.2 medidas de nuevo con las posiciones nuevas: siguen en rango (#163);
+    - ✅ F-10.3, devoluciones al final (Ahorro de cola 13, Cola de reserva 30, Suspensión 20) y
+      Zancada a velocidad 1,0 (#163);
     - ⬜ el resto: las metas de la v5 (el final Exigente de Peregrina sin rival), el kit de las
       rivales, las pantallas del kit y la activación.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
