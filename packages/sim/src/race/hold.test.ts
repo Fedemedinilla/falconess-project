@@ -15,9 +15,6 @@ const NO_HOLD: Ruleset = {
   positions: {
     mixedField: true,
     ...(P?.pacePm === undefined ? {} : { pacePm: P.pacePm }),
-    ...(P?.refAgilityBeforeFinal === undefined
-      ? {}
-      : { refAgilityBeforeFinal: P.refAgilityBeforeFinal }),
   },
 };
 const SEEDS = Array.from({ length: 24 }, (_, i) => `hold-${i}`);

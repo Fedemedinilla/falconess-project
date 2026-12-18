@@ -1035,11 +1035,7 @@ export function buildTables(
     const vA0 = agilityCruiseVu(R, VBASE, agility);
     T.vA[i] = vA0;
     // distance letters like Umamusume (letters.ts): the final phase reads her letter's agility
-    // ADR-0029 §P3 (v5): before the final she cruises on the reference agility
-    const refAgi = ruleset.positions?.refAgilityBeforeFinal;
-    const vARef = refAgi === undefined ? vA0 : agilityCruiseVu(R, VBASE, refAgi);
     const vAPh = [0, 1, 2].map((ph) => {
-      if (refAgi !== undefined && ph < 2) return vARef;
       const a = letterAgility(LK, agility, e.distanceAptitude, ph);
       return a === agility ? vA0 : agilityCruiseVu(R, VBASE, a);
     });

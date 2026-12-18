@@ -159,8 +159,6 @@ export type PositionKnobs = {
    * middle, final), on top of the wing's `stylePace`; absent = 1000 everywhere.
    */
   readonly pacePm?: readonly (readonly [number, number, number])[];
-  /** ADR-0029 §P3: before the final the cruise reads this agility, not hers; absent = hers. */
-  readonly refAgilityBeforeFinal?: number;
 };
 
 /**
@@ -183,13 +181,12 @@ export const POSITIONS: PositionKnobs = {
   // F-10.P2 (owner 2026-12-16, «como el prototipo»): 91,5 % and 60 %; windows of a field of 8
   // (lead 1-3, pack 2-5, stalk 4-7, closer 6-8): front edges 0, 142, 428 and 714 ‰
   hold: { cruisePm: 915, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
-  // F-10.P3 (owner 2026-12-16, «Ritmo + Agilidad 600 hasta la final»): the lead goes out and fades,
-  // the closer saves at the start and goes in the final; every one cruises on 600 until the final
+  // F-10.P3 (owner 2026-12-18, «solo ritmo», the variant that left B5 closest to passing): the
+  // lead goes out and fades, the closer saves at the start and goes in the final
   pacePm: [
     [1000, 985, 975],
     [985, 995, 990],
     [965, 1000, 1000],
     [950, 1000, 1005],
   ],
-  refAgilityBeforeFinal: 600,
 };

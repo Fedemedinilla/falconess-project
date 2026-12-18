@@ -8,8 +8,8 @@ import { buildCourseGeometry } from "./geometry.js";
 import { buildTables, createRaceArena, drawRaceBlock, ibps } from "./state.js";
 
 /**
- * F-10.P3 (ADR-0029 §P3): in v5 the cruise of each phase carries her position's pace, and before
- * the final it reads the reference agility instead of her own.
+ * F-10.P3 (ADR-0029 §P3): in v5 the cruise of each phase carries her position's pace; her own
+ * agility still counts in every phase.
  */
 const content = loadSeasonContent("v5");
 const COURSE = content.getCourse("sprint");
@@ -49,16 +49,15 @@ const entry = (lane: number, position: Position, agility: number) =>
     stats: stats(agility),
   });
 
-describe("pace by phase and reference agility (v5, F-10.P3)", () => {
-  it("runs the start and the middle on the reference agility, the final on her own", () => {
-    const entries = [entry(0, "pack", 400), entry(1, "pack", 800)];
+describe("pace by phase (v5, F-10.P3)", () => {
+  it("keeps her own agility in every phase and scales the cruise by her position's pace", () => {
+    const entries = [entry(0, "pack", 400), entry(1, "pack", 800), entry(2, "closer", 600)];
     const on = cruise(RULESET_V5, entries);
     const off = cruise(P2_ONLY, entries);
-    for (const ph of [0, 1]) {
-      expect(on(0, ph), `phase ${ph}`).toBe(on(1, ph));
-      expect(off(0, ph)).toBeLessThan(off(1, ph));
-    }
-    expect(on(0, 2)).toBeLessThan(on(1, 2));
+    for (const ph of [0, 1, 2]) expect(on(0, ph), `phase ${ph}`).toBeLessThan(on(1, ph));
+    // the closer: 950 ‰ at the start, 1005 ‰ in the final
+    expect(on(2, 0)).toBeLessThan(off(2, 0));
+    expect(on(2, 2)).toBeGreaterThan(off(2, 2));
   });
 
   it("gives each position its pace per phase: the closer saves at the start and goes in the final", () => {
