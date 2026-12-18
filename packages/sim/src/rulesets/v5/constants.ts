@@ -180,7 +180,13 @@ export type TechFinalKnobs = {
  * hp. `windowLoPm` is the window's front edge per position code (lead, pack, stalk, closer).
  */
 export type HoldKnobs = {
+  /** ‰ of her cruise at her window's front edge. */
   readonly cruisePm: number;
+  /**
+   * ADR-0029 §P5: ‰ less per 1000 of `posFrac` she runs ahead of her window, so the further ahead
+   * the harder she holds: `cruisePm − fl(depthPm × (windowLo − posFrac), 1000)`. Absent = 0.
+   */
+  readonly depthPm?: number;
   readonly hpPm: number;
   readonly windowLoPm: readonly [number, number, number, number];
 };
@@ -193,7 +199,9 @@ export const POSITIONS: PositionKnobs = {
   mixedField: true,
   // F-10.P2 (owner 2026-12-16, «como el prototipo»): 91,5 % and 60 %; windows of a field of 8
   // (lead 1-3, pack 2-5, stalk 4-7, closer 6-8): front edges 0, 142, 428 and 714 ‰
-  hold: { cruisePm: 915, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
+  // F-10.P5 (owner 2026-12-18, «contención según la ventaja»): 93,5 % at the edge, 140 ‰ less per
+  // 1000 of posFrac ahead (a closer leading the field runs at ≈ 83,5 %)
+  hold: { cruisePm: 935, depthPm: 140, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
   // F-10.P3 (owner 2026-12-18, «solo ritmo», the variant that left B5 closest to passing): the
   // lead goes out and fades, the closer saves at the start and goes in the final
   pacePm: [
