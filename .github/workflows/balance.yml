@@ -93,10 +93,11 @@ jobs:
           key: barandas-${{ hashFiles('packages/sim/src/**', 'packages/schema/src/**', 'packages/rng/src/**', 'packages/content/**', '!packages/content/text/**', '!packages/content/story/**', '!packages/content/chat/**', 'apps/cli/src/balance/**', 'apps/cli/src/policy.ts') }}
           restore-keys: barandas-
 
-      # exits 1 if a guardrail fails or has no data; B7 is report only (ADR-0023)
+      # exits 1 if a guardrail fails or has no data; B7 gates its ratio against v2, which the
+      # runner's speed does not move (ADR-0030)
       - name: Run the guardrails
         continue-on-error: ${{ contains(github.event.pull_request.labels.*.name, 'balance-adr') }}
-        run: pnpm balance:barandas -- --label ci --report-only B7
+        run: pnpm balance:barandas -- --label ci
 
       - name: Job summary
         if: always() && hashFiles('out/barandas/barandas-ci.md') != ''

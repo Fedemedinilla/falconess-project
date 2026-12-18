@@ -181,9 +181,10 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
     expect(balance).not.toContain("continue-on-error: true\n        run: pnpm balance:barandas");
   });
 
-  it("reports B7 without gating it: CI's runners are not a quiet machine (ADR-0023)", () => {
-    for (const c of runs.filter((r) => r.startsWith("pnpm balance:barandas")))
-      expect(c).toMatch(/--report-only B7\b/);
+  it("gates B7 on CI's runners too: its ratio against v2 does not depend on the machine (ADR-0030)", () => {
+    const barandas = runs.filter((r) => r.startsWith("pnpm balance:barandas"));
+    expect(barandas.length).toBeGreaterThan(0);
+    for (const c of barandas) expect(c).not.toMatch(/--report-only\S*\s+\S*B7\b/);
   });
 
   it("lets the label balance-adr report without failing (an ADR moves a threshold)", () => {
