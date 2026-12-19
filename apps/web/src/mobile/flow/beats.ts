@@ -26,7 +26,7 @@ export function stepFx(ctx: SimContext, step: Step, part: WeekFxPart): readonly 
   }
   let fx = byPart.get(part);
   if (!fx) {
-    fx = Object.freeze(weekFx(step, ctx.ruleset, part));
+    fx = Object.freeze(weekFx(step, ctx.ruleset, part, ctx.content));
     byPart.set(part, fx);
   }
   return fx;

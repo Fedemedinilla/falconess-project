@@ -118,6 +118,19 @@
   background-clip: text;
   animation: stampIn 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
+/* F-10.7b: the gold a crew taught at bond 100, under its stamp */
+.goldName {
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff6c2, #ffd23f);
+  color: #5a2a00;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .stampLong {
   font-size: calc(min(28px, calc(var(--framew, 100vw) * 0.064)) * var(--fit, 1));
 }
