@@ -158,7 +158,11 @@ del prototipo, commit `f08bde5`).
 - **Cálculo (ADR-0030, desde el 2026-12-18):** carrera de 8 corredoras en la pista más larga, el
   ruleset medido y la v2 alternados en el mismo worker; por corrida, la razón entre sus p50. Mediana
   de 5 corridas. Una máquina lenta o cargada frena a las dos, así que la razón no se mueve.
-- **Umbral:** razón ≤ **1,75**. Frágil si alguna corrida da ≥ 1,75. Los ms (p50, p95, `full`) y la
+- **Factor de la CPU (ADR-0031, desde el 2026-12-19):** cada razón se divide por el factor de la
+  CPU del corredor (`cpuFactors` en `barandas.json`: AMD EPYC 9V45 1,13, Xeon 6975P y 6973P 0,96;
+  otra CPU, 1). En la 9V45 el motor cuesta un 13 % más contra la v2, siempre: sin el factor, B7
+  falló en la CI con 1,87 y 1,88 sin que el motor cambiara.
+- **Umbral:** razón ≤ **1,75**. Frágil si alguna corrida, ya dividida, da ≥ 1,75. Los ms (p50, p95, `full`) y la
   razón de p95 se informan y no bloquean. Antes el umbral era un p95 < 5 ms en una máquina quieta.
 - **Si falla:** optimizar sin cambiar resultados; el registro tiene que salir idéntico byte a byte
   antes y después.
