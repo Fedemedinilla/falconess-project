@@ -6,10 +6,10 @@ import { useGame } from "../game/useGame";
 import { describeActiveSkill } from "../screens/model/describe";
 import {
   emptyPlan,
-  learnableSkills,
   MAX_WORKSHOP_OPS,
   planReport,
   type WorkshopPlan,
+  workshopSkills,
 } from "../screens/model/workshop";
 import { gameBrief } from "../text/brief";
 import { gameText, ui } from "../text/ui";
@@ -56,7 +56,8 @@ export function WorkshopScreen({
   const [plan, setPlan] = useState<WorkshopPlan>(() => emptyPlan(state));
   const content = ctx.content;
   const report = planReport(ctx, state, plan);
-  const skills = learnableSkills(ctx, state);
+  // F-10.7a (v5): her kit first, the hint's price, the golds she cannot learn yet greyed
+  const skills = workshopSkills(ctx, state);
   const neutral = flightOf(ctx.ruleset)?.neutralFrames === true;
   // ADR-0028 (v5): the workshop only teaches skills, so it has no wings tab
   const tabs = ctx.ruleset.workshop?.skillsOnly === true ? SKILLS_ONLY : TABS;
@@ -115,18 +116,35 @@ export function WorkshopScreen({
               const affordable = report.skillPointsLeft >= skill.cost;
               // ADR-0028 §7: a gold takes its white's place, it needs no room
               const room = skill.upgradeOf !== undefined || report.learnedAfter < report.cap;
-              const disabled = !on && (!affordable || !room || full);
+              const disabled = skill.locked || (!on && (!affordable || !room || full));
               const reason = !disabled
                 ? undefined
-                : !affordable
-                  ? ui("ui.workshop.skills.short", { n: skill.cost - report.skillPointsLeft })
-                  : !room
-                    ? ui("ui.workshop.skills.noRoom")
-                    : ui("ui.workshop.skills.orderFull");
+                : skill.locked
+                  ? ui("ui.m.skills.locked")
+                  : !affordable
+                    ? ui("ui.workshop.skills.short", { n: skill.cost - report.skillPointsLeft })
+                    : !room
+                      ? ui("ui.workshop.skills.noRoom")
+                      : ui("ui.workshop.skills.orderFull");
               return (
-                <li key={skill.id} className={s.sk}>
+                <li
+                  key={skill.id}
+                  className={cx(s.sk, skill.locked && s.skLocked)}
+                  data-kit={skill.kit || undefined}
+                  data-locked={skill.locked || undefined}
+                >
                   <div className={s.snm}>
                     <span className={s.skn}>{gameText(skill.textKey)}</span>
+                    {(skill.kit || skill.hintPm > 0) && (
+                      <span className={s.sktags}>
+                        {skill.kit && <span className={s.kitTag}>{ui("ui.m.skills.kit")}</span>}
+                        {skill.hintPm > 0 && (
+                          <span className={s.hintTag}>
+                            {ui("ui.m.skills.hint", { pct: Math.round(skill.hintPm / 10) })}
+                          </span>
+                        )}
+                      </span>
+                    )}
                     <span className={s.skd}>
                       {gameBrief(skill.textKey) ?? describeActiveSkill(skill)}
                     </span>
@@ -146,7 +164,14 @@ export function WorkshopScreen({
                       })
                     }
                   >
-                    <b>{ui("ui.workshop.skills.cost", { cost: skill.cost })}</b>
+                    {skill.locked ? (
+                      <Glyph name="lock" size={18} weight={2.2} />
+                    ) : (
+                      <>
+                        {skill.listPrice > skill.cost && <s className={s.was}>{skill.listPrice}</s>}
+                        <b>{ui("ui.workshop.skills.cost", { cost: skill.cost })}</b>
+                      </>
+                    )}
                     <span>{reason ?? ui(on ? "ui.m.skills.planned" : "ui.m.skills.learn")}</span>
                   </button>
                 </li>

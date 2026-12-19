@@ -294,20 +294,25 @@ describe("the v5 workshop shows her kit, the hints and the locked golds (F-10.7a
     const s = start(v5, ["lead-kick"]);
     expect(learnableSkills(v5, s).map((k) => k.id)).not.toContain("lead-kick-gold");
     expect(() =>
-      advanceSeason(v5, s, { kind: "workshop", ops: [{ op: "learn-skill", skillId: "lead-kick-gold" }] }),
+      advanceSeason(v5, s, {
+        kind: "workshop",
+        ops: [{ op: "learn-skill", skillId: "lead-kick-gold" }],
+      }),
     ).toThrow(WorkshopError);
   });
 
   it("lists that gold locked, and open once a hint brought it", () => {
-    const locked = workshopSkills(v5, start(v5, ["lead-kick"])).find((k) => k.id === "lead-kick-gold");
+    const locked = workshopSkills(v5, start(v5, ["lead-kick"])).find(
+      (k) => k.id === "lead-kick-gold",
+    );
     expect(locked?.locked).toBe(true);
     const open = workshopSkills(v5, start(v5, ["lead-kick"], { "lead-kick-gold": 100 })).find(
       (k) => k.id === "lead-kick-gold",
     );
     expect(open?.locked).toBe(false);
-    expect(learnableSkills(v5, start(v5, ["lead-kick"], { "lead-kick-gold": 100 })).map((k) => k.id)).toContain(
-      "lead-kick-gold",
-    );
+    expect(
+      learnableSkills(v5, start(v5, ["lead-kick"], { "lead-kick-gold": 100 })).map((k) => k.id),
+    ).toContain("lead-kick-gold");
   });
 
   it("marks her kit's whites and golds, first on the list", () => {
