@@ -244,8 +244,10 @@ Se trabaja en paralelo, sin cambiar el foco:
       23 % de sus metas, antes 73 % (#166);
     - ✅ F-10.4, `pnpm play` y el bot de los walks usan el precio del taller de la v5 (`skillCost`)
       en vez del `cost` del JSON (#168);
-    - ⬜ el resto: las metas de la v5 (el final Exigente de Peregrina sin rival), el kit de las
-      rivales, las pantallas del kit y la activación.
+    - ✅ F-10.5, el kit de las rivales: cada rival sortea su cantidad entre las blancas genéricas que
+      se disparan para su posición y la distancia, sin doradas, como la jugadora (#170);
+    - ⬜ el resto: las metas de la v5 (F-10.6, el final Exigente de Peregrina sin rival), las
+      pantallas del kit y la activación.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
