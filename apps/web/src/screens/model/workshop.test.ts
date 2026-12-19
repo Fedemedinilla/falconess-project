@@ -26,6 +26,7 @@ import {
   rerollableFrames,
   withPart,
   workshopInput,
+  workshopSkills,
 } from "./workshop";
 
 const ctx = { ruleset: RULESET_V1, content: getContent() };
@@ -267,5 +268,70 @@ describe("the v5 workshop only teaches skills (ADR-0028)", () => {
     expect(ids5.filter((id) => ids4.includes(id)).length).toBe(ids4.length - retired.length);
     for (const id of ids5.filter((id) => !ids4.includes(id)))
       expect(getContent().getSkill(id).rulesets, id).not.toContain("v4");
+  });
+});
+
+describe("the v5 workshop shows her kit, the hints and the locked golds (F-10.7a, ADR-0028 §8)", () => {
+  const v5 = { ruleset: RULESET_V5, content: getContent() };
+  const v4 = { ruleset: RULESET_V4, content: getContent() };
+  const start = (c: typeof v5, learned: string[] = [], hints?: Record<string, number>) => {
+    const s = startSeason(c, "kit", {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    });
+    return {
+      ...s,
+      skillPoints: 1000,
+      learnedSkills: [...s.learnedSkills, ...learned],
+      skillHints: { ...s.skillHints, ...hints },
+    };
+  };
+
+  it("never offers a gold without a hint: the sim would refuse it", () => {
+    // lead-kick is not in Peregrina's kit (closer-kick, clean-start-v5), so its gold needs a hint
+    const s = start(v5, ["lead-kick"]);
+    expect(learnableSkills(v5, s).map((k) => k.id)).not.toContain("lead-kick-gold");
+    expect(() =>
+      advanceSeason(v5, s, { kind: "workshop", ops: [{ op: "learn-skill", skillId: "lead-kick-gold" }] }),
+    ).toThrow(WorkshopError);
+  });
+
+  it("lists that gold locked, and open once a hint brought it", () => {
+    const locked = workshopSkills(v5, start(v5, ["lead-kick"])).find((k) => k.id === "lead-kick-gold");
+    expect(locked?.locked).toBe(true);
+    const open = workshopSkills(v5, start(v5, ["lead-kick"], { "lead-kick-gold": 100 })).find(
+      (k) => k.id === "lead-kick-gold",
+    );
+    expect(open?.locked).toBe(false);
+    expect(learnableSkills(v5, start(v5, ["lead-kick"], { "lead-kick-gold": 100 })).map((k) => k.id)).toContain(
+      "lead-kick-gold",
+    );
+  });
+
+  it("marks her kit's whites and golds, first on the list", () => {
+    const list = workshopSkills(v5, start(v5, ["closer-kick"]));
+    const kit = list.filter((k) => k.kit).map((k) => k.id);
+    expect(kit.sort()).toEqual(["clean-start-v5", "closer-kick-gold"]);
+    expect(list.findIndex((k) => !k.kit)).toBe(kit.length);
+    expect(list.find((k) => k.id === "lead-kick")?.kit).toBe(false);
+  });
+
+  it("gives the price before the hint and the hint's share", () => {
+    const s = start(v5);
+    const white = workshopSkills(v5, s).find((k) => k.id === "closer-kick");
+    // the kit's hint (kitHintPm) comes off the v5 price
+    expect(white?.hintPm).toBe(RULESET_V5.workshop?.kit?.kitHintPm);
+    expect(white?.listPrice).toBe(RULESET_V5.workshop?.skillPrices?.["closer-kick"]);
+    expect(white?.cost).toBe(skillCost(v5, s, "closer-kick"));
+    expect(white?.cost).toBeLessThan(white?.listPrice ?? 0);
+  });
+
+  it("changes nothing on v4: no kit, no lock, no hint shown", () => {
+    const s = start(v4, [], { "hill-lungs": 200 });
+    const list = workshopSkills(v4, s);
+    expect(list.map((k) => k.id)).toEqual(learnableSkills(v4, s).map((k) => k.id));
+    expect(list.some((k) => k.kit || k.locked || k.hintPm > 0)).toBe(false);
   });
 });
