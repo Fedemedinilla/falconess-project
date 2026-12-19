@@ -26,7 +26,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { availableParallelism } from "node:os";
+import { availableParallelism, cpus } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
@@ -385,6 +385,7 @@ const results = evaluateGuardrails({
   goalsPerSeason,
   lengthM: (t) => courseLengthM(courseOf(t)),
   longest: LONGEST,
+  cpu: cpus()[0]?.model.trim() ?? "",
   quick: QUICK,
 });
 const verdict = guardrailVerdict(

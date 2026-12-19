@@ -151,15 +151,21 @@ describe("B7 (ADR-0030): the engine's cost as a ratio against v2", () => {
 describe("B7 (ADR-0031): the runner CPU's factor", () => {
   const table = { "AMD EPYC 9V45": 1.13, "Xeon(R) 6975P": 0.96 };
   it("matches the CPU model by a case-insensitive substring, and an unknown CPU gets 1", () => {
-    expect(cpuFactor("AMD EPYC 9V45 96-Core Processor", table)).toEqual({ factor: 1.13, match: "AMD EPYC 9V45" });
-    expect(cpuFactor("Intel(R) Xeon(R) 6975P-C", table)).toEqual({ factor: 0.96, match: "Xeon(R) 6975P" });
+    expect(cpuFactor("AMD EPYC 9V45 96-Core Processor", table)).toEqual({
+      factor: 1.13,
+      match: "AMD EPYC 9V45",
+    });
+    expect(cpuFactor("Intel(R) Xeon(R) 6975P-C", table)).toEqual({
+      factor: 0.96,
+      match: "Xeon(R) 6975P",
+    });
     expect(cpuFactor("amd epyc 9v45 96-core processor", table).factor).toBe(1.13);
     expect(cpuFactor("AMD EPYC 9V74 80-Core Processor", table)).toEqual({ factor: 1, match: null });
     expect(cpuFactor("", table)).toEqual({ factor: 1, match: null });
   });
 
   it("keeps barandas.json's table measured and small: every factor within ±20 %", () => {
-    const spec = JSON.parse(readFileSync(specFile, "utf8")) as { guardrails: GuardrailSpec[] };
+    const spec = JSON.parse(readFileSync(specFile, "utf8")) as GuardrailSpec;
     const g = spec.guardrails.find((x) => x.id === "B7")?.gate as Record<string, unknown>;
     const f = g.cpuFactors as Record<string, number>;
     expect(Object.keys(f).length).toBeGreaterThan(0);
