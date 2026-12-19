@@ -52,6 +52,12 @@ export function logInspiration(
   e.inspirations = [...(e.inspirations ?? []), rec];
 }
 
+/** ADR-0028 §8 (F-10.7b): a hint a crew gave, on the turn's entry. */
+export function logHint(d: Draft, rec: NonNullable<TurnLogEntry["hints"]>[number]): void {
+  const e = entry(d);
+  e.hints = [...(e.hints ?? []), rec];
+}
+
 export function note(d: Draft, text: string): void {
   entry(d).notes.push(text);
 }

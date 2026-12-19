@@ -40,6 +40,7 @@ const RICH: TrainResult = {
   ],
   sync: [],
   crews: ["altair", "koryu"],
+  hints: [],
 };
 
 describe("resultTimeline: when each «+N» lands and when the result ends", () => {
@@ -134,5 +135,41 @@ describe("trainResultOf: a training step's result", () => {
     expect(result.crews).toEqual(step.before.crewPresence["train:agility"] ?? []);
     expect(trainResultOf(ctx, "train:agility", "success", step, points)).toBe(result);
     expect(trainResultOf(ctx, "train:agility", "success", step, points + 1)).not.toBe(result);
+  });
+});
+
+describe("trainResultOf: the hints a crew gave (F-10.7b, ADR-0028 §8)", () => {
+  const v5 = testContext("v5");
+  const s5 = startSeason(v5, "hint-chip", {
+    kind: "start",
+    falconessId: "peregrina",
+    hangar: ["shiden", "mule", "nimbus", "falke"],
+    parents: [],
+  });
+
+  it("names the crew and the family the log says it gave, nothing else", () => {
+    // search the seeds for a training where a crew gives a hint (75 ‰ a crew)
+    let found = false;
+    for (let i = 0; i < 400 && !found; i++) {
+      const before: SeasonState = {
+        ...s5,
+        seed: `hint-${i}`,
+        crewPresence: { ...s5.crewPresence, "train:agility": ["koryu", "altair"] },
+      };
+      const after = advanceSeason(v5, before, { kind: "train:agility" });
+      const logged = after.log.at(-1)?.hints ?? [];
+      const step: Step = { before, input: { kind: "train:agility" }, after };
+      const result = trainResultOf(v5, "train:agility", "success", step, 0);
+      expect(result.hints).toEqual(
+        logged.filter((h) => h.source === "crew").map(({ crew, skill }) => ({ crew, skill })),
+      );
+      found = logged.length > 0;
+    }
+    expect(found).toBe(true);
+  });
+
+  it("v3 has none", () => {
+    const step = trainingStep("train:agility", true);
+    expect(trainResultOf(ctx, "train:agility", "success", step, 0).hints).toEqual([]);
   });
 });

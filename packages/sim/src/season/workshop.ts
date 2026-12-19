@@ -235,7 +235,7 @@ export function goldUnlocked(
 
 /**
  * ADR-0028 §8: raise the hint on `skillId` to `pm` ‰ (`atLeast`) or by `pm` ‰, up to the boxes'
- * cap (`skillDiscountMaxPm`). A skill not in this ruleset gets none.
+ * cap (`skillDiscountMaxPm`). A skill not in this ruleset gets none. True when the hint changed.
  */
 export function raiseHint(
   ctx: Pick<SimContext, "ruleset" | "content">,
@@ -243,13 +243,14 @@ export function raiseHint(
   skillId: string,
   pm: number,
   how: "add" | "atLeast",
-): void {
-  if (pm <= 0 || !skillAvailable(ctx, skillId)) return;
+): boolean {
+  if (pm <= 0 || !skillAvailable(ctx, skillId)) return false;
   const cap = ctx.ruleset.season.inheritance?.luck?.skillDiscountMaxPm ?? 1000;
   const cur = d.skillHints?.[skillId];
   const next = Math.min(cap, how === "add" ? (cur ?? 0) + pm : Math.max(cur ?? 0, pm));
-  if (cur === next) return;
+  if (cur === next) return false;
   d.skillHints = { ...d.skillHints, [skillId]: next };
+  return true;
 }
 
 /** ADR-0028 (v5): a workshop that only teaches skills rejects every other op. */
