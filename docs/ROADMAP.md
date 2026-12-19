@@ -246,8 +246,9 @@ Se trabaja en paralelo, sin cambiar el foco:
       en vez del `cost` del JSON (#168);
     - ✅ F-10.5, el kit de las rivales: cada rival sortea su cantidad entre las blancas genéricas que
       se disparan para su posición y la distancia, sin doradas, como la jugadora (#170);
-    - ⬜ el resto: las metas de la v5 (F-10.6, el final Exigente de Peregrina sin rival), las
-      pantallas del kit y la activación.
+    - ✅ F-10.6, las finales Exigente sin Némesis: la T48 de Peregrina, Cernícala y Caracara corre
+      un campo de 1200, 1200 y 1250 ‰, y E1 de la v5 pasa con 69,7-81,4 % (#174);
+    - ⬜ el resto: las pantallas del kit y la activación.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
