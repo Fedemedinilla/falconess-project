@@ -128,3 +128,55 @@ test("F-10.7b: the Cuadrillas panel says which gold each crew teaches at bond 10
     await expect(gold).toHaveText(textPattern("ui.m.crews.gold.bond"));
   }
 });
+
+/**
+ * F-10.7b (ADR-0028 §12): a v5 run of Peregrina at her first week, seed `hint-1`: the Simulator
+ * training has Altair's crew, which gives the hint of «stalk-break» (found with the sim on
+ * 2026-12-19; the log names the crew, `hints`).
+ */
+const HINT_SAVE = {
+  schemaVersion: 1,
+  rulesetVersion: "v5",
+  seed: "hint-1",
+  inputs: [
+    {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    },
+  ],
+};
+
+for (const [w, h, font] of [
+  [390, 844, "fallback"],
+  [360, 640, "wide"],
+  [1600, 900, "wide"],
+] as const)
+  test(`F-10.7b: the training's result puts the hint on the crew that gave it, ${w} × ${h} (${font})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.addInitScript((text) => {
+      if (localStorage.getItem("falconess.pruebas.partida") === null)
+        localStorage.setItem("falconess.pruebas.partida", text);
+    }, JSON.stringify(HINT_SAVE));
+    await page.goto("./");
+    await continueRun(page);
+    for (let i = 0; i < 4 && (await skipScene(page)); i++) await settle(page);
+    await settle(page);
+    if (font === "wide") await page.addStyleTag({ content: WIDE });
+    await page.click("#m-entrenar");
+    await page.dblclick("#m-entrenar-simulator");
+    const card = page.locator('#m-resultado-cuadrillas [data-crew="altair"]');
+    await expect(card).toBeVisible();
+    const chip = card.locator('[data-hint="stalk-break"]');
+    await expect(chip).toHaveText(textPattern("ui.m.crew.hint"));
+    // the chip stays inside its card, whatever the font
+    const fits = await card.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const c = el.querySelector("[data-hint]")?.getBoundingClientRect();
+      return c !== undefined && c.left >= r.left - 0.5 && c.right <= r.right + 0.5;
+    });
+    expect(fits).toBe(true);
+  });
