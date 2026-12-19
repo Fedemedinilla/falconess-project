@@ -21,7 +21,9 @@ import type {
 import {
   canLearnForeignUnique,
   type FrameBuild,
+  goldUnlocked,
   installPart,
+  kitOf,
   learnCap,
   maxDurability,
   type Ruleset,
@@ -225,9 +227,68 @@ function isActive(skill: Skill): skill is ActiveSkill {
  * The skills she can learn now, each at the price she pays (`skillCost`: a box's discount comes
  * off, ADR-0020), cheapest first. Another Falconess's unique skill is listed only when a box
  * brought it, and goes once she learned its inherited version; an inherited version is never
- * listed itself (ADR-0020 §4: it is learned through its original).
+ * listed itself (ADR-0020 §4: it is learned through its original). A gold that needs a hint she
+ * does not have is left out (ADR-0028 §8, `goldUnlocked`): the sim would refuse it.
  */
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
+  return listedSkills(ctx, state)
+    .filter((s) => goldUnlocked(ctx, state, s.id))
+    .map((s) => ({ ...s, cost: skillCost(ctx, state, s.id) }))
+    .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1));
+}
+
+/**
+ * A skill as the v5 workshop lists it (F-10.7a, ADR-0028 §8): `cost` is what she pays,
+ * `listPrice` the price before the hint, `hintPm` the hint's ‰ off; `kit` when it is one of her
+ * kit's whites or golds; `locked` when it is a gold that needs a hint she does not have (shown
+ * greyed, never learnable). On rulesets without the kit (v1-v4) none of these marks show: `kit`
+ * and `locked` are false and `hintPm` is 0, so the list is the one `learnableSkills` gives.
+ */
+export type WorkshopSkill = ActiveSkill & {
+  readonly listPrice: number;
+  readonly hintPm: number;
+  readonly kit: boolean;
+  readonly locked: boolean;
+};
+
+/** Whether the ruleset has the kit (ADR-0028 §8): off (`KIT_OFF`) on v1-v4. */
+function kitShown(ctx: SimContext): boolean {
+  const k = kitOf(ctx);
+  return k.goldNeedsHint || k.kitHintPm > 0;
+}
+
+/**
+ * The workshop's list (F-10.7a): her kit first, then the rest by price; the golds she cannot
+ * learn yet (no hint) last, greyed. Without the kit, `learnableSkills` as it is.
+ */
+export function workshopSkills(ctx: SimContext, state: SeasonState): WorkshopSkill[] {
+  const shown = kitShown(ctx);
+  const kit = new Set(shown ? (ctx.content.getFalconess(state.falconessId).skillKit ?? []) : []);
+  const plain = { ...state, skillHints: undefined };
+  return listedSkills(ctx, state)
+    .map((s): WorkshopSkill => {
+      const cost = skillCost(ctx, state, s.id);
+      const listPrice = shown ? skillCost(ctx, plain, s.id) : cost;
+      return {
+        ...s,
+        cost,
+        listPrice,
+        hintPm: shown ? (state.skillHints?.[s.id] ?? 0) : 0,
+        kit: kit.has(s.id) || (s.upgradeOf !== undefined && kit.has(s.upgradeOf)),
+        locked: !goldUnlocked(ctx, state, s.id),
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(a.locked) - Number(b.locked) ||
+        Number(b.kit) - Number(a.kit) ||
+        a.cost - b.cost ||
+        (a.id < b.id ? -1 : 1),
+    );
+}
+
+/** Every skill the workshop could list now, locked golds included (no price yet). */
+function listedSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return (
     [...ctx.content.skills.values()]
       .filter(isActive)
@@ -246,8 +307,6 @@ export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkil
       )
       // ADR-0028 §7: a gold shows once she has its white; a white she upgraded is done
       .filter((s) => upgradeAllows(ctx, state.learnedSkills, s.id))
-      .map((s) => ({ ...s, cost: skillCost(ctx, state, s.id) }))
-      .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1))
   );
 }
 
