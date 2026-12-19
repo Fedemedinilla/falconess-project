@@ -345,7 +345,7 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 900
+        "fieldPm": 1200
       }
     ],
     "cernicala": [
@@ -386,7 +386,7 @@
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1155
+        "fieldPm": 1200
       }
     ],
     "caracara": [
@@ -427,7 +427,7 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1155
+        "fieldPm": 1250
       }
     ],
     "lanaria": [
