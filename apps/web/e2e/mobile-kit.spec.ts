@@ -110,6 +110,25 @@ for (const [w, h, font] of [
     }
   });
 
+test("F-10.7b: the Cuadrillas panel says which gold each crew teaches at bond 100", async ({
+  page,
+}) => {
+  // the phone: the panels open from the week's rail (wide screens show them beside the game)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWorkshop(page);
+  await page.click("#m-volver");
+  await settle(page);
+  await page.click("#m-leer-crews");
+  const crews = page.locator("#m-panel-hoja[open] #m-cuadrillas-panel li[data-crew]");
+  expect(await crews.count()).toBeGreaterThan(0);
+  // every crew of her hangar has a gold; at week 11 no bond is at 100 yet
+  for (const crew of await crews.all()) {
+    const gold = crew.locator("small[data-gold]");
+    await expect(gold).toHaveAttribute("data-gold", "bond");
+    await expect(gold).toHaveText(textPattern("ui.m.crews.gold.bond"));
+  }
+});
+
 /**
  * F-10.7b (ADR-0028 §12): a v5 run of Peregrina at her first week, seed `hint-1`: the Simulator
  * training has Altair's crew, which gives the hint of «stalk-break» (found with the sim on

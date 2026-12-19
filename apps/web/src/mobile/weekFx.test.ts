@@ -125,3 +125,59 @@ describe("weekFx sintonía (ADR-0016)", () => {
     expect(again.some((e) => e.kind === "sync")).toBe(false);
   });
 });
+
+describe("weekFx: a crew's gold at bond 100 (F-10.7b, ADR-0028 §8)", () => {
+  const v5 = simContext("v5");
+  const at = (bond: number, learned: string[] = []): SeasonState => ({
+    ...startSeason(v5, "fx-gold", start),
+    bond: { koryu: bond },
+    learnedSkills: learned,
+  });
+  const outing = { kind: "outing", manufacturer: "koryu" } as RunInput;
+
+  it("the week her bond with a crew reaches 100 shows the gold it taught, once", () => {
+    const fx = weekFx(
+      { before: at(90), input: outing, after: at(100) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
+    const gold = fx.find((e) => e.kind === "bond-gold");
+    expect(gold?.crews).toEqual(["koryu"]);
+    expect(gold?.skills).toEqual([v5.content.getManufacturer("koryu").crew.bondGold]);
+    const again = weekFx(
+      { before: at(100), input: outing, after: at(100) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
+    expect(again.some((e) => e.kind === "bond-gold")).toBe(false);
+  });
+
+  it("shows nothing when she already learned that gold, nor after a training's own bonds hide", () => {
+    const gold = v5.content.getManufacturer("koryu").crew.bondGold ?? "";
+    const fx = weekFx(
+      { before: at(90, [gold]), input: outing, after: at(100, [gold]) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
+    expect(fx.some((e) => e.kind === "bond-gold")).toBe(false);
+    // a training's bonds show on its own result, but the gold is a milestone: it shows
+    const train = { kind: "train:agility" } as RunInput;
+    const trained = weekFx(
+      { before: at(90), input: train, after: at(100) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
+    expect(trained.some((e) => e.kind === "bond-gold")).toBe(true);
+  });
+
+  it("never on a ruleset without the crews' golds (v3)", () => {
+    const before: SeasonState = { ...startSeason(ctx, "fx-gold3", start), bond: { koryu: 90 } };
+    const after: SeasonState = { ...before, bond: { koryu: 100 } };
+    const fx = weekFx({ before, input: outing, after }, ctx.ruleset, "all", ctx.content);
+    expect(fx.some((e) => e.kind === "bond-gold")).toBe(false);
+  });
+});
