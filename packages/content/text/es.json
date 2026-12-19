@@ -1926,6 +1926,7 @@
   "ui.m.fx.skills": "¡HABILIDAD NUEVA!",
   "ui.m.fx.skills.many": "¡{n} HABILIDADES NUEVAS!",
   "ui.m.race.ranAs": "Corrió de {position}",
+  "ui.m.crew.hint": "Pista: {skill}",
   "ui.m.crew.sync": "SINTONÍA",
   "ui.m.fx.sync": "¡SINTONÍA!",
   "ui.m.outing.title": "¿Con qué cuadrilla sales?",

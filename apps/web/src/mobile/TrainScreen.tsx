@@ -357,6 +357,16 @@ export function TrainScreen({
                   <span className={s.crewInBond}>{ui("ui.m.crew.bondUp", { n: bond.delta })}</span>
                 ) : null}
                 {sync && <span className={s.syncTag}>{ui("ui.m.crew.sync")}</span>}
+                {result.hints
+                  .filter((h) => h.crew === m)
+                  .map((h) => (
+                    // F-10.7b (v5): the hint this crew gave, on its own card
+                    <span key={h.skill} className={s.hintChip} data-hint={h.skill}>
+                      {ui("ui.m.crew.hint", {
+                        skill: gameText(ctx.content.getSkill(h.skill).textKey),
+                      })}
+                    </span>
+                  ))}
               </div>
             );
           })}

@@ -1926,6 +1926,7 @@
   "ui.m.fx.skills": "NEW SKILL!",
   "ui.m.fx.skills.many": "{n} NEW SKILLS!",
   "ui.m.race.ranAs": "Ran as {position}",
+  "ui.m.crew.hint": "Hint: {skill}",
   "ui.m.crew.sync": "IN SYNC",
   "ui.m.fx.sync": "IN SYNC!",
   "ui.m.outing.title": "Which crew do you go out with?",

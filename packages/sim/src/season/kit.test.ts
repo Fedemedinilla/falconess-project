@@ -175,7 +175,13 @@ describe("F-8a: the kit rules (ADR-0028 §8)", () => {
     const hinted = advanceSeason(V5_ON, s, { kind: "train:agility" });
     const plain = advanceSeason(ctxOf(off), s, { kind: "train:agility" });
     // the week is the same but for the hint: stats, vigor, mood, bond and every draw
-    expect({ ...hinted, skillHints: undefined }).toEqual({ ...plain, skillHints: undefined });
+    // F-10.7b: the log also says which crew gave it (`hints`), so that field is left out too
+    const bare = (t: SeasonState) => ({
+      ...t,
+      skillHints: undefined,
+      log: t.log.map(({ hints: _, ...e }) => e),
+    });
+    expect(bare(hinted)).toEqual(bare(plain));
     const before = s.skillHints ?? {};
     const after = hinted.skillHints ?? {};
     const raised = Object.keys(after).filter((id) => (after[id] ?? 0) > (before[id] ?? 0));
@@ -617,5 +623,60 @@ describe("F-8c: the ten kits and the crews' hints", () => {
       const s4 = startSeason(ctxOf(RULESET_V4, loadSeasonContent("v4")), `kit-${id}`, input);
       expect(s4.skillHints ?? {}, id).toEqual({});
     }
+  });
+});
+
+describe("F-10.7b: the log says which crew gave each hint (ADR-0028 §8)", () => {
+  const hintsOf = (t: SeasonState) => t.log.at(-1)?.hints;
+
+  const goldOf = (white: string): string =>
+    [...V5_ON.content.skills.values()].find((k) => k.upgradeOf === white)?.id ?? "";
+
+  it("a crew's hint at a training: the crew and the family's white", () => {
+    const s = atKoryu(V5_ON, 0);
+    const t = advanceSeason(V5_ON, s, { kind: "train:agility" });
+    const raised = Object.keys(t.skillHints ?? {}).find(
+      (id) =>
+        V5_ON.content.skills.get(id)?.upgradeOf === undefined &&
+        (t.skillHints?.[id] ?? 0) > (s.skillHints?.[id] ?? 0),
+    );
+    expect(hintsOf(t)).toEqual([{ source: "crew", crew: "koryu", skill: raised }]);
+  });
+
+  it("the bond at the top: the crew and the gold it taught", () => {
+    const ctx = ctxOf(withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } }));
+    const t = advanceSeason(ctx, atKoryu(ctx, 90), { kind: "train:agility" });
+    expect(hintsOf(t)).toEqual([{ source: "bond", crew: "koryu", skill: "closer-kick-gold" }]);
+    const o = advanceSeason(ctx, atKoryu(ctx, 95), { kind: "outing", manufacturer: "koryu" });
+    expect(hintsOf(o)).toEqual([{ source: "bond", crew: "koryu", skill: "closer-kick-gold" }]);
+  });
+
+  it("nothing when the hint changed nothing (at the top discount, or the gold learned)", () => {
+    const top = Object.fromEntries(
+      ["closer-kick", "clean-start-v5", "closer-breath"].flatMap((w) => [
+        [w, 500],
+        [goldOf(w), 500],
+      ]),
+    );
+    const t = advanceSeason(V5_ON, atKoryu(V5_ON, 0, { skillHints: top }), {
+      kind: "train:agility",
+    });
+    expect(hintsOf(t)).toBeUndefined();
+    const ctx = ctxOf(withKit({ ...ON, crewHint: { chancePm: 0, stepPm: 100 } }));
+    const s = atKoryu(ctx, 95);
+    const g = advanceSeason(
+      ctx,
+      { ...s, learnedSkills: [...s.learnedSkills, "closer-kick-gold"] },
+      { kind: "outing", manufacturer: "koryu" },
+    );
+    expect(hintsOf(g)).toBeUndefined();
+  });
+
+  it("v4 never writes it", () => {
+    const v4 = ctxOf(RULESET_V4, kitContent(loadSeasonContent("v4")));
+    let a = atKoryu(v4, 90);
+    for (const input of [{ kind: "train:agility" }, { kind: "outing" }] as RunInput[])
+      a = advanceSeason(v4, a, input);
+    expect(a.log.some((e) => e.hints !== undefined)).toBe(false);
   });
 });

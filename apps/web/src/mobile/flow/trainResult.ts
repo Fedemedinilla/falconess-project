@@ -34,6 +34,11 @@ export type TrainResult = {
   readonly sync: readonly string[];
   /** Every crew that stood at this training (they come in with their bond). */
   readonly crews: readonly string[];
+  /**
+   * F-10.7b (ADR-0028 §8, v5): the hints its crews gave, as the log names them (`hints`, source
+   * `crew`): the crew and the family's white. None on v1-v4.
+   */
+  readonly hints: readonly { readonly crew: string; readonly skill: string }[];
 };
 
 const DROP = 460;
@@ -111,6 +116,16 @@ export function statGains(
   })).filter((s) => s.delta !== 0);
 }
 
+/** The crews' hints the step added to the log (each entry's new `hints`, source `crew`). */
+function crewHints(before: SeasonState, after: SeasonState): TrainResult["hints"] {
+  return after.log.flatMap((entry, i) =>
+    (entry.hints ?? [])
+      .slice(before.log[i]?.hints?.length ?? 0)
+      .filter((h) => h.source === "crew")
+      .map(({ crew, skill }) => ({ crew, skill })),
+  );
+}
+
 const results = new WeakMap<Step, Map<string, TrainResult>>();
 
 /**
@@ -149,6 +164,7 @@ export function trainResultOf(
       .filter((b) => b.delta > 0),
     crews,
     sync: crews.filter((m) => inSync(ctx, before.bond[m] ?? 0)),
+    hints: crewHints(before, after),
   };
   byKey.set(key, result);
   return result;
