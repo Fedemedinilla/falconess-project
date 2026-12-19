@@ -159,23 +159,49 @@ export type E1Cell = E1Row & { pct: number; lo: number; hi: number; ok: boolean;
 export type B7Run = { p50v3: number; p50v2: number };
 
 /**
+ * B7 (ADR-0031): the factor of the runner's CPU, from `barandas.json`'s `cpuFactors` (the first key
+ * found in the model name, case ignored). It is how much that CPU's p50 ratio against v2 differs
+ * from the reference CPUs', measured in CI; an unknown CPU gets 1.
+ */
+export function cpuFactor(
+  model: string,
+  table: Readonly<Record<string, number>>,
+): { factor: number; match: string | null } {
+  const m = model.toLowerCase();
+  for (const [k, factor] of Object.entries(table))
+    if (k !== "" && m.includes(k.toLowerCase())) return { factor, match: k };
+  return { factor: 1, match: null };
+}
+
+/**
  * B7 (ADR-0030): what the engine costs against v2, not the machine's milliseconds. Each run gives
- * the ratio of the two p50s, measured in the same worker so a slow or busy machine slows both;
- * B7 passes when the median ratio is at most `maxRatio`, and a run at or past it marks the pass
- * FRÁGIL. A run without a time (or a v2 at 0) leaves B7 unmeasured (`ok` null).
+ * the ratio of the two p50s, measured in the same worker so a slow or busy machine slows both,
+ * divided by the runner CPU's factor (ADR-0031: on some CPUs the engine costs more against v2,
+ * always); B7 passes when the median is at most `maxRatio`, and a run at or past it marks the pass
+ * FRÁGIL. A run without a time (or a v2 at 0, or no usable factor) leaves B7 unmeasured (`ok` null).
  */
 export function b7Outcome(
   runs: readonly B7Run[],
   maxRatio: number,
-): GuardrailOutcome & { ratio: number; ratios: number[] } {
-  const ratios = runs.map((r) => r.p50v3 / r.p50v2);
-  if (ratios.length === 0 || ratios.some((x) => !Number.isFinite(x)))
-    return { ok: null, fragile: false, ratio: Number.NaN, ratios };
-  const s = [...ratios].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  const ratio = s.length % 2 ? (s[m] ?? Number.NaN) : ((s[m - 1] ?? 0) + (s[m] ?? 0)) / 2;
+  factor = 1,
+): GuardrailOutcome & { ratio: number; raw: number; ratios: number[] } {
+  const raws = runs.map((r) => r.p50v3 / r.p50v2);
+  const ratios = raws.map((x) => x / factor);
+  const median = (a: readonly number[]) => {
+    const s = [...a].sort((x, y) => x - y);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? (s[m] ?? Number.NaN) : ((s[m - 1] ?? 0) + (s[m] ?? 0)) / 2;
+  };
+  if (
+    ratios.length === 0 ||
+    !(factor > 0) ||
+    !Number.isFinite(factor) ||
+    ratios.some((x) => !Number.isFinite(x))
+  )
+    return { ok: null, fragile: false, ratio: Number.NaN, raw: Number.NaN, ratios };
+  const ratio = median(ratios);
   const ok = ratio <= maxRatio;
-  return { ok, fragile: ok && ratios.some((x) => x >= maxRatio), ratio, ratios };
+  return { ok, fragile: ok && ratios.some((x) => x >= maxRatio), ratio, raw: median(raws), ratios };
 }
 
 /**

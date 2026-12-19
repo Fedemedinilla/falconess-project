@@ -68,7 +68,8 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   `-vN` to the label (the F-10 PRs report v5 with it while CI keeps measuring `measurement.ruleset`);
   `--record-invariance` rewrites the B8 references (lead + ADR). `--report-only <ids>`: measured and
   printed, but their FALLA does not fail the run (no data still does). B7 gates the p50 ratio
-  against v2 (≤ 1.75, ADR-0030), which the machine's speed does not move, so CI runs the full
+  against v2 (≤ 1.75, ADR-0030), divided by the runner CPU's factor (ADR-0031, `cpuFactors` in
+  `barandas.json`), which the machine's speed does not move, so CI runs the full
   guardrails in `.github/workflows/balance.yml` with every guardrail gating, on every push to playtest-ui or main that touches their inputs
   (text, scenes and chat alone do not) and on PRs labeled `balance` (owner 2026-12-11, CI minutes:
   other PRs get the `--quick` gate of `ci.yml`, and verify prints a notice when a PR touches the

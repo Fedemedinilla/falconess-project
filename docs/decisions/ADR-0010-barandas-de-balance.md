@@ -33,7 +33,7 @@ estables, balance con contenido y rotación de pistas, desbalance local aceptado
    | B8  | Lo viejo no se mueve     | v1, v2 y cada interruptor apagado: 0 bytes de diferencia                          |
 
    B7 medía el p95 en ms (< 5) hasta el 2026-12-18; desde entonces mide la razón contra la v2
-   (ADR-0030).
+   (ADR-0030), y desde el 2026-12-19 la divide por el factor de la CPU del corredor (ADR-0031).
 
    Un cambio de balance entra solo si pasan las ocho en las dos bases de semillas. Lo frágil (el
    intervalo cruza el umbral) se anota y no bloquea.

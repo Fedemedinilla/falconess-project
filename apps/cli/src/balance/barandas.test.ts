@@ -5,6 +5,7 @@ import {
   ALL_GUARDRAIL_IDS,
   adrThresholdNumbers,
   b7Outcome,
+  cpuFactor,
   crosses,
   e1Outcome,
   GUARDRAIL_IDS,
@@ -127,10 +128,53 @@ describe("B7 (ADR-0030): the engine's cost as a ratio against v2", () => {
     expect(b7Outcome([run(3.5, 2)], 1.75).ok).toBe(true); // 1.75 itself passes
   });
 
+  it("divides each run by the runner CPU's factor (ADR-0031): the 9V45 red of #170 passes", () => {
+    // #170 on an AMD EPYC 9V45: 1.87 · 1.87 · 1.89 · 1.86 · 1.89 against v2
+    const epyc = [1.87, 1.87, 1.89, 1.86, 1.89].map((r) => run(r * 2, 2));
+    expect(b7Outcome(epyc, 1.75)).toMatchObject({ ok: false });
+    const o = b7Outcome(epyc, 1.75, 1.13);
+    expect(o).toMatchObject({ ok: true, fragile: false });
+    expect(o.ratio).toBeCloseTo(1.87 / 1.13, 9);
+    expect(o.raw).toBeCloseTo(1.87, 9); // the uncorrected median, for the report
+    // a factor below 1 (a CPU where the engine looks cheaper) makes the gate stricter
+    expect(b7Outcome([run(3.4, 2)], 1.75, 0.96).ok).toBe(false);
+    expect(b7Outcome([run(3.5, 2)], 1.75, 0).ok).toBeNull(); // a broken factor is no measurement
+  });
+
   it("is unmeasured without runs or with a run that has no time", () => {
     expect(b7Outcome([], 1.75).ok).toBeNull();
     expect(b7Outcome([run(3.8, 2.3), run(Number.NaN, 2.3)], 1.75).ok).toBeNull();
     expect(b7Outcome([run(3.8, 0)], 1.75).ok).toBeNull();
+  });
+});
+
+describe("B7 (ADR-0031): the runner CPU's factor", () => {
+  const table = { "AMD EPYC 9V45": 1.13, "Xeon(R) 6975P": 0.96 };
+  it("matches the CPU model by a case-insensitive substring, and an unknown CPU gets 1", () => {
+    expect(cpuFactor("AMD EPYC 9V45 96-Core Processor", table)).toEqual({
+      factor: 1.13,
+      match: "AMD EPYC 9V45",
+    });
+    expect(cpuFactor("Intel(R) Xeon(R) 6975P-C", table)).toEqual({
+      factor: 0.96,
+      match: "Xeon(R) 6975P",
+    });
+    expect(cpuFactor("amd epyc 9v45 96-core processor", table).factor).toBe(1.13);
+    expect(cpuFactor("AMD EPYC 9V74 80-Core Processor", table)).toEqual({ factor: 1, match: null });
+    expect(cpuFactor("", table)).toEqual({ factor: 1, match: null });
+  });
+
+  it("keeps barandas.json's table measured and small: every factor within ±20 %", () => {
+    const spec = JSON.parse(readFileSync(specFile, "utf8")) as GuardrailSpec;
+    const g = spec.guardrails.find((x) => x.id === "B7")?.gate as Record<string, unknown>;
+    const f = g.cpuFactors as Record<string, number>;
+    expect(Object.keys(f).length).toBeGreaterThan(0);
+    for (const [k, v] of Object.entries(f)) {
+      expect(k.length, k).toBeGreaterThan(4);
+      expect(v, k).toBeGreaterThanOrEqual(0.8);
+      expect(v, k).toBeLessThanOrEqual(1.2);
+    }
+    expect(g.maxP50RatioV2).toBe(1.75); // the factor does not move the threshold
   });
 });
 

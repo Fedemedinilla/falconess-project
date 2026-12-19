@@ -8,6 +8,10 @@
 - **Relacionadas:** ADR-0010 (las ocho barandas), ADR-0023 (margen de velocidad en CI), issue #14,
   `docs/design/perfil-velocidad-motor.md`.
 
+> **Nota (2026-12-19):** la razón sí depende del modelo de CPU (en el AMD EPYC 9V45 es un 13 % más
+> alta, siempre). ADR-0031 la divide por un factor medido por CPU; el umbral y el resto de esta
+> decisión siguen igual.
+
 ## Contexto
 
 B7 pedía un p95 por debajo de 5 ms en la Travesía, mediana de 5 corridas. El perfil del

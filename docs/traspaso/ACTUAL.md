@@ -122,6 +122,11 @@ Decisiones que llegaron del Manager:
 - En la pregunta del plan de P3 se decidió por: ritmo por tramo + Agilidad 600 hasta la final (Federico, vía el Manager, 17/12/2026).
 - En la pregunta de si P2 va solo o con P3 se decidió por: P2 solo, P3 enseguida (Federico, vía el Manager, 17/12/2026).
 - En la pregunta de B7 se decidió por: medirlo como razón contra la v2, con su ADR; la optimización queda para después (Federico, vía el Manager, 17/12/2026). Hecho en ADR-0030 (umbral 1,75).
+- En la pregunta de la Zancada se decidió por: 1,2 (Federico, vía el Manager, 19/12/2026).
+- En la pregunta del Remate se decidió por: la opción 1, ya mergeada en #166 (Federico, vía el Manager, 19/12/2026).
+- En la pregunta de F-10.4 se decidió por: hacerla como estaba, ya mergeada en #168 (Federico, vía el Manager, 19/12/2026).
+- En la pregunta del kit de las rivales se decidió por: sin doradas, como la jugadora, ya mergeada en #170 (Federico, vía el Manager, 19/12/2026).
+- En la pregunta del rojo de B7 se decidió por: relanzarlo una vez y hacer B7 más estable, sin tocar el tope (Federico, vía el Manager, 19/12/2026). Hecho en ADR-0031 (factor por CPU, elegido por Federico en el hilo el 19/12/2026).
 
 ## Archivos tocados
 
