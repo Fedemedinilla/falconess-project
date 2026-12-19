@@ -2819,6 +2819,20 @@
   justify-content: center;
   gap: 10px;
 }
+/* F-10.7b: the hint a crew gave, on its card in the training's result */
+.hintChip {
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--ok);
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .crewInCard {
   display: flex;
   flex-direction: column;

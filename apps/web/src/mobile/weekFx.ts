@@ -8,7 +8,7 @@ import { stepLog } from "@falconess/race-view";
 import type { ContentIndex } from "@falconess/schema";
 import type { Ruleset } from "@falconess/sim";
 import type { WeekStep } from "../screens/model/week";
-import { crewGold } from "./model";
+import { crewGold } from "./crewGold";
 
 export type WeekFxKind =
   | "recovery"

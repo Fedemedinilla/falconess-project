@@ -1,6 +1,6 @@
 import { Rng } from "@falconess/rng";
 import type { TrainingKind } from "@falconess/schema";
-import type { Draft, SimContext } from "./context.js";
+import { type Draft, logHint, type SimContext } from "./context.js";
 import { crewSyncOf } from "./crew-sync.js";
 import { goldFor, goldOf, kitOf, raiseHint } from "./workshop.js";
 
@@ -73,13 +73,14 @@ function teachBondGold(ctx: SimContext, d: Draft, mfrId: string): void {
   const gold = ctx.content.getManufacturer(mfrId).crew.bondGold;
   if (pm <= 0 || gold === undefined || d.learnedSkills.includes(gold)) return;
   const white = ctx.content.skills.get(gold)?.upgradeOf;
-  if (
+  const whiteRose =
     white !== undefined &&
     !d.learnedSkills.includes(white) &&
-    !goldOf(ctx, d.learnedSkills, white)
-  )
+    !goldOf(ctx, d.learnedSkills, white) &&
     raiseHint(ctx, d, white, pm, "atLeast");
-  raiseHint(ctx, d, gold, pm, "atLeast");
+  // F-10.7b: the log names the crew and the gold, when it changed a hint
+  if (raiseHint(ctx, d, gold, pm, "atLeast") || whiteRose)
+    logHint(d, { source: "bond", crew: mfrId, skill: gold });
 }
 
 /**
@@ -102,8 +103,10 @@ export function rollCrewHints(ctx: SimContext, d: Draft, crews: readonly string[
         )
       ];
     if (white === undefined) continue;
-    raiseHint(ctx, d, white, stepPm, "add");
+    const whiteRose = raiseHint(ctx, d, white, stepPm, "add");
     const gold = goldFor(ctx, white);
-    if (gold !== undefined) raiseHint(ctx, d, gold, stepPm, "add");
+    const goldRose = gold !== undefined && raiseHint(ctx, d, gold, stepPm, "add");
+    // F-10.7b: the log names the crew and the family, when it changed a hint
+    if (whiteRose || goldRose) logHint(d, { source: "crew", crew: mfrId, skill: white });
   }
 }

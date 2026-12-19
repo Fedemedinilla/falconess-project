@@ -149,6 +149,15 @@ export const TurnLogEntry = z.strictObject({
       }),
     )
     .optional(),
+  /**
+   * ADR-0028 §8 (F-10.7b, v5): the hints a crew gave this entry, in the order they came: `crew`, a
+   * family's hint at a training (`skill` is its white; its gold rose with it); `bond`, the gold
+   * the crew taught when the bond reached the top (`skill` is that gold). Only what changed a
+   * hint; absent when none did (and always on v1-v4, which have no kit).
+   */
+  hints: z
+    .array(z.strictObject({ source: z.enum(["crew", "bond"]), crew: Slug, skill: Slug }))
+    .optional(),
 });
 export type TurnLogEntry = z.infer<typeof TurnLogEntry>;
 

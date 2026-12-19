@@ -156,6 +156,15 @@ habilidad: las habilidades no eran una decisión.
     Normal (B4) no cambia. E1, 1000 temporadas por base: 81,4 / 77,2, 80,0 / 80,6 y 74,6 / 69,7.
     La escala de toda la lista no alcanzaba (× 1,15 dejaba a Peregrina en 92 / 91), y volver a
     poner la Némesis chocaba con su pausa. La v4 conserva sus finales con Némesis.
+12. **El log dice qué cuadrilla dio cada pista** (F-10.7b, dueño 2026-12-19, tarjeta «Ampliar el
+    log de la semana»). Cinco familias se repiten entre cuadrillas, así que comparar `skillHints`
+    no dice cuál la dio cuando entrenan dos juntas. `TurnLogEntry.hints` (opcional) guarda cada
+    pista que cambió algo: `{ source: "crew", crew, skill }` con la blanca de la familia al
+    entrenar, y `{ source: "bond", crew, skill }` con la dorada que enseña el vínculo al máximo.
+    No se escribe cuando la pista no cambió nada (tope del descuento o dorada ya aprendida). La
+    web lo lee para poner «Pista: X» sobre la cuadrilla en el resultado del entrenamiento. Es un
+    campo nuevo, no un renombre. Solo lo escribe un ruleset con kit, así que v1-v4 quedan iguales
+    byte a byte y ningún golden cambia. Ningún sorteo se mueve.
 
 ## Consecuencias
 
