@@ -191,6 +191,13 @@
 .crew small b {
   color: #8a4b00;
 }
+/* F-10.7b: the gold the crew teaches at bond 100 */
+.crew small.gold {
+  display: block;
+  margin-top: 2px;
+  color: #8a4b00;
+  font-weight: 600;
+}
 .face {
   width: 52px;
   height: 52px;

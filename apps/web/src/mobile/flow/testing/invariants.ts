@@ -282,7 +282,9 @@ const I5 = invariant(
         const action = dones.filter((d) => d.beat.key === `${a.fpBefore}/w:fx`).at(-1);
         const race = dones.filter((d) => d.beat.key === `${a.fp}/fx`).at(-1);
         const got = sorted([...fxOf(action), ...fxOf(race)]);
-        const want = sorted(weekFx(a.step, w.ctx.ruleset, "all").map((x) => JSON.stringify(x)));
+        const want = sorted(
+          weekFx(a.step, w.ctx.ruleset, "all", w.ctx.content).map((x) => JSON.stringify(x)),
+        );
         if (got !== want) out.push(`${where(a)}: the week's effects were [${got}], not [${want}]`);
         for (const mount of groups(season, "mount")) {
           const kinds = of(mount, "done")

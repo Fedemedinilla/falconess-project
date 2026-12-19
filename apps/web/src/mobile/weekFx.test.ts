@@ -136,11 +136,21 @@ describe("weekFx: a crew's gold at bond 100 (F-10.7b, ADR-0028 §8)", () => {
   const outing = { kind: "outing", manufacturer: "koryu" } as RunInput;
 
   it("the week her bond with a crew reaches 100 shows the gold it taught, once", () => {
-    const fx = weekFx({ before: at(90), input: outing, after: at(100) }, v5.ruleset, "all", v5.content);
+    const fx = weekFx(
+      { before: at(90), input: outing, after: at(100) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
     const gold = fx.find((e) => e.kind === "bond-gold");
     expect(gold?.crews).toEqual(["koryu"]);
     expect(gold?.skills).toEqual([v5.content.getManufacturer("koryu").crew.bondGold]);
-    const again = weekFx({ before: at(100), input: outing, after: at(100) }, v5.ruleset, "all", v5.content);
+    const again = weekFx(
+      { before: at(100), input: outing, after: at(100) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
     expect(again.some((e) => e.kind === "bond-gold")).toBe(false);
   });
 
@@ -155,7 +165,12 @@ describe("weekFx: a crew's gold at bond 100 (F-10.7b, ADR-0028 §8)", () => {
     expect(fx.some((e) => e.kind === "bond-gold")).toBe(false);
     // a training's bonds show on its own result, but the gold is a milestone: it shows
     const train = { kind: "train:agility" } as RunInput;
-    const trained = weekFx({ before: at(90), input: train, after: at(100) }, v5.ruleset, "all", v5.content);
+    const trained = weekFx(
+      { before: at(90), input: train, after: at(100) },
+      v5.ruleset,
+      "all",
+      v5.content,
+    );
     expect(trained.some((e) => e.kind === "bond-gold")).toBe(true);
   });
 

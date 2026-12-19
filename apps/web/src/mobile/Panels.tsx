@@ -19,7 +19,7 @@ import { cx } from "../ui/cx";
 import { useHeld, useModalDialog } from "../ui/useModalDialog";
 import { Glyph, type GlyphName } from "./Glyph";
 import s from "./Mobile.module.css";
-import { crewInitials } from "./model";
+import { crewGold, crewInitials } from "./model";
 import p from "./Panels.module.css";
 import { GradeChip, placeText } from "./Parts";
 import { trackCard } from "./track";
@@ -317,6 +317,8 @@ export function CrewsPanel({ ctx, state }: { ctx: SimContext; state: SeasonState
           const bond = state.bond[id] ?? 0;
           const lv = Math.min(levels, bondLevel(ctx, bond));
           const on = inSync(ctx, bond);
+          // F-10.7b (v5): the gold its bond teaches at the top
+          const gold = crewGold(ctx, state, id);
           const at = (Object.keys(state.crewPresence) as TrainingKind[]).find((k) =>
             state.crewPresence[k]?.includes(id),
           );
@@ -373,6 +375,15 @@ export function CrewsPanel({ ctx, state }: { ctx: SimContext; state: SeasonState
                       .join(ui("ui.m.crews.and")),
                   })}
                 </small>
+                {gold && (
+                  <small className={p.gold} data-gold={gold.status}>
+                    {ui(`ui.m.crews.gold.${gold.status}`, {
+                      gold: gameText(ctx.content.getSkill(gold.gold).textKey),
+                      n: gold.toGo,
+                      max: ctx.ruleset.season.bondMax,
+                    })}
+                  </small>
+                )}
               </div>
             </li>
           );

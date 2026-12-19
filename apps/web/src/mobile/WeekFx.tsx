@@ -48,7 +48,7 @@ function Chevrons({ at }: { at: number }) {
 
 /** What sits in the effect's circle: a glyph, the crews' portraits, or the points. */
 function Badge({ e, at, content }: { e: WeekFx; at: number; content: ContentIndex }) {
-  if (e.kind === "bond" || e.kind === "sync")
+  if (e.kind === "bond" || e.kind === "sync" || e.kind === "bond-gold")
     return (
       <span className={f.crews} style={{ animationDelay: `${at}ms` }}>
         {(e.crews ?? []).map((id) => {
@@ -251,6 +251,11 @@ export function WeekFxOverlay({
               {label(e)}
             </span>
             {e.kind === "skills" && <Skills e={e} pops={skillAt[i] ?? []} content={content} />}
+            {e.kind === "bond-gold" && (
+              <span className={f.goldName} style={{ animationDelay: `${at + 240}ms` }}>
+                {(e.skills ?? []).map((id) => gameText(content.getSkill(id).textKey)).join(" · ")}
+              </span>
+            )}
           </span>
         );
       })}
