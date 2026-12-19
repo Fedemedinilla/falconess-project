@@ -1,4 +1,4 @@
-import { expect, t, test } from "./fixtures";
+import { expect, t, test, textPattern } from "./fixtures";
 import { continueRun, settle, skipScene } from "./mobile-helpers";
 
 /**
@@ -109,3 +109,22 @@ for (const [w, h, font] of [
       expect(fits, id).toBe(true);
     }
   });
+
+test("F-10.7b: the Cuadrillas panel says which gold each crew teaches at bond 100", async ({
+  page,
+}) => {
+  // the phone: the panels open from the week's rail (wide screens show them beside the game)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWorkshop(page);
+  await page.click("#m-volver");
+  await settle(page);
+  await page.click("#m-leer-crews");
+  const crews = page.locator("#m-panel-hoja[open] #m-cuadrillas-panel li[data-crew]");
+  expect(await crews.count()).toBeGreaterThan(0);
+  // every crew of her hangar has a gold; at week 11 no bond is at 100 yet
+  for (const crew of await crews.all()) {
+    const gold = crew.locator("small[data-gold]");
+    await expect(gold).toHaveAttribute("data-gold", "bond");
+    await expect(gold).toHaveText(textPattern("ui.m.crews.gold.bond"));
+  }
+});
