@@ -137,6 +137,17 @@ habilidad: las habilidades no eran una decisión.
    En la nota de la temporada una dorada aprendida suma `workshop.scorePerGold` 40 en vez de
    `scorePerSkill` 20 (F-9c.2, plan F-9c, dueño 2026-12-13); la blanca sigue en 20. Así se cumple
    lo que §7 dejaba para F-9. Sin `scorePerGold` (v1-v4) toda habilidad vale 20.
+10. **El kit de las rivales** (F-10.5, plan F-10 frente 6, dueño 2026-12-18 «sin doradas, como
+    la jugadora»). Reemplaza el «las rivales siguen sin kit hasta F-10» de §8. En la v5
+    (`field.rivalKit`), cada rival sigue sorteando `min(rivalMaxSkills, fl(turno,
+    rivalTurnsPerSkill))` habilidades, pero solo entre las que pueden dispararse en su carrera: las
+    blancas de su posición, las de la distancia de la pista y las genéricas (`rivalKitPools`,
+    `packages/sim/src/race/field.ts`). Nunca saca una dorada, porque una dorada pide pista
+    (`goldNeedsHint`) y ella no tiene. Antes sorteaba de todo el pool genérico (30 habilidades, 8
+    doradas), y solo la mitad de lo que sacaba entraba a la carrera (`skillsForRace`). El sorteo
+    usa su propio `Rng(`${raceSeed}/rival-kit`)` y el barajado viejo de `/field` se sigue
+    consumiendo, así que bastidores, stats y carriles no se mueven. La Némesis y las rivales con
+    nombre conservan sus habilidades. Sin `rivalKit` (v1-v4) nada cambia.
 
 ## Consecuencias
 

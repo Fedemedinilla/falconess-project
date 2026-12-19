@@ -4,6 +4,8 @@
  * are retired. v1-v4 stay byte for byte: nothing here is imported by them. The Némesis left
  * `calendars/v5.json` in F-5; the skill conditions (`SKILLS`, F-7b) apply when a runner enters a race.
  */
+import type { FieldConstants } from "../v1/constants.js";
+
 export const RULESET_VERSION = "v5" as const;
 
 /** ADR-0028: what the workshop of a ruleset may do. Absent = every op of its season (v1-v4). */
@@ -137,6 +139,13 @@ export type SkillKnobs = {
    */
   readonly durationRefM: number;
 };
+
+/**
+ * ADR-0028 §10 (F-10.5, owner 2026-12-18 «sin doradas, como la jugadora»): the rivals' kit. Only
+ * half of what a rival drew from the whole pool could fire in her race (a skill of another position
+ * or distance stays out, `skillsForRace`), and she learned golds with no hint.
+ */
+export const FIELD: Pick<FieldConstants, "rivalKit"> = { rivalKit: true };
 
 /**
  * ADR-0028 §7 (owner 2026-12-09): 2000 m, so today's durations keep their scale (the Travesía,

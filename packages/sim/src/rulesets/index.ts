@@ -112,6 +112,7 @@ export const RULESET_V4: RulesetV3 = {
 export const RULESET_V5: RulesetV3 = {
   ...RULESET_V4,
   version: V5.RULESET_VERSION,
+  field: { ...RULESET_V4.field, ...V5.FIELD },
   workshop: V5.WORKSHOP,
   skills: V5.SKILLS,
   positions: V5.POSITIONS,

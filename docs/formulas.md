@@ -525,6 +525,14 @@ es su PW base y queda dentro de la banda;
 curva del stub, 95 + 9 × turno, dejaba la primera meta a la par; 60 + 8 × turno, razón 0,71-0,74,
 hacía casi automáticas las carreras objetivo). Constantes: `FIELD.*`.
 
+Kit de las rivales (v5, ADR-0028 §10, `field.rivalKit`). Intención: que lo que sortea una rival
+le sirva en su carrera, con las reglas de la jugadora. Las mismas `min(rivalMaxSkills, fl(turno,
+rivalTurnsPerSkill))` activas salen solo de las genéricas sin dorada cuya posición
+(`runningPosition`) es la de la rival y cuya distancia es la de la pista, o que no piden ninguna.
+Se barajan con `Rng(`${raceSeed}/rival-kit`)`, en el orden de las rivales. Rango: 0 / 1 / 2 / 3
+habilidades en las semanas 0-11 / 12-23 / 24-35 / 36 en adelante, y las tres entran a la carrera
+(antes entraba la mitad en promedio).
+
 Campo mezclado (v5, ADR-0029, `positions.mixedField`). Intención: que ninguna posición gane una
 meta por descarte. Las posiciones van en ronda (Punta, Pelotón, Acecho, Remate y otra vez) hasta
 `n`, así que con un `n` que no es múltiplo de 4 los lugares de más caen en Punta y después en
