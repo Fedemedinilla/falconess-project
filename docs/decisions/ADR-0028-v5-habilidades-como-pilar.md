@@ -148,6 +148,14 @@ habilidad: las habilidades no eran una decisión.
     usa su propio `Rng(`${raceSeed}/rival-kit`)` y el barajado viejo de `/field` se sigue
     consumiendo, así que bastidores, stats y carriles no se mueven. La Némesis y las rivales con
     nombre conservan sus habilidades. Sin `rivalKit` (v1-v4) nada cambia.
+11. **Las finales Exigente sin Némesis** (F-10.6, dueño 2026-12-19 «las tres, como en la
+    tabla»). F-5 sacó la Némesis de las metas de la v5 y la final Exigente (T48) quedó fácil: E1
+    daba Peregrina 98,8 %, Caracara 89 % y Cernícala 84,4 % (banda 55-85). Con la palanca de cada
+    Falconess (ADR-0014), el `fieldPm` de su T48 en `calendars/v5.json` sube: Peregrina 900 → 1200,
+    Cernícala 1155 → 1200 y Caracara 1155 → 1250. Solo se mueve la lista Exigente, así que la
+    Normal (B4) no cambia. E1, 1000 temporadas por base: 81,4 / 77,2, 80,0 / 80,6 y 74,6 / 69,7.
+    La escala de toda la lista no alcanzaba (× 1,15 dejaba a Peregrina en 92 / 91), y volver a
+    poner la Némesis chocaba con su pausa. La v4 conserva sus finales con Némesis.
 
 ## Consecuencias
 
