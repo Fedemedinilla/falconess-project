@@ -5,8 +5,10 @@
  * step's log notes (`stepLog`, as «Lo que pasó» reads them) and its two states.
  */
 import { stepLog } from "@falconess/race-view";
+import type { ContentIndex } from "@falconess/schema";
 import type { Ruleset } from "@falconess/sim";
 import type { WeekStep } from "../screens/model/week";
+import { crewGold } from "./crewGold";
 
 export type WeekFxKind =
   | "recovery"
@@ -18,6 +20,7 @@ export type WeekFxKind =
   | "mood-down"
   | "bond"
   | "sync"
+  | "bond-gold"
   | "points"
   | "skills";
 
@@ -41,14 +44,19 @@ export type WeekFx = {
 export type WeekFxPart = "all" | "action" | "race";
 
 /** The week's effects, in the order they play. */
-export function weekFx(step: WeekStep, ruleset?: Ruleset, part: WeekFxPart = "all"): WeekFx[] {
-  const all = weekFxAll(step, ruleset);
+export function weekFx(
+  step: WeekStep,
+  ruleset?: Ruleset,
+  part: WeekFxPart = "all",
+  content?: ContentIndex,
+): WeekFx[] {
+  const all = weekFxAll(step, ruleset, content);
   if (part === "all") return all;
   const raceKind = (e: WeekFx) => e.kind === "points" || e.kind.startsWith("mood-");
   return all.filter((e) => raceKind(e) === (part === "race"));
 }
 
-function weekFxAll(step: WeekStep, ruleset?: Ruleset): WeekFx[] {
+function weekFxAll(step: WeekStep, ruleset?: Ruleset, content?: ContentIndex): WeekFx[] {
   const { before, after } = step;
   const out: WeekFx[] = [];
   const keys = new Set(stepLog(before, after).notes);
@@ -76,6 +84,23 @@ function weekFxAll(step: WeekStep, ruleset?: Ruleset): WeekFx[] {
       (id) => (before.bond[id] ?? 0) < minBond && (after.bond[id] ?? 0) >= minBond,
     );
     if (synced.length > 0) out.push({ kind: "sync", good: true, crews: synced });
+  }
+  // F-10.7b (ADR-0028 §8): a crew whose bond reached the top this week taught its gold (after a
+  // training too: it is a milestone); none if she had already learned it
+  if (ruleset !== undefined && content !== undefined) {
+    const max = ruleset.season.bondMax;
+    const taught = crews.flatMap((id) => {
+      if ((before.bond[id] ?? 0) >= max || (after.bond[id] ?? 0) < max) return [];
+      const g = crewGold({ ruleset, content }, after, id);
+      return g && !before.learnedSkills.includes(g.gold) ? [{ id, gold: g.gold }] : [];
+    });
+    if (taught.length > 0)
+      out.push({
+        kind: "bond-gold",
+        good: true,
+        crews: taught.map((t) => t.id),
+        skills: taught.map((t) => t.gold),
+      });
   }
   // a goal race pays points by place (the Simulator's show on the training screen already)
   const race =
