@@ -434,6 +434,34 @@ describe("the reference policy and the v5 kits (F-8c, ADR-0028 §8)", () => {
     }
   });
 
+  it("in the last goal's week she buys what she can pay instead of saving (F-10 D3)", () => {
+    const f = fresh(v5, "peregrina");
+    const last = Math.max(...v5.content.getFalconess("peregrina").seasonGoals.map((g) => g.turn));
+    // a single hint, on her dearest white: it goes first and the cheaper ones wait behind it
+    const whites = usefulGenericActives(v5, f).filter((k) => !isGold(v5, k.id));
+    const dear = whites.reduce((a, k) => (k.cost > a.cost ? k : a));
+    const s0 = { ...f, skillHints: { [dear.id]: 0 } };
+    const offered = usefulGenericActives(v5, s0);
+    const first = offered[0];
+    const cheaper = offered.find((k) => first !== undefined && k.cost < first.cost);
+    expect(first?.id, "the hinted skill first").toBe(dear.id);
+    expect(cheaper, "a cheaper one behind it").toBeDefined();
+    const pts = cheaper?.cost ?? 0;
+    // before the last goal she saves for the first one (the cheaper one waits)
+    expect(skillsToLearn(v5, { ...s0, skillPoints: pts, turn: last - 1 })).toEqual([]);
+    // in its week nothing is left to save for: the cheaper one is bought
+    const atLast = skillsToLearn(v5, { ...s0, skillPoints: pts, turn: last });
+    expect(atLast).toContain(cheaper?.id);
+    expect(atLast.reduce((n, id) => n + skillCost(v5, s0, id), 0)).toBeLessThanOrEqual(pts);
+  });
+
+  it("keeps saving in the v4's last goal week: the rule is the v5's", () => {
+    const s0 = fresh(v4, "peregrina");
+    const last = Math.max(...v4.content.getFalconess("peregrina").seasonGoals.map((g) => g.turn));
+    const s = { ...s0, turn: last, skillPoints: 0 };
+    expect(skillsToLearn(v4, s)).toEqual([]);
+  });
+
   it("keeps the v4's cheapest-first order: no kit there", () => {
     const s = fresh(v4, "peregrina", 400);
     const costs = usefulGenericActives(v4, s).map((k) => k.cost);

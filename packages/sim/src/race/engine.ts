@@ -135,6 +135,18 @@ type Ctx = {
   readonly dashExact: boolean;
   /** ADR-0029 §P2 (v5): holding back ahead of the window before the final; null = never. */
   readonly hold: HoldKnobs | null;
+  /**
+   * PERF-3: flight knobs that `runnerTick` reads on every runner and tick, read once per race
+   * (false without flight, as `F?.knob` was).
+   */
+  readonly fLines: boolean;
+  readonly fAirDraftBand: boolean;
+  readonly fNeutral: boolean;
+  readonly fAirCruise: boolean;
+  readonly fDiveAirShare: boolean;
+  readonly fDiveDescent: boolean;
+  readonly fKickReplanFree: boolean;
+  readonly fHpHitFloor: boolean;
   /** Per lane: 1 until her start dash ends (the `cleanStart` log, only with `dashExact`). */
   startDash: Uint8Array;
   readonly posPerMm: number;
@@ -282,10 +294,11 @@ function runRace(
   // PERF-2: the drain divides by vBase written out; floorDiv's own check, once per race
   if (units.vBase === 0) throw new Error("floorDiv by zero");
   const rec = new RaceRecorder(full, E, R.log.sampleEveryTicks);
+  const F1 = flightOf(ruleset);
   const c: Ctx = {
     R,
     passiveIds: E.map((e) => e.passive),
-    F: flightOf(ruleset),
+    F: F1,
     G,
     A,
     T: A.tables,
@@ -295,6 +308,14 @@ function runRace(
     vBase: units.vBase,
     dashExact: techniqueOf(ruleset).dashTechPm > 0,
     hold: ruleset.positions?.hold ?? null,
+    fLines: F1?.lines === true,
+    fAirDraftBand: F1?.airDraftBand === true,
+    fNeutral: F1?.neutralStyles === true,
+    fAirCruise: F1?.airCruise === true,
+    fDiveAirShare: F1?.diveAirShare === true,
+    fDiveDescent: F1?.diveDescent === true,
+    fKickReplanFree: F1?.kickReplanFree === true,
+    fHpHitFloor: F1?.hpHitFloor === true,
     posPerMm: units.posPerMm,
     velPerMms: units.velPerMms,
     pulseCostMe: Math.floor((R.kE * R.pulseCostMult) / 1000),
@@ -491,10 +512,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   // B3. skills in id order
   const seg = S.seg[i] ?? 0;
   const segType =
-    F?.diveDescent === true &&
-    S.flPhase[i] === 3 &&
-    (S.fromBand[i] ?? 0) >= 2 &&
-    S.fallCause[i] !== 1
+    c.fDiveDescent && S.flPhase[i] === 3 && (S.fromBand[i] ?? 0) >= 2 && S.fallCause[i] !== 1
       ? SEG_DESCENT
       : (G.segType[seg] ?? SEG_FLAT);
   // PERF-2: a runner with no skill loops over nothing (the call is skipped, the same reads)
@@ -532,7 +550,7 @@ function runnerTick(c: Ctx, i: number): boolean {
     // the kick on low hp: the body's replans (a hit, the drip) are never capped
     if (
       (S.planCount[i] ?? 0) <= R.maxReplans ||
-      (c.kick.hiPm > 0 && F?.kickReplanFree === true && S.replanCause[i] === CAUSE_EFFORT)
+      (c.kick.hiPm > 0 && c.fKickReplanFree && S.replanCause[i] === CAUSE_EFFORT)
     )
       sprintPlan(c, i);
   }
@@ -544,8 +562,10 @@ function runnerTick(c: Ctx, i: number): boolean {
 
   // B8. speed (5)
   const b = S.b[i] ?? 0;
-  const exhausted = ((S.flags[i] ?? 0) & F_EXHAUSTED) !== 0;
-  const airborne = ((S.flags[i] ?? 0) & F_AIRBORNE) !== 0;
+  // PERF-3: one read of her flags for the speed step (nothing below writes them before `dash`)
+  const flags8 = S.flags[i] ?? 0;
+  const exhausted = (flags8 & F_EXHAUSTED) !== 0;
+  const airborne = (flags8 & F_AIRBORNE) !== 0;
   const style = T.phys[i] ?? 0;
   const pack = inPack(R, S, i);
   let tgt = (exhausted ? T.vMin : T.vC)[ibps(i, b, ph, seg)] ?? 0;
@@ -555,7 +575,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   if (cut > 0 && ph === PH_FINAL && !exhausted)
     tgt = Math.max(T.vMin[ibps(i, b, ph, seg)] ?? 0, Math.floor((tgt * (1000 - cut)) / 1000));
   // F6 (round 5): in the air the tow is one rule by band and metres (step A2), for every wing
-  const airBand = airborne && F?.airDraftBand === true;
+  const airBand = airborne && c.fAirDraftBand;
   const drafting = airBand
     ? S.dirty[i] === 1 && S.flPhase[i] === 2 && !exhausted
     : style === STYLE_HOVER && ph === PH_MIDDLE && pack && !exhausted;
@@ -566,7 +586,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   }
   let vCore = S.vCore[i] ?? 0;
   if (!airborne) {
-    let dash = ((S.flags[i] ?? 0) & F_DASH) !== 0;
+    let dash = (flags8 & F_DASH) !== 0;
     const dashPm = T.dashPm[i] ?? R.dashUntilPm;
     if (dash && dashEndsAt(c.vBase, vCore, tgt, dashPm)) {
       clearFlag(S, i, F_DASH);
@@ -590,7 +610,11 @@ function runnerTick(c: Ctx, i: number): boolean {
       }
     } else if (vCore > tgt) vCore = Math.max(tgt, vCore - R.kDecel);
     S.vCore[i] = vCore;
-  } else if (F?.airCruise && (S.flPhase[i] === 2 || (F.neutralStyles && S.flPhase[i] === 1)))
+  } else if (
+    F !== null &&
+    c.fAirCruise &&
+    (S.flPhase[i] === 2 || (c.fNeutral && S.flPhase[i] === 1))
+  )
     vCore = airCruiseTick(
       c,
       i,
@@ -618,12 +642,12 @@ function runnerTick(c: Ctx, i: number): boolean {
     // v3, `diveSurge` knob: the dive's surge decays by kDecel on top of the body speed
     surge = S.surge[i] ?? 0;
     S.surge[i] = Math.max(0, surge - R.kDecel);
-  } else if (airborne && S.flPhase[i] === 3 && (S.surge[i] ?? 0) > 0 && F?.diveAirShare) {
+  } else if (airborne && S.flPhase[i] === 3 && (S.surge[i] ?? 0) > 0 && c.fDiveAirShare) {
     // F2 (round 5): the share of the dive gained so far carries her down, undecayed; with neutral
     // styles it decays by kDecel as on the ground, so a slow fall gains no metres over a quick one
     surge = S.surge[i] ?? 0;
     S.diveAirMm[i] = (S.diveAirMm[i] ?? 0) + surge;
-    if (F.neutralStyles) S.surge[i] = Math.max(0, surge - R.kDecel);
+    if (c.fNeutral) S.surge[i] = Math.max(0, surge - R.kDecel);
   }
   const vTot = airborne
     ? vCore + surge
@@ -637,7 +661,8 @@ function runnerTick(c: Ctx, i: number): boolean {
   // two lines per band: in her band and line nobody flies through the runner ahead
   // PERF-2: nobody ahead in her line and no block running: `blocked` would only keep vOut
   if (
-    F?.lines &&
+    F !== null &&
+    c.fLines &&
     airborne &&
     S.flPhase[i] === 2 &&
     ((S.lnAhead[i] ?? -1) >= 0 || (S.blkRun[i] ?? 0) !== 0)
@@ -665,7 +690,7 @@ function runnerTick(c: Ctx, i: number): boolean {
     if ((S.guardLeft[i] ?? 0) === 0) damage(c, i, T.dmgTick[i] ?? 0);
   }
   // `climbAsHeld` written out
-  if (F !== null && (S.flPhase[i] === 2 || (F.neutralStyles && S.flPhase[i] === 1)))
+  if (F !== null && (S.flPhase[i] === 2 || (c.fNeutral && S.flPhase[i] === 1)))
     holdTick(c, i, F, vOut, seg);
 
   // B10. hp drain at the moved speed (6)
@@ -687,7 +712,7 @@ function runnerTick(c: Ctx, i: number): boolean {
       ? effortDrip(c, i, F, drain0)
       : 0;
   // the kick on low hp: the drip stops at her floor (the drain itself never does)
-  if (drip > 0 && F?.hpHitFloor === true)
+  if (drip > 0 && c.fHpHitFloor)
     drip = Math.min(drip, Math.max(0, (S.hp[i] ?? 0) - drain0 - (S.hpFloor[i] ?? 0)));
   // ADR-0029 §P2: held back she drains hpPm ‰ of both, and the ledger books the drip she pays
   const hpPm = held && c.hold !== null ? c.hold.hpPm : 1000;
@@ -720,7 +745,7 @@ function runnerTick(c: Ctx, i: number): boolean {
   const detouring = style === STYLE_GROUND && segType === SEG_JUMP;
   let disp = detouring ? detourDisp(vOut, T.detour[i] ?? 1000) : vOut;
   // PERF-2: no lateral move and the inside line: `lineDisp` would keep disp
-  if (F?.lines && (S.alt[i] ?? 0) >= 1 && ((S.latTicks[i] ?? 0) > 0 || S.line[i] === 1))
+  if (c.fLines && (S.alt[i] ?? 0) >= 1 && ((S.latTicks[i] ?? 0) > 0 || S.line[i] === 1))
     disp = lineDisp(c, i, disp);
   const newPos = pos + disp;
   S.prevPos[i] = pos;
