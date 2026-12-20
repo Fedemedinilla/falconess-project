@@ -4,7 +4,7 @@
  * `v3+<name>`; the draft keeps version "v3", so seasons and content read v3's.
  * docs/design/stats-con-verbo.md.
  */
-import type { ContentIndex, SeasonGoal } from "@falconess/schema";
+import type { ContentIndex, Course, SeasonGoal } from "@falconess/schema";
 import {
   type FlightConstants,
   getRuleset,
@@ -18,6 +18,7 @@ import {
   withSeasonKnobs,
   withTechnique,
 } from "@falconess/sim";
+import { courseOf } from "./field.js";
 
 export type Draft = {
   /** Another draft this one starts from. */
@@ -38,6 +39,11 @@ export type Draft = {
   readonly goals?: Readonly<Record<string, GoalPatches>>;
   /** The attentive player's Technique and Courage shares (policy.ts `attentiveShares`). */
   readonly attentive?: { readonly technique?: number; readonly courage?: number };
+  /**
+   * ADR-0032: the draft's own version of some tracks, by id (a track the ruleset already races),
+   * for its race jobs (`courseFor`) and its seasons (`draftContent`): the content is untouched.
+   */
+  readonly courses?: Readonly<Record<string, Course>>;
 };
 
 export type GoalPatches = {
@@ -267,20 +273,51 @@ const attOf = (R: Ruleset): Record<string, number> =>
     ? { ...R.attentive }
     : {};
 
-/** The goal patches of a job's draft, its bases' first (a later draft wins on the same goal). */
-function draftGoals(rs: string): Record<string, GoalPatches[]> {
+/** The drafts of a job's chain, its bases' first. */
+function draftChain(rs: string, drafts: Readonly<Record<string, Draft>>): Draft[] {
   const name = rs.split("+")[1];
   const chain: Draft[] = [];
   for (let n = name, i = 0; n !== undefined && i < 8; i++) {
-    const d = DRAFTS[n];
+    const d = drafts[n];
     if (d === undefined) throw new Error(`unknown draft ${n}`);
     chain.unshift(d);
     n = d.base;
   }
+  return chain;
+}
+
+/** The goal patches of a job's draft, its bases' first (a later draft wins on the same goal). */
+function draftGoals(
+  rs: string,
+  drafts: Readonly<Record<string, Draft>>,
+): Record<string, GoalPatches[]> {
   const out: Record<string, GoalPatches[]> = {};
-  for (const d of chain)
+  for (const d of draftChain(rs, drafts))
     for (const [f, p] of Object.entries(d.goals ?? {})) out[f] = [...(out[f] ?? []), p];
   return out;
+}
+
+/** The own tracks of a job's draft (ADR-0032), a later draft winning; each must be a known track. */
+function draftCourses(rs: string, drafts: Readonly<Record<string, Draft>>): Map<string, Course> {
+  const out = new Map<string, Course>();
+  for (const d of draftChain(rs, drafts))
+    for (const [id, c] of Object.entries(d.courses ?? {})) {
+      courseOf(id, rs.split("+")[0]); // throws on a track the ruleset does not race
+      out.set(id, c);
+    }
+  return out;
+}
+
+/**
+ * The track a race job of `rs` runs on (ADR-0032): its draft's version, else the ruleset's own
+ * (its calendar's), else the shared one.
+ */
+export function courseFor(
+  rs: string,
+  id: string,
+  drafts: Readonly<Record<string, Draft>> = DRAFTS,
+): Course {
+  return draftCourses(rs, drafts).get(id) ?? courseOf(id, rs.split("+")[0]);
 }
 
 function patchGoals(
@@ -305,11 +342,18 @@ function patchGoals(
 }
 
 /**
- * The season content a job of `rs` plays: `content` itself, or with the draft's goal patches on
- * `getFalconess` (a patch names an existing goal by its turn; one for a missing turn throws).
+ * The season content a job of `rs` plays: `content` itself, or with the draft's own tracks
+ * (ADR-0032) and its goal patches on `getFalconess` (a patch names an existing goal by its turn;
+ * one for a missing turn throws).
  */
-export function draftContent(rs: string, content: ContentIndex): ContentIndex {
-  const goals = draftGoals(rs);
+export function draftContent(
+  rs: string,
+  content0: ContentIndex,
+  drafts: Readonly<Record<string, Draft>> = DRAFTS,
+): ContentIndex {
+  const own = draftCourses(rs, drafts);
+  const content = own.size === 0 ? content0 : withCourses(content0, own);
+  const goals = draftGoals(rs, drafts);
   if (Object.keys(goals).length === 0) return content;
   for (const [f, ps] of Object.entries(goals)) {
     const F = content.getFalconess(f);
@@ -346,5 +390,16 @@ export function draftContent(rs: string, content: ContentIndex): ContentIndex {
             }),
       };
     },
+  };
+}
+
+/** `content` with some tracks replaced (ADR-0032). */
+function withCourses(content: ContentIndex, own: ReadonlyMap<string, Course>): ContentIndex {
+  const courses = new Map(content.courses);
+  for (const [id, c] of own) courses.set(id, c);
+  return {
+    ...content,
+    courses,
+    getCourse: (id: string) => own.get(id) ?? content.getCourse(id),
   };
 }

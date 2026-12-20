@@ -47,6 +47,7 @@ import {
   evaluateGuardrails,
   type Merged,
 } from "./balance/evaluate.js";
+import { courseFor } from "./balance/drafts.js";
 import { courseLengthM, courseOf } from "./balance/field.js";
 import { GATED_GROUPS, invarianceDigests } from "./balance/invariance.js";
 import { localInvarianceApi } from "./balance/invariance-api.js";
@@ -383,7 +384,7 @@ const results = evaluateGuardrails({
   b8,
   calendar: loadCalendar(RS),
   goalsPerSeason,
-  lengthM: (t) => courseLengthM(courseOf(t)),
+  lengthM: (t) => courseLengthM(courseFor(V3, t)),
   longest: LONGEST,
   cpu: cpus()[0]?.model.trim() ?? "",
   quick: QUICK,

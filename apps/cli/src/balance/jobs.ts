@@ -23,7 +23,7 @@ import {
   type SimContext,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
-import { balanceRuleset, draftContent } from "./drafts.js";
+import { balanceRuleset, courseFor, draftContent } from "./drafts.js";
 import {
   courseLengthM,
   courseOf,
@@ -155,7 +155,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
   switch (job.kind) {
     case "field": {
       // B1-B3: the equal field, win share per position
-      const course = courseOf(job.track);
+      const course = courseFor(job.rs, job.track);
       for (let k = job.k0; k < job.k1; k++) {
         const roles = equalRoles(k);
         const log = race(
@@ -176,7 +176,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
     }
     case "statValue": {
       // B5: metres of +bump of each stat for one runner of the default field
-      const course = courseOf(job.track);
+      const course = courseFor(job.rs, job.track);
       const L = courseLengthM(course);
       for (let k = job.k0; k < job.k1; k++) {
         const roles = defaultRoles();
@@ -207,7 +207,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
     }
     case "sigma": {
       // B6: finish times of the same builds over seeds, default field at 600
-      const course = courseOf(job.track);
+      const course = courseFor(job.rs, job.track);
       const roles = defaultRoles();
       const t: number[][] = roles.map(() => []);
       for (let k = job.k0; k < job.k1; k++) {

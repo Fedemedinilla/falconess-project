@@ -4,7 +4,7 @@
  * same entries and the same lane rotation, so `pnpm balance:barandas` measures exactly what the
  * prototype measured.
  */
-import { loadCatalogueCourses, loadContent } from "@falconess/content";
+import { loadCatalogueCourses, loadContent, loadSeasonContent } from "@falconess/content";
 import type {
   Aptitude,
   Course,
@@ -35,9 +35,14 @@ export const DEFAULT_POS: Readonly<Record<Style, Position>> = {
 
 const catalogue = new Map(loadCatalogueCourses().map((c) => [c.id, c]));
 
-/** A track of the v3 catalogue: `courses-v3/` or the content's courses. */
-export function courseOf(id: string): Course {
-  return catalogue.get(id) ?? content.getCourse(id);
+/**
+ * A track of the v3 catalogue: `courses-v3/` or the content's courses. With a ruleset version,
+ * that ruleset's season track: its calendar's own version when it has one (ADR-0032).
+ */
+export function courseOf(id: string, rulesetVersion?: string): Course {
+  const own =
+    rulesetVersion === undefined ? undefined : loadSeasonContent(rulesetVersion).courses.get(id);
+  return own ?? catalogue.get(id) ?? content.getCourse(id);
 }
 
 export const courseLengthM = (c: Course): number => c.segments.reduce((q, s) => q + s.length, 0);
