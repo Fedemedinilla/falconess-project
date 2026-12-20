@@ -101,6 +101,18 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
 }
 
 /**
+ * F-10 D3 (owner 2026-12-20, «gasto al final en la política»): with the kit rules on (v5), in the
+ * last goal's week nothing is left to save for, so she buys every useful skill she can pay instead
+ * of stopping at the first she cannot (the hinted one she was saving for). v1-v4 keep stopping.
+ */
+function spendsAllNow(ctx: SimContext, state: SeasonState): boolean {
+  const kit = kitOf(ctx);
+  if (kit.kitHintPm <= 0 && !kit.goldNeedsHint) return false;
+  const turns = seasonGoalsOf(ctx, state).map((g) => g.turn);
+  return turns.length > 0 && state.turn === Math.max(...turns);
+}
+
+/**
  * What the policy learns at the workshop now: the useful generic actives in cheapest-first order
  * while the skill points last, up to the learn cap (`learnCap`: `maxLearnedSkills` plus the
  * build's skill slots, the unique skill included). A gold takes its white's place and needs no room
@@ -112,10 +124,14 @@ export function skillsToLearn(ctx: SimContext, state: SeasonState): string[] {
   let points = state.skillPoints;
   let room = learnCap(ctx, state) - state.learnedSkills.length;
   const out: string[] = [];
+  const spendAll = spendsAllNow(ctx, state);
   for (const skill of usefulGenericActives(ctx, state)) {
     // ADR-0028 §7: a gold takes its white's place and needs no room
     const gold = skill.upgradeOf !== undefined;
-    if (skill.cost > points) break;
+    if (skill.cost > points) {
+      if (spendAll) continue;
+      break;
+    }
     if (!gold && room <= 0) continue;
     points -= skill.cost;
     if (!gold) room -= 1;
