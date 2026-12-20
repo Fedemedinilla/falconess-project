@@ -1645,6 +1645,124 @@
   color: var(--ok);
   box-shadow: inset 0 0 0 1.5px var(--ok);
 }
+/* F-10.8 (v5, option A): the list by moment, with the condition's letter and the effect */
+.fitTabs {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.app .fitTab {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tx2);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.app .fitTabOn {
+  background: var(--ink);
+  color: var(--yel);
+}
+.skgroup {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 6px;
+}
+.skgh {
+  margin: 4px 2px 0;
+  font-family: var(--cn);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tx2);
+}
+.skgh span {
+  margin-left: 6px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ui);
+}
+.skfx {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fx_speed {
+  background: #e2effa;
+  color: #1761a0;
+}
+.fx_accel {
+  background: #fdeedd;
+  color: #a14600;
+}
+.fx_energy {
+  background: #dff3f5;
+  color: #0b6574;
+}
+.fx_other {
+  background: var(--soft);
+  color: var(--tx2);
+}
+.condTag,
+.fxTag,
+.goldTag {
+  height: 20px;
+  line-height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fxTag {
+  background: var(--soft);
+  color: var(--tx2);
+}
+.goldTag {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fbe9a6;
+  color: #6b4e00;
+}
+.fit_good {
+  background: #e3f3ea;
+  color: #1e6b3e;
+}
+.fit_some {
+  background: var(--warnbg);
+  color: var(--warnt);
+}
+.fit_poor {
+  background: var(--soft);
+  color: #5d6b78;
+}
+.app .showHidden {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 1px dashed var(--ui);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tx2);
+  font-size: 14px;
+  font-weight: 600;
+}
 /* a gold that needs a hint she does not have: listed, greyed, never learnable */
 .skLocked .snm {
   opacity: 0.6;

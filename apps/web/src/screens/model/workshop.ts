@@ -10,8 +10,11 @@
  */
 import type {
   ActiveSkill,
+  Aptitude,
+  Distance,
   PartType,
   Position,
+  RacePhase,
   RunInput,
   SeasonState,
   Skill,
@@ -285,6 +288,82 @@ export function workshopSkills(ctx: SimContext, state: SeasonState): WorkshopSki
         a.cost - b.cost ||
         (a.id < b.id ? -1 : 1),
     );
+}
+
+/** F-10.8: how well a skill's condition fits her (green A-S/B, amber C, grey D-G). */
+export type SkillFit = "good" | "some" | "poor";
+
+/** F-10.8: the condition a v5 skill names (ADR-0028 §7), with her letter in it this season. */
+export type SkillCondition =
+  | { readonly kind: "position"; readonly key: Position; readonly letter: Aptitude | undefined }
+  | { readonly kind: "distance"; readonly key: Distance; readonly letter: Aptitude | undefined };
+
+/** F-10.8: what a skill does, for its icon: its main effect. */
+export type SkillEffectKind = "speed" | "accel" | "energy" | "other";
+
+/** A row of the v5 workshop's list (F-10.8, option A). */
+export type ListedSkill = WorkshopSkill & {
+  readonly condition: SkillCondition | undefined;
+  readonly fit: SkillFit;
+  readonly effectKind: SkillEffectKind;
+};
+
+/** One moment of the race and its skills (F-10.8). */
+export type SkillGroup = { readonly phase: RacePhase; readonly skills: readonly ListedSkill[] };
+
+const PHASES: readonly RacePhase[] = ["start", "middle", "final", "any"];
+const FIT_ORDER: Record<SkillFit, number> = { good: 0, some: 1, poor: 2 };
+
+function fitOf(letter: Aptitude | undefined): SkillFit {
+  if (letter === undefined) return "good";
+  if (letter === "S" || letter === "A" || letter === "B") return "good";
+  return letter === "C" ? "some" : "poor";
+}
+
+function effectKindOf(skill: ActiveSkill): SkillEffectKind {
+  const e = skill.effect;
+  if (e.speed > 0) return "speed";
+  if (e.accel > 0) return "accel";
+  if (e.energyRefund > 0) return "energy";
+  return "other";
+}
+
+/**
+ * The v5 workshop's list by moment (F-10.8, option A of the design, owner 2026-12-11): the skills
+ * of `workshopSkills` grouped by `trigger.phase` in race order, each with its condition and her
+ * letter for it (her season's, so a lifted letter counts), how well it fits and its effect. In a
+ * moment: what fits first, then her kit, then the price; the locked golds last. Off (undefined)
+ * where the ruleset has no kit (v1-v4): there the workshop keeps its flat list (owner 2026-12-20).
+ */
+export function skillGroups(ctx: SimContext, state: SeasonState): SkillGroup[] | undefined {
+  if (!kitShown(ctx)) return undefined;
+  const rows = workshopSkills(ctx, state).map((s): ListedSkill => {
+    const t = s.trigger;
+    const condition: SkillCondition | undefined =
+      t.runningPosition !== undefined
+        ? {
+            kind: "position",
+            key: t.runningPosition,
+            letter: state.positionAptitude[t.runningPosition],
+          }
+        : t.distance !== undefined
+          ? { kind: "distance", key: t.distance, letter: state.distanceAptitude?.[t.distance] }
+          : undefined;
+    return { ...s, condition, fit: fitOf(condition?.letter), effectKind: effectKindOf(s) };
+  });
+  return PHASES.map((phase) => ({
+    phase,
+    skills: rows
+      .filter((s) => s.trigger.phase === phase)
+      .sort(
+        (a, b) =>
+          Number(a.locked) - Number(b.locked) ||
+          FIT_ORDER[a.fit] - FIT_ORDER[b.fit] ||
+          Number(b.kit) - Number(a.kit) ||
+          a.cost - b.cost ||
+          (a.id < b.id ? -1 : 1),
+      ),
+  })).filter((g) => g.skills.length > 0);
 }
 
 /** Every skill the workshop could list now, locked golds included (no price yet). */
