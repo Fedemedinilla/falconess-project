@@ -251,8 +251,10 @@ Se trabaja en paralelo, sin cambiar el foco:
     - ✅ F-10.7, las pantallas del kit en la v5: el taller marca el kit, el precio con pista y la
       dorada sin pista en gris (#176); el log dice qué cuadrilla dio cada pista y el entreno lo
       muestra (ADR-0028 §12, #177); la dorada de cuadrilla en el panel y en los efectos (#178);
-    - ⬜ el resto: la lista de habilidades (F-10.8), B1-B3 y B5 de la v5, los puntos sin gastar,
-      la velocidad de `runnerTick` y la activación (F-10.9).
+    - ✅ F-10.8, la lista de habilidades de la v5: el taller las agrupa por momento de la carrera,
+      con la condición y la letra de la corredora, el efecto y el filtro «Para ella» (#180);
+    - ⬜ el resto: B1-B3 y B5 de la v5, los puntos sin gastar, la velocidad de `runnerTick` y la
+      activación (F-10.9).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
