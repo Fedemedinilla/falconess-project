@@ -1,5 +1,5 @@
 import { buildField, contentLabels, isFlightLog, signatureFrameOf } from "@falconess/race-view";
-import { DEFAULT_POSITION, POSITIONS } from "@falconess/schema";
+import { DEFAULT_POSITION, POSITIONS, withCalendar } from "@falconess/schema";
 import {
   CURRENT_RULESET,
   freezeEntry,
@@ -9,7 +9,7 @@ import {
   simulateRace,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { catalogueCourses, simContext } from "../content/load";
+import { catalogueCourses, getContent, seasonCalendar, simContext } from "../content/load";
 import {
   cliArgs,
   defaultForm,
@@ -144,6 +144,22 @@ describe("the free race form", () => {
     if (!player) throw new Error("no player");
     expect(labels.runnerName(player)).toBe("Peregrina");
     expect(labels.livery(player.manufacturer)?.primary).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+});
+
+describe("the free race on a ruleset's own tracks (ADR-0032)", () => {
+  it("offers the ruleset's version of a track, not the shared one", () => {
+    const base = simContext("v5");
+    const cal = seasonCalendar("v5");
+    if (cal === undefined) throw new Error("v5 has a calendar");
+    const steps = base.content.getCourse("steps");
+    const mine = { ...steps, version: steps.version + 1, segments: steps.segments.slice(0, 2) };
+    const own = {
+      ...base,
+      content: withCalendar(getContent(), { ...cal, courses: [mine] }, catalogueCourses()),
+    };
+    expect(freeCourses(own).get("steps")).toBe(mine);
+    expect(freeCourses(own).get("crossing")).toBe(base.content.getCourse("crossing"));
   });
 });
 
