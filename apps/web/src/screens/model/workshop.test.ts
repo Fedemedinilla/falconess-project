@@ -24,6 +24,7 @@ import {
   planOps,
   planReport,
   rerollableFrames,
+  skillGroups,
   withPart,
   workshopInput,
   workshopSkills,
@@ -338,5 +339,76 @@ describe("the v5 workshop shows her kit, the hints and the locked golds (F-10.7a
     const list = workshopSkills(v4, s);
     expect(list.map((k) => k.id)).toEqual(learnableSkills(v4, s).map((k) => k.id));
     expect(list.some((k) => k.kit || k.locked || k.hintPm > 0)).toBe(false);
+  });
+});
+
+describe("the v5 workshop's list by moment and fit (F-10.8, option A)", () => {
+  const v5 = { ruleset: RULESET_V5, content: getContent() };
+  const v4 = { ruleset: RULESET_V4, content: getContent() };
+  const start = (c: typeof v5) => ({
+    ...startSeason(c, "lista", {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    }),
+    skillPoints: 1000,
+  });
+  const all = (groups: ReturnType<typeof skillGroups>) => groups.flatMap((g) => g.skills);
+
+  it("groups every listed skill by its moment, in race order, with no empty group", () => {
+    const s = start(v5);
+    const groups = skillGroups(v5, s);
+    expect(groups.map((g) => g.phase)).toEqual(["start", "middle", "final", "any"]);
+    expect(groups.every((g) => g.skills.length > 0)).toBe(true);
+    for (const g of groups) for (const k of g.skills) expect(k.trigger.phase).toBe(g.phase);
+    // the same skills as the flat list, none lost or added
+    expect(all(groups).map((k) => k.id).sort()).toEqual(
+      workshopSkills(v5, s).map((k) => k.id).sort(),
+    );
+  });
+
+  it("reads the condition's letter from her season: Remate A fits, Pelotón E does not", () => {
+    const s = start(v5);
+    const by = new Map(all(skillGroups(v5, s)).map((k) => [k.id, k]));
+    expect(by.get("closer-kick")?.condition).toEqual({ kind: "position", key: "closer", letter: "A" });
+    expect(by.get("closer-kick")?.fit).toBe("good");
+    expect(by.get("stalk-kick")?.fit).toBe("some");
+    expect(by.get("pack-kick")?.fit).toBe("poor");
+    expect(by.get("long-kick")?.condition).toEqual({ kind: "distance", key: "long", letter: "C" });
+    expect(by.get("sprint-kick")?.fit).toBe("good");
+    // a generic skill has no condition and always fits
+    expect(by.get("curve-breath")?.condition).toBeUndefined();
+    expect(by.get("curve-breath")?.fit).toBe("good");
+    // a lifted letter in her season counts, not her sheet's
+    const lifted = { ...s, positionAptitude: { ...s.positionAptitude, pack: "B" as const } };
+    expect(all(skillGroups(v5, lifted)).find((k) => k.id === "pack-kick")?.fit).toBe("good");
+  });
+
+  it("names each skill's effect", () => {
+    const by = new Map(all(skillGroups(v5, start(v5))).map((k) => [k.id, k]));
+    expect(by.get("closer-kick")?.effectKind).toBe("speed");
+    expect(by.get("lead-breath")?.effectKind).toBe("energy");
+    expect(by.get("clean-start-v5")?.effectKind).toBe("accel");
+  });
+
+  it("puts in each moment what fits first, then her kit, then the price; locked golds last", () => {
+    const order = { good: 0, some: 1, poor: 2 };
+    for (const g of skillGroups(v5, { ...start(v5), learnedSkills: ["lead-kick"] })) {
+      const open = g.skills.filter((k) => !k.locked);
+      expect(g.skills.slice(0, open.length)).toEqual(open);
+      for (let i = 1; i < open.length; i++) {
+        const a = open[i - 1];
+        const b = open[i];
+        if (a === undefined || b === undefined) continue;
+        expect(order[a.fit] <= order[b.fit]).toBe(true);
+        if (a.fit === b.fit) expect(Number(a.kit) >= Number(b.kit)).toBe(true);
+        if (a.fit === b.fit && a.kit === b.kit) expect(a.cost <= b.cost).toBe(true);
+      }
+    }
+  });
+
+  it("is off on v4: the workshop keeps its flat list", () => {
+    expect(skillGroups(v4, start(v4))).toBeUndefined();
   });
 });
