@@ -294,10 +294,11 @@ function runRace(
   // PERF-2: the drain divides by vBase written out; floorDiv's own check, once per race
   if (units.vBase === 0) throw new Error("floorDiv by zero");
   const rec = new RaceRecorder(full, E, R.log.sampleEveryTicks);
+  const F1 = flightOf(ruleset);
   const c: Ctx = {
     R,
     passiveIds: E.map((e) => e.passive),
-    F: flightOf(ruleset),
+    F: F1,
     G,
     A,
     T: A.tables,
@@ -307,14 +308,14 @@ function runRace(
     vBase: units.vBase,
     dashExact: techniqueOf(ruleset).dashTechPm > 0,
     hold: ruleset.positions?.hold ?? null,
-    fLines: flightOf(ruleset)?.lines === true,
-    fAirDraftBand: flightOf(ruleset)?.airDraftBand === true,
-    fNeutral: flightOf(ruleset)?.neutralStyles === true,
-    fAirCruise: flightOf(ruleset)?.airCruise === true,
-    fDiveAirShare: flightOf(ruleset)?.diveAirShare === true,
-    fDiveDescent: flightOf(ruleset)?.diveDescent === true,
-    fKickReplanFree: flightOf(ruleset)?.kickReplanFree === true,
-    fHpHitFloor: flightOf(ruleset)?.hpHitFloor === true,
+    fLines: F1?.lines === true,
+    fAirDraftBand: F1?.airDraftBand === true,
+    fNeutral: F1?.neutralStyles === true,
+    fAirCruise: F1?.airCruise === true,
+    fDiveAirShare: F1?.diveAirShare === true,
+    fDiveDescent: F1?.diveDescent === true,
+    fKickReplanFree: F1?.kickReplanFree === true,
+    fHpHitFloor: F1?.hpHitFloor === true,
     posPerMm: units.posPerMm,
     velPerMms: units.velPerMms,
     pulseCostMe: Math.floor((R.kE * R.pulseCostMult) / 1000),
