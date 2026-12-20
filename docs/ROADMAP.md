@@ -248,7 +248,11 @@ Se trabaja en paralelo, sin cambiar el foco:
       se disparan para su posición y la distancia, sin doradas, como la jugadora (#170);
     - ✅ F-10.6, las finales Exigente sin Némesis: la T48 de Peregrina, Cernícala y Caracara corre
       un campo de 1200, 1200 y 1250 ‰, y E1 de la v5 pasa con 69,7-81,4 % (#174);
-    - ⬜ el resto: las pantallas del kit y la activación.
+    - ✅ F-10.7, las pantallas del kit en la v5: el taller marca el kit, el precio con pista y la
+      dorada sin pista en gris (#176); el log dice qué cuadrilla dio cada pista y el entreno lo
+      muestra (ADR-0028 §12, #177); la dorada de cuadrilla en el panel y en los efectos (#178);
+    - ⬜ el resto: la lista de habilidades (F-10.8), B1-B3 y B5 de la v5, los puntos sin gastar,
+      la velocidad de `runnerTick` y la activación (F-10.9).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
