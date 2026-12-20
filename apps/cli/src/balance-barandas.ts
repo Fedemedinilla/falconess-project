@@ -40,6 +40,7 @@ import {
   measuredRuleset,
   rulesetLabelSuffix,
 } from "./balance/barandas.js";
+import { courseFor } from "./balance/drafts.js";
 import {
   type B8Check,
   type BarandasSpec,
@@ -47,7 +48,6 @@ import {
   evaluateGuardrails,
   type Merged,
 } from "./balance/evaluate.js";
-import { courseFor } from "./balance/drafts.js";
 import { courseLengthM, courseOf } from "./balance/field.js";
 import { GATED_GROUPS, invarianceDigests } from "./balance/invariance.js";
 import { localInvarianceApi } from "./balance/invariance-api.js";
