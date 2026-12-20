@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, t, test, textPattern } from "./fixtures";
 import { continueRun, settle, skipScene } from "./mobile-helpers";
 
@@ -58,10 +59,13 @@ test("the v5 workshop: her kit first, the hint's price, a gold without a hint gr
 }) => {
   await openWorkshop(page);
   const rows = page.locator('li:has([id^="m-habilidad-"])');
-  // her kit's two whites come first, each tagged and at the hint's price (80 → 64)
-  await expect(rows.nth(0)).toHaveAttribute("data-kit", "true");
-  await expect(rows.nth(1)).toHaveAttribute("data-kit", "true");
-  await expect(rows.nth(2)).not.toHaveAttribute("data-kit", "true");
+  // F-10.8: the list goes by moment; in each, her kit's whites come first among what suits her,
+  // each tagged and at the hint's price (80 → 64)
+  const start = page.locator('section[data-phase="start"] li:has([id^="m-habilidad-"])');
+  const final = page.locator('section[data-phase="final"] li:has([id^="m-habilidad-"])');
+  await expect(start.nth(0)).toHaveAttribute("data-kit", "true");
+  await expect(final.nth(0)).toHaveAttribute("data-kit", "true");
+  await expect(final.nth(1)).not.toHaveAttribute("data-kit", "true");
   const kick = page.locator("li:has(#m-habilidad-closer-kick)");
   await expect(kick).toContainText(t("ui.m.skills.kit"));
   await expect(kick).toContainText(t("ui.m.skills.hint", { pct: 20 }));
@@ -71,16 +75,72 @@ test("the v5 workshop: her kit first, the hint's price, a gold without a hint gr
   );
   // a white outside her kit has no tag and its own price
   await expect(page.locator("li:has(#m-habilidad-lead-kick)")).toHaveCount(0);
-  const plain = rows.nth(2);
+  const plain = final.nth(1);
   await expect(plain).not.toContainText(t("ui.m.skills.kit"));
-  // the gold over «lead-kick»: listed last, greyed, its button off and saying why
+  await expect(rows.first()).toBeVisible();
+  // the gold over «lead-kick»: last of its moment, greyed, its button off and saying why
   const gold = page.locator("#m-habilidad-lead-kick-gold");
-  await expect(rows.last()).toHaveAttribute("data-locked", "true");
+  await expect(final.last()).toHaveAttribute("data-locked", "true");
   await expect(gold).toBeDisabled();
   await expect(gold).toContainText(t("ui.m.skills.locked"));
   await gold.click({ force: true });
   await expect(gold).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#m-taller-confirmar")).toBeDisabled();
+});
+
+test("F-10.8: the v5 workshop by moment, with her letter for each condition", async ({ page }) => {
+  await openWorkshop(page);
+  // the moments in race order, each with its title
+  const phases = await page
+    .locator("section[data-phase]")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-phase")));
+  expect(phases).toEqual(["start", "middle", "final", "any"]);
+  await expect(page.locator("#m-taller-momento-final")).toContainText(t("ui.m.skills.phase.final"));
+  // «Remate largo» runs as Remate, her A: green; «Salto de acecho», her C: amber
+  const kick = page.locator("li:has(#m-habilidad-closer-kick)");
+  await expect(kick).toHaveAttribute("data-fit", "good");
+  await expect(kick.locator("[data-cond]")).toHaveText(`${t("position.closer")} A`);
+  await expect(kick).toContainText(t("ui.m.skills.effect.speed"));
+  await expect(page.locator("li:has(#m-habilidad-stalk-kick)")).toHaveAttribute("data-fit", "some");
+  // a distance names her letter too: the Long is her C
+  await expect(page.locator("li:has(#m-habilidad-long-kick) [data-cond]")).toHaveText(
+    `${t("ui.flight.distance.long")} C`,
+  );
+  // a generic skill has no condition
+  await expect(page.locator("li:has(#m-habilidad-curve-breath) [data-cond]")).toHaveCount(0);
+});
+
+test("F-10.8: «Para Peregrina» folds what does not suit her, «Todas» shows it", async ({
+  page,
+}) => {
+  await openWorkshop(page);
+  const mine = page.locator("#m-taller-para-ella");
+  await expect(mine).toHaveText(t("ui.m.skills.forHer", { name: t("falconess.peregrina") }));
+  await expect(mine).toHaveAttribute("aria-pressed", "true");
+  // «Hueco en la rueda» runs as Pelotón, her E: folded
+  await expect(page.locator("#m-habilidad-pack-kick")).toHaveCount(0);
+  const more = page.locator("#m-taller-ver-ocultas");
+  await expect(more).toHaveText(textPattern("ui.m.skills.hidden"));
+  await more.click();
+  await expect(page.locator("#m-taller-todas")).toHaveAttribute("aria-pressed", "true");
+  const pack = page.locator("li:has(#m-habilidad-pack-kick)");
+  await expect(pack).toHaveAttribute("data-fit", "poor");
+  await expect(pack.locator("[data-cond]")).toHaveText(`${t("position.pack")} E`);
+  await expect(more).toHaveCount(0);
+  // and back: folded again
+  await mine.click();
+  await expect(page.locator("#m-habilidad-pack-kick")).toHaveCount(0);
+  await expect(more).toBeVisible();
+});
+
+test("F-10.8: the grouped workshop passes axe", async ({ page }) => {
+  await openWorkshop(page);
+  await page.click("#m-taller-todas");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+    [],
+  );
 });
 
 for (const [w, h, font] of [
@@ -93,7 +153,14 @@ for (const [w, h, font] of [
     await page.setViewportSize({ width: w, height: h });
     await openWorkshop(page);
     if (font === "wide") await page.addStyleTag({ content: WIDE });
-    for (const id of ["closer-kick", "lead-kick-gold"]) {
+    await page.click("#m-taller-todas");
+    for (const id of [
+      "closer-kick",
+      "lead-kick-gold",
+      "pack-kick",
+      "long-kick",
+      "clean-start-v5",
+    ]) {
       const row = page.locator(`li:has(#m-habilidad-${id})`);
       const fits = await row.evaluate((li) => {
         const r = li.getBoundingClientRect();

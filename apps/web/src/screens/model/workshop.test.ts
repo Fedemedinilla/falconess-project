@@ -354,24 +354,35 @@ describe("the v5 workshop's list by moment and fit (F-10.8, option A)", () => {
     }),
     skillPoints: 1000,
   });
-  const all = (groups: ReturnType<typeof skillGroups>) => groups.flatMap((g) => g.skills);
+  const groupsOf = (s: SeasonState) => skillGroups(v5, s) ?? [];
+  const all = (groups: ReturnType<typeof groupsOf>) => groups.flatMap((g) => g.skills);
 
   it("groups every listed skill by its moment, in race order, with no empty group", () => {
     const s = start(v5);
-    const groups = skillGroups(v5, s);
+    const groups = groupsOf(s);
     expect(groups.map((g) => g.phase)).toEqual(["start", "middle", "final", "any"]);
     expect(groups.every((g) => g.skills.length > 0)).toBe(true);
     for (const g of groups) for (const k of g.skills) expect(k.trigger.phase).toBe(g.phase);
     // the same skills as the flat list, none lost or added
-    expect(all(groups).map((k) => k.id).sort()).toEqual(
-      workshopSkills(v5, s).map((k) => k.id).sort(),
+    expect(
+      all(groups)
+        .map((k) => k.id)
+        .sort(),
+    ).toEqual(
+      workshopSkills(v5, s)
+        .map((k) => k.id)
+        .sort(),
     );
   });
 
   it("reads the condition's letter from her season: Remate A fits, Pelotón E does not", () => {
     const s = start(v5);
-    const by = new Map(all(skillGroups(v5, s)).map((k) => [k.id, k]));
-    expect(by.get("closer-kick")?.condition).toEqual({ kind: "position", key: "closer", letter: "A" });
+    const by = new Map(all(groupsOf(s)).map((k) => [k.id, k]));
+    expect(by.get("closer-kick")?.condition).toEqual({
+      kind: "position",
+      key: "closer",
+      letter: "A",
+    });
     expect(by.get("closer-kick")?.fit).toBe("good");
     expect(by.get("stalk-kick")?.fit).toBe("some");
     expect(by.get("pack-kick")?.fit).toBe("poor");
@@ -382,11 +393,11 @@ describe("the v5 workshop's list by moment and fit (F-10.8, option A)", () => {
     expect(by.get("curve-breath")?.fit).toBe("good");
     // a lifted letter in her season counts, not her sheet's
     const lifted = { ...s, positionAptitude: { ...s.positionAptitude, pack: "B" as const } };
-    expect(all(skillGroups(v5, lifted)).find((k) => k.id === "pack-kick")?.fit).toBe("good");
+    expect(all(groupsOf(lifted)).find((k) => k.id === "pack-kick")?.fit).toBe("good");
   });
 
   it("names each skill's effect", () => {
-    const by = new Map(all(skillGroups(v5, start(v5))).map((k) => [k.id, k]));
+    const by = new Map(all(groupsOf(start(v5))).map((k) => [k.id, k]));
     expect(by.get("closer-kick")?.effectKind).toBe("speed");
     expect(by.get("lead-breath")?.effectKind).toBe("energy");
     expect(by.get("clean-start-v5")?.effectKind).toBe("accel");
@@ -394,7 +405,7 @@ describe("the v5 workshop's list by moment and fit (F-10.8, option A)", () => {
 
   it("puts in each moment what fits first, then her kit, then the price; locked golds last", () => {
     const order = { good: 0, some: 1, poor: 2 };
-    for (const g of skillGroups(v5, { ...start(v5), learnedSkills: ["lead-kick"] })) {
+    for (const g of groupsOf({ ...start(v5), learnedSkills: ["lead-kick"] })) {
       const open = g.skills.filter((k) => !k.locked);
       expect(g.skills.slice(0, open.length)).toEqual(open);
       for (let i = 1; i < open.length; i++) {
