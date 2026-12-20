@@ -1,12 +1,12 @@
-import { courseLength, SEGMENT_TYPES } from "@falconess/schema";
-import { catalogueCourses, getContent } from "../../content/load";
+import { type Course, courseLength, SEGMENT_TYPES } from "@falconess/schema";
 import type { Detail } from "../../text/brief";
 import { formatInt } from "../../text/format";
 import { gameText, ui } from "../../text/ui";
 import s from "./CourseStrip.module.css";
 
 export type CourseStripProps = {
-  courseId: string;
+  /** The track as the season races it (its ruleset's version, ADR-0032). */
+  course: Course;
   /**
    * List the segment types under the strip: their names ("brief"), or with the metres of each
    * type ("full"). No legend when undefined.
@@ -15,10 +15,7 @@ export type CourseStripProps = {
 };
 
 /** A course as one strip: every segment at its length, colored by its type. */
-export function CourseStrip({ courseId, legend }: CourseStripProps) {
-  // a v3 goal can run on a catalogue track, outside the content index (ADR-0011 §6)
-  const course =
-    catalogueCourses().find((c) => c.id === courseId) ?? getContent().getCourse(courseId);
+export function CourseStrip({ course, legend }: CourseStripProps) {
   const total = courseLength(course);
   const types = SEGMENT_TYPES.filter((t) => course.segments.some((seg) => seg.type === t));
   const label = ui("ui.course.strip", {
