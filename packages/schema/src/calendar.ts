@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ContentError, type ContentIndex } from "./content-index.js";
 import { Aptitude, RulesetVersion, Slug, StatName } from "./core.js";
-import type { Course } from "./course.js";
+import { Course } from "./course.js";
 import { type Falconess, SeasonGoal } from "./falconess.js";
 
 /**
@@ -48,6 +48,12 @@ export const Calendar = z
      * catalogue track has one.
      */
     trackDemands: z.record(Slug, z.array(TrackDemand).min(2).max(3)).optional(),
+    /**
+     * ADR-0032: this ruleset's own version of some catalogue tracks (balance lever «pistas»), each
+     * whole, with the same id and another `version`; `withCalendar` races it instead of the shared
+     * track. The other rulesets keep theirs, so a track can change in one ruleset only.
+     */
+    courses: z.array(Course).min(1).optional(),
   })
   .superRefine((c, ctx) => {
     for (const t of c.monthTrack)
@@ -71,6 +77,12 @@ export const Calendar = z
       if (turns.some((t, i) => i > 0 && t <= (turns[i - 1] ?? 0)))
         ctx.addIssue({ code: "custom", message: `goals of ${f}: turns must go up` });
     }
+    const own = (c.courses ?? []).map((t) => t.id);
+    if (new Set(own).size !== own.length)
+      ctx.addIssue({ code: "custom", message: "courses repeats a track" });
+    for (const t of own)
+      if (!c.catalogue.includes(t))
+        ctx.addIssue({ code: "custom", message: `courses: ${t} is not in the catalogue` });
     if (c.trackDemands) {
       for (const t of c.catalogue)
         if (!c.trackDemands[t])
@@ -102,7 +114,7 @@ export function calendarOptionalRuns(c: Calendar): Record<string, number> {
 
 /**
  * The content index a season of the calendar's ruleset plays on: the catalogue tracks join the
- * courses, and each Falconess named in `calendar.goals` races those goals instead of her
+ * courses, the calendar's own tracks (`courses`, ADR-0032) replace theirs, and each Falconess named in `calendar.goals` races those goals instead of her
  * `seasonGoals`. Pure; the base index is not changed. Throws ContentError if a goal names an
  * unknown Falconess or track, or a catalogue track has no text.
  */
@@ -116,6 +128,18 @@ export function withCalendar(
   for (const c of catalogue) {
     if (!courses.has(c.id)) courses.set(c.id, c);
     if (!base.text.has(c.textKey)) problems.push(`courses-v3/${c.id}: missing text "${c.textKey}"`);
+  }
+  // ADR-0032: the ruleset's own version of a track takes its place (same id, another version)
+  for (const c of calendar.courses ?? []) {
+    const shared = courses.get(c.id);
+    if (shared === undefined) problems.push(`calendars/${calendar.id}: unknown course "${c.id}"`);
+    else if (shared.version === c.version)
+      problems.push(
+        `calendars/${calendar.id}: course "${c.id}" keeps version ${c.version}; its own version needs another`,
+      );
+    if (!base.text.has(c.textKey))
+      problems.push(`calendars/${calendar.id}: course ${c.id}: missing text "${c.textKey}"`);
+    courses.set(c.id, c);
   }
   const falconess = new Map<string, Falconess>();
   for (const [id, f] of base.falconess) {
