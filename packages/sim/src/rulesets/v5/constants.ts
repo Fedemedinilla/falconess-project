@@ -216,9 +216,11 @@ export const POSITIONS: PositionKnobs = {
   // lead goes out and fades, the closer saves at the start and goes in the final
   // F-10 paso 3a (ADR-0029 §P6): the stalk at 997 ‰ in the middle and 993 ‰ in the final (at
   // 1000/1000 she won 32-36 % of the even field)
+  // F-10 paso 3b.2 (owner 2026-12-21, «pistas más ese ritmo», ADR-0032 §5): with the v5's own
+  // tracks the lead fades 1-2 ‰ less and the pack 1 ‰ less (the lead was under 15 % at 300-450)
   pacePm: [
-    [1000, 985, 975],
-    [985, 995, 990],
+    [1000, 987, 976],
+    [985, 996, 991],
     [965, 997, 993],
     [950, 1000, 1005],
   ],

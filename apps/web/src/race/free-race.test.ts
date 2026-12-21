@@ -159,7 +159,7 @@ describe("the free race on a ruleset's own tracks (ADR-0032)", () => {
       content: withCalendar(getContent(), { ...cal, courses: [mine] }, catalogueCourses()),
     };
     expect(freeCourses(own).get("steps")).toBe(mine);
-    expect(freeCourses(own).get("crossing")).toBe(base.content.getCourse("crossing"));
+    expect(freeCourses(own).get("circuit")).toBe(base.content.getCourse("circuit"));
   });
 });
 

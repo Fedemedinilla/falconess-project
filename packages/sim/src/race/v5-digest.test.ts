@@ -13,7 +13,7 @@ import { GOLDEN_V4_SCENARIOS } from "./golden-v4.js";
  * purpose: then write the new value in the same PR, next to its guardrail report.
  */
 // F-10 step 3a (ADR-0029 §P6): the stalk pace and the hold's hpPm moved it on purpose.
-const V5_DIGEST = "af68d9d1790754d9";
+const V5_DIGEST = "d4a1bad4a27b8b91";
 
 const content = loadContent();
 const catalogue = new Map(loadCatalogueCourses().map((c) => [c.id, c]));

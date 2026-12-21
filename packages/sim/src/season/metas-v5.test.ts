@@ -6,10 +6,12 @@ import { describe, expect, it } from "vitest";
  * (T48) carries the field that leaves E1 inside 55-85 % without the Némesis (ADR-0014: her goals
  * are her lever). Measured on 20e35a7, 1000 seasons per base: Peregrina 81,4 / 77,2, Cernícala
  * 80,0 / 80,6, Caracara 74,6 / 69,7. The Normal goals (B4) are not touched.
+ * F-10 paso 3b.2 (ADR-0032 §5): her T48 is on the v5's own canyon, where Caracara needs 1300 ‰
+ * (and her Normal goals run ×1,025).
  */
 const V5 = loadSeasonContent("v5");
 const V4 = loadSeasonContent("v4");
-const WANT: Record<string, number> = { peregrina: 1200, cernicala: 1200, caracara: 1250 };
+const WANT: Record<string, number> = { peregrina: 1200, cernicala: 1200, caracara: 1300 };
 
 describe("v5 Exigente finals (F-10.6)", () => {
   for (const [id, fieldPm] of Object.entries(WANT))
