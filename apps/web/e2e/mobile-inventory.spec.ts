@@ -112,8 +112,11 @@ test("breaking the new box keeps the twenty and pays nothing", async ({ page }) 
   await expect(page.locator("#m-herencia [data-box]")).toHaveCount(20);
 });
 
-test("twenty v3 boxes stay in a v4 inventory and go on as parents (ADR-0027)", async ({ page }) => {
-  // the twenty kept are of the v3 seasons, of the three main Falconess; the new one is of a v4 season
+test("twenty v3 boxes and a v4 one stay in a v5 inventory and go on as parents (ADR-0027, ADR-0033)", async ({
+  page,
+}) => {
+  // the twenty kept are of the v3 seasons, of the three main Falconess; the new one is of a v4
+  // season, and the season they start is a v5 one (the current ruleset since ADR-0033)
   const owners = ["cernicala", "caracara", "peregrina"];
   const kept = Array.from({ length: 20 }, (_, i) => box(`v3-${i}`, "v3", owners[i % 3]));
   await page.addInitScript(
@@ -137,7 +140,7 @@ test("twenty v3 boxes stay in a v4 inventory and go on as parents (ADR-0027)", a
   await full.locator('[data-box="v3-2"] [data-action="dismantle"]').click();
   await expect(page.locator("#m-inventario-lleno")).toHaveCount(0);
 
-  // both versions are offered as parents; two v3 boxes of two other Falconess start a v4 season
+  // both versions are offered as parents; two v3 boxes of two other Falconess start a v5 season
   const heirs = page.locator("#m-herencia");
   await expect(heirs.locator("[data-box]")).toHaveCount(20);
   await expect(heirs.locator('[data-box="v4-new"]')).toHaveCount(1);
@@ -154,9 +157,9 @@ test("twenty v3 boxes stay in a v4 inventory and go on as parents (ADR-0027)", a
   );
   await skipScene(page);
   await passStartCard(page);
-  // the saved run is a v4 season whose start carries the v3 parents
+  // the saved run is a v5 season whose start carries the v3 parents
   const run = () => page.evaluate(() => localStorage.getItem("falconess.pruebas.partida") ?? "");
-  await expect.poll(run).toMatch(/^\{"schemaVersion":\d+,"rulesetVersion":"v4",/);
+  await expect.poll(run).toMatch(/^\{"schemaVersion":\d+,"rulesetVersion":"v5",/);
   expect(await run()).toContain('"id":"v3-0"');
 });
 

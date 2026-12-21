@@ -119,7 +119,8 @@ export const RULESET_V5: RulesetV3 = {
 };
 
 /** The ruleset new runs start on. Saved runs keep the version they started with. */
-export const CURRENT_RULESET: Ruleset = RULESET_V4;
+// ADR-0033 §3 (F-10.9c): the v5 since its activation; the v4 stays frozen, gated by B8
+export const CURRENT_RULESET: Ruleset = RULESET_V5;
 
 const RULESETS: Readonly<Record<string, Ruleset>> = {
   v1: RULESET_V1,

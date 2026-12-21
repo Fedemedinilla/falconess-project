@@ -32,7 +32,9 @@ describe("the skills the unique report measures", () => {
   it("measures every active skill once and no passive", () => {
     const ids = vs.map((v) => v.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toContain("last-gasp");
+    // the current ruleset's actives (the v5 since ADR-0033): last-gasp is retired there
+    expect(ids).toContain("lead-kick");
+    expect(ids).not.toContain("last-gasp");
     expect(ids).not.toContain("talon-lock");
   });
 });

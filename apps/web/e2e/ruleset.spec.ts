@@ -24,7 +24,7 @@ test("the owner's playtest 1 loads as a v1 run and ends as it did", async ({ pag
   expect(copied).toEqual(RUN1);
 });
 
-test("a v1 run plays on under v1 rules: a forced rest at vigor 20 or less; new seasons are v4", async ({
+test("a v1 run plays on under v1 rules: a forced rest at vigor 20 or less; new seasons are v5", async ({
   page,
 }) => {
   await loadRun(page, RUN1_WEEK19);
@@ -64,15 +64,15 @@ test("a v1 run plays on under v1 rules: a forced rest at vigor 20 or less; new s
     page.getByText(t("ui.turn.seed", { seed: "397553", ruleset: "v1" }), { exact: true }),
   ).toBeVisible();
 
-  // a new season starts on v4 (ADR-0027: v3's flight race and season, the Technique executes)
+  // a new season starts on v5 (ADR-0033: the v4's race and season, skills as a pillar)
   await page.goto("#inicio");
-  await expect(page.getByText(t("ui.home.eyebrow", { ruleset: "v4" }))).toBeVisible();
+  await expect(page.getByText(t("ui.home.eyebrow", { ruleset: "v5" }))).toBeVisible();
   await page.click("#inicio-nueva");
-  await expect(page.getByText(t("ui.new.eyebrow", { ruleset: "v4" }))).toBeVisible();
-  await page.fill("#nueva-semilla", "pt-e2e-v4");
+  await expect(page.getByText(t("ui.new.eyebrow", { ruleset: "v5" }))).toBeVisible();
+  await page.fill("#nueva-semilla", "pt-e2e-v5");
   await page.click("#nueva-empezar");
   await expect(
-    page.getByText(t("ui.turn.seed", { seed: "pt-e2e-v4", ruleset: "v4" }), { exact: true }),
+    page.getByText(t("ui.turn.seed", { seed: "pt-e2e-v5", ruleset: "v5" }), { exact: true }),
   ).toBeVisible();
   await expect(page.locator('[data-band="safe"]')).toHaveCount(1);
 });

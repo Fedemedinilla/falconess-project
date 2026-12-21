@@ -280,7 +280,8 @@ describe("barandas.json keeps ADR-0010's thresholds", () => {
 
   it("measures as the design document says (bases, levels, tracks, sizes)", () => {
     const m = spec?.measurement;
-    expect(m?.ruleset).toBe("v4");
+    // ADR-0033 §3: the CI measures the v5 since its activation
+    expect(m?.ruleset).toBe("v5");
     expect(m?.seedBases).toEqual(["v3a", "v3b"]);
     expect(m?.levels).toEqual([300, 450, 600, 750]);
     expect(m?.tracks).toHaveLength(9);

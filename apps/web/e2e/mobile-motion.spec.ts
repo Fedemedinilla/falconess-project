@@ -493,7 +493,8 @@ test("the screen under a scene's exit is live: a tap away during it opens the ne
   await page.clock.runFor(300);
   await page.click("#m-inspiracion-seguir");
   await page.click("#m-taller");
-  await expect(page.locator("#m-taller-wings")).toBeVisible();
+  // the v5 workshop (ADR-0033) opens on its one tab, the skills
+  await expect(page.locator("#m-taller-skills")).toBeVisible();
   await page.clock.runFor(1500);
   await settleUpdates(page);
   // the exit is over and left nothing: no copy, and nothing over the workshop's tabs

@@ -36,9 +36,9 @@ function structuredCopy(s: SeasonState): Draft {
 }
 
 describe("ruleset v5 (ADR-0028)", () => {
-  it("is registered and is not the ruleset new runs start on", () => {
+  it("is registered and is the ruleset new runs start on (ADR-0033 §3)", () => {
     expect(getRuleset("v5")).toBe(RULESET_V5);
-    expect(CURRENT_RULESET).toBe(RULESET_V4);
+    expect(CURRENT_RULESET).toBe(RULESET_V5);
     expect(RULESET_V5.race).toBe(RULESET_V4.race);
     expect(RULESET_V5.season).toBe(RULESET_V4.season);
     expect(RULESET_V4.workshop).toBeUndefined();
