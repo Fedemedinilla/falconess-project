@@ -24,7 +24,7 @@ docs/ROADMAP.md. Leer ambos antes de cualquier tarea de diseño o de balance.
    `pnpm sim:batch`, pegar el diff de métricas en el PR. Nunca ajustar números sin el reporte.
 4. Preguntar antes de decidir cuando la especificación no cubra el caso; no inventar reglas.
 5. Balance de la carrera v3 y v4 (ADR-0010, ADR-0027, docs/design/barandas-balance.md): los dos
-   motores están congelados (la v3 además queda byte a byte, B8 la vigila), solo se corrigen
+   motores están congelados (la v3 y la v4 además quedan byte a byte: B8 las vigila desde ADR-0033), solo se corrigen
    errores. Un cambio de balance usa una sola palanca de contenido (pistas y calendario, letras,
    crecimiento, kit), pasa las ocho barandas B1-B8 en las dos bases de semillas y lleva nota de
    cambio. Nunca agregar una regla de motor para mover un número. Los umbrales no se

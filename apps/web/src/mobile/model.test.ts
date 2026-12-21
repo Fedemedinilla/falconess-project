@@ -148,7 +148,8 @@ describe("small words", () => {
 });
 
 describe("difficulties (ADR-0012)", () => {
-  const v3 = simContext(CURRENT_RULESET.version);
+  // Gerifalte and the Copa's Némesis are the v4's: the v5 took the Némesis out (F-5)
+  const v3 = simContext("v4");
   const begin = (difficulty?: "normal" | "exigente") =>
     startSeason(v3, "diff", {
       kind: "start",

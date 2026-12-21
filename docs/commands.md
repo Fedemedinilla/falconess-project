@@ -27,7 +27,8 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   (v2: the careful one; v1: the lowest stat), turn by turn: vigor as a draining bar, mood with its
   training multiplier, each week's causes of a mood or vigor change and its luck event (🎲, with
   its texts and the stats, mood and vigor it gives, as in the web's «Lo que pasó»).
-  `--ruleset v1|v2|v3` plays the old rules; the default is `CURRENT_RULESET` (v4, ADR-0027: v3's
+  `--ruleset v1|v2|v3|v4` plays the old rules; the default is `CURRENT_RULESET` (v5 since
+  ADR-0033: skills as a pillar, the workshop teaches only skills, no Némesis; the v4 was v3's
   flight race and season with the Technique that executes).
 - `pnpm play -- --seed 42 --falconess peregrina`: interactive text season (PT0) with the same
   week summary and, next to each training, its gains, vigor cost and failure, injury and mood-drift
@@ -46,8 +47,8 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   and the kick shortened on low hp (`pnpm play`'s race summary prints the player's line).
 - `pnpm sim:batch -- --runs 10000`: balance batch of BRIEF §12 (docs/balance-batch.md), with the
   v1-era metrics S1-S8; CI no longer reports it (`balance.yml` runs the guardrails, ADR-0010).
-  `--ruleset v1|v2|v3|v4`, default `CURRENT_RULESET` (v4 since ADR-0027); S7 plays the ruleset's
-  reference policy (`apps/cli/src/policy.ts:497-500`): attentive on v3 and v4, careful on
+  `--ruleset v1|v2|v3|v4|v5`, default `CURRENT_RULESET` (v5 since ADR-0033); S7 plays the
+  ruleset's reference policy (`apps/cli/src/policy.ts:497-500`): attentive on v3 to v5, careful on
   v2, and lowest stat on v1, as `5f0fd65` did (ADR-0006 «Métrica 7 en v2 y CI»). A fail verdict is
   only reported: it exits 1 on a DNF or when the batch's wall time reaches `--max-wall-ms n`
   (`apps/cli/src/batch/gate.ts:51-66`; CI's batch-smoke uses 12000, ADR-0023,

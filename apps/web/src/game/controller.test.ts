@@ -85,7 +85,7 @@ describe("GameController", () => {
     const run = game.getSnapshot().run;
     expect(run?.seed).toBe("web-42");
     expect(run?.rulesetVersion).toBe(CURRENT_RULESET.version);
-    expect(run?.state.rulesetVersion).toBe("v4");
+    expect(run?.state.rulesetVersion).toBe("v5");
     expect(game.context().ruleset).toBe(CURRENT_RULESET);
     expect(run?.inputs).toEqual([
       { kind: "start", falconessId: "peregrina", hangar: [...HANGAR], parents: [] },
@@ -118,7 +118,8 @@ describe("GameController", () => {
     );
     const after = game.getSnapshot();
     expect(after.error?.kind).toBe("workshop");
-    expect(after.error?.detail).toMatch(/not in the hangar/);
+    // the v5's workshop only teaches skills (ADR-0033: the current ruleset)
+    expect(after.error?.detail).toMatch(/only teaches skills/);
     expect(after.run).toBe(before.run);
 
     expect(game.act({ kind: "event:choose", option: 0 })).toBe(false);

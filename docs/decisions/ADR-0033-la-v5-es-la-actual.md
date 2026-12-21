@@ -28,8 +28,14 @@ contenido compartido que la moviera no fallaría ninguna baranda.
    `pnpm golden:update -- --set v5 --yes`, y la segunda dejó los doce archivos sin cambios.
    `test:golden` y `tests/repo/golden-present.test.ts` lo incluyen. `v5-digest.test.ts` queda:
    fija la v5 sobre las pistas compartidas, que los golden no corren.
-3. **Activación (F-10.9c).** `CURRENT_RULESET` pasa a la v5, las barandas de la CI miden la v5
-   (`barandas.json` `measurement.ruleset`) y `pnpm sim:race` lee el contenido de temporada.
+3. **Activación (F-10.9c).** `CURRENT_RULESET` pasa a la v5
+   (`packages/sim/src/rulesets/index.ts:123`). Las barandas de la CI miden la v5
+   (`apps/cli/src/balance/barandas.json`: `measurement.ruleset` y los pesos de B3 en
+   `calendars/v5.json`). `pnpm sim:race` corre el contenido de temporada del ruleset
+   (`seasonContent` en `apps/cli/src/sim-race.ts`), así la v5 corre sus pistas propias, y el
+   catálogo ya no pisa una pista que el ruleset trae. `sim:batch` nombra la política de S7 de la
+   v5. Los tests que probaban algo de la v4 (Gerifalte, equipar un ala) fijan la v4. Los que
+   esperaban la v4 como actual pasan a esperar la v5.
 
 ## Consecuencias
 
