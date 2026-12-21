@@ -7,7 +7,8 @@ import { canonicalJson } from "./golden.js";
 import { GOLDEN_V4_SCENARIOS } from "./golden-v4.js";
 
 /**
- * Until the v5 has golden files (F-10.9), this digest pins its full logs: the twelve golden
+ * The v5 goldens (ADR-0033 §2) pin its races on its own tracks; this digest pins its full logs on
+ * the shared ones: the twelve golden
  * scenarios of the v4 run under ruleset v5 with `detail: "full"`. A speed-up of the engine
  * (F-10 step 5, runnerTick) must leave it as it is. A balance change of the v5 moves it on
  * purpose: then write the new value in the same PR, next to its guardrail report.

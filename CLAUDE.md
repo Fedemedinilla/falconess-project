@@ -53,7 +53,7 @@ pnpm typecheck · pnpm test · pnpm test:golden · pnpm lint · pnpm content:val
 pnpm sim -- --seed 42 --falconess peregrina · pnpm play -- --seed 42 --falconess peregrina
 pnpm sim:race -- --seed 1 --course ridge · pnpm sim:batch -- --runs 10000
 pnpm sim:season-batch -- --runs 500 · pnpm balance:barandas [-- --quick] (carrera v3, ADR-0010)
-pnpm golden:update -- --yes [--set v3|v4] (solo el líder, con ADR)
+pnpm golden:update -- --yes [--set v3|v4|v5] (solo el líder, con ADR)
 Detalle de cada comando: docs/commands.md.
 
 ## Lecciones aprendidas
