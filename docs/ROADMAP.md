@@ -99,7 +99,7 @@ Pasos, en orden:
    única y su historia. El texto sigue las dos biblias de escritura.
 6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
    pasan.
-7. ⬜ **La colección (R4):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
+7. 🟡 **La colección (R4, PR #195):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
    El nivel 2 desbloquea primero el fondo de pantalla de cada una (ADR-0026 §6).
 8. ⬜ **Cada modo historia se abre al tener a su Falconess.**
 9. 🟡 **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
@@ -295,7 +295,9 @@ Se trabaja en paralelo, sin cambiar el foco:
     las porciones como un mazo que solo se mueve en el compositor (PR #105); los nombres de las
     porciones en Safari y la precarga del arte (PR #106); las reglas, la medición y la lista de
     control en `docs/design/rendimiento-web.md`;
-  - 🟡 R4: la pestaña Colección; los mocks están en un canvas y se ajustan a ADR-0026.
+  - 🟡 R4: la pestaña Colección (PR #195): las cinco en cartas con su escudería y filtros por
+    distancia, la ficha con el nivel por copias (barra 1/2/4/6) y el fondo de pantalla desde el
+    Nv 2; las tres iniciales cuentan como tuyas hasta la gacha (dueño, 2026-12-21).
 
 ## Próximos pasos, en orden
 
