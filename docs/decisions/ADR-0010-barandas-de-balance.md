@@ -29,11 +29,12 @@ estables, balance con contenido y rotación de pistas, desbalance local aceptado
    | B4  | Falconess parejas        | Cada una ≥ 60 % (cota de Wilson) y ≤ 12 puntos entre la mejor y la peor           |
    | B5  | Agilidad como pilar      | +100 de Agilidad vale más que +100 de cualquier otra stat en todas las pistas     |
    | B6  | Azar acotado             | σ de una misma build ≤ 1,05 × la de v2 en cada pista                              |
-   | B7  | Rendimiento              | p50 ≤ 1,75 × el de v2 en la pista más larga, medidos juntos                       |
+   | B7  | Rendimiento              | p50 ≤ 1,10 × el de la v4 en la pista más larga, medidos juntos                    |
    | B8  | Lo viejo no se mueve     | v1, v2 y cada interruptor apagado: 0 bytes de diferencia                          |
 
    B7 medía el p95 en ms (< 5) hasta el 2026-12-18; desde entonces mide la razón contra la v2
-   (ADR-0030), y desde el 2026-12-19 la divide por el factor de la CPU del corredor (ADR-0031).
+   (ADR-0030), desde el 2026-12-19 la divide por el factor de la CPU del corredor (ADR-0031) y
+   desde el 2026-12-21 mide contra la v4 con tope 1,10 (ADR-0035).
 
    Un cambio de balance entra solo si pasan las ocho en las dos bases de semillas. Lo frágil (el
    intervalo cruza el umbral) se anota y no bloquea.

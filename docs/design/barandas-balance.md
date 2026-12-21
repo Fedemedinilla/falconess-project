@@ -165,13 +165,17 @@ del prototipo, commit `f08bde5`).
   CPU del corredor (`cpuFactors` en `barandas.json`: AMD EPYC 9V45 1,13, Xeon 6975P y 6973P 0,96;
   otra CPU, 1). En la 9V45 el motor cuesta un 13 % más contra la v2, siempre: sin el factor, B7
   falló en la CI con 1,87 y 1,88 sin que el motor cambiara.
-- **Umbral:** razón ≤ **1,75**. Frágil si alguna corrida, ya dividida, da ≥ 1,75. Los ms (p50, p95, `full`) y la
-  razón de p95 se informan y no bloquean. Antes el umbral era un p95 < 5 ms en una máquina quieta.
+- **Contra la v4 (ADR-0035, desde el 2026-12-21):** la referencia pasa de la v2 a la v4, porque
+  la v5 cuesta solo un 5 % más que la v4 (v5/v4 1,05, v4/v2 1,64) y entre dos motores de vuelo la
+  CPU se cancela: la tabla de factores queda vacía.
+- **Umbral:** razón ≤ **1,10** × la v4. Frágil si alguna corrida, ya dividida, da ≥ 1,10. Los ms
+  (p50, p95, `full`) y la razón de p95 se informan y no bloquean. Antes: ≤ 1,75 × la v2 (ADR-0030),
+  y antes un p95 < 5 ms en una máquina quieta.
 - **Si falla:** optimizar sin cambiar resultados; el registro tiene que salir idéntico byte a byte
   antes y después.
 - **Medido el 2026-12-18** (`docs/design/perfil-velocidad-motor.md` §10): v3 y v4 1,59-1,61, v5
-  1,62-1,66, la v5 con F-10.P3 1,66-1,68. La meta del motor sigue siendo ≈ 1,50 (los 5 ms del
-  teléfono), pendiente en el ROADMAP.
+  1,62-1,66, la v5 con F-10.P3 1,66-1,68 (contra la v2). Medido el 2026-12-21: v5/v4 1,05; la meta
+  de ≈ 1,50 contra la v2 salió del ROADMAP con ADR-0035.
 - **Antes (p95 en ms, 2026-11-10):** fallaba con 5,21 ms (mediana de 5 corridas en la Travesía, 3600 m). El 4,77 ms anotado
   antes era otra medida (la mediana de las cuatro pistas de PERF-1). La máquina de pruebas da corridas
   sueltas entre 4,9 y 7,5 ms; se toma la mediana.
