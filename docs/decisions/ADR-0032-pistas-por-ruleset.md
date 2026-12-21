@@ -64,17 +64,18 @@ un toque del ritmo de la Punta y del Pelotón y las metas de Caracara. Se eligi�
 
 Barandas v5 (`pnpm balance:barandas -- --ruleset v5 --skip-b8`), 1600 carreras por celda:
 
-| Baranda | Antes (5ad1f7c)             | Después                              |
-| ------- | --------------------------- | ------------------------------------ |
-| B1      | FALLA 10,9-53,6 %           | FALLA 14,2-39,8 % (7 celdas bajo 15) |
-| B2      | FRÁGIL, casas mín. 1        | PASA, casas mín. 2                   |
-| B3      | FALLA, Punta 600 v3a 21,0 % | FRÁGIL, Remate 750 v3a 22,2 %        |
-| B4      | PASA 76,5 %, brecha 8,6     | FRÁGIL 74,2 %, brecha 9,2 / 8,9      |
-| B5      | FALLA, margen −2,5 m        | PASA, margen 1,8 m                   |
-| B6      | PASA 0,92                   | PASA 0,92                            |
-| B7      | PASA 1,68 × v2              | PASA 1,66 × v2                       |
-| E1      | PASA 70,5-81,6 %            | FRÁGIL 75,6-82,8 %                   |
+| Baranda | Antes (5ad1f7c)             | Después                         |
+| ------- | --------------------------- | ------------------------------- |
+| B1      | FALLA 10,9-53,6 %           | FRÁGIL 14,2-39,8 % (ADR-0034)   |
+| B2      | FRÁGIL, casas mín. 1        | PASA, casas mín. 2              |
+| B3      | FALLA, Punta 600 v3a 21,0 % | FRÁGIL, Remate 750 v3a 22,2 %   |
+| B4      | PASA 76,5 %, brecha 8,6     | FRÁGIL 74,2 %, brecha 9,2 / 8,9 |
+| B5      | FALLA, margen −2,5 m        | PASA, margen 1,8 m              |
+| B6      | PASA 0,92                   | PASA 0,92                       |
+| B7      | PASA 1,68 × v2              | PASA 1,66 × v2                  |
+| E1      | PASA 70,5-81,6 %            | FRÁGIL 75,6-82,8 %              |
 
 Las siete celdas de B1 que quedan miden entre 14,2 y 14,8 %, con un intervalo de Wilson de
 ±1,7 puntos: Punta `ridge` 300 y `crossing` 600, Remate `breakaway` 300-600 y `canyon` 750.
-Mover una pista para levantarlas tira otras (p17 a p19).
+Mover una pista para levantarlas tira otras (p17 a p19). Con ADR-0034 cuentan como frágiles: su
+intervalo alcanza el 15 %.
