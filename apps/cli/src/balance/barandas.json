@@ -44,7 +44,7 @@
         "minPct": 15,
         "maxPct": 40
       },
-      "fragileRule": "una celda que pasa pero su intervalo de Wilson baja de 15 o sube de 40"
+      "fragileRule": "una celda cuyo intervalo de Wilson cruza 15 o 40, también si su valor queda afuera; falla solo la celda cuyo intervalo entero queda afuera (ADR-0034)"
     },
     {
       "id": "B2",
