@@ -61,6 +61,8 @@ cambios.
 
 Un resultado es **frágil** si pasa pero el intervalo de Wilson cruza el umbral. Lo frágil no bloquea;
 se anota y se vigila en el próximo cambio.
+En B1, una celda afuera del umbral cuyo intervalo todavía lo alcanza también es frágil; falla solo
+la que tiene el intervalo entero afuera (ADR-0034).
 
 ## 4. Las ocho barandas
 
@@ -72,7 +74,8 @@ del prototipo, commit `f08bde5`).
 - **Protege:** que ninguna posición sea inútil ni obligatoria en ninguna pista.
 - **Cálculo:** porcentaje de victorias de cada posición en el campo parejo, para cada pista y nivel
   de stats (4 posiciones × 9 pistas × 4 niveles = 144 celdas por base).
-- **Umbral:** ninguna celda por debajo de **15 %** ni por encima de **40 %**, en las dos bases. Con 2
+- **Umbral:** ninguna celda por debajo de **15 %** ni por encima de **40 %**, en las dos bases. Desde
+  ADR-0034, una celda afuera cuyo intervalo de Wilson alcanza el umbral es frágil, no falla. Con 2
   corredoras por posición en un campo de 8, lo parejo es 25 %.
 - **Si falla:** primero el calendario (palanca 4: esa pista es la casa de alguien y no tiene que
   aparecer seguido); si una posición queda bajo el piso en muchas pistas, su kit (palanca 3).

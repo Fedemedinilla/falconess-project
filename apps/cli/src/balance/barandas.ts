@@ -78,6 +78,23 @@ export function crosses(lo: number, hi: number, min?: number, max?: number): boo
 }
 
 /**
+ * One B1 cell (ADR-0034): `v` % of `n` races. Inside [min, max] it passes, or is fragile when its
+ * Wilson interval crosses a bound; outside it is fragile while the interval still reaches the bound
+ * (the miss is within the measure's noise) and fails only past it.
+ */
+export function b1Cell(
+  v: number,
+  n: number,
+  min: number,
+  max: number,
+): "pass" | "fragile" | "fail" {
+  const [lo, hi] = wilson95((v / 100) * n, n);
+  if (v < min) return hi >= min ? "fragile" : "fail";
+  if (v > max) return lo <= max ? "fragile" : "fail";
+  return crosses(lo, hi, min, max) ? "fragile" : "pass";
+}
+
+/**
  * The numbers of each guardrail's threshold column in ADR-0010's table (`| B1 | name | threshold |`).
  * A number glued to a letter (v2, p95) is a name, not a threshold; a decimal comma is read as a
  * point (1,05 → 1.05).
