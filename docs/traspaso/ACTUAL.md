@@ -97,6 +97,22 @@ Las del traspaso anterior (1 a 15) siguen valiendo. Nuevas desde el 17/12:
     en `20e35a7` con 1000 temporadas por base: 81,4 / 77,2, 80,0 / 80,6 y 74,6 / 69,7. Los crudos
     están en project-files `f10-6-metas/`.
 21. **B7, «factor por CPU, medir primero»** (Federico, card del 2026-12-19). Hecho en ADR-0031.
+22. **B1 frágil si la celda cruza el 15 %**, con su ADR (Federico, card del 2026-12-21). Hecho en
+    ADR-0034.
+23. **B7 contra la v4, con tope 1,10** (Federico, card del 2026-12-21). Hecho en ADR-0035 (#196).
+24. **Colección:** las tres iniciales cuentan como propias hasta que haya gacha, y el fondo de
+    pantalla es una fila de la ficha con vista completa (Federico, cards del 2026-12-21, #195).
+25. **Etapa 3** (Federico, cards del 2026-12-21):
+    - el orden de los PR es econ:sim, inicial, gacha e historia;
+    - con gacha, solo se corren las temporadas de las Falconess que tenés; el GM y la carrera de
+      prueba ven a las cinco;
+    - el banner de lanzamiento es parejo, sin destacada;
+    - un capítulo del modo historia, al lanzamiento, son las escenas de su temporada.
+26. **Paso 2, Alcotana y Eleonora** (Federico, cards del 2026-12-21):
+    - Eleonora crece Resistencia 0,2 + Agilidad 0,1;
+    - las dos llevan pasiva, en fichas antes del código;
+    - sus metas se vuelven a medir en la v5 y entran a B4 y E1 cuando pasen;
+    - la historia la escribo en borrador para que él la corrija.
 
 Decisiones que llegaron del Manager:
 
@@ -110,6 +126,7 @@ Decisiones que llegaron del Manager:
 - En la pregunta del rojo de B7 se decidió por: relanzarlo una vez y hacer B7 más estable, sin tocar el tope (Federico, vía el Manager, 19/12/2026).
 - En la pregunta de cómo estabilizar B7 se decidió por: factor por CPU, medir primero (Federico, 19/12/2026).
 - En la pregunta del merge de #172 se decidió por: SI, con Squash (Federico, vía el Manager, 19/12/2026).
+- En la pregunta de cómo se trabaja se decidió por: tareas en secuencia, PR acumulados y revisión conjunta (Federico, vía el Manager, 20/12/2026).
 
 La decisión de P3 que llegó del Manager («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
