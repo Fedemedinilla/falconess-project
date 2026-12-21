@@ -12,6 +12,7 @@ import {
   seedRun,
   seedTestBoxes,
   startMobile,
+  startMobileV4,
   test,
   toHeirs,
   toPosition,
@@ -1158,7 +1159,8 @@ test("a workshop tab opens at its top, whatever the last one was scrolled to (L6
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await startMobile(page);
+  // two tabs are a v4 workshop's: the v5 one only teaches skills (ADR-0033)
+  await startMobileV4(page);
   await page.click("#m-taller");
   // the wings' tab, down to its end
   const body = page.locator('[data-screen="workshop"] [class*="body"]');
