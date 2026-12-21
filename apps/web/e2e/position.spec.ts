@@ -1,6 +1,14 @@
 import type { Page } from "@playwright/test";
 import { expect, t, test } from "./fixtures";
-import { closeWeek, playUntil, RACE_WEEK, RUN_KEY, readTurn, startSeason } from "./play";
+import {
+  closeWeek,
+  playUntil,
+  RACE_WEEK,
+  RUN_KEY,
+  readTurn,
+  startSeason,
+  startV4Season,
+} from "./play";
 
 /**
  * The pre-race position card (ADR-0008): on a goal race week and in the free race, her wings'
@@ -193,10 +201,11 @@ test("a v3 race week: the card names the distance, her letter and her passive; t
   await page.click("#taller-volver");
 });
 
-test("the tester view's workshop on v3 is a visit (ADR-0018): its «Confirmar» spends no week", async ({
+test("the tester view's workshop on v4 is a visit (ADR-0018): its «Confirmar» spends no week", async ({
   page,
 }) => {
-  await startSeason(page, "peregrina", "pt-e2e-v3-visita");
+  // the wings' look is a v4 workshop's: new seasons are v5 since ADR-0033
+  await startV4Season(page, "peregrina", "pt-e2e-v3-visita");
   const before = await readTurn(page);
   await page.click("#accion-workshop");
   await expect(page.locator("#taller")).toBeVisible();

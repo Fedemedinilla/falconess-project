@@ -305,3 +305,25 @@ export async function playerPlace(page: Page): Promise<number> {
   if (!m) throw new Error(`no place in the player's row: "${first}"`);
   return Number(m[1]);
 }
+
+/**
+ * A v4 season at its first week, loaded as a save in the tester view. New seasons are v5 since
+ * ADR-0033, and the v5 took out what some tests are about (the workshop's wings and parts): a
+ * save keeps its ruleset, so those tests play a v4 run.
+ */
+export async function startV4Season(page: Page, falconessId: string, seed: string): Promise<void> {
+  await loadRun(page, {
+    schemaVersion: 1,
+    rulesetVersion: "v4",
+    seed,
+    inputs: [
+      {
+        kind: "start",
+        falconessId,
+        hangar: ["shiden", "mule", "nimbus", "falke"],
+        parents: [],
+      },
+    ],
+  });
+  await expect(page.getByTitle(t("ui.top.week.long", { turn: 1, turns: 48 }))).toBeAttached();
+}

@@ -677,3 +677,36 @@ export async function fingerDrag(
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await cdp.detach();
 }
+
+/**
+ * A v4 season of `falconessId` at its first week, as a save (the browser plays the ruleset its
+ * save names). New seasons are v5 since ADR-0033, and the v5 workshop only teaches skills: the
+ * tests of the wings' tab play a v4 run.
+ */
+export async function startMobileV4(page: Page, falconessId = "peregrina"): Promise<void> {
+  const save = {
+    schemaVersion: 1,
+    rulesetVersion: "v4",
+    seed: `e2e-v4-${falconessId}`,
+    inputs: [
+      {
+        kind: "start",
+        falconessId,
+        hangar: ["shiden", "mule", "nimbus", "falke"],
+        parents: [],
+      },
+    ],
+  };
+  await page.addInitScript((text) => {
+    if (localStorage.getItem("falconess.pruebas.partida") === null)
+      localStorage.setItem("falconess.pruebas.partida", text);
+  }, JSON.stringify(save));
+  await page.goto("./");
+  await continueRun(page);
+  for (let i = 0; i < 4 && (await skipScene(page)); i++) await settle(page);
+  await settle(page);
+  await expect(page.locator("#m-semana")).toHaveAttribute(
+    "aria-label",
+    t("ui.m.week.aria", { turn: 1, turns: 48, left: 47 }),
+  );
+}
