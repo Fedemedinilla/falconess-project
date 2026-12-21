@@ -1,4 +1,4 @@
-/** This checkout's `InvarianceApi` (`invariance.ts`): v1, v2, v3 and v3 with each switch off. */
+/** This checkout's `InvarianceApi` (`invariance.ts`): v1 to v4 and v3 with each switch off. */
 import { loadSeasonContent } from "@falconess/content";
 import {
   advanceSeason,
@@ -50,6 +50,8 @@ const SWITCHES: Record<string, { flight: Partial<FlightConstants>; r4Field?: tru
 function rulesetOfGroup(group: string): Ruleset | null {
   if (group === "v1" || group === "v2") return getRuleset(group);
   if (group === "v3") return RULESET_V3;
+  // F-10.9a: the v4 as it is before the v5 becomes the current ruleset, on the shared tracks
+  if (group === "v4") return getRuleset("v4");
   const s = SWITCHES[group];
   if (!s) return null;
   const R = rulesetV3With(s.flight);

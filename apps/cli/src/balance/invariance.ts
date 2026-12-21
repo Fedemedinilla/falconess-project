@@ -1,9 +1,10 @@
 /**
  * B8 «lo viejo no se mueve» (ADR-0010) for `pnpm balance:barandas`: byte digests of race logs and
- * seasons that must never move. v1, v2 and v3 (logs and reference-policy seasons) and v3 with each
+ * seasons that must never move. v1 to v4 (logs and reference-policy seasons) and v3 with each
  * invariance switch off (ADR-0011 §7: a switch off is an earlier prototype engine byte for byte).
  * The references live in `invariance.json`, recorded on the prototype (`race-v3-proto`, c3c801a)
- * and reproduced on `race-v3`; v3 and v3-seasons since ADR-0027, before ruleset v4 was added.
+ * and reproduced on `race-v3`; v3 and v3-seasons since ADR-0027, before ruleset v4 was added; v4
+ * and v4-seasons since F-10.9a, before the v5 becomes the current ruleset.
  *
  * The digest is a function of an API object so the same code can digest another checkout.
  */
@@ -35,13 +36,15 @@ export type InvarianceApi<R> = {
   seasons(R: R, falconessId: string, seed: string): string;
 };
 
-/** The groups B8 gates: v1, v2, v3 and every switch, in order. */
+/** The groups B8 gates: v1 to v4 and every switch, in order. */
 export const GATED_GROUPS = [
   "v1",
   "v2",
   "v2-seasons",
   "v3",
   "v3-seasons",
+  "v4",
+  "v4-seasons",
   "off-jumpskim",
   "off-trim",
   "off-homes",
