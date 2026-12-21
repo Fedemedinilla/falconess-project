@@ -1,7 +1,8 @@
 # ADR-0033 · La v5 pasa a ser el ruleset actual
 
-- **Estado:** propuesta. El paso 1 (B8 vigila a la v4) va en F-10.9a, el 2 (golden v5) en F-10.9b
-  y el cambio de `CURRENT_RULESET` en F-10.9c, con la aprobación del dueño.
+- **Estado:** aceptada por el dueño (2026-12-21, vía el Manager: «F-10.9c: la activación, con el
+  ADR-0033 y la etiqueta balance»). El paso 1 (B8 vigila a la v4) entró con F-10.9a (#187), el 2
+  (golden v5) va en F-10.9b (#191) y el cambio de `CURRENT_RULESET` en F-10.9c.2.
 - **Alcance:** B8 (`apps/cli/src/balance/invariance*.ts`, `invariance.json`); después, los golden
   v5, `packages/sim/src/rulesets/index.ts`, `apps/cli/src/balance/barandas.json` y la CLI.
 - **Relacionadas:** ADR-0010 (B8), ADR-0011 §7, ADR-0027 (la adopción de la v4, paso 4), ADR-0028
@@ -35,7 +36,8 @@ contenido compartido que la moviera no fallaría ninguna baranda.
    (`seasonContent` en `apps/cli/src/sim-race.ts`), así la v5 corre sus pistas propias, y el
    catálogo ya no pisa una pista que el ruleset trae. `sim:batch` nombra la política de S7 de la
    v5. Los tests que probaban algo de la v4 (Gerifalte, equipar un ala) fijan la v4. Los que
-   esperaban la v4 como actual pasan a esperar la v5.
+   esperaban la v4 como actual pasan a esperar la v5. Los e2e del taller de alas cargan una partida
+   v4 desde F-10.9c.1 (#190).
 
 ## Consecuencias
 
