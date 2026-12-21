@@ -552,10 +552,10 @@ largada) no contiene a nadie. Rango: en un campo parejo, cada posición pasa en 
 del medio (antes 44-60 %); la Remate al nivel del dueño va 1.ª al cerrar el medio en ≈ 23 % (con la
 contención pareja de P2, 73 %).
 
-Ritmo por tramo (v5, ADR-0029 §P3 y §P6, `positions.pacePm`). Intención: que cada posición tenga su
+Ritmo por tramo (v5, ADR-0029 §P3 y §P6, ADR-0032 §5, `positions.pacePm`). Intención: que cada posición tenga su
 forma de correr (la Punta sale y se apaga, la Remate guarda y remata). El crucero de cada tramo
 multiplica el `stylePace` del ala por el ‰ de su posición (largada / medio / final): Punta 1000 /
-985 / 975, Pelotón 985 / 995 / 990, Acecho 965 / 997 / 993 (§P6; antes 965 / 1000 / 1000) y Remate 950 / 1000 / 1005. La
+987 / 976, Pelotón 985 / 996 / 991 (3b.2, con las pistas propias de la v5; antes 985 / 975 y 995 / 990), Acecho 965 / 997 / 993 (§P6; antes 965 / 1000 / 1000) y Remate 950 / 1000 / 1005. La
 Agilidad propia vale en los tres tramos. Rango: en un campo parejo, la victoria queda en 10-18 %
 por posición (con la contención sola, la Punta ganaba el 26 %).
 

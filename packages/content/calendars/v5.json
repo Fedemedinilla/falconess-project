@@ -12,6 +12,256 @@
     "canyon",
     "crossing"
   ],
+  "courses": [
+    {
+      "id": "ridge",
+      "version": 2,
+      "traits": ["obstacles"],
+      "segments": [
+        {
+          "type": "flat",
+          "length": 350
+        },
+        {
+          "type": "descent",
+          "length": 400,
+          "grade": 0.3
+        },
+        {
+          "type": "jump",
+          "length": 100,
+          "liftRequired": 20
+        },
+        {
+          "type": "flat",
+          "length": 400
+        },
+        {
+          "type": "descent",
+          "length": 200,
+          "grade": 0.1
+        },
+        {
+          "type": "jump",
+          "length": 80,
+          "liftRequired": 15
+        },
+        {
+          "type": "flat",
+          "length": 470
+        }
+      ],
+      "entries": 8,
+      "textKey": "course.ridge"
+    },
+    {
+      "id": "steps",
+      "version": 2,
+      "traits": ["obstacles"],
+      "segments": [
+        {
+          "type": "flat",
+          "length": 250
+        },
+        {
+          "type": "jump",
+          "length": 60,
+          "liftRequired": 10
+        },
+        {
+          "type": "flat",
+          "length": 80
+        },
+        {
+          "type": "jump",
+          "length": 60,
+          "liftRequired": 10
+        },
+        {
+          "type": "flat",
+          "length": 400
+        },
+        {
+          "type": "curves",
+          "length": 150,
+          "radius": 50
+        },
+        {
+          "type": "flat",
+          "length": 150
+        },
+        {
+          "type": "jump",
+          "length": 80,
+          "liftRequired": 15
+        },
+        {
+          "type": "flat",
+          "length": 370
+        }
+      ],
+      "entries": 8,
+      "textKey": "course.steps"
+    },
+    {
+      "id": "sprint",
+      "version": 2,
+      "traits": ["sprint", "pure-speed"],
+      "segments": [
+        {
+          "type": "flat",
+          "length": 400
+        },
+        {
+          "type": "curves",
+          "length": 200,
+          "radius": 60
+        },
+        {
+          "type": "flat",
+          "length": 200
+        },
+        {
+          "type": "curves",
+          "length": 150,
+          "radius": 40
+        },
+        {
+          "type": "flat",
+          "length": 250
+        }
+      ],
+      "entries": 8,
+      "textKey": "course.sprint"
+    },
+    {
+      "id": "open-sky",
+      "version": 2,
+      "traits": ["long"],
+      "segments": [
+        {
+          "type": "flat",
+          "length": 500
+        },
+        {
+          "type": "curves",
+          "length": 250,
+          "radius": 80
+        },
+        {
+          "type": "flat",
+          "length": 150
+        },
+        {
+          "type": "descent",
+          "length": 300,
+          "grade": 0.2
+        },
+        {
+          "type": "flat",
+          "length": 800
+        },
+        {
+          "type": "curves",
+          "length": 200,
+          "radius": 80
+        },
+        {
+          "type": "flat",
+          "length": 400
+        }
+      ],
+      "entries": 8,
+      "textKey": "course.open-sky"
+    },
+    {
+      "id": "crossing",
+      "version": 2,
+      "traits": ["long"],
+      "segments": [
+        {
+          "type": "flat",
+          "length": 650
+        },
+        {
+          "type": "canyon",
+          "length": 600
+        },
+        {
+          "type": "curves",
+          "length": 200,
+          "radius": 80
+        },
+        {
+          "type": "flat",
+          "length": 150
+        },
+        {
+          "type": "water",
+          "length": 150,
+          "drag": 0.2
+        },
+        {
+          "type": "flat",
+          "length": 200
+        },
+        {
+          "type": "canyon",
+          "length": 500
+        },
+        {
+          "type": "curves",
+          "length": 200,
+          "radius": 80
+        },
+        {
+          "type": "flat",
+          "length": 350
+        }
+      ],
+      "entries": 8,
+      "textKey": "course.crossing"
+    },
+    {
+      "id": "canyon",
+      "version": 2,
+      "traits": ["long"],
+      "segments": [
+        {
+          "type": "flat",
+          "length": 50
+        },
+        {
+          "type": "climb",
+          "length": 500,
+          "grade": 0.25
+        },
+        {
+          "type": "canyon",
+          "length": 600
+        },
+        {
+          "type": "flat",
+          "length": 500
+        },
+        {
+          "type": "canyon",
+          "length": 400
+        },
+        {
+          "type": "water",
+          "length": 200,
+          "drag": 0.2
+        },
+        {
+          "type": "flat",
+          "length": 350
+        }
+      ],
+      "entries": 8,
+      "textKey": "course.canyon"
+    }
+  ],
   "offerWeeks": 22,
   "offersPerWeek": 3,
   "monthTrackWeeks": 2,
@@ -99,25 +349,25 @@
         "turn": 12,
         "courseId": "breakaway",
         "minPlace": 5,
-        "fieldPm": 1050
+        "fieldPm": 1076
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
-        "fieldPm": 998
+        "fieldPm": 1023
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
-        "fieldPm": 998
+        "fieldPm": 1023
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "fieldPm": 998
+        "fieldPm": 1023
       }
     ],
     "lanaria": [
@@ -427,7 +677,7 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1250
+        "fieldPm": 1300
       }
     ],
     "lanaria": [
@@ -715,7 +965,7 @@
       },
       {
         "stat": "technique",
-        "letter": "D"
+        "letter": "E"
       }
     ],
     "ridge": [
@@ -725,10 +975,6 @@
       },
       {
         "stat": "technique",
-        "letter": "C"
-      },
-      {
-        "stat": "stamina",
         "letter": "D"
       }
     ],
@@ -739,7 +985,7 @@
       },
       {
         "stat": "stamina",
-        "letter": "D"
+        "letter": "E"
       },
       {
         "stat": "technique",
@@ -753,7 +999,7 @@
       },
       {
         "stat": "technique",
-        "letter": "D"
+        "letter": "E"
       }
     ],
     "open-sky": [

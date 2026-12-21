@@ -139,7 +139,7 @@ describe("v5 skill conditions (ADR-0028 §7)", () => {
 
   it("lets a distance skill in only on a course of that distance", () => {
     const learned = ["test-long-kick"];
-    // crossing is 3600 m (Larga), steps 1600 m (Milla)
+    // crossing is 3000 m in the v5 (Larga, ADR-0032 §5), steps 1600 m (Milla)
     expect(Object.keys(raced(RULESET_V5, V5.content, learned, "crossing", "lead"))).toEqual([
       "test-long-kick",
     ]);
@@ -148,9 +148,9 @@ describe("v5 skill conditions (ADR-0028 §7)", () => {
 
   it("stretches durations with the course length, 2000 m keeping them", () => {
     expect(RULESET_V5.skills?.durationRefM).toBe(2000);
-    // clean-start lasts 30 ticks for 2000 m: 54 on 3600 m, 24 on 1600 m
+    // clean-start lasts 30 ticks for 2000 m: 45 on the v5's 3000 m crossing, 24 on 1600 m
     expect(raced(RULESET_V5, V5.content, ["clean-start"], "crossing", "lead")).toEqual({
-      "clean-start": 54,
+      "clean-start": 45,
     });
     expect(raced(RULESET_V5, V5.content, ["clean-start"], "steps", "lead")).toEqual({
       "clean-start": 24,
