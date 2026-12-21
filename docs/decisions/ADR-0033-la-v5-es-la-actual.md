@@ -2,7 +2,7 @@
 
 - **Estado:** aceptada por el dueño (2026-12-21, vía el Manager: «F-10.9c: la activación, con el
   ADR-0033 y la etiqueta balance»). El paso 1 (B8 vigila a la v4) entró con F-10.9a (#187), el 2
-  (golden v5) va en F-10.9b (#191) y el cambio de `CURRENT_RULESET` en F-10.9c.2.
+  (golden v5) con F-10.9b (#191) y el cambio de `CURRENT_RULESET` en F-10.9c.2.
 - **Alcance:** B8 (`apps/cli/src/balance/invariance*.ts`, `invariance.json`); después, los golden
   v5, `packages/sim/src/rulesets/index.ts`, `apps/cli/src/balance/barandas.json` y la CLI.
 - **Relacionadas:** ADR-0010 (B8), ADR-0011 §7, ADR-0027 (la adopción de la v4, paso 4), ADR-0028
