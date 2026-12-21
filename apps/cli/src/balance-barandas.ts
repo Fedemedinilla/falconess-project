@@ -313,6 +313,7 @@ for (let k = 0; k < BENCH_RUNS; k++)
         kind: "bench",
         group: "bench",
         rs: V3,
+        ref: String(gate("B7").reference ?? "v2"),
         track: LONGEST,
         detail,
         k1: QUICK ? 100 : 700,

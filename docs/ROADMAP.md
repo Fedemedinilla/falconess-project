@@ -137,11 +137,11 @@ Pasos, en orden:
 
 `economia-roadmap.md` E3.
 
-1. ⬜ **Velocidad del motor** (issue #14): optimizar `runnerTick` y el controlador sin cambiar
-   resultados (v3 y v4 byte a byte, B8). Hoy la v5 cuesta 1,62-1,66 veces la v2 por carrera; la meta
-   es ≈ 1,50, los 5 ms del teléfono. Desde ADR-0030 la baranda B7 mide esa razón (umbral 1,75) para
-   que no siga subiendo; al llegar a la meta, el umbral baja con otro ADR. Perfil y puntos calientes
-   en `docs/design/perfil-velocidad-motor.md`. Pagar antes de validar carreras en el servidor.
+1. 🟡 **Velocidad del motor** (issue #14): desde ADR-0035 (PR #196) B7 mide la v5 contra la v4
+   (1,05 hoy, tope 1,10) para que no se ponga más lenta. La meta de ≈ 1,50 contra la v2 salió: la
+   v4 ya daba 1,64 y la v5 cuesta solo un 5 % más; partir `runnerTick` no la bajaba
+   (`f10-runnertick-2/prototipo-partido.md` en los archivos del proyecto). Bajar el costo del vuelo
+   va con su propio plan si un teléfono lo pide. Perfil en `docs/design/perfil-velocidad-motor.md`.
 2. ⬜ **Supabase:**
    - cuentas, billetera y `economy_ledger` de doble entrada, con RLS y pgTAP;
    - la temporada validada reproduciendo sus entradas;
@@ -274,8 +274,8 @@ Se trabaja en paralelo, sin cambiar el foco:
     - ✅ F-10.9b, los golden de la v5 (ADR-0033 §2, #191);
     - ✅ F-10.9c.2, **la v5 es el ruleset actual**: las temporadas nuevas de la demo la juegan, las
       barandas de la CI la miden y B8 vigila la v1 a la v4 (ADR-0033, #193);
-    - ⬜ el resto: `runnerTick` hacia 1,50 × v2. Con la v5 medida, B7 dio 1,75-1,76 en la CI, justo
-      en el tope.
+    - 🟡 B7 contra la v4, tope 1,10: la v5 da 1,05 (ADR-0035, PR #196). Partir `runnerTick` no
+      bajaba la razón contra la v2 (la v5 −1 %, la v2 −11 %).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):

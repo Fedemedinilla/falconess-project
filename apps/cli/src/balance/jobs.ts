@@ -94,6 +94,8 @@ export type BalanceJob =
       kind: "bench";
       group: string;
       rs: string;
+      /** B7's reference ruleset, alternated with `rs` (ADR-0035: the v4). */
+      ref: string;
       track: string;
       detail: "results" | "full";
       k1: number;
@@ -277,10 +279,11 @@ export function runBalanceJob(job: BalanceJob): JobResult {
       return { acc };
     }
     case "bench": {
-      // B7: p50 and p95 of an 8-runner race on the job's track, v2 alternated with this ruleset,
-      // same entries (ADR-0030 gates the p50 ratio; the p95 ms are reported)
+      // B7: p50 and p95 of an 8-runner race on the job's track, the reference (`v2` in the sums,
+      // the v4 since ADR-0035) alternated with this ruleset, same entries (ADR-0030 gates the p50
+      // ratio; the p95 ms are reported)
       const course = courseOf(job.track);
-      const RB = getRuleset("v2");
+      const RB = getRuleset(job.ref);
       const entries = entriesOf(equalRoles(7), 600, 0, letter);
       const times: Record<"v2" | "v3", number[]> = { v2: [], v3: [] };
       for (let k = 0; k < job.k1; k++)

@@ -434,10 +434,11 @@ export function evaluateGuardrails(I: EvalInput): GuardrailResult[] {
     });
   }
   {
-    // B7 (ADR-0030): the p50 ratio against v2, measured in the same worker, divided by the CPU's
-    // factor (ADR-0031); the ms are a report
+    // B7 (ADR-0030, ADR-0035): the p50 ratio against the reference (the v4), measured in the same
+    // worker, divided by the CPU's factor (ADR-0031); the ms are a report
     const g = gate("B7");
-    const maxRatio = gnum(g, "maxP50RatioV2");
+    const maxRatio = gnum(g, "maxP50Ratio");
+    const ref = String(g.reference ?? "v2");
     const runs = I.bench.filter((x) => x.detail === g.detail);
     const cpu = cpuFactor(I.cpu, (g.cpuFactors ?? {}) as Record<string, number>);
     const o = b7Outcome(runs, maxRatio, cpu.factor);
@@ -449,10 +450,10 @@ export function evaluateGuardrails(I: EvalInput): GuardrailResult[] {
       name: name("B7"),
       ok: o.ok,
       fragile: o.fragile,
-      key: `razón p50 ${r2(o.ratio)} × v2 (${I.longest}, ${runs.length} corridas${cpu.factor === 1 ? "" : `, CPU ÷ ${r2(cpu.factor)}`})`,
+      key: `razón p50 ${r2(o.ratio)} × ${ref} (${I.longest}, ${runs.length} corridas${cpu.factor === 1 ? "" : `, CPU ÷ ${r2(cpu.factor)}`})`,
       notes: [
-        `CPU: ${I.cpu || "?"} · factor ${r2(cpu.factor)} (${cpu.match === null ? "no está en la tabla de ADR-0031: 1" : `«${cpu.match}», ADR-0031`}); razón sin corregir ${r2(o.raw)}.`,
-        `Razón p50 contra v2, ${String(g.detail)} en ${I.longest} (${I.lengthM(I.longest)} m): ${o.ratios.map(r2).join(" · ")}; mediana ${r2(o.ratio)} (umbral ${r2(maxRatio)}).`,
+        `CPU: ${I.cpu || "?"} · factor ${r2(cpu.factor)} (${cpu.match === null ? "no está en la tabla: 1" : `«${cpu.match}», ADR-0031`}); razón sin corregir ${r2(o.raw)}.`,
+        `Razón p50 contra ${ref}, ${String(g.detail)} en ${I.longest} (${I.lengthM(I.longest)} m): ${o.ratios.map(r2).join(" · ")}; mediana ${r2(o.ratio)} (umbral ${r2(maxRatio)}).`,
         `Informe, ms de esta máquina: p50 ${p50.map(r2).join(" · ")} (mediana ${r2(median(p50))}); p95 ${p95.map(r2).join(" · ")} (mediana ${r2(median(p95))}); full p95 mediana ${r2(median(full))}; razón p95 ${r2(median(runs.map((x) => x.v3 / x.v2)))} (no bloquean).`,
       ],
     });

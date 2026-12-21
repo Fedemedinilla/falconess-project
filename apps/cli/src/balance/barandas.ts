@@ -129,7 +129,7 @@ const num = (g: Record<string, unknown>, k: string): number => {
 /**
  * The numbers each guardrail of `barandas.json` must share with ADR-0010's table: B1 its floor,
  * ceiling, 9 tracks and 4 levels; B2 one home within 2 points; B3 22-28 % at its levels; B4 60 %
- * and 12 points; B5 the +100; B6 1.05; B7 1.75 × v2 (ADR-0030); B8 0 bytes.
+ * and 12 points; B5 the +100; B6 1.05; B7 1.10 × v4 (ADR-0035); B8 0 bytes.
  */
 export function specThresholdNumbers(spec: GuardrailSpec): Partial<Record<GuardrailId, number[]>> {
   const gate = (id: GuardrailId) => {
@@ -158,7 +158,7 @@ export function specThresholdNumbers(spec: GuardrailSpec): Partial<Record<Guardr
     B4: [num(b4, "wilsonLowMinPct"), num(b4, "maxSpreadPts")],
     B5: [num(gate("B5"), "bumpPts")],
     B6: [num(gate("B6"), "maxSigmaRatioV2")],
-    B7: [num(gate("B7"), "maxP50RatioV2")],
+    B7: [num(gate("B7"), "maxP50Ratio")],
     B8: [num(gate("B8"), "maxDiffBytes")],
   };
   const out: Partial<Record<GuardrailId, number[]>> = {};
@@ -172,7 +172,10 @@ export type E1Row = { falconess: string; base: string; runs: number; completed: 
 /** The E1 cell's numbers and its own verdict. */
 export type E1Cell = E1Row & { pct: number; lo: number; hi: number; ok: boolean; fragile: boolean };
 
-/** One B7 bench run: the p50 in ms of the measured ruleset and of v2, alternated in one worker. */
+/**
+ * One B7 bench run: the p50 in ms of the measured ruleset and of the reference (`p50v2`: the v2
+ * until ADR-0035, the v4 since), alternated in one worker.
+ */
 export type B7Run = { p50v3: number; p50v2: number };
 
 /**
@@ -191,7 +194,8 @@ export function cpuFactor(
 }
 
 /**
- * B7 (ADR-0030): what the engine costs against v2, not the machine's milliseconds. Each run gives
+ * B7 (ADR-0030, ADR-0035): what the engine costs against the reference ruleset (the v4), not the
+ * machine's milliseconds. Each run gives
  * the ratio of the two p50s, measured in the same worker so a slow or busy machine slows both,
  * divided by the runner CPU's factor (ADR-0031: on some CPUs the engine costs more against v2,
  * always); B7 passes when the median is at most `maxRatio`, and a run at or past it marks the pass

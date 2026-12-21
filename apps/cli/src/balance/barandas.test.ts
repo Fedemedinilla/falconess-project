@@ -188,13 +188,34 @@ describe("B7 (ADR-0031): the runner CPU's factor", () => {
     const spec = JSON.parse(readFileSync(specFile, "utf8")) as GuardrailSpec;
     const g = spec.guardrails.find((x) => x.id === "B7")?.gate as Record<string, unknown>;
     const f = g.cpuFactors as Record<string, number>;
-    expect(Object.keys(f).length).toBeGreaterThan(0);
+    // ADR-0035: against the v4 the CPU cancels out (v5/v4 1,04-1,06 on every CPU of ADR-0031's
+    // table), so the table starts empty; a CPU that differs enters with its numbers
+    expect(f).toEqual({});
     for (const [k, v] of Object.entries(f)) {
       expect(k.length, k).toBeGreaterThan(4);
       expect(v, k).toBeGreaterThanOrEqual(0.8);
       expect(v, k).toBeLessThanOrEqual(1.2);
     }
-    expect(g.maxP50RatioV2).toBe(1.75); // the factor does not move the threshold
+  });
+});
+
+describe("B7 (ADR-0035): the engine's cost against the v4", () => {
+  it("measures against the v4 with a ceiling of 1.10", () => {
+    const spec = JSON.parse(readFileSync(specFile, "utf8")) as GuardrailSpec;
+    const g = spec.guardrails.find((x) => x.id === "B7")?.gate as Record<string, unknown>;
+    expect(g.reference).toBe("v4");
+    expect(g.maxP50Ratio).toBe(1.1);
+    expect(g.maxP50RatioV2).toBeUndefined();
+  });
+
+  it("passes the v5 of the activation (1.05 × v4) and fails a regression like F-10.P2 on top", () => {
+    const run = (r: number) => ({ p50v3: r * 3.6, p50v2: 3.6 });
+    expect(b7Outcome([1.05, 1.05, 1.04, 1.06, 1.05].map(run), 1.1)).toMatchObject({
+      ok: true,
+      fragile: false,
+    });
+    // F-10.P2 added ≈ 7 % to the v5: 1.05 × 1.07 ≈ 1.12
+    expect(b7Outcome([1.12, 1.12, 1.13].map(run), 1.1).ok).toBe(false);
   });
 });
 
