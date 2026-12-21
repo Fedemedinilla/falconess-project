@@ -1,7 +1,7 @@
 # ADR-0033 · La v5 pasa a ser el ruleset actual
 
-- **Estado:** propuesta. El paso 1 (B8 vigila a la v4) va en F-10.9a; los golden v5 y el cambio de
-  `CURRENT_RULESET` van en F-10.9b y F-10.9c, con la aprobación del dueño.
+- **Estado:** propuesta. El paso 1 (B8 vigila a la v4) va en F-10.9a, el 2 (golden v5) en F-10.9b
+  y el cambio de `CURRENT_RULESET` en F-10.9c, con la aprobación del dueño.
 - **Alcance:** B8 (`apps/cli/src/balance/invariance*.ts`, `invariance.json`); después, los golden
   v5, `packages/sim/src/rulesets/index.ts`, `apps/cli/src/balance/barandas.json` y la CLI.
 - **Relacionadas:** ADR-0010 (B8), ADR-0011 §7, ADR-0027 (la adopción de la v4, paso 4), ADR-0028
@@ -22,8 +22,12 @@ contenido compartido que la moviera no fallaría ninguna baranda.
    Las referencias se grabaron en playtest-ui (d2ca5c3), antes de cualquier cambio de la
    activación, con `pnpm balance:barandas -- --record-invariance`. Dos grabaciones dieron el mismo
    archivo byte a byte, y los grupos viejos no cambiaron.
-2. **Golden v5 (F-10.9b).** Un set `tests/golden/v5/`, escrito con `pnpm golden:update -- --set v5
-   --yes`, sobre las pistas propias de la v5 (ADR-0032).
+2. **Golden v5 (F-10.9b).** Un set `tests/golden/v5/` con los doce escenarios de la v3 y la v4
+   (`packages/sim/src/race/golden-v5.ts`), corridos con la v5 sobre su contenido de temporada, así
+   corren sus pistas propias (ADR-0032) y su kit de rivales. Se escribió dos veces con
+   `pnpm golden:update -- --set v5 --yes`, y la segunda dejó los doce archivos sin cambios.
+   `test:golden` y `tests/repo/golden-present.test.ts` lo incluyen. `v5-digest.test.ts` queda:
+   fija la v5 sobre las pistas compartidas, que los golden no corren.
 3. **Activación (F-10.9c).** `CURRENT_RULESET` pasa a la v5, las barandas de la CI miden la v5
    (`barandas.json` `measurement.ruleset`) y `pnpm sim:race` lee el contenido de temporada.
 

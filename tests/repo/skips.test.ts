@@ -62,6 +62,10 @@ const KNOWN: Record<string, { count: number; guard: string }> = {
     count: 1,
     guard: "tests/repo/golden-present.test.ts requires tests/golden/v4 (#95)",
   },
+  "packages/sim/src/race/golden-v5.test.ts": {
+    count: 1,
+    guard: "tests/repo/golden-present.test.ts requires tests/golden/v5 (ADR-0033 §2)",
+  },
   "apps/web/src/mobile/flow/walk-v2.test.ts": {
     count: 1,
     guard: "CI's verify job runs `pnpm test` with FLOW_WALKS=all (tests/repo/ci.test.ts)",

@@ -9,9 +9,10 @@ this list and the scripts in sync). Arguments after `--` go to the script.
 - `pnpm test:watch`: Vitest in watch mode.
 - `pnpm test:golden`: only the golden logs and determinism checks (`race/golden.test.ts` for
   tests/golden/v1, `race/golden-v3.test.ts` for tests/golden/v3, ADR-0011).
-- `pnpm golden:update -- --yes [--set v1|v3|v4] [--only g01-sprint-generic]`: rewrite
+- `pnpm golden:update -- --yes [--set v1|v3|v4|v5] [--only g01-sprint-generic]`: rewrite
   tests/golden/v1, or tests/golden/v3 with `--set v3`, or tests/golden/v4 with `--set v4`
-  (ADR-0027) (lead + ADR).
+  (ADR-0027), or tests/golden/v5 with `--set v5` (ADR-0033 §2, on the v5's season content and its
+  own tracks) (lead + ADR).
 - `pnpm bench`: race benchmark; fails if the v1 canyon p95 exceeds 5 ms per race. It also
   reports v3 on the Travesía (3600 m) and the sprint; the v3 gate is B7 of `pnpm balance:barandas`
   (median of five runs), since one run's p95 swings around 5 ms.
