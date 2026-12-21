@@ -139,7 +139,7 @@ describe("v5 skill conditions (ADR-0028 §7)", () => {
 
   it("lets a distance skill in only on a course of that distance", () => {
     const learned = ["test-long-kick"];
-    // crossing is 3600 m (Larga), steps 1600 m (Milla)
+    // crossing is 3000 m in the v5 (Larga, ADR-0032 §5), steps 1600 m (Milla)
     expect(Object.keys(raced(RULESET_V5, V5.content, learned, "crossing", "lead"))).toEqual([
       "test-long-kick",
     ]);
