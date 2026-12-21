@@ -261,10 +261,19 @@ Se trabaja en paralelo, sin cambiar el foco:
     - ✅ F-10 paso 5, `runnerTick` sin lecturas repetidas: 1,5-2 % menos y los mismos resultados;
       el perfil queda plano, así que el dueño eligió quedarse con este paso y dejar la meta de
       1,50 × v2 para después de activar (#184, con `v5-digest.test.ts`);
-    - 🟡 F-10 paso 3b.1, una pista puede tener su versión en un solo ruleset (`Calendar.courses`,
-      ADR-0032, PR #185);
-    - ⬜ el resto: las pistas propias de la v5 para B1, B3 y B5 (paso 3b.2) y la activación
-      (F-10.9).
+    - ✅ F-10 paso 3b.1, una pista puede tener su versión en un solo ruleset (`Calendar.courses`,
+      ADR-0032, #185);
+    - ✅ B1 frágil dentro del ruido: una celda afuera de 15-40 % cuyo intervalo de Wilson todavía
+      alcanza el umbral es frágil, no falla (ADR-0034, #188);
+    - ✅ F-10 paso 3b.2, las pistas propias de la v5 (seis pistas `version` 2), el ritmo de la Punta
+      (1000/987/976) y del Pelotón (985/996/991) y las metas de Caracara; ya no falla ninguna
+      baranda de la v5: B2, B5 y B6 pasan, y B1, B3, B4, B7 y E1 quedan frágiles (ADR-0032 §5,
+      #189);
+    - ✅ F-10.9a, B8 vigila también a la v4 (ADR-0033 §1, #187);
+    - ✅ F-10.9c.1, los e2e del taller de alas cargan una partida v4 (#190);
+    - 🟡 F-10.9b, los golden de la v5 (ADR-0033 §2, PR #191);
+    - ⬜ el resto: la activación (F-10.9c.2, `CURRENT_RULESET` v5) y después la meta de 1,50 × v2
+      de `runnerTick`.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
