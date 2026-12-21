@@ -6,11 +6,14 @@ import { holdClock } from "./motion";
  * ≈ 0,6 s for a white or gold, ≈ 1 s for her unique; the rivals glow without stopping it; with
  * «reducir movimiento» nothing freezes, the name still shows. Free race, sprint, seed `f7d-1`,
  * Peregrina with every stat at 900 in week 44 and three skills: she is in lane 8, «Salida limpia»
- * fires at the start (row 0), «Escapada final» and her unique «Golpe en picada» together at row
- * 519, and the rivals' first skills between rows 163 and 171 (measured with `skillMoments`).
+ * fires at the start (row 0) and her unique «Golpe en picada» at row 590; «Escapada final» does
+ * not fire (she is not in its places), and the rivals' skills after the start fall between rows
+ * 293 and 297. Measured with `skillMoments` on the v5 (the current ruleset since ADR-0033, on its
+ * own sprint), with `pnpm sim:race -- --seed f7d-1 --course sprint --falconess peregrina
+ * --skills clean-start,lead-kick,stoop-strike --stats 900 --turn 44 --json`.
  */
 
-const UNIQUE_ROW = 519;
+const UNIQUE_ROW = 590;
 
 async function skillRace(page: import("@playwright/test").Page): Promise<void> {
   await page.clock.install();
@@ -85,7 +88,7 @@ test("her unique stops the replay ≈ 1 s with its name; a white one at the star
   await page.clock.runFor(200);
   expect(await rowOf(page)).toBeGreaterThan(0);
 
-  // her unique and a white at the same row: the longer stop, ≈ 1 s, with the unique's banner
+  // her unique: the longer stop, ≈ 1 s, with the unique's banner
   await page.click("#libre-reproducir");
   await playFrom(page, UNIQUE_ROW - 14);
   expect(await runToStop(page)).toBe("stoop-strike");
@@ -104,13 +107,13 @@ test("the rivals' skills glow without stopping the replay", async ({ page }) => 
   test.setTimeout(90_000);
   await skillRace(page);
   const flight = page.locator("#libre-vuelo");
-  await playFrom(page, 150);
-  // 2 s at ×1 is 30 rows: through every rival skill of rows 163-171, none stops it
+  await playFrom(page, 280);
+  // 2 s at ×1 is 30 rows: through every rival skill of rows 293-297, none stops it
   for (let k = 0; k < 10; k++) {
     await page.clock.runFor(200);
     await expect(flight).toHaveAttribute("data-skill-stop", "");
   }
-  expect(await rowOf(page)).toBeGreaterThanOrEqual(178);
+  expect(await rowOf(page)).toBeGreaterThanOrEqual(308);
 });
 
 test("«Ir a la meta» during a stop goes to the result", async ({ page }) => {

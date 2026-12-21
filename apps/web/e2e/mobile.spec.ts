@@ -17,6 +17,7 @@ import {
   skipPrologue,
   skipScene,
   startMobile,
+  startMobileV4,
   swipeUp,
   TEST_BOXES,
   test,
@@ -200,7 +201,8 @@ test("a race week: pre-race card, the flight view, Saltar and the result", async
 test("the workshop: wings and skills, as one order that spends no week (ADR-0018)", async ({
   page,
 }) => {
-  await startMobile(page, "cernicala");
+  // the wings' tab is a v4 workshop's: the v5 one only teaches skills (ADR-0033)
+  await startMobileV4(page, "cernicala");
   const turn = await week(page);
   await page.click("#m-taller");
   await expect(page.locator("#m-taller-wings")).toHaveAttribute("aria-selected", "true");
