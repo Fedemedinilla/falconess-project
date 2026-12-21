@@ -40,6 +40,7 @@ import {
   measuredRuleset,
   rulesetLabelSuffix,
 } from "./balance/barandas.js";
+import { courseFor } from "./balance/drafts.js";
 import {
   type B8Check,
   type BarandasSpec,
@@ -383,7 +384,7 @@ const results = evaluateGuardrails({
   b8,
   calendar: loadCalendar(RS),
   goalsPerSeason,
-  lengthM: (t) => courseLengthM(courseOf(t)),
+  lengthM: (t) => courseLengthM(courseFor(V3, t)),
   longest: LONGEST,
   cpu: cpus()[0]?.model.trim() ?? "",
   quick: QUICK,

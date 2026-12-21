@@ -63,7 +63,7 @@ export function GoalsPanel({ ctx, next, goals, onViewRace, className }: GoalsPan
               </span>
             </p>
             <p className={s.consequence}>{uiAt(detail, "ui.goals.consequence")}</p>
-            <CourseStrip courseId={course.id} legend={detail} />
+            <CourseStrip course={course} legend={detail} />
           </div>
         ) : (
           <p className={s.none}>{ui("ui.goals.none")}</p>

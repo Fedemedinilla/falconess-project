@@ -56,11 +56,13 @@ const ids = (map: ReadonlyMap<string, unknown>) => [...map.keys()].sort();
 
 /**
  * The courses the free race offers: the content's, and on a ruleset that flies (v3) every
- * catalogue track too (ADR-0011 §6), as `pnpm sim:race` does.
+ * catalogue track too (ADR-0011 §6), as `pnpm sim:race` does. A track the ruleset races in its
+ * own version (its calendar's, ADR-0032) keeps it.
  */
 export function freeCourses(ctx: SimContext): ReadonlyMap<string, Course> {
   const courses = new Map(ctx.content.courses);
-  if (flightOf(ctx.ruleset) !== null) for (const c of catalogueCourses()) courses.set(c.id, c);
+  if (flightOf(ctx.ruleset) !== null)
+    for (const c of catalogueCourses()) if (!courses.has(c.id)) courses.set(c.id, c);
   return courses;
 }
 

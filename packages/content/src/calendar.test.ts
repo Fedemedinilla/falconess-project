@@ -114,3 +114,32 @@ describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
     ).toThrow(/catalogue/);
   });
 });
+
+describe("a ruleset's own tracks (ADR-0032)", () => {
+  const cal = loadCalendar("v5");
+  const shared = loadSeasonContent("v5").getCourse("ridge");
+  const own = { ...shared, version: shared.version + 1, segments: shared.segments.slice(0, 3) };
+  const season = (courses: unknown) =>
+    withCalendar(loadContent(), Calendar.parse({ ...cal, courses }), loadCatalogueCourses());
+
+  it("races the calendar's version of a track instead of the shared one", () => {
+    const idx = season([own]);
+    expect(idx.getCourse("ridge")).toEqual(own);
+    expect(idx.getCourse("sprint")).toBe(loadSeasonContent("v5").getCourse("sprint"));
+    // the shared track is untouched: v4 still races it
+    expect(loadSeasonContent("v4").getCourse("ridge")).toEqual(shared);
+  });
+  it("replaces catalogue tracks of courses-v3 too", () => {
+    const steps = loadSeasonContent("v5").getCourse("steps");
+    const mine = { ...steps, version: steps.version + 1 };
+    expect(season([mine]).getCourse("steps")).toEqual(mine);
+  });
+  it("needs another version, a catalogue track and no repeats", () => {
+    expect(() => season([{ ...shared }])).toThrow(/needs another/);
+    expect(() => season([own, own])).toThrow(/repeats/);
+    expect(() => season([{ ...own, id: "moon" }])).toThrow(/catalogue/);
+  });
+  it("is absent in every calendar today, so no ruleset races another track yet", () => {
+    for (const rs of ["v3", "v4", "v5"]) expect(loadCalendar(rs).courses).toBeUndefined();
+  });
+});

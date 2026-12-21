@@ -9,7 +9,7 @@ import {
   techniqueOf,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { balanceRuleset, DRAFTS, draftContent } from "./drafts.js";
+import { balanceRuleset, courseFor, DRAFTS, draftContent } from "./drafts.js";
 
 describe("balance drafts (stats-con-verbo.md)", () => {
   it("a plain version is its ruleset, untouched", () => {
@@ -108,5 +108,30 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     // Peregrina's Exigente keeps its fields; Caracara's S46 is 950 (g2) × 1.1
     expect(per("peregrina", true)).toEqual(was("peregrina", true));
     expect(per("caracara", false).find((g) => g.turn === 46)?.fieldPm).toBe(1045);
+  });
+});
+
+describe("a draft's own tracks (ADR-0032)", () => {
+  const ridge = loadSeasonContent("v5").getCourse("ridge");
+  const mine = { ...ridge, version: ridge.version + 1, segments: ridge.segments.slice(0, 2) };
+  const drafts = { ...DRAFTS, "t-ridge": { courses: { ridge: mine } } };
+
+  it("races the draft's version of a track, and the ruleset's season track otherwise", () => {
+    expect(courseFor("v5+t-ridge", "ridge", drafts)).toBe(mine);
+    expect(courseFor("v5+t-ridge", "sprint", drafts)).toBe(
+      loadSeasonContent("v5").getCourse("sprint"),
+    );
+    expect(courseFor("v5", "ridge", drafts)).toBe(ridge);
+    expect(courseFor("v2", "ridge", drafts)).toBe(loadSeasonContent("v2").getCourse("ridge"));
+  });
+  it("puts it in the season content of the draft's jobs", () => {
+    const idx = draftContent("v5+t-ridge", loadSeasonContent("v5"), drafts);
+    expect(idx.getCourse("ridge")).toBe(mine);
+    expect(idx.courses.get("ridge")).toBe(mine);
+    expect(draftContent("v5", loadSeasonContent("v5"), drafts)).toBe(loadSeasonContent("v5"));
+  });
+  it("needs a track the ruleset already has", () => {
+    const bad = { ...DRAFTS, "t-moon": { courses: { moon: { ...mine, id: "moon" } } } };
+    expect(() => courseFor("v5+t-moon", "moon", bad)).toThrow(/unknown course/);
   });
 });
