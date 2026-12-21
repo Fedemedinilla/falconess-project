@@ -107,5 +107,7 @@ Día en que la favorita llega a cada nivel, si sigue tirando (mediana / p90, spa
 
 ## 5. Próximo paso
 
+**Decidido** (Federico, card del 2026-12-21): tirada de 1800 plumas y spark de 25.
+
 Con el precio y el spark elegidos, el paso 6 los escribe en `gacha.json` (`pullCost` y `pity` del
 pozo `falconess-standard`) y la pantalla de la gacha muestra las probabilidades desde ahí.

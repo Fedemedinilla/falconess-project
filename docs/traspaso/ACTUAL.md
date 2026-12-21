@@ -113,6 +113,8 @@ Las del traspaso anterior (1 a 15) siguen valiendo. Nuevas desde el 17/12:
     - las dos llevan pasiva, en fichas antes del código;
     - sus metas se vuelven a medir en la v5 y entran a B4 y E1 cuando pasen;
     - la historia la escribo en borrador para que él la corrija.
+27. **Gacha de lanzamiento: tirada de 1800 plumas y spark de 25** (Federico, card del 2026-12-21,
+    informe `docs/design/economia-gacha.md`). Entra a `gacha.json` con el paso 6.
 
 Decisiones que llegaron del Manager:
 
