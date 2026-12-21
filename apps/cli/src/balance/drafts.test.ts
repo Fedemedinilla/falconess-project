@@ -18,6 +18,18 @@ describe("balance drafts (stats-con-verbo.md)", () => {
     expect(techniqueOf(balanceRuleset("v3"))).toBe(TECHNIQUE_OFF);
   });
 
+  it("a draft's positions override the v5's knobs; a ruleset without positions keeps none", () => {
+    const before = balanceRuleset("v5+v5-antes-s3");
+    expect(before.version).toBe("v5");
+    expect(before.positions).toEqual({
+      ...getRuleset("v5").positions,
+      ...DRAFTS["v5-antes-s3"]?.positions,
+    });
+    expect(before.positions?.hold?.hpPm).toBe(600);
+    expect(before.positions?.techFinal).toEqual(getRuleset("v5").positions?.techFinal);
+    expect(balanceRuleset("v3+v5-antes-s3").positions).toBeUndefined();
+  });
+
   it("a draft is v3 with its knobs and race constants, still version v3", () => {
     for (const name of Object.keys(DRAFTS)) {
       const R = balanceRuleset(`v3+${name}`);
