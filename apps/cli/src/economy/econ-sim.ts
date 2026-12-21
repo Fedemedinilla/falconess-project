@@ -8,8 +8,12 @@
  *
  * Proposals are measured with flags, never by editing the content: `--pull-cost n`, `--pity n`,
  * `--feathers-scale pm` (×pm/1000 on v3's feathers, `feathersByRuleset.v3`), `--dismantle-scale pm`,
- * `--featured-share pm` (default 500), `--featured id` (default peregrina), `--pool id`,
- * `--bought-bottles n` (daily cap, default 2), `--banner-days n` (default 42), `--out file`.
+ * `--featured-share pm` (default 500), `--featured id|none` (default: the pool's own, none on the
+ * even launch banner, ADR-0026 §7), `--extra-copies 1,3,5` (the copies of cosmetic levels 2, 3, 4),
+ * `--pulls all|until-featured` (every profile pulls that way, to measure the levels of a free
+ * player who keeps pulling for her favorite), `--pool id`, `--bought-bottles n` (daily cap, default 2), `--banner-days n` (default 42),
+ * `--out file`. On an even banner the report also gives the day each agent owns all of the pool,
+ * the day her favorite reaches each cosmetic level, and the spark exchanges.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -24,6 +28,7 @@ import {
   type GradeFixture,
   type PopulationReport,
   PROFILES,
+  type Profile,
   runPopulation,
 } from "./model.js";
 
@@ -71,15 +76,34 @@ export function paramsFrom(args: Record<string, string | true>, seasonMinutes: n
     pool: {
       ...pool,
       pity: num(args, "pity", pool.pity),
-      featured: [argString(args, "featured", "peregrina")],
+      featured: featuredOf(argString(args, "featured", pool.featured.join(",") || "none")),
       featuredSharePm: num(args, "featured-share", 500),
     },
     rarityOf: rarityOfContent(content),
     grades,
     // the principals the players farm (ADR-0026 §8; the others have no grade fixture yet)
     falconess: [...(content.economy?.account?.starters ?? [])].sort(),
+    starters: [...(base.account.starters ?? [])],
+    extraCopies: argString(
+      args,
+      "extra-copies",
+      (base.account.levels?.ssrExtraCopies ?? []).join(","),
+    )
+      .split(",")
+      .filter((x) => x !== "")
+      .map((x) => Number.parseInt(x, 10)),
   };
 }
+
+/** The profiles, with every one pulling as `--pulls` says when it is given. */
+export function profilesFrom(args: Record<string, string | true>): readonly Profile[] {
+  const pulls = argString(args, "pulls", "");
+  if (pulls === "") return PROFILES;
+  if (pulls !== "all" && pulls !== "until-featured") throw new Error(`--pulls: bad ${pulls}`);
+  return PROFILES.map((p) => ({ ...p, pulls }));
+}
+
+const featuredOf = (s: string) => (s === "none" ? [] : s.split(",").filter((x) => x !== ""));
 
 const f1 = (x: number) => x.toFixed(1);
 const f2 = (x: number) => x.toFixed(2);
@@ -126,6 +150,40 @@ export function renderReport(r: PopulationReport, params: EconParams): string[] 
         pad(`${f1(p.keptSOrBetterPm / 10)}%`, 9),
       ].join(" "),
     );
+  if (params.pool.featured.length === 0) {
+    lines.push(
+      `banner parejo · niveles con ${params.extraCopies.join("/")} copias extra de la favorita`,
+    );
+    lines.push(
+      [
+        "perfil".padEnd(14),
+        pad("las 5 p50", 10),
+        pad("p90", 5),
+        pad("tiene", 7),
+        ...params.extraCopies.flatMap((_, i) => [
+          pad(`N${i + 2} p50`, 8),
+          pad("p90", 5),
+          pad("llega", 7),
+        ]),
+        pad("canjes", 7),
+      ].join(" "),
+    );
+    for (const p of r.profiles)
+      lines.push(
+        [
+          p.profile.padEnd(14),
+          pad(day(p.completeMedian), 10),
+          pad(day(p.completeP90), 5),
+          pad(`${f1(p.completePm / 10)}%`, 7),
+          ...p.levels.flatMap((l) => [
+            pad(day(l.median), 8),
+            pad(day(l.p90), 5),
+            pad(`${f1(l.pm / 10)}%`, 7),
+          ]),
+          pad(f2(p.sparkPerAgent), 7),
+        ].join(" "),
+      );
+  }
   lines.push(
     `mezcla: s/f ${f2(r.sinkFaucetMix)} · Gini plumas ganadas ${f2(r.giniEarned)} · saldos ${f2(r.giniBalance)} · misma habilidad: corr(botellas compradas, cajas) ${f2(r.corrMoneyBoxes)} · (…, nota por caja) ${f2(r.corrMoneyGrade)} · (…, nota guardada) ${f2(r.corrMoneyKept)}`,
   );
@@ -142,10 +200,11 @@ if (isMain) {
     .map((s) => Number.parseInt(s, 10));
   const agents = num(args, "agents", 200);
   const seed = argString(args, "seed", "econ");
+  const profiles = profilesFrom(args);
   const reports: { params: Omit<EconParams, "grades">; report: PopulationReport }[] = [];
   for (const minutes of durations) {
     const params = paramsFrom(args, minutes);
-    const report = runPopulation(params, PROFILES, agents, seed);
+    const report = runPopulation(params, profiles, agents, seed);
     console.log(renderReport(report, params).join("\n"));
     console.log("");
     const { grades: _, ...rest } = params;
@@ -155,7 +214,7 @@ if (isMain) {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(
     out,
-    `${JSON.stringify({ seed, agents, profiles: PROFILES, gradesFrom: paramsFrom(args, 0).grades.command, reports }, null, 2)}\n`,
+    `${JSON.stringify({ seed, agents, profiles, gradesFrom: paramsFrom(args, 0).grades.command, reports }, null, 2)}\n`,
   );
   console.log(`wrote ${out}`);
 }

@@ -40,7 +40,10 @@ export const ENERGY: EnergyParams = {
   bottlePoints: 30,
 };
 
-/** "until-featured": pull only until the banner's featured; "all": every feather, always. */
+/**
+ * "until-featured": pull only until the banner's featured, or, on a banner without one (the even
+ * pool, ADR-0026 §7), only until she owns every Falconess of the pool; "all": every feather, always.
+ */
 export type PullPolicy = "until-featured" | "all";
 
 export type Profile = {
@@ -143,6 +146,10 @@ export type EconParams = {
   readonly grades: GradeFixture;
   /** The principals played in turn. */
   readonly falconess: readonly string[];
+  /** The starters (ADR-0026 §8): each agent owns one from day 1, drawn from `${seed}/starter`. */
+  readonly starters: readonly string[];
+  /** Extra copies for cosmetic levels 2, 3, 4… (`account.levels.ssrExtraCopies`, ADR-0026 §6). */
+  readonly extraCopies: readonly number[];
 };
 
 export type AgentResult = {
@@ -166,6 +173,15 @@ export type AgentResult = {
   readonly sparkEnd: readonly number[];
   /** Sum of the grade index (G = 0 … SS = 8) of every box she made. */
   readonly gradeSum: number;
+  /** The starter she chose and her favorite of the pool (each from its own stream). */
+  readonly starter: string;
+  readonly favorite: string;
+  /** Copies of each item of the pool at the end (the starter counts as one). */
+  readonly copies: Readonly<Record<string, number>>;
+  /** The day (1-based) she owned every item of the pool, or null. */
+  readonly completeDay: number | null;
+  /** Per cosmetic level 2, 3, 4…: the day (1-based) her favorite reached it, or null. */
+  readonly levelDay: readonly (number | null)[];
   /** The boxes kept at the end, by grade index. */
   readonly kept: readonly number[];
   readonly minEnergy: number;
@@ -181,6 +197,28 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
   const sparkStart: number[] = Array.from({ length: banners }, () => 0);
   const sparkEnd: number[] = Array.from({ length: banners }, () => 0);
   const boughtCap = Math.min(profile.bottlesBoughtPerDay, params.boughtBottlesPerDay);
+  // own streams, so the draws of the seasons and the pulls stay where they were
+  const starter = params.starters[
+    new Rng(`${seed}/starter`).nextInt("events", params.starters.length)
+  ] as string;
+  const favorite = pool.items[
+    new Rng(`${seed}/favorite`).nextInt("events", pool.items.length)
+  ] as string;
+  const copies: Record<string, number> = Object.fromEntries(pool.items.map((id) => [id, 0]));
+  let completeDay: number | null = null;
+  const levelDay: (number | null)[] = params.extraCopies.map(() => null);
+  const even = pool.featured.length === 0;
+  const missing = () => pool.items.find((id) => (copies[id] ?? 0) === 0);
+  const gain = (id: string | undefined, day: number) => {
+    if (id === undefined) return;
+    copies[id] = (copies[id] ?? 0) + 1;
+    if (completeDay === null && missing() === undefined) completeDay = day + 1;
+    if (id === favorite)
+      params.extraCopies.forEach((need, i) => {
+        if (levelDay[i] === null && (copies[id] ?? 0) - 1 >= need) levelDay[i] = day + 1;
+      });
+  };
+  if (starter in copies) gain(starter, 0);
 
   let points = E.max;
   let at = 0;
@@ -224,7 +262,7 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
   const pull = (day: number) => {
     const banner = Math.floor(day / params.bannerDays);
     const bannerDay = day - banner * params.bannerDays + 1;
-    const got = () => featuredDay[banner] !== null;
+    const got = () => (even ? missing() === undefined : featuredDay[banner] !== null);
     if (profile.pulls === "until-featured" && got()) return;
     const affordable = Math.floor(account.feathers / economy.pullCost);
     const n =
@@ -232,20 +270,43 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
     if (n > 0) {
       const roll = rollGacha(pool, params.rarityOf, `${seed}/pull/${pullCalls}`, n, spark);
       pullCalls += 1;
-      const first = roll.results.findIndex((x) => x.featured);
-      // the prefix of a seeded roll is the roll of fewer pulls: stop at the featured
-      const taken = profile.pulls === "until-featured" && first >= 0 ? first + 1 : n;
+      // the prefix of a seeded roll is the roll of fewer pulls: stop at the featured, or, on an
+      // even banner, at the pull that completes her collection
+      let taken = n;
+      if (even) {
+        for (let i = 0; i < n; i++) {
+          gain(roll.results[i]?.itemId, day);
+          if (profile.pulls === "until-featured" && got()) {
+            taken = i + 1;
+            break;
+          }
+        }
+      } else {
+        const first = roll.results.findIndex((x) => x.featured);
+        if (profile.pulls === "until-featured" && first >= 0) taken = first + 1;
+        for (let i = 0; i < taken; i++) gain(roll.results[i]?.itemId, day);
+        if (first >= 0 && first < taken && featuredDay[banner] === null)
+          featuredDay[banner] = bannerDay;
+      }
       spark += taken;
       r.pulls += taken;
       spend(taken * economy.pullCost);
-      if (first >= 0 && !got()) featuredDay[banner] = bannerDay;
     }
-    if (!got()) {
-      const ex = sparkExchange(pool, spark, undefined, params.rarityOf);
+    // the spark: for the banner's featured, or, on an even banner, the first one she lacks (her
+    // favorite once she has all); a collector who owns them all keeps her points
+    const choice = even
+      ? (missing() ?? (profile.pulls === "all" ? favorite : undefined))
+      : undefined;
+    if (!got() || (even && choice !== undefined)) {
+      const ex =
+        even && choice === undefined
+          ? undefined
+          : sparkExchange(pool, spark, choice, params.rarityOf);
       if (ex) {
         spark = ex.spark;
         r.sparkExchanges += 1;
-        featuredDay[banner] = bannerDay;
+        gain(ex.itemId, day);
+        if (!even && featuredDay[banner] === null) featuredDay[banner] = bannerDay;
       }
     }
   };
@@ -338,6 +399,11 @@ export function simulateAgent(params: EconParams, profile: Profile, seed: string
     sparkEnd,
     kept: boxes,
     minEnergy,
+    starter,
+    favorite,
+    copies,
+    completeDay,
+    levelDay,
   };
 }
 
@@ -407,6 +473,14 @@ export type ProfileSummary = {
   /** Per-mille of the kept boxes graded S or better. */
   keptSOrBetterPm: number;
   minEnergy: number;
+  /** The day she owned every item of the pool: median, p90 (null: not by then) and the share. */
+  completeMedian: number | null;
+  completeP90: number | null;
+  completePm: number;
+  /** Per cosmetic level 2, 3, 4…: the day her favorite reached it (median, p90) and the share. */
+  levels: { median: number | null; p90: number | null; pm: number }[];
+  /** Spark exchanges per agent over the whole run. */
+  sparkPerAgent: number;
 };
 
 export function summarize(params: EconParams, rs: readonly AgentResult[]): ProfileSummary {
@@ -416,6 +490,7 @@ export function summarize(params: EconParams, rs: readonly AgentResult[]): Profi
   const days = rs.flatMap((x) => x.featuredDay);
   const kept = rs.flatMap((x) => x.kept);
   const earned = sum((x) => x.earnedSeasons + x.earnedDismantle);
+  const complete = rs.map((x) => x.completeDay);
   return {
     profile: rs[0]?.profile ?? "",
     agents: n,
@@ -440,8 +515,19 @@ export function summarize(params: EconParams, rs: readonly AgentResult[]): Profi
       (1000 * kept.filter((g) => g >= GRADES.indexOf("S")).length) / Math.max(1, kept.length),
     ),
     minEnergy: Math.min(...rs.map((x) => x.minEnergy)),
+    completeMedian: percentile(complete, 500),
+    completeP90: percentile(complete, 900),
+    completePm: share(complete),
+    levels: params.extraCopies.map((_, i) => {
+      const d = rs.map((x) => x.levelDay[i] ?? null);
+      return { median: percentile(d, 500), p90: percentile(d, 900), pm: share(d) };
+    }),
+    sparkPerAgent: sum((x) => x.sparkExchanges) / Math.max(1, n),
   };
 }
+
+const share = (d: readonly (number | null)[]) =>
+  Math.round((1000 * d.filter((x) => x !== null).length) / Math.max(1, d.length));
 
 export type PopulationReport = {
   seasonMinutes: number;
