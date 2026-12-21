@@ -21,6 +21,11 @@ import peregrinaTrainRiskFlight from "./art/peregrina-train-risk-flight.webp";
 import peregrinaTrainSimulator from "./art/peregrina-train-simulator.webp";
 import peregrinaTrainStamina from "./art/peregrina-train-stamina.webp";
 import peregrinaTrainTechnique from "./art/peregrina-train-technique.webp";
+import alcotanaWallpaper from "./art/wallpapers/alcotana-dragonfly.webp";
+import caracaraWallpaper from "./art/wallpapers/caracara-cold-one.webp";
+import cernicalaWallpaper from "./art/wallpapers/cernicala-exact-coffee.webp";
+import eleonoraWallpaper from "./art/wallpapers/eleonora-gala-back-door.webp";
+import peregrinaWallpaper from "./art/wallpapers/peregrina-brain-freeze.webp";
 
 /**
  * A training's illustration (owner 2026-11-11, Gemini from her splash): a 9:16 scene that fills
@@ -115,4 +120,20 @@ export function artUrls(): string[] {
     ...all.flatMap((a) => (a.chibi ? [a.chibi] : [])),
     ...all.flatMap((a) => Object.values(a.training ?? {}).map((t) => t.src)),
   ];
+}
+
+/**
+ * Her wallpaper (owner 2026-12-07, PR #97), the first reward of cosmetic level 2 (ADR-0026 §6):
+ * «Colección» shows it in her sheet. Asked only when it is shown, never preloaded (`artUrls`).
+ */
+const WALLPAPERS: Readonly<Record<string, string>> = {
+  alcotana: alcotanaWallpaper,
+  caracara: caracaraWallpaper,
+  cernicala: cernicalaWallpaper,
+  eleonora: eleonoraWallpaper,
+  peregrina: peregrinaWallpaper,
+};
+
+export function wallpaperOf(falconessId: string): string | undefined {
+  return WALLPAPERS[falconessId];
 }

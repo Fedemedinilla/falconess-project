@@ -110,7 +110,7 @@ function TabBar({ tab, onTab }: { tab: HomeTab; onTab: (tab: HomeTab) => void })
 }
 
 /** A tab that comes with the gacha (ADR-0022): its place on the bar, and a line. */
-export function SoonTab({ what }: { what: "collection" | "gacha" }) {
+export function SoonTab({ what }: { what: "gacha" }) {
   return (
     <div className={h.page}>
       <div className={h.plate}>

@@ -1,0 +1,334 @@
+/*
+ * «Colección» (R4, owner 2026-12-21): mocks B (cards) and A (her sheet) of the R4 canvas. Each card
+ * and the sheet carry their Falconess's team theme (`themeVars`); text goes on dark plates, never
+ * straight on the home's speed bands (mobile-bands.spec.ts).
+ */
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(7 9 13 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  color: #f4f6f8;
+  font-family: var(--cn);
+  font-size: 24px;
+  font-weight: 700;
+}
+.filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: rgb(7 9 13 / 0.9);
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.card {
+  position: relative;
+  display: block;
+  height: 280px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid var(--h-acc);
+  background: linear-gradient(170deg, rgb(var(--h-acc-rgb) / 0.45) 0%, var(--h-bg) 75%);
+  text-align: left;
+}
+.cardOff img {
+  filter: grayscale(1) brightness(0.6);
+}
+.cardOff {
+  border-color: rgb(255 255 255 / 0.25);
+}
+.cardArt {
+  position: absolute;
+  inset: 6px 0 0;
+  display: flex;
+  justify-content: center;
+}
+.cardArt img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: 50% 0;
+}
+.initial {
+  align-self: center;
+  font-family: var(--cn);
+  font-size: 72px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.6);
+}
+.cardPlate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px 8px;
+  background: rgb(7 9 13 / 0.9);
+  color: #ffffff;
+}
+.cardName {
+  font-family: var(--cn);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pips {
+  display: flex;
+  gap: 4px;
+}
+.pip {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1px solid rgb(255 255 255 / 0.5);
+}
+.pipOn {
+  background: var(--h-thin);
+  border-color: var(--h-thin);
+}
+
+/* her sheet: it takes the tab's place, the tab bar stays */
+.sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  margin: 0 -12px;
+  background: #10151d;
+}
+.hero {
+  position: relative;
+  flex: none;
+  height: min(470px, 52vh);
+  overflow: hidden;
+  background: linear-gradient(170deg, rgb(var(--h-acc-rgb) / 0.4) 0%, #10151d 80%);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: -60px;
+  top: 55%;
+  width: 140%;
+  height: 64px;
+  background: var(--h-acc);
+  opacity: 0.6;
+  transform: rotate(-14deg);
+}
+.heroArt {
+  position: absolute;
+  inset: 12px 0 0;
+  width: 100%;
+  height: calc(100% - 12px);
+  object-fit: contain;
+  object-position: 50% 0;
+}
+.heroBack {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+}
+.heroHelp {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.heroName {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.65);
+  font-family: var(--cn);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #f4f6f8;
+}
+.body {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 18px 0;
+}
+.levelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.level {
+  font-family: var(--cn);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+.copies {
+  font-family: var(--cn);
+  font-size: 22px;
+  font-weight: 700;
+}
+.bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--h-fill) var(--fill),
+    rgb(255 255 255 / 0.15) var(--fill)
+  );
+}
+.need {
+  text-align: center;
+  font-family: var(--cn);
+  font-size: 15px;
+  font-weight: 500;
+  color: #8a93a3;
+}
+.needOn {
+  color: #f4f6f8;
+  font-weight: 700;
+}
+.note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #c6d1de;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+}
+.row:disabled {
+  color: #8a93a3;
+}
+.rowText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rowSub {
+  font-size: 13px;
+  font-weight: 500;
+}
+.acts {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding: 14px 18px 18px;
+}
+.roundBig {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  color: #f4f6f8;
+}
+.run {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 28px;
+  background: var(--h-fill);
+  color: var(--h-fill-fg);
+  font-family: var(--cn);
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.helpText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* her wallpaper in full */
+.wall {
+  width: min(420px, calc(100% - 24px));
+  background: #07090d;
+  color: #f4f6f8;
+}
+.wallImg {
+  display: block;
+  width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+.wallActs {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+}
+.wallActs > * {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

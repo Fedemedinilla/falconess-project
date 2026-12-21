@@ -25,19 +25,7 @@ import p from "./home/Pick.module.css";
 import { LangButton } from "./LangButton";
 import s from "./Mobile.module.css";
 import { ErrorNotice } from "./NoticeHost";
-
-/**
- * The Falconess the demo offers (owner 2026-12-05): the three principals of `economy.account.starters`
- * (ADR-0026 §8) and the two SR with their art. Only the roster: the starters stay three for the
- * account, the batch and the golden runs.
- */
-const DEMO_ROSTER: ReadonlySet<string> = new Set([
-  "peregrina",
-  "cernicala",
-  "caracara",
-  "alcotana",
-  "eleonora",
-]);
+import { LAUNCH_ROSTER } from "./roster";
 
 /**
  * The start of a season in three steps (owner 2026-12-04, R3): pick her in the triptych, read her
@@ -63,7 +51,7 @@ export function SelectScreen({
   const content = ctx.content;
   // the demo offers the principals (ADR-0026 §8) and the two SR the owner already drew (owner
   // 2026-12-05); the game-master build offers them all
-  const roster = [...content.falconess.values()].filter((f) => GM || DEMO_ROSTER.has(f.id));
+  const roster = [...content.falconess.values()].filter((f) => GM || LAUNCH_ROSTER.has(f.id));
   const [picked, setPicked] = useState<string>(() =>
     roster.some((f) => f.id === runner) ? (runner as string) : (roster[0]?.id ?? "peregrina"),
   );

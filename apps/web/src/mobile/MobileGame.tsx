@@ -14,6 +14,7 @@ import { cx } from "../ui/cx";
 import { useMedia } from "../ui/useMedia";
 import s from "./Mobile.module.css";
 import "./motion.css";
+import { CollectionTab } from "./home/CollectionTab";
 import { BoxesTab, HomeShell, type HomeTab, SoonTab } from "./home/Home";
 import { StoryTab } from "./home/StoryTab";
 import { setMusic, stopMusic, type Track } from "./music";
@@ -184,6 +185,15 @@ function SelectFrame({ desk, title }: { desk: boolean; title: ReactElement | und
             />
           ) : tab === "story" ? (
             <StoryTab />
+          ) : tab === "collection" ? (
+            <CollectionTab
+              ctx={ctx}
+              onRun={(id) => {
+                setRunner(id);
+                setTab("home");
+              }}
+              onStory={() => setTab("story")}
+            />
           ) : (
             <SoonTab what={tab} />
           )}
