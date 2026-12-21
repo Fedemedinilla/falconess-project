@@ -42,6 +42,7 @@ export function PickSteps({
   top,
   more,
   sheetFoot,
+  heading,
 }: {
   ctx: SimContext;
   roster: readonly Falconess[];
@@ -63,6 +64,8 @@ export function PickSteps({
   more?: ReactNode;
   /** The sheet's foot: the difficulty and «Empezar temporada». */
   sheetFoot: ReactNode;
+  /** Step 1's heading and hint, when they are not the season's (the starter choice). */
+  heading?: { readonly title: string; readonly hint: string };
 }) {
   const content = ctx.content;
   const f = content.getFalconess(picked);
@@ -157,10 +160,10 @@ export function PickSteps({
         <div className={p.plates}>
           <div className={cx(p.plate, p.platePick)} aria-hidden={sheet} data-plate="pick">
             <h1 className={p.plateT} ref={pickTitle} tabIndex={-1}>
-              {ui("ui.m.pick.title")}
+              {heading?.title ?? ui("ui.m.pick.title")}
             </h1>
             <p className={p.plateS}>
-              {ui("ui.m.pick.step", { n: 1, of: steps })} · {ui("ui.m.pick.hint")}
+              {ui("ui.m.pick.step", { n: 1, of: steps })} · {heading?.hint ?? ui("ui.m.pick.hint")}
             </p>
           </div>
           <div className={cx(p.plate, p.plateSheet)} aria-hidden={!sheet} data-plate="sheet">
@@ -183,7 +186,7 @@ export function PickSteps({
           under it: «Continuar», or the slices */}
         <div className={p.stage} data-toast-anchor={top ? undefined : true} ref={stageBox}>
           <fieldset className={p.triWrap} inert={sheet}>
-            <legend className={h.vh}>{ui("ui.m.pick.title")}</legend>
+            <legend className={h.vh}>{heading?.title ?? ui("ui.m.pick.title")}</legend>
             <div
               className={p.tri}
               ref={tri}
