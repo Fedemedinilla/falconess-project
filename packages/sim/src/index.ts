@@ -38,6 +38,11 @@ export {
   runGoldenV4Scenario,
 } from "./race/golden-v4.js";
 export {
+  GOLDEN_V5_SCENARIOS,
+  type GoldenV5Scenario,
+  runGoldenV5Scenario,
+} from "./race/golden-v5.js";
+export {
   airOffsetPm,
   buildCourseGeometry,
   type CourseGeometry,
