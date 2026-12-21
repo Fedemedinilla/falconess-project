@@ -253,8 +253,18 @@ Se trabaja en paralelo, sin cambiar el foco:
       muestra (ADR-0028 §12, #177); la dorada de cuadrilla en el panel y en los efectos (#178);
     - ✅ F-10.8, la lista de habilidades de la v5: el taller las agrupa por momento de la carrera,
       con la condición y la letra de la corredora, el efecto y el filtro «Para ella» (#180);
-    - ⬜ el resto: B1-B3 y B5 de la v5, los puntos sin gastar, la velocidad de `runnerTick` y la
-      activación (F-10.9).
+    - ✅ F-10 D3, los puntos sin gastar: en la semana de su última meta, la jugadora de referencia de
+      la v5 compra lo que le alcanza en vez de ahorrar; sobran 8-13 puntos menos (#182);
+    - ✅ F-10 paso 3a, las posiciones de la v5 como la variante s3: Acecho 965/997/993 y contención
+      con `hpPm` 450; B4 pasa (8,6), B1 baja de 33 a 20 celdas afuera y B5 de −4,7 a −2,5 m
+      (ADR-0029 §P6, #183);
+    - ✅ F-10 paso 5, `runnerTick` sin lecturas repetidas: 1,5-2 % menos y los mismos resultados;
+      el perfil queda plano, así que el dueño eligió quedarse con este paso y dejar la meta de
+      1,50 × v2 para después de activar (#184, con `v5-digest.test.ts`);
+    - 🟡 F-10 paso 3b.1, una pista puede tener su versión en un solo ruleset (`Calendar.courses`,
+      ADR-0032, PR #185);
+    - ⬜ el resto: las pistas propias de la v5 para B1, B3 y B5 (paso 3b.2) y la activación
+      (F-10.9).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
