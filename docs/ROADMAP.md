@@ -99,7 +99,7 @@ Pasos, en orden:
    única y su historia. El texto sigue las dos biblias de escritura.
 6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
    pasan.
-7. 🟡 **La colección (R4, PR #195):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
+7. ✅ **La colección (R4, PR #195):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
    El nivel 2 desbloquea primero el fondo de pantalla de cada una (ADR-0026 §6).
 8. ⬜ **Cada modo historia se abre al tener a su Falconess.**
 9. 🟡 **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
@@ -137,7 +137,7 @@ Pasos, en orden:
 
 `economia-roadmap.md` E3.
 
-1. 🟡 **Velocidad del motor** (issue #14): desde ADR-0035 (PR #196) B7 mide la v5 contra la v4
+1. ✅ **Velocidad del motor** (issue #14): desde ADR-0035 (PR #196) B7 mide la v5 contra la v4
    (1,05 hoy, tope 1,10) para que no se ponga más lenta. La meta de ≈ 1,50 contra la v2 salió: la
    v4 ya daba 1,64 y la v5 cuesta solo un 5 % más; partir `runnerTick` no la bajaba
    (`f10-runnertick-2/prototipo-partido.md` en los archivos del proyecto). Bajar el costo del vuelo
@@ -224,7 +224,7 @@ Se trabaja en paralelo, sin cambiar el foco:
     los precios por escalones 80 / 100 / 160 (F-9b, #146), las doradas como SR (F-9b.2, #147), la
     pista de cuadrilla a 75 ‰ y la dorada del vínculo a 300 ‰ (F-9c.1, #150) y la dorada a 40 en la
     nota (F-9c.2, #151);
-  - 🟡 F-10, calibrar y activar la v5. Además de las barandas, entran (dueño, 2026-12-11) **el kit de
+  - ✅ F-10, calibrar y activar la v5 (#152 a #196). Además de las barandas, entran (dueño, 2026-12-11) **el kit de
     las rivales**, que en F-8 siguen sorteando habilidades como hoy, y las pantallas del kit
     marcado en el taller, la dorada bloqueada, el aviso de pista y la dorada de cuadrilla:
     - ✅ F-10.0, `balance:barandas --ruleset` para medir la v5 (#152);
@@ -274,7 +274,7 @@ Se trabaja en paralelo, sin cambiar el foco:
     - ✅ F-10.9b, los golden de la v5 (ADR-0033 §2, #191);
     - ✅ F-10.9c.2, **la v5 es el ruleset actual**: las temporadas nuevas de la demo la juegan, las
       barandas de la CI la miden y B8 vigila la v1 a la v4 (ADR-0033, #193);
-    - 🟡 B7 contra la v4, tope 1,10: la v5 da 1,05 (ADR-0035, PR #196). Partir `runnerTick` no
+    - ✅ B7 contra la v4, tope 1,10: la v5 da 1,05 (ADR-0035, #196). Partir `runnerTick` no
       bajaba la razón contra la v2 (la v5 −1 %, la v2 −11 %).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
@@ -289,7 +289,7 @@ Se trabaja en paralelo, sin cambiar el foco:
   - tests que fallaban con la máquina cargada (PR #35 y #47);
   - margen de velocidad en CI (ADR-0023, PR #40);
   - el e2e con 25 minutos y la caché del Chromium de Playwright (PR #67).
-- 🟡 **Rediseño de la interfaz** (dueño, 2026-12-03, diseño E «Velocidad»):
+- ✅ **Rediseño de la interfaz** (dueño, 2026-12-03, diseño E «Velocidad»):
   - ✅ R1: inicio con cinco pestañas (Cajas · Historia · Inicio · Colección · Gacha), la pestaña
     Cajas en grilla con filtros y orden, y los colores de la escudería elegida (PR #66);
   - ✅ R2: la herencia y el inventario lleno con la grilla, candado y leyenda de parentesco (PR #68);
@@ -297,18 +297,17 @@ Se trabaja en paralelo, sin cambiar el foco:
     las porciones como un mazo que solo se mueve en el compositor (PR #105); los nombres de las
     porciones en Safari y la precarga del arte (PR #106); las reglas, la medición y la lista de
     control en `docs/design/rendimiento-web.md`;
-  - 🟡 R4: la pestaña Colección (PR #195): las cinco en cartas con su escudería y filtros por
+  - ✅ R4: la pestaña Colección (PR #195): las cinco en cartas con su escudería y filtros por
     distancia, la ficha con el nivel por copias (barra 1/2/4/6) y el fondo de pantalla desde el
     Nv 2; las tres iniciales cuentan como tuyas hasta la gacha (dueño, 2026-12-21).
 
 ## Próximos pasos, en orden
 
-1. R4, la colección, sobre los mocks elegidos (cartas B y ficha A), con las cinco y sin rarezas.
-2. 👤 Alcotana y Eleonora: metas, crecimiento y pasiva de Eleonora, historia y B4 (etapa 3,
+1. 👤 Alcotana y Eleonora: metas, crecimiento y pasiva de Eleonora, historia y B4 (etapa 3,
    paso 4).
-3. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
-4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
-5. 👤 Medir cuánto dura una temporada repetida (etapa 2).
-6. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
-7. Las metas propias de Alcotana y Eleonora sobre la v4: con la adopción subieron a 88 y 64 %
+2. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
+3. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
+4. 👤 Medir cuánto dura una temporada repetida (etapa 2).
+5. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
+6. Las metas propias de Alcotana y Eleonora sobre la v4: con la adopción subieron a 88 y 64 %
    (≥ B Normal; ADR-0027, «Registro de la adopción»).
