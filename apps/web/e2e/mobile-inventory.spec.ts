@@ -50,7 +50,14 @@ test("a full inventory asks which box goes before the next season (ADR-0021 §5)
       localStorage.setItem("falconess.juego.cajas-nuevas", p);
       localStorage.setItem(
         "falconess.juego.cuenta",
-        JSON.stringify({ v: 1, feathers: 100, credited: [], firstGrade: [] }),
+        JSON.stringify({
+          v: 1,
+          feathers: 100,
+          credited: [],
+          firstGrade: [],
+          starter: "peregrina",
+          owned: { peregrina: 1 },
+        }),
       );
     },
     { k: JSON.stringify(kept), p: JSON.stringify([box("new-one")]) },
