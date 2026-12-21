@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadCatalogueCourses, loadContent } from "@falconess/content";
+import { loadCatalogueCourses, loadContent, loadSeasonContent } from "@falconess/content";
 import { RaceLog } from "@falconess/schema";
 import { generateField, RULESET_V1, RULESET_V3, type SimContext } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
@@ -164,5 +164,27 @@ describe("pnpm sim:race on ruleset v3 (ADR-0011)", () => {
     const out = runSimRace(["--course", "sprint", "--ruleset", "v2", "--neutral"], deps);
     expect(out).toContain("ruleset v2");
     expect(out).not.toContain("VUELO");
+  });
+});
+
+describe("pnpm sim:race on a ruleset's own tracks (ADR-0032, ADR-0033 §3)", () => {
+  const deps = {
+    engine: createRaceEngine(),
+    ctx: { ruleset: RULESET_V3, content: loadContent() },
+    readText: noFiles,
+    catalogue: loadCatalogueCourses(),
+    seasonContent: loadSeasonContent,
+  };
+  const raced = (rs: string) =>
+    RaceLog.parse(
+      JSON.parse(
+        runSimRace(["--seed", "own-1", "--course", "ridge", "--ruleset", rs, "--json"], deps),
+      ),
+    );
+
+  it("races the v5's own ridge and the v4's shared one", () => {
+    expect(raced("v5").courseVersion).toBe(loadSeasonContent("v5").getCourse("ridge").version);
+    expect(raced("v5").courseVersion).not.toBe(raced("v4").courseVersion);
+    expect(raced("v4").courseVersion).toBe(loadSeasonContent("v4").getCourse("ridge").version);
   });
 });
