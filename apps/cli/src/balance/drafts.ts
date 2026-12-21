@@ -44,6 +44,8 @@ export type Draft = {
    * for its race jobs (`courseFor`) and its seasons (`draftContent`): the content is untouched.
    */
   readonly courses?: Readonly<Record<string, Course>>;
+  /** v5 position knobs the draft overrides (ADR-0029; a ruleset without positions keeps none). */
+  readonly positions?: Partial<NonNullable<Ruleset["positions"]>>;
 };
 
 export type GoalPatches = {
@@ -77,6 +79,18 @@ const PLAIN_RISK: Draft["season"] = {
 };
 
 export const DRAFTS: Readonly<Record<string, Draft>> = {
+  // F-10 paso 3a (ADR-0029 §P6): the v5 positions before s3, to measure the change on the same engine
+  "v5-antes-s3": {
+    positions: {
+      pacePm: [
+        [1000, 985, 975],
+        [985, 995, 990],
+        [965, 1000, 1000],
+        [950, 1000, 1005],
+      ],
+      hold: { cruisePm: 935, depthPm: 140, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
+    },
+  },
   // round 1 of «la Técnica ejecuta»
   "tec-t1": TEC_T1,
   // the attentive player's Technique share on tec-t1 (v3: 550 ‰ of her Agility), below and around it
@@ -252,6 +266,8 @@ function draftRuleset(R0: Ruleset, name: string, depth: number): Ruleset {
   if (d.seasonKnobs !== undefined) out = withSeasonKnobs(out, d.seasonKnobs);
   if (d.flight !== undefined && out.flight !== undefined)
     out = { ...out, flight: { ...out.flight, ...d.flight } };
+  if (d.positions !== undefined && out.positions !== undefined)
+    out = { ...out, positions: { ...out.positions, ...d.positions } };
   if (d.letters !== undefined || "letters" in R) out = withLetters(out, d.letters ?? lettersOfR(R));
   const attentive = { ...("attentive" in R ? attOf(R) : {}), ...d.attentive };
   if (Object.keys(attentive).length === 0) return out;

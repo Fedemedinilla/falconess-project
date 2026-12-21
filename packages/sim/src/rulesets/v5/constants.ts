@@ -210,13 +210,16 @@ export const POSITIONS: PositionKnobs = {
   // (lead 1-3, pack 2-5, stalk 4-7, closer 6-8): front edges 0, 142, 428 and 714 ‰
   // F-10.P5 (owner 2026-12-18, «contención según la ventaja»): 93,5 % at the edge, 140 ‰ less per
   // 1000 of posFrac ahead (a closer leading the field runs at ≈ 83,5 %)
-  hold: { cruisePm: 935, depthPm: 140, hpPm: 600, windowLoPm: [0, 142, 428, 714] },
+  // F-10 paso 3a (owner 2026-12-20, «s3 como se midió», ADR-0029 §P6): 45 % of her hp, not 60 %
+  hold: { cruisePm: 935, depthPm: 140, hpPm: 450, windowLoPm: [0, 142, 428, 714] },
   // F-10.P3 (owner 2026-12-18, «solo ritmo», the variant that left B5 closest to passing): the
   // lead goes out and fades, the closer saves at the start and goes in the final
+  // F-10 paso 3a (ADR-0029 §P6): the stalk at 997 ‰ in the middle and 993 ‰ in the final (at
+  // 1000/1000 she won 32-36 % of the even field)
   pacePm: [
     [1000, 985, 975],
     [985, 995, 990],
-    [965, 1000, 1000],
+    [965, 997, 993],
     [950, 1000, 1005],
   ],
   // F-10.P4 (owner 2026-12-17, «Técnica sobre su media»): for the stalk and the closer

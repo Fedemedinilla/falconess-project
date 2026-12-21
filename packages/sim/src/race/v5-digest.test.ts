@@ -12,7 +12,8 @@ import { GOLDEN_V4_SCENARIOS } from "./golden-v4.js";
  * (F-10 step 5, runnerTick) must leave it as it is. A balance change of the v5 moves it on
  * purpose: then write the new value in the same PR, next to its guardrail report.
  */
-const V5_DIGEST = "1709272c03c6e43c";
+// F-10 step 3a (ADR-0029 §P6): the stalk pace and the hold's hpPm moved it on purpose.
+const V5_DIGEST = "af68d9d1790754d9";
 
 const content = loadContent();
 const catalogue = new Map(loadCatalogueCourses().map((c) => [c.id, c]));

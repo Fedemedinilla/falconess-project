@@ -332,3 +332,51 @@ Posiciones (`medir.mts`, 100 temporadas por Falconess):
   en su ventana (11 %): va entre el Pelotón y el Acecho. Si hay que meterla más atrás, la palanca
   es `depthPm`.
 - El crucero contenido no tiene piso en `vMin` (tampoco en P2).
+
+## P6 · El Acecho y el físico de la contención (F-10, paso 3a)
+
+- **Estado:** aceptada por el dueño (2026-12-20, card «s3 como se midió»).
+
+### Contexto
+
+Con P1-P5 el Acecho ganaba de más en el campo parejo: 31,8-36,4 % en B3 (de 450 a 750), cuando el
+umbral es 22-28 %, y era casa en casi todas las pistas (B2 sin casa para Pelotón y Remate a 600 y
+750). B5 fallaba por −4,7 m en `canyon`. Se midieron nueve variantes como borradores
+(`--draft`, perilla `positions` de `apps/cli/src/balance/drafts.ts`) con
+`pnpm balance:barandas -- --ruleset v5 --skip-b8`. El ritmo del Acecho es muy sensible: con 995 / 990
+en el medio y la final caía a 21-24 % en B3, y con 998 / 996 quedaba en 27-31 %. Lo único que acercó
+B5 fue gastar menos físico en la contención.
+
+### Decisión
+
+1. **`pacePm` del Acecho** (`rulesets/v5/constants.ts`): 965 / 997 / 993 (antes 965 / 1000 / 1000).
+2. **`hold.hpPm`**: 450 (antes 600). La contenida gasta el 45 % de su desgaste y su goteo.
+3. La v1 a la v4 no tienen `positions` (`packages/sim/src/race/positions-v5.test.ts`, B8 0 bytes).
+
+### Medido
+
+`pnpm balance:barandas -- --ruleset v5`, en el mismo motor. «Antes» es el borrador `v5-antes-s3`,
+que vuelve a poner las perillas viejas.
+
+| Baranda | Antes                                  | Después                                |
+| ------- | -------------------------------------- | -------------------------------------- |
+| B1      | FALLA, 9,8-48,9 %, 33 celdas afuera    | FALLA, 10,9-53,6 %, 20 celdas afuera   |
+| B2      | FALLA, casas mín. 0                    | FRÁGIL, casas mín. 1                   |
+| B3      | FALLA, Acecho 750 36,4 %               | FALLA, Punta 600 v3a 21,0 % (v3b 22,4) |
+| B4      | FRÁGIL, cota 73,7 %, brecha 11,5 / 9,7 | PASA, cota 76,5 %, brecha 8,6 / 6,2    |
+| B5      | FALLA, −4,7 m                          | FALLA, −2,5 m                          |
+| B6      | PASA, 0,91                             | PASA, 0,92                             |
+| B7      | PASA, 1,63 × v2                        | PASA, 1,67 × v2                        |
+| B8      | —                                      | PASA, 0 bytes                          |
+| E1      | PASA, 69,7-81,4 %                      | PASA, 70,5-81,6 %                      |
+
+La tabla de las nueve variantes está en project-files `f10-barandas-v5/variantes/` y en el plan de
+los pasos 3 y 5 (https://claude.ai/artifact/PbVn86uVyTDJ7fuRAajwqM).
+
+### Consecuencias
+
+- Las 20 celdas de B1 que quedan son de pista, no de posición: la Remate en `ridge` 300 (53 %), el
+  Pelotón en `sprint` 450-750 (13-15 %), la Remate en `steps` 300-450 (12-14 %) y la Punta en las
+  largas (11-14 %). Lo mismo B3 (la Punta a 600) y B5 (`canyon`). El dueño eligió pistas propias
+  de la v5 (card del 2026-12-20). Va con su propio plan, porque las pistas no tienen versión por
+  ruleset.
