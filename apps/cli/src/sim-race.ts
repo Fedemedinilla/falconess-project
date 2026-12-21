@@ -7,8 +7,8 @@
  * the same arguments print the same bytes.
  */
 import { readFileSync } from "node:fs";
-import { loadCatalogueCourses, loadContent } from "@falconess/content";
-import type { Course } from "@falconess/schema";
+import { loadCatalogueCourses, loadContent, loadSeasonContent } from "@falconess/content";
+import type { ContentIndex, Course } from "@falconess/schema";
 import { CURRENT_RULESET, flightOf, getRuleset, type SimContext } from "@falconess/sim";
 import { createRaceEngine } from "./race/engine-adapter.js";
 import type { RaceEnginePort } from "./race/engine-port.js";
@@ -24,6 +24,11 @@ export type SimRaceDeps = {
   readText(path: string): string;
   /** The v3 catalogue tracks outside the content index (ADR-0011 §6). */
   catalogue?: readonly Course[];
+  /**
+   * The season content of a ruleset (`loadSeasonContent`): its calendar's own tracks (ADR-0032)
+   * race instead of the shared ones. Absent = `ctx.content` for every ruleset.
+   */
+  seasonContent?: (rulesetVersion: string) => ContentIndex;
 };
 
 function fieldSpec(request: FieldRequest, readText: (path: string) => string): FieldSpec {
@@ -41,7 +46,7 @@ function fieldSpec(request: FieldRequest, readText: (path: string) => string): F
 export function runSimRace(argv: readonly string[], deps: SimRaceDeps): string {
   const opts = parseRaceArgs(argv);
   if (opts.help) return RACE_USAGE;
-  const { content } = deps.ctx;
+  let { content } = deps.ctx;
   let ruleset = deps.ctx.ruleset;
   if (opts.ruleset !== null)
     try {
@@ -49,10 +54,14 @@ export function runSimRace(argv: readonly string[], deps: SimRaceDeps): string {
     } catch (e) {
       throw new RaceArgsError(e instanceof Error ? e.message : String(e));
     }
+  // a flight ruleset with a calendar races its season content, its own tracks included
+  if (deps.seasonContent !== undefined && flightOf(ruleset) !== null)
+    content = deps.seasonContent(ruleset.version);
   const ctx: SimContext = { ruleset, content };
-  // the catalogue tracks fly: only a ruleset with flight races them
+  // the catalogue tracks fly: only a ruleset with flight races them, never over its own version
   const courses = new Map(content.courses);
-  if (flightOf(ruleset) !== null) for (const c of deps.catalogue ?? []) courses.set(c.id, c);
+  if (flightOf(ruleset) !== null)
+    for (const c of deps.catalogue ?? []) if (!courses.has(c.id)) courses.set(c.id, c);
   const course = courses.get(opts.courseId);
   if (!course)
     throw new RaceArgsError(
@@ -79,6 +88,7 @@ if (isMain) {
       ctx: { ruleset: CURRENT_RULESET, content: loadContent() },
       readText: (path) => readFileSync(path, "utf8"),
       catalogue: loadCatalogueCourses(),
+      seasonContent: loadSeasonContent,
     });
     console.log(output);
   } catch (e) {
