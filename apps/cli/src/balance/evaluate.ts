@@ -6,6 +6,7 @@
 import { type Calendar, calendarOptionalRuns } from "@falconess/schema";
 import {
   type AnyGuardrailId,
+  b1Cell,
   b7Outcome,
   cpuFactor,
   crosses,
@@ -150,8 +151,9 @@ export function evaluateGuardrails(I: EvalInput): GuardrailResult[] {
             if (v === null) continue;
             const n = nOf(t, s, b);
             const [lo, hi] = wilson95((v / 100) * n, n);
-            if (v < minPct || v > maxPct) ok = false;
-            else if (crosses(lo, hi, minPct, maxPct)) {
+            const cell = b1Cell(v, n, minPct, maxPct);
+            if (cell === "fail") ok = false;
+            else if (cell === "fragile") {
               fragile = true;
               edge.push(`${POS_ES[p]} ${t} ${s} ${b} ${r1(v)} [${r1(lo)}-${r1(hi)}]`);
             }

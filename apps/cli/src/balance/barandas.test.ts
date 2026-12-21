@@ -4,6 +4,7 @@ import {
   ADR0012_E1,
   ALL_GUARDRAIL_IDS,
   adrThresholdNumbers,
+  b1Cell,
   b7Outcome,
   cpuFactor,
   crosses,
@@ -24,6 +25,25 @@ const root = new URL("../../../../", import.meta.url);
 const adrFile = new URL("docs/decisions/ADR-0010-barandas-de-balance.md", root);
 const designFile = new URL("docs/design/barandas-balance.md", root);
 const specFile = new URL("./barandas.json", import.meta.url);
+
+describe("barandas: a B1 cell (ADR-0034)", () => {
+  it("a cell inside 15-40 passes, or is fragile when its Wilson interval crosses a bound", () => {
+    expect(b1Cell(25, 1600, 15, 40)).toBe("pass");
+    expect(b1Cell(15.5, 1600, 15, 40)).toBe("fragile");
+    expect(b1Cell(39.5, 1600, 15, 40)).toBe("fragile");
+  });
+
+  it("a cell outside 15-40 is fragile while its interval still reaches the bound, and fails past it", () => {
+    // 14.5 % of 1600: Wilson [12.9-16.3] reaches 15, so it is noise, not a fail (p16, 3b.2).
+    expect(b1Cell(14.5, 1600, 15, 40)).toBe("fragile");
+    expect(b1Cell(40.8, 1600, 15, 40)).toBe("fragile");
+    // 13 % of 1600: Wilson [11.4-14.7] stays under 15.
+    expect(b1Cell(13, 1600, 15, 40)).toBe("fail");
+    expect(b1Cell(43, 1600, 15, 40)).toBe("fail");
+    // Fewer races widen the interval: 14 % of 200 still reaches 15.
+    expect(b1Cell(14, 200, 15, 40)).toBe("fragile");
+  });
+});
 
 describe("barandas: the verdict rules", () => {
   it("a pass whose interval crosses the threshold is FRÁGIL, and FRÁGIL does not block", () => {
