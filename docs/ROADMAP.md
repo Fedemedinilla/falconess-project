@@ -271,9 +271,11 @@ Se trabaja en paralelo, sin cambiar el foco:
       #189);
     - ✅ F-10.9a, B8 vigila también a la v4 (ADR-0033 §1, #187);
     - ✅ F-10.9c.1, los e2e del taller de alas cargan una partida v4 (#190);
-    - 🟡 F-10.9b, los golden de la v5 (ADR-0033 §2, PR #191);
-    - ⬜ el resto: la activación (F-10.9c.2, `CURRENT_RULESET` v5) y después la meta de 1,50 × v2
-      de `runnerTick`.
+    - ✅ F-10.9b, los golden de la v5 (ADR-0033 §2, #191);
+    - ✅ F-10.9c.2, **la v5 es el ruleset actual**: las temporadas nuevas de la demo la juegan, las
+      barandas de la CI la miden y B8 vigila la v1 a la v4 (ADR-0033, #193);
+    - ⬜ el resto: `runnerTick` hacia 1,50 × v2. Con la v5 medida, B7 dio 1,75-1,76 en la CI, justo
+      en el tope.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
