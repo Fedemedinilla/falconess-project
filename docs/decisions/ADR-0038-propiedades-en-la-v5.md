@@ -50,4 +50,20 @@ De P2, P3 (a) y P5 no se diagnosticó la causa.
   allá del 1 % falla en `verify`.
 - La semilla fija mira siempre los mismos 500 pares: no encuentra casos raros nuevos.
 - Que más Resistencia cueste hasta 0,15 % en 1 de cada 16 pares queda tolerado y sin causa conocida.
-- Sumar una de las cuatro que faltan pide adaptarla al vuelo y sacarla de `omit`.
+- ~~Sumar una de las cuatro que faltan pide adaptarla al vuelo y sacarla de `omit`.~~ Hecho el
+  2026-12-22 (abajo): `omit` ya no existe.
+
+## Actualización (2026-12-22): las cuatro que faltaban
+
+La auditoría del motor encontró la causa de cada una (`docs/auditorias/2026-12-22-motor.md`). Desde
+entonces la v5 corre la suite entera; `omit` se borró. No cambia el motor ni ninguna carrera.
+
+| Propiedad    | Por qué fallaba                                                                                                                                     | Cómo corre ahora                                                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| P2, empate   | Cada vuelo sortea su propio aire y la prueba no lo apagaba.                                                                                         | Con ese sorteo en 0 (`still`) y desde cualquier posición. Empate exacto.                                                          |
+| P3 (a)       | La picada, el aire y la Técnica del final leen una stat contra la media de la propia build: 5 puntos de Agilidad les restan 1.                      | Estricta, con esos tres términos apagados (`absoluteBuild`). El tope de 1 % de P3 (b)(c) los cubre prendidos.                     |
+| P5, registro | La cuenta no sumaba lo que cuesta subir y sostener la altura. Además, un aterrizaje con Técnica de 1026 o más da velocidad y el esquema lo rechaza. | La cuenta cierra exacta con el vuelo. El esquema se prueba hasta 1025 de Técnica, hasta que se arregle el aterrizaje en el motor. |
+| P7, opciones | `derived.flightPlan` sale solo en el registro completo, a propósito.                                                                                | Todo lo demás es idéntico en los dos modos, y el registro completo es idéntico con y sin arena.                                   |
+
+P5 suma además un caso con ocho corredoras casi iguales y un solo replaneo permitido, porque con
+campos al azar el tope de replaneos casi no se toca.

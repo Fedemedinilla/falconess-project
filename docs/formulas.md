@@ -613,7 +613,8 @@ decida (ADR-0010). Constantes en `packages/sim/src/rulesets/v3/constants.ts`; to
     descanso de su aspecto (stamina-final.md del prototipo).
 - **Aire propio:** `aire = centro − W + ⌊byte × (2W + 1) / 256⌋` ‰ del crucero, con
   `centro = ⌊airTechPm × (min(Técnica, 1200) − 600) / 1200⌋`, `W = airWPm` (18) y `byte`
-  pre-sorteado por vuelo. Rango: ±18 ‰ más ±15 ‰ por Técnica.
+  pre-sorteado por vuelo. Con `airTechRel` (v3 en adelante) la Técnica se lee contra la propia
+  build: 600 + Técnica − la media de sus cinco stats. Rango: ±18 ‰ más ±15 ‰ por Técnica.
 - **Sostener una banda:** `banda × pu × bandHoldPm[banda] / 1000` (baja con `skimHoldPm`), ×
   `dirtyHoldPm` / 1000 en aire sucio (×2,5 a Técnica 0, menos con Técnica).
 - **Picada:** Δv = ⌊diveVMms[banda] × η × diveWingPm / 10⁶⌋, η = diveEtaBasePm + diveEtaCouragePm ×
