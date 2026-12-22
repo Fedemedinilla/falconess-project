@@ -85,16 +85,20 @@ export const SeasonGoal = z.strictObject({
 });
 export type SeasonGoal = z.infer<typeof SeasonGoal>;
 
+/** Per-stat training multiplier bonus: 0.3 = +30 % gains on that stat. */
+export const Growth = z.record(StatName, z.number().min(0).max(0.3));
+export type Growth = z.infer<typeof Growth>;
+
 /**
  * A playable character. Art is out of scope; `species` and `textKey` are the only identity fields.
- * Growth: per-stat training multiplier bonus (0.3 = +30 % gains on that stat).
+ * A ruleset's calendar may give her its own `growth` (ADR-0041).
  */
 export const Falconess = z.strictObject({
   id: Slug,
   version: Version,
   species: z.string().min(1),
   baseStats: FalconessStats,
-  growth: z.record(StatName, z.number().min(0).max(0.3)),
+  growth: Growth,
   /** One letter per race position (ADR-0008); it scales her Intelligence in that position. */
   positionAptitude: PositionAptitudes,
   /** Her best position: the season starts on the first hangar wings whose default it is. */
