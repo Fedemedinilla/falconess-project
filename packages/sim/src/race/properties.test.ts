@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   frameEntry,
+  monotone,
   noBoost,
   raceProperties,
   solo,
@@ -57,5 +59,24 @@ describe("P3 tier (a) with exhaustion: the measured counterexamples behind ADR-0
       true,
     ]);
     expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // within tier (c), D52
+  });
+});
+
+describe("P3 tier (b): the counterexample of the CI run on 90d9372 (fast-check seed 1344250179)", () => {
+  it("etoile A 723 → 919 (St 297, T 50, C 54, I 50), 912 m flat, neither run exhausts", () => {
+    // 553 665 → 554 891 mt: the sprint plan changes from a spurt that starts at once (3.18 m/s) to
+    // one that waits 89 m (5.38 m/s), and the runner boosts 61 final ticks instead of 69. The pair
+    // goes through the same rule as the drawn ones
+    const pair = {
+      frameId: "etoile",
+      base: { agility: 723, stamina: 297, technique: 50, courage: 54, intelligence: 50 },
+      lengthM: 912,
+      d: 196,
+    };
+    fc.assert(monotone(SPEC_RULESET, "agility", "bc"), {
+      examples: [[pair]],
+      numRuns: 1,
+      endOnFailure: true,
+    });
   });
 });

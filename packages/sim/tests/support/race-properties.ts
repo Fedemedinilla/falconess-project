@@ -340,7 +340,7 @@ export function solo(ruleset: Ruleset, e: RaceEntry, course: Course) {
  * The three tiers of ADR-0003 D41 for one stat raised by d (solo, flat, noise off, no actives),
  * tier (a) as ADR-0003 D52 narrows it.
  */
-function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a" | "bc") {
+export function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a" | "bc") {
   const ruleset = tiers === "a" ? noBoost(R) : quiet(R);
   return fc.property(pairArb, ({ frameId, base, lengthM, d }) => {
     const course = testCourse([{ type: "flat", length: lengthM }], "flat-mono");
