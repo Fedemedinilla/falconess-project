@@ -1,0 +1,15 @@
+{
+  "id": "migrant-breath",
+  "version": 1,
+  "kind": "passive",
+  "rarity": "SSR",
+  "rulesets": ["v5"],
+  "textKey": "skill.migrant-breath",
+  "modifiers": [
+    {
+      "kind": "falconess-stat",
+      "stat": "stamina",
+      "delta": 15
+    }
+  ]
+}

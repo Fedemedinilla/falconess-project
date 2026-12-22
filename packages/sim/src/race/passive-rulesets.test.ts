@@ -56,4 +56,24 @@ describe("a passive runs only in its rulesets (ADR-0037)", () => {
     for (const rs of [RULESET_V3, RULESET_V4, RULESET_V5])
       expect(freezeEntry(rs, c, input, course, 0).passive, rs.version).toBe("scrap-armor");
   });
+
+  it("Alcotana's and Eleonora's own passives (paso 2, owner 2026-12-22) run only in v5", () => {
+    const own = { alcotana: "hobby-break", eleonora: "migrant-breath" } as const;
+    for (const [id, passive] of Object.entries(own)) {
+      const me = { ...input, runnerId: id, falconessId: id };
+      for (const rs of [RULESET_V3, RULESET_V4])
+        expect(freezeEntry(rs, content, me, course, 0).passive, `${id} ${rs.version}`).toBeNull();
+      expect(freezeEntry(RULESET_V5, content, me, course, 0).passive, id).toBe(passive);
+    }
+    // Aliento de migrante: +15 Stamina after mood and letter (card 2026-12-22)
+    const eleonora = { ...input, runnerId: "eleonora", falconessId: "eleonora" };
+    const v5 = freezeEntry(RULESET_V5, content, eleonora, course, 0).stats.stamina;
+    const bare: ContentIndex = Object.create(content);
+    bare.getFalconess = (id) => {
+      const { passive: _, ...f } = content.getFalconess(id);
+      return f;
+    };
+    const none = freezeEntry(RULESET_V5, bare, eleonora, course, 0).stats.stamina;
+    expect(v5 - none).toBe(15);
+  });
 });
