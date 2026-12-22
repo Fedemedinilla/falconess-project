@@ -5,6 +5,7 @@ import type {
   Distance,
   DistanceAptitudes,
   Falconess,
+  Position,
   RunInput,
   SeasonState,
   TrainingKind,
@@ -39,11 +40,7 @@ function applyInheritance(ctx: SimContext, d: Draft, parents: readonly BlackBox[
     const apt = p.factors.aptitude;
     const chance = S.aptitudeInheritChance[apt.stars - 1] ?? 300;
     const from = d.positionAptitude[apt.key] as Aptitude;
-    let lifted = false;
-    if (rng.chancePermille("training", chance)) {
-      d.positionAptitude[apt.key] = upgradeAptitude(from);
-      lifted = d.positionAptitude[apt.key] !== from;
-    }
+    if (rng.chancePermille("training", chance)) d.positionAptitude[apt.key] = upgradeAptitude(from);
     // ADR-0013 (v3): what each box gave, for the game's inheritance card
     if (S.inheritance !== undefined)
       logInspiration(d, {
@@ -52,17 +49,15 @@ function applyInheritance(ctx: SimContext, d: Draft, parents: readonly BlackBox[
         inspired: true,
         stat,
         gain: d.stats[stat] - before,
-        ...(lifted
-          ? {
-              letter: {
-                position: apt.key,
-                from,
-                to: d.positionAptitude[apt.key] as Aptitude,
-              },
-            }
-          : {}),
+        ...liftedLetter(d, apt.key, from),
       });
   });
+}
+
+/** For the log: her letter at `position` when it is no longer `from`. */
+function liftedLetter(d: Draft, position: Position, from: Aptitude) {
+  const to = d.positionAptitude[position] as Aptitude;
+  return to === from ? {} : { letter: { position, from, to } };
 }
 
 /**
@@ -70,7 +65,8 @@ function applyInheritance(ctx: SimContext, d: Draft, parents: readonly BlackBox[
  * `ancestorPm` ‰ of a parent's stat gain and lifts her position letter with that share of a
  * parent's chance, drawn from its own `Rng(`${seed}/ancestors`)` so no draw of the season moves;
  * every skill or unique skill in a parent's box knocks `skillDiscountPmPerStar` ‰ per star off its
- * price (a grandparent's, `ancestorPm` ‰ of that), up to `skillDiscountMaxPm`.
+ * price (a grandparent's, `ancestorPm` ‰ of that), up to `skillDiscountMaxPm`. With
+ * `logAncestors` (v5) the entry records each one after the parents, as an inspiration week does.
  */
 function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[]): void {
   const S = ctx.ruleset.season;
@@ -88,21 +84,34 @@ function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[])
       hints[u.skill] =
         (hints[u.skill] ?? 0) + Math.floor((u.stars * luck.skillDiscountPmPerStar * pm) / 1000);
   };
+  let parent = parents.length;
   for (const p of parents) {
     hint(p.factors, 1000);
     for (const a of p.ancestors ?? []) {
       hint(a.factors, luck.ancestorPm);
       const { stat, stars } = a.factors.stat;
+      const before = d.stats[stat];
       d.stats[stat] = Math.min(
         statCap(ctx.ruleset, d),
-        d.stats[stat] + Math.floor((stars * S.statInheritPerStar * luck.ancestorPm) / 1000),
+        before + Math.floor((stars * S.statInheritPerStar * luck.ancestorPm) / 1000),
       );
       const apt = a.factors.aptitude;
       const chance = Math.floor(
         ((S.aptitudeInheritChance[apt.stars - 1] ?? 300) * luck.ancestorPm) / 1000,
       );
+      const from = d.positionAptitude[apt.key] as Aptitude;
       if (rng.chancePermille("training", chance))
-        d.positionAptitude[apt.key] = upgradeAptitude(d.positionAptitude[apt.key] as Aptitude);
+        d.positionAptitude[apt.key] = upgradeAptitude(from);
+      if (S.logAncestors)
+        logInspiration(d, {
+          parent,
+          stars,
+          inspired: true,
+          stat,
+          gain: d.stats[stat] - before,
+          ...liftedLetter(d, apt.key, from),
+        });
+      parent += 1;
     }
   }
   const out: Record<string, number> = {};

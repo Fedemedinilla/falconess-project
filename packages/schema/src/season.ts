@@ -133,14 +133,16 @@ export const TurnLogEntry = z.strictObject({
   fatigueDelta: z.number().int().optional(),
   event: LoggedEvent.optional(),
   /**
-   * ADR-0013: what each parent's black box did at the season's start or at an inspiration week,
-   * in parent order: whether it inspired her, the stat and what it really added (0 at the cap),
-   * and the position letter it lifted, if any. Absent without parents (and on v1, v2).
+   * ADR-0013: what each parent's black box did at the season's start or at an inspiration week:
+   * whether it inspired her, the stat and what it really added (0 at the cap), and the position
+   * letter it lifted, if any. `parent` counts the boxes as `inheritance` does: the parents (0, 1),
+   * then each one's own parents in order (ADR-0020). Absent without parents (and on v1, v2); at
+   * the start, v3 and v4 log only the parents (ADR-0020, 2026-12-22).
    */
   inspirations: z
     .array(
       z.strictObject({
-        parent: z.number().int().min(0).max(1),
+        parent: z.number().int().min(0).max(5),
         stars: z.number().int().min(1).max(3),
         inspired: z.boolean(),
         stat: StatName,
