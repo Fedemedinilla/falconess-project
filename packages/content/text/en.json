@@ -1522,6 +1522,8 @@
   "ui.m.pick.hint": "tap a slice to open it",
   "ui.m.pick.see": "See {name}",
   "ui.m.pick.back": "Back to the pick",
+  "ui.m.pick.locked": "Comes with the gacha",
+  "ui.m.pick.locked.sub": "Get her in the Gacha tab to run her season",
   "ui.m.starter.title": "Choose your first Falconess",
   "ui.m.starter.hint": "tap a strip to meet her",
   "ui.m.starter.choose": "Choose {name}",

@@ -52,9 +52,24 @@ export function SelectScreen({
   // the demo offers the principals (ADR-0026 §8) and the two SR the owner already drew (owner
   // 2026-12-05); the game-master build offers them all
   const roster = [...content.falconess.values()].filter((f) => GM || LAUNCH_ROSTER.has(f.id));
+  // paso 8 (owner 2026-12-21): a season runs only with one she owns; the others stay on the deck,
+  // grey, with «Llega con la gacha» on their sheet. The game-master build runs them all.
+  const [locked] = useState<ReadonlySet<string>>(() => {
+    const owned = readAccount().owned;
+    return new Set(GM ? [] : roster.filter((f) => (owned[f.id] ?? 0) < 1).map((f) => f.id));
+  });
   const [picked, setPicked] = useState<string>(() =>
-    roster.some((f) => f.id === runner) ? (runner as string) : (roster[0]?.id ?? "peregrina"),
+    // the last one picked, unless she is not hers: then the first one she owns
+    roster.some((f) => f.id === runner) && !locked.has(runner as string)
+      ? (runner as string)
+      : (roster.find((f) => !locked.has(f.id))?.id ?? roster[0]?.id ?? "peregrina"),
   );
+  const isLocked = locked.has(picked);
+  // the home's theme follows the one the deck opens on, when the last one picked was not hers
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on mount
+  useEffect(() => {
+    if (picked !== runner) onPick?.(picked);
+  }, []);
   // owner 2026-12-04: pick (the slices), her sheet (the open slice becomes it), the inheritance
   const [stage, setStage] = useState<PickStage | "heirs">("pick");
   const [dir, setDir] = useState<"in" | "out">();
@@ -118,7 +133,7 @@ export function SelectScreen({
   })();
 
   const start = () => {
-    if (full) return;
+    if (full || locked.has(picked)) return;
     if (GM) {
       const spent = spendForSeason(readEnergy(browserStore(), Date.now()), Date.now());
       if (!spent) return;
@@ -172,7 +187,12 @@ export function SelectScreen({
     return () => window.removeEventListener("keydown", onKey);
   }, [stage]);
   const diffLabel = hasExigente ? ui(`ui.m.difficulty.${difficulty}`) : undefined;
-  const sheetFoot = (
+  const sheetFoot = isLocked ? (
+    <button type="button" className={p.go} id="m-ficha-bloqueada" disabled>
+      {ui("ui.m.pick.locked")}
+      <span className={p.goSub}>{ui("ui.m.pick.locked.sub")}</span>
+    </button>
+  ) : (
     <>
       {hasExigente && (
         <fieldset className={p.seg} id="m-dificultad" aria-label={ui("ui.m.difficulty")}>
@@ -272,6 +292,7 @@ export function SelectScreen({
           }
           more={<MoreMenu onHistory={() => setHistoryOpen(true)} onTests={onTests} />}
           sheetFoot={sheetFoot}
+          locked={locked}
         />
         {sheets}
       </div>

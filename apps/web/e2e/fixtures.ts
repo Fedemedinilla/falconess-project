@@ -62,21 +62,34 @@ export async function stubFonts(page: Page): Promise<void> {
  * before each page loads, an account without a starter gets `id` and her first copy. Its own spec
  * (`mobile-starter.spec.ts`) turns it off with `test.use({ starter: null })`.
  */
-export async function seedStarter(context: BrowserContext, id: string): Promise<void> {
-  await context.addInitScript((starter) => {
-    const key = "falconess.juego.cuenta";
-    let account: Record<string, unknown> = { v: 1, feathers: 0, credited: [], firstGrade: [] };
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw !== null) account = JSON.parse(raw);
-    } catch {
-      return;
-    }
-    if (account.starter !== undefined) return;
-    const owned = (account.owned ?? {}) as Record<string, number>;
-    owned[starter] = Math.max(owned[starter] ?? 0, 1);
-    localStorage.setItem(key, JSON.stringify({ ...account, starter, owned }));
-  }, id);
+/**
+ * The five at launch: a test account has them all (paso 8 lets a season start only with one she
+ * owns), so every spec can run any of them; the Colección and Gacha specs write their own account.
+ */
+export const LAUNCH_FIVE = ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"];
+
+export async function seedStarter(
+  context: BrowserContext,
+  id: string,
+  owns: readonly string[] = LAUNCH_FIVE,
+): Promise<void> {
+  await context.addInitScript(
+    ({ starter, owns }) => {
+      const key = "falconess.juego.cuenta";
+      let account: Record<string, unknown> = { v: 1, feathers: 0, credited: [], firstGrade: [] };
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) account = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (account.starter !== undefined) return;
+      const owned = (account.owned ?? {}) as Record<string, number>;
+      for (const f of [starter, ...owns]) owned[f] = Math.max(owned[f] ?? 0, 1);
+      localStorage.setItem(key, JSON.stringify({ ...account, starter, owned }));
+    },
+    { starter: id, owns },
+  );
 }
 
 type Fixtures = {

@@ -348,6 +348,10 @@
 .sliceOn .artGrey {
   opacity: 0;
 }
+/* one she does not own yet (paso 8) stays grey when open: only the opacity of the copy changes */
+.sliceLocked.sliceOn .artGrey {
+  opacity: 1;
+}
 .initial {
   position: absolute;
   top: 0;

@@ -1522,6 +1522,8 @@
   "ui.m.pick.hint": "toca una franja para abrirla",
   "ui.m.pick.see": "Ver a {name}",
   "ui.m.pick.back": "Volver a elegir",
+  "ui.m.pick.locked": "Llega con la gacha",
+  "ui.m.pick.locked.sub": "Consíguela en la pestaña Gacha para correr su temporada",
   "ui.m.starter.title": "Elige a tu primera Falconess",
   "ui.m.starter.hint": "toca una franja para conocerla",
   "ui.m.starter.choose": "Elegir a {name}",
