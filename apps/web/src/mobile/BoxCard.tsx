@@ -1,5 +1,5 @@
 import type { BlackBox } from "@falconess/schema";
-import { gameText, ui } from "../text/ui";
+import { gameText, gameTextOr, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import s from "./Mobile.module.css";
 
@@ -41,12 +41,12 @@ export function factorRows(box: BlackBox): Row[] {
   if (f.unique !== undefined)
     rows.push({
       kind: "unique",
-      label: gameText(`skill.${f.unique.skill}`),
+      label: gameTextOr(`skill.${f.unique.skill}`, f.unique.skill),
       stars: f.unique.stars,
     });
   if (f.skillStars !== undefined)
     f.skills.forEach((id, i) => {
-      rows.push({ kind: "skill", label: gameText(`skill.${id}`), stars: f.skillStars?.[i] });
+      rows.push({ kind: "skill", label: gameTextOr(`skill.${id}`, id), stars: f.skillStars?.[i] });
     });
   return rows;
 }

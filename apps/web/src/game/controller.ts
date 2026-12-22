@@ -34,6 +34,7 @@ import {
   serializeRun,
 } from "./run";
 import {
+  canWrite,
   type KeyValueStore,
   keepUnreadable,
   RUN_KEY,
@@ -147,7 +148,7 @@ export class GameController {
 
   /** Whether this browser can keep runs at all. */
   get canSave(): boolean {
-    return this.#store !== undefined;
+    return canWrite(this.#store);
   }
 
   /**
@@ -218,6 +219,7 @@ export class GameController {
         { ...run, inputs: [...run.inputs, input], state: after },
         { before: run.state, input, after, ...(raceLog === undefined ? {} : { raceLog }) },
         false,
+        run,
       );
       return true;
     } catch (e) {
@@ -240,7 +242,7 @@ export class GameController {
       const state = replaySeason(this.#ctx(run.rulesetVersion), run.seed, inputs);
       const back = { ...run, inputs, state };
       writeKey(this.#store, SEEN_KEY, runFingerprint(back));
-      this.#setRun(back);
+      this.#setRun(back, undefined, true, run);
       return true;
     } catch (e) {
       this.#fail("unexpected", e);
@@ -387,22 +389,29 @@ export class GameController {
     }
   }
 
-  /** Install a run and save it (autosave after every change), and keep it in the history. */
-  #setRun(run: ActiveRun, lastStep?: Step, seen = true): void {
+  /**
+   * Install a run and save it (autosave after every change), and keep it in the history: in place
+   * of `before`, the same season one step earlier, or as one more when it was started or loaded.
+   */
+  #setRun(run: ActiveRun, lastStep?: Step, seen = true, before?: ActiveRun): void {
     const text = serializeRun(this.#toSave(run));
     const saved = writeKey(this.#store, RUN_KEY, text);
     const s = run.state;
-    putHistory(this.#store, {
-      seed: run.seed,
-      falconessId: s.falconessId,
-      difficulty: s.difficulty ?? "normal",
-      turn: s.turn,
-      status: s.status,
-      ...(s.endReason === undefined ? {} : { endReason: s.endReason }),
-      ...(s.grade === undefined ? {} : { grade: s.grade }),
-      updatedAt: new Date().toISOString(),
-      save: text,
-    });
+    putHistory(
+      this.#store,
+      {
+        seed: run.seed,
+        falconessId: s.falconessId,
+        difficulty: s.difficulty ?? "normal",
+        turn: s.turn,
+        status: s.status,
+        ...(s.endReason === undefined ? {} : { endReason: s.endReason }),
+        ...(s.grade === undefined ? {} : { grade: s.grade }),
+        updatedAt: new Date().toISOString(),
+        save: text,
+      },
+      before && serializeRun(this.#toSave(before)),
+    );
     const lastStepSeen = lastStep === undefined || seen;
     this.#emit({ run, lastStep, lastStepSeen, error: undefined, saved });
   }

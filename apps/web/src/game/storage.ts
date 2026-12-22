@@ -23,18 +23,37 @@ export const SEEN_KEY = "falconess.pruebas.vista";
 
 /** Written and removed at once, to see whether a store takes writes. */
 const PROBE_KEY = "falconess.pruebas.sonda";
+/** What a full store throws, by browser (the second is Firefox's). */
+const QUOTA_ERRORS: ReadonlySet<string> = new Set([
+  "QuotaExceededError",
+  "NS_ERROR_DOM_QUOTA_REACHED",
+]);
 
-/** `localStorage` when the browser lets the page use it, else undefined. */
-export function browserStore(): KeyValueStore | undefined {
+/**
+ * `get`'s store when the page may use it, else undefined. A store with no room left still counts: it
+ * refuses the probe but holds what the player kept, and read as missing it would show a new account.
+ * One that takes nothing and holds nothing (old private windows) does not.
+ */
+function usable(get: () => Storage | undefined): KeyValueStore | undefined {
   try {
-    const store = globalThis.localStorage;
+    const store = get();
     if (!store) return undefined;
-    store.setItem(PROBE_KEY, "1");
-    store.removeItem(PROBE_KEY);
+    try {
+      store.setItem(PROBE_KEY, "1");
+      store.removeItem(PROBE_KEY);
+    } catch (e) {
+      const full = e instanceof DOMException && QUOTA_ERRORS.has(e.name);
+      if (!full || store.length === 0) return undefined;
+    }
     return store;
   } catch {
     return undefined;
   }
+}
+
+/** `localStorage` when the browser lets the page use it, else undefined. */
+export function browserStore(): KeyValueStore | undefined {
+  return usable(() => globalThis.localStorage);
 }
 
 /**
@@ -42,15 +61,7 @@ export function browserStore(): KeyValueStore | undefined {
  * tab's visit (a one-shot flag that a remount reads back), never what a player keeps.
  */
 export function sessionStore(): KeyValueStore | undefined {
-  try {
-    const store = globalThis.sessionStorage;
-    if (!store) return undefined;
-    store.setItem(PROBE_KEY, "1");
-    store.removeItem(PROBE_KEY);
-    return store;
-  } catch {
-    return undefined;
-  }
+  return usable(() => globalThis.sessionStorage);
 }
 
 export function readKey(store: KeyValueStore | undefined, key: string): string | undefined {
@@ -71,6 +82,13 @@ export function writeKey(store: KeyValueStore | undefined, key: string, value: s
   } catch {
     return false;
   }
+}
+
+/** Whether `store` takes writes now: a full one reads but does not (`browserStore`). */
+export function canWrite(store: KeyValueStore | undefined): boolean {
+  const ok = writeKey(store, PROBE_KEY, "1");
+  removeKey(store, PROBE_KEY);
+  return ok;
 }
 
 export function removeKey(store: KeyValueStore | undefined, key: string): void {
@@ -104,9 +122,16 @@ export function readUnreadable(store: KeyValueStore | undefined): Record<string,
   }
 }
 
-/** Keep `text`, the value stored under `key` that could not be read, unless one is kept already. */
-export function keepUnreadable(store: KeyValueStore | undefined, key: string, text: string): void {
+/**
+ * Keep `text`, the value stored under `key` that could not be read, unless one is kept already.
+ * False when the copy did not fit.
+ */
+export function keepUnreadable(
+  store: KeyValueStore | undefined,
+  key: string,
+  text: string,
+): boolean {
   const kept = readUnreadable(store);
-  if (kept[key] !== undefined) return;
-  writeKey(store, UNREADABLE_KEY, JSON.stringify({ ...kept, [key]: text }));
+  if (kept[key] !== undefined) return true;
+  return writeKey(store, UNREADABLE_KEY, JSON.stringify({ ...kept, [key]: text }));
 }

@@ -11,8 +11,7 @@ import {
 } from "react";
 import { navigate } from "../app/useRoute";
 import { allScenes, allTopics } from "../content/story";
-import { payFinishedSeason } from "../game/account";
-import { addBox, MAX_BOXES } from "../game/boxes";
+import { settleSeason } from "../game/account";
 import type { ActiveRun } from "../game/controller";
 import { useGame } from "../game/useGame";
 import { EventDialog } from "../screens/EventDialog";
@@ -258,7 +257,8 @@ export function RunView({
 
   /** «Exportar» of this run: from «Menú», from the panel and from the season's end. */
   const exportRun = () => {
-    const entry = game.history().find((e) => e.seed === run.seed);
+    const save = game.exportText();
+    const entry = game.history().find((e) => e.save === save);
     if (entry) setExporting(entryItem(entry));
   };
   // the menu's buttons, the same in the phone's «Menú» sheet and the wide screen's panel
@@ -691,18 +691,15 @@ function useFocusHome(
 /**
  * The season's black box (ADR-0013, plan §1.11, critic (c)9): kept as soon as the run in play has
  * ended, in the commit of the tap that ended it («Correr», the last action), so before its race,
- * its scenes and the End, and whatever the player does then. A run loaded ended keeps it too; a
- * box already kept stays once (`addBox` goes by its id). With a full inventory the box waits for
- * the player's choice (ADR-0021 §5), and the season pays its feathers and bottles to the account
- * once, by the box's id.
+ * its scenes and the End, and whatever the player does then. A run loaded ended keeps it too, once
+ * (`settleSeason` goes by the box's id): with it the season pays its feathers and bottles to the
+ * account. With a full inventory the box waits for the player's choice (ADR-0021 §5).
  */
 function useSeasonBox(ctx: SimContext, run: ActiveRun): void {
   useEffect(() => {
     const box = boxToKeep(ctx, run);
     if (!box) return;
-    const account = ctx.content.economy?.account;
-    addBox(box, undefined, account?.boxSlots ?? MAX_BOXES);
-    if (account) payFinishedSeason(account, run.state, box, Date.now());
+    settleSeason(ctx.content.economy?.account, run.state, box, Date.now());
   }, [ctx, run]);
 }
 
