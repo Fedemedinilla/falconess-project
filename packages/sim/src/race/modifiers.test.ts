@@ -217,13 +217,16 @@ describe("compileTraits: the 16 RaceModifier kinds (docs/race-engine.md 16)", ()
 });
 
 /**
- * The 11 passives of packages/content/skills: the traits each one compiles to (every other field
+ * The 13 passives of packages/content/skills: the traits each one compiles to (every other field
  * at its default).
  */
 const PASSIVES: Record<string, Partial<ReturnType<typeof defaultTraits>>> = {
   "flat-cooldown": { pulseCooldown: [20, 0, 0, 0, 0, 0, 0] },
   "free-first-pulse": { freeFirstBoostMask: 4 },
   "heat-to-energy": { heatToEnergyPm: 500 },
+  "hobby-break": { curvesScalePm: 920, liftBonusPm: 100 },
+  // falconess-stat is a stat delta, not a trait (statDeltas): every trait at its default
+  "migrant-breath": {},
   "mid-activation": { activationBonusPm: { start: 0, middle: 100, final: 0, any: 0 } },
   "no-climb-loss": { segOverridePm: [0, 1000, 0, 0, 0, 0, 0] },
   "obstacle-armor": { obstacleArmor: true, obstacleArmorExtraTicks: 10 },
@@ -245,11 +248,11 @@ const PASSIVES: Record<string, Partial<ReturnType<typeof defaultTraits>>> = {
   "third-pulse": { pulseChainIndex: 3, pulseChainBonusPm: 200 },
 };
 
-describe("the 11 content passives", () => {
+describe("the 13 content passives", () => {
   it("the table lists exactly the passives in content", () => {
     const ids = [...content.skills.values()].filter((s) => s.kind === "passive").map((s) => s.id);
     expect(ids.sort()).toEqual(Object.keys(PASSIVES).sort());
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(13);
   });
 
   for (const [id, expected] of Object.entries(PASSIVES))

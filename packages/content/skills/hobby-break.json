@@ -1,0 +1,18 @@
+{
+  "id": "hobby-break",
+  "version": 1,
+  "kind": "passive",
+  "rarity": "SSR",
+  "rulesets": ["v5"],
+  "textKey": "skill.hobby-break",
+  "modifiers": [
+    {
+      "kind": "curves-penalty-scale",
+      "scale": 0.92
+    },
+    {
+      "kind": "lift-bonus",
+      "factor": 0.1
+    }
+  ]
+}
