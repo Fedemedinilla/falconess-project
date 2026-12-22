@@ -8,10 +8,24 @@ import { describe, expect, it } from "vitest";
  * 80,0 / 80,6, Caracara 74,6 / 69,7. The Normal goals (B4) are not touched.
  * F-10 paso 3b.2 (ADR-0032 §5): her T48 is on the v5's own canyon, where Caracara needs 1300 ‰
  * (and her Normal goals run ×1,025).
+ * Etapa 3, paso 2 (owner 2026-12-21, ADR-0028 §13): Alcotana and Eleonora enter B4 and E1, so both
+ * lists of the two carry their own fields. Measured on 2a3e6c4, 1000 seasons per base for B4 and
+ * 500 for E1: Alcotana 80,8 / 82,5 and 80,0 / 77,6; Eleonora 79,9 / 79,1 and 81,2 / 77,8.
  */
 const V5 = loadSeasonContent("v5");
 const V4 = loadSeasonContent("v4");
-const WANT: Record<string, number> = { peregrina: 1200, cernicala: 1200, caracara: 1300 };
+const WANT: Record<string, number> = {
+  peregrina: 1200,
+  cernicala: 1200,
+  caracara: 1300,
+  alcotana: 1310,
+  eleonora: 1260,
+};
+/** The Normal goals of the two that entered B4 last, in order of week. */
+const NORMAL: Record<string, readonly number[]> = {
+  alcotana: [800, 790, 950, 930, 1100],
+  eleonora: [980, 1030, 1040, 1040],
+};
 
 describe("v5 Exigente finals (F-10.6)", () => {
   for (const [id, fieldPm] of Object.entries(WANT))
@@ -20,6 +34,11 @@ describe("v5 Exigente finals (F-10.6)", () => {
       expect(final?.cup).toBe("final");
       expect(final?.fieldPm).toBe(fieldPm);
       expect(final?.mirrorRival).toBeUndefined();
+    });
+
+  for (const [id, fields] of Object.entries(NORMAL))
+    it(`${id}'s Normal goals run fields at ${fields.join(", ")} ‰`, () => {
+      expect(V5.getFalconess(id).seasonGoals.map((g) => g.fieldPm)).toEqual(fields);
     });
 
   it("leaves v4's Exigente finals as they were", () => {

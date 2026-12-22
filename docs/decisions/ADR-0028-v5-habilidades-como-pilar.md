@@ -165,6 +165,29 @@ habilidad: las habilidades no eran una decisión.
     web lo lee para poner «Pista: X» sobre la cuadrilla en el resultado del entrenamiento. Es un
     campo nuevo, no un renombre. Solo lo escribe un ruleset con kit, así que v1-v4 quedan iguales
     byte a byte y ningún golden cambia. Ningún sorteo se mueve.
+13. **Las metas de Alcotana y Eleonora, y su entrada a B4 y E1** (etapa 3, paso 2, dueño
+    2026-12-21 y 2026-12-22). Las dos salen en la gacha y ninguna baranda las medía. Con las
+    metas que traían de la v4 les sobraba: pasaban la Normal en 91 a 96 % de las temporadas y la
+    Exigente en 94 a 99,6 %. La palanca es el `fieldPm` de sus propias metas (ADR-0014), en
+    `calendars/v5.json`:
+
+    | Falconess | Lista    | Semanas             | Antes                   | Ahora                    |
+    | --------- | -------- | ------------------- | ----------------------- | ------------------------ |
+    | Alcotana  | Normal   | 10, 20, 30, 40 y 48 | 735, 735, 893, 893, 945 | 800, 790, 950, 930, 1100 |
+    | Alcotana  | Exigente | 48                  | 900                     | 1310                     |
+    | Eleonora  | Normal   | 12, 24, 36 y 46     | 940 en las cuatro       | 980, 1030, 1040, 1040    |
+    | Eleonora  | Exigente | 48                  | 1100                    | 1260                     |
+
+    Con eso Alcotana da 80,8 / 82,5 % en B4 y 80,0 / 77,6 % en E1; Eleonora, 79,9 / 79,1 % y 81,2 /
+    77,8 % (v3a / v3b; 1000 temporadas por base en B4 y 500 en E1). Subir toda la lista por igual
+    también servía para B4, pero dejaba la dificultad en metas del medio: en Alcotana la que más
+    cortaba era la T40, y así vuelve a ser la final. Las dos entran a las listas `falconess` de B4
+    y E1 en `barandas.json`; los umbrales no se tocan. Sus metas pasan a pesar en B3, que con las
+    cinco se mueve hasta 0,2 puntos y sigue frágil por la Remate a 750 (22,15 %).
+
+    El crecimiento de Eleonora (Resistencia 0,2 y Agilidad 0,1) no entra acá: vive en
+    `packages/content/falconess/eleonora.json`, que leen todas las versiones, y movería las
+    partidas viejas (v1-v4). Pide su propia decisión.
 
 ## Consecuencias
 

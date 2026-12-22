@@ -1495,6 +1495,7 @@ El borrador `v4-metas-ae` (`apps/cli/src/balance/drafts.ts`) guarda estos parche
 
 Con las cinco, B4 daría 79,5-84,3 % (4,8 puntos entre la mejor y la peor) y E1 68,3-75,4 %. Las dos no
 son todavía puerta: `barandas.json` mide a las tres de siempre, así que B3 no se mueve.
+(Desde el 2026-12-22 lo son, con las metas de la v5: ADR-0028 §13.)
 `pnpm sim:season-batch -- --runs 1000 --ruleset v4` (semillas `batch`): Alcotana 88 → 81 %, Eleonora
 64 → 80 %.
 
