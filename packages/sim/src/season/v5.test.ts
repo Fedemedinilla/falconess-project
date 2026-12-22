@@ -40,7 +40,8 @@ describe("ruleset v5 (ADR-0028)", () => {
     expect(getRuleset("v5")).toBe(RULESET_V5);
     expect(CURRENT_RULESET).toBe(RULESET_V5);
     expect(RULESET_V5.race).toBe(RULESET_V4.race);
-    expect(RULESET_V5.season).toBe(RULESET_V4.season);
+    // the v4's season to the last constant; all it adds is what the start writes in the log
+    expect(RULESET_V5.season).toEqual({ ...RULESET_V4.season, logAncestors: true });
     expect(RULESET_V4.workshop).toBeUndefined();
   });
 

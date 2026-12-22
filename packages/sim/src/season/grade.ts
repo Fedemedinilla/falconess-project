@@ -58,6 +58,11 @@ export function gradeFor(ctx: SimContext, d: Draft): Grade {
   return grade;
 }
 
+/**
+ * The id of a season's box, and part of its draws. It hashes the JSON as it comes, so the order of
+ * the keys counts: inputs that were stored (a `jsonb` column sorts them its own way) go through
+ * `RunInput.parse`, which puts them back in the schema's order, before a replay or this hash.
+ */
 export function stableInputsHash(inputs: readonly RunInput[]): string {
   return fnv1a32(JSON.stringify(inputs)).toString(16).padStart(8, "0");
 }

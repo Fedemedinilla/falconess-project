@@ -288,6 +288,24 @@ describe("determinism and options (properties P1, P7)", () => {
     expect(at(entries, 0).traits.segMultiplyPm[0]).toBe(1000);
   });
 
+  it("no object of an entry in the log is the caller's, at any depth", () => {
+    const c = course("sprint");
+    const entries = realField(c).map((e) => ({
+      ...e,
+      traits: { ...e.traits, diveSkill: { fromBand: 3, pm: 100 } },
+    }));
+    const log = simulateRace(SPEC_RULESET, entries, c, "alias-deep");
+    const shared = (a: unknown, b: unknown, path: string): string[] => {
+      if (a === null || typeof a !== "object") return [];
+      if (a === b) return [path];
+      return Object.entries(a).flatMap(([k, v]) =>
+        shared(v, (b as Record<string, unknown>)[k], `${path}.${k}`),
+      );
+    };
+    expect(log.entries).toEqual(entries);
+    expect(shared(log.entries, entries, "entries")).toEqual([]);
+  });
+
   it("detail, arena and a cached geometry never change results or derived", () => {
     const arena = createRaceArena();
     for (const id of COURSES) {

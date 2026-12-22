@@ -49,6 +49,12 @@ const SEEDED: SeededRun = JSON.parse(
   readFileSync(fileURLToPath(new URL("./saves/peregrina-ended.json", import.meta.url)), "utf8"),
 );
 
+/** The Falconess of the two boxes the seeded season started with: its own box's parents. */
+const GRANDPARENTS: readonly string[] =
+  (
+    SEEDED.save.inputs[0] as { readonly parents?: readonly { readonly falconessId: string }[] }
+  ).parents?.map((p) => p.falconessId) ?? [];
+
 /** Peregrina's goal weeks, as the v3 calendar sets them. */
 const GOAL_WEEKS: readonly number[] =
   (
@@ -407,7 +413,11 @@ test("a whole season on Rápido at 390 × 844: the title, every week tapped to t
   await page.click("#m-empezar");
   const card = page.locator("#m-inspiracion");
   await expect(card).toHaveAttribute("data-kind", "start");
-  await expect(card.locator("li[data-parent]")).toHaveCount(1);
+  // since the v5 the card also says what her box's own parents gave (M16): her box first, then
+  // the two her season started with
+  const names = ["peregrina", ...GRANDPARENTS].map((id) => t(`falconess.${id}`));
+  expect(names).toHaveLength(3);
+  await expect(card.locator("li[data-parent]")).toContainText(names);
   expect(await week(page)).toBe(1);
   await page.click("#m-inspiracion-seguir");
   await settle(page);

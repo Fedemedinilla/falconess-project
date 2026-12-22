@@ -12,8 +12,7 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 
 ## Estado
 
-**En PR, sin mergear.** Todos salen de `playtest-ui`, no comparten archivos y se pueden mergear en cualquier
-orden. El recomendado es el de la tabla.
+**Mergeados el 2026-12-22,** en este orden, por Federico.
 
 | Orden | PR   | Qué                                                                       | Etiqueta  |
 | ----- | ---- | ------------------------------------------------------------------------- | --------- |
@@ -26,12 +25,14 @@ orden. El recomendado es el de la tabla.
 | 7     | #212 | La v5 corre las 14 propiedades de carrera (ADR-0038)                      |           |
 | 8     | #209 | La guarda de pureza usa una lista de lo permitido                         |           |
 | 9     | #208 | Permisos mínimos en los trabajos de la CI                                 | `balance` |
-| 10    | este | Los dos informes, el ROADMAP y este traspaso                              |           |
+| 10    | #216 | Los dos informes, el ROADMAP y este traspaso                              |           |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**No empezado:** los pasos A1 a A6 de `docs/ROADMAP.md` §12. Federico ya decidió los que lo necesitaban; ahora
-esperan el merge de #207 a #216.
+**En PR:** A2 de `docs/ROADMAP.md` §12, los arreglos que no mueven resultados (M2, M3, M7, M9, M10 y M16).
+
+**No empezado:** A1 y A3 a A6. Federico ya decidió los que lo necesitaban. Van de a uno: el próximo PR se abre
+con el anterior mergeado y verificado.
 
 ## Decisiones
 
@@ -103,7 +104,8 @@ los números de la rama, Federico eligió «solo ritmo» (decisión 17).
 
 ## Verificación
 
-- Los 15 tests del anexo del informe del motor fallan sobre `2a3e6c4`, cada uno por su motivo.
+- Los 15 tests del anexo del informe del motor fallan sobre `2a3e6c4`, cada uno por su motivo. Los de los
+  arreglos ya hechos entraron al repo con su PR.
 - Cada PR lleva en su cuerpo los comandos que corrió y su resultado.
 - Node es 22.24.0, el de `.nvmrc`, verificado por SHA256.
 
@@ -111,27 +113,23 @@ los números de la rama, Federico eligió «solo ritmo» (decisión 17).
 
 El [mapa de falconess-project](https://claude.ai/artifact/MNJKDabwvNj1RKqW2jGMWN) está en
 `roadmap-2026/mapas/falconess-project/`. Con
-roadmap-2026#110 suma el área «Auditorías del 22/12» (siete pasos en violeta y seis en azul), y pasan a verde `gacha-8` (#202) y `serv-1` (#196).
+roadmap-2026#110 suma el área «Auditorías del 22/12» (siete pasos en verde, uno en violeta y cinco en azul), y pasan a verde `gacha-8` (#202) y `serv-1` (#196).
 
 ## Próximos pasos
 
-1. **Mergear #207 a #215 y este PR.** Listo cuando la CI de `playtest-ui` queda en verde con todos.
+1. **A3, el tope del aterrizaje en la v5** (M4). Listo cuando su test del anexo pasa a verde y las barandas pasan.
 2. **A1, el crecimiento de Eleonora solo en la v5.** Listo cuando B8 da 0 bytes en la v1 a la v4 y
    Eleonora vuelve a quedar cerca de 80 % en Normal.
 3. **A4, el margen de B3, B4 y E1.** Listo cuando las tres pasan sin ser frágiles, con su reporte.
-4. **A2 y A3, los arreglos chicos del motor y el esquema.** Listo cuando sus tests del anexo pasan a verde.
-5. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
+4. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
    demo y la energía del panel cierra.
-6. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
+5. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige.
 
 ## Riesgos y dudas
 
 - **B1 y B3 pueden salir en rojo sin que nada empeore** cuando un cambio vuelve a sortear las carreras: 38 %
   y 30 % de las veces. Antes de culpar al cambio, repetir esas celdas con 3200 carreras.
-- **#213 y #214 se midieron por separado.** B8 no mira las metas de la v5, así que no deberían pisarse; la
-  barandas de `playtest-ui` después de los dos merges lo confirma.
-- **No usar `vite --host`** hasta mergear #207.
 
 ## Afirmaciones sin verificar
 

@@ -2420,6 +2420,7 @@ function cloneEntry(e: RaceEntry): RaceEntry {
       segMultiplyPm: [...tr.segMultiplyPm],
       pulseCooldown: [...tr.pulseCooldown],
       activationBonusPm: { ...tr.activationBonusPm },
+      ...(tr.diveSkill === undefined ? {} : { diveSkill: { ...tr.diveSkill } }),
     },
   };
 }

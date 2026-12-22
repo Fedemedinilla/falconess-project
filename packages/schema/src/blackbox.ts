@@ -46,7 +46,10 @@ export const BlackBox = z.strictObject({
   /** ADR-0020 (flujo-de-juego §4): uses left as a random Falconess's parent; absent in older boxes. */
   charges: z.number().int().min(0).max(2).optional(),
   seed: z.string().min(1),
-  /** FNV-1a of the canonical RunInput[] JSON, to verify a replay. */
+  /**
+   * FNV-1a of the inputs' JSON (`stableInputsHash`), to verify a replay. It follows the order of
+   * the keys, which is `RunInput`'s: inputs read back from a store go through `RunInput.parse`.
+   */
   inputsHash: z.string().min(1),
 });
 export type BlackBox = z.infer<typeof BlackBox>;

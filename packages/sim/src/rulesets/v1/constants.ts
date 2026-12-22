@@ -177,6 +177,11 @@ export type SeasonConstants = Omit<
    */
   readonly inheritance?: InheritanceConstants;
   /**
+   * ADR-0020 (2026-12-22): the season's start logs what each grandparent gave too. It moves no draw
+   * and no stat. Absent = only the parents, so v3's and v4's states stay as they were.
+   */
+  readonly logAncestors?: true;
+  /**
    * ADR-0016 (owner 2026-11-13, «3 + 1»): crews like Umamusume's support cards. A crew that shows
    * up stands at ONE of its trainings (drawn from its own Rng), adds `basePm` ‰ there below
    * `minBond`, and `syncPm` ‰ from `minBond` on («sintonía», the friendship training). Absent =
