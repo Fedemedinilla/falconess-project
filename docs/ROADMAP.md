@@ -99,7 +99,7 @@ Pasos, en orden:
    Milla y las dos quedan en ≈ 80 % Normal ≥ B y ≈ 69-70 % Exigente. Su splash sin alas (PR #105) y
    el chibi de Alcotana (PR #109) ya están. En la v5:
    - ✅ las pasivas de las dos, Quiebre de alcotán y Aliento de migrante (ADR-0037, PR #206);
-   - 🟣 sus metas y su entrada a B4 y E1 (PR #214);
+   - ✅ sus metas y su entrada a B4 y E1 (PR #214);
    - ⬜ 👤 el crecimiento de Eleonora, Resistencia 0,2 y Agilidad 0,1: primero hay que elegir cómo dárselo
      solo a la v5 (§12, A1), y después volver a subir sus metas;
    - ⬜ 👤 su historia: hay un borrador del canon de cada una para corregir.
@@ -324,30 +324,30 @@ Se trabaja en paralelo, sin cambiar el foco:
 Informes: `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`. Entre paréntesis,
 el número del hallazgo.
 
-**En PR**
+**Hecho** (mergeado el 2026-12-22)
 
-- 🟣 `vite` 8.3.8, por un aviso crítico (#207).
-- 🟣 Permisos mínimos en los trabajos de la CI (#208).
-- 🟣 La guarda de pureza usa una lista de lo permitido y mira también `packages/schema` (#209).
-- 🟣 Un toque, una decisión: gacha, inventario lleno y menú (#210).
-- 🟣 Lo guardado y lo pegado no se pierde, no se repite y no rompe la pantalla (#211).
-- 🟣 La v5 corre las 14 propiedades de carrera (#212, ADR-0038).
-- 🟣 B8 mira a las diez Falconess y las stats altas (#213, ADR-0039).
-- 🟣 Metas v5 de Alcotana y Eleonora (#214).
-- 🟣 60 partidas viejas grabadas, con padres, Exigente y su caja (#215).
+- ✅ `vite` 8.3.8, por un aviso crítico (#207).
+- ✅ Permisos mínimos en los trabajos de la CI (#208).
+- ✅ La guarda de pureza usa una lista de lo permitido y mira también `packages/schema` (#209).
+- ✅ Un toque, una decisión: gacha, inventario lleno y menú (#210).
+- ✅ Lo guardado y lo pegado no se pierde, no se repite y no rompe la pantalla (#211).
+- ✅ La v5 corre las 14 propiedades de carrera (#212, ADR-0038).
+- ✅ B8 mira a las diez Falconess y las stats altas (#213, ADR-0039).
+- ✅ Metas v5 de Alcotana y Eleonora (#214).
+- ✅ 60 partidas viejas grabadas, con padres, Exigente y su caja (#215).
 
 **Para cerrar el proyecto.** Las decisiones de A1 a A5 ya están tomadas (Federico, cards del 2026-12-22); están
 en el traspaso.
 
-- **A1** ⬜ **El crecimiento de Eleonora, solo en la v5** (M1). Después de #213 y #214.
-- **A2** ⬜ **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
+- **A1** ⬜ **El crecimiento de Eleonora, solo en la v5** (M1).
+- **A2** 🟣 **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
   que hoy no se ve (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
   de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
 - **A3** ⬜ **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
 - **A4** ⬜ **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
-  Caracara y la final Exigente de Peregrina, en un PR con reporte. Después de #214.
-- **A5** ⬜ **`/gm/` con su propia cuenta** (W1). Después de #211.
-- **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14). Después de #210.
+  Caracara y la final Exigente de Peregrina, en un PR con reporte.
+- **A5** ⬜ **`/gm/` con su propia cuenta** (W1).
+- **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14).
 
 **Para mantenimiento**
 
@@ -365,10 +365,9 @@ en el traspaso.
 
 ## Próximos pasos, en orden
 
-1. 👤 Mergear los PR de §12, `vite` (#207) primero.
+1. A2 y A3, los arreglos chicos del motor y el esquema.
 2. A1 y A4: el crecimiento de Eleonora con sus metas, y el margen de B3, B4 y E1.
-3. A2 y A3, los arreglos chicos del motor y el esquema.
-4. A5 y A6, `/gm/` aparte y el panel «Por qué».
-5. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
-6. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
-7. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
+3. A5 y A6, `/gm/` aparte y el panel «Por qué».
+4. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
+5. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
+6. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
