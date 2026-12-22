@@ -10,6 +10,7 @@ import {
   type ModeSpan,
   type RaceLabels,
   type SprintPlanEvent,
+  type WhyEnergy,
   type WhyModel,
   type WhySink,
   type WhyTerm,
@@ -565,6 +566,25 @@ function gapLine({ m, leadMilli }: WhySummaryInput): string {
         delta: secs(ahead.d, 2),
       })}`
     : line;
+}
+
+/** Where her energy went, with what flying cost in the rulesets that have flights (v3 on). */
+export function energyText(e: WhyEnergy): string {
+  const vars = {
+    spent: units(e.spent),
+    lift: units(e.lift),
+    regen: units(e.regen),
+    refunded: units(e.refunded),
+    heat: units(e.fromHeat),
+    left: units(e.left),
+  };
+  return e.air
+    ? ui("ui.race.why.energy.text.air", {
+        ...vars,
+        climb: units(e.air.climb),
+        hold: units(e.air.hold),
+      })
+    : ui("ui.race.why.energy.text", vars);
 }
 
 /** A time sink in player terms, or undefined for the ones the summary leaves to the list. */

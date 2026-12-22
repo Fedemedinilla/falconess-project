@@ -5,6 +5,7 @@ import {
   generateField,
   neutralFixtureEntry,
   RULESET_V1,
+  RULESET_V5,
   type SimContext,
   simulateRace,
 } from "@falconess/sim";
@@ -223,6 +224,28 @@ describe("whyModel", () => {
       );
       expect(m.skills.every((s) => s.p !== null && s.u !== null)).toBe(true);
       expect(m.segments).toHaveLength(canyon.geometry.segments.length);
+    }
+  });
+
+  it("accounts for all the energy she used, the flights' included (v3 on)", () => {
+    const course = ctx.content.getCourse("ridge");
+    const v5: SimContext = { ...ctx, ruleset: RULESET_V5 };
+    const field = buildField(engine, v5, course, "rv-3", { kind: "neutral", stats: 600 });
+    for (const log of [canyon, simulateRace(RULESET_V5, field, course, "rv-3")]) {
+      const rs = runnersInPlaceOrder(log);
+      const first = rs[0];
+      if (!first) throw new Error("no winner");
+      const flies = log.rulesetVersion === "v5";
+      let air = 0;
+      for (const r of rs) {
+        const e = whyModel(log, r, first).energy;
+        expect(e.air !== null, r.entry.runnerId).toBe(flies);
+        const climbAndHold = (e.air?.climb ?? 0) + (e.air?.hold ?? 0);
+        const used = e.spent + e.lift + climbAndHold - e.regen - e.refunded - e.fromHeat;
+        expect(used, r.entry.runnerId).toBe(r.entry.energy * 1000 - e.left);
+        air += climbAndHold;
+      }
+      expect(air > 0).toBe(flies);
     }
   });
 

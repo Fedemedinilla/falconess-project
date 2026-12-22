@@ -8,6 +8,7 @@ import { defaultForm, runFreeRace } from "./free-race";
 import { RUNNER_FLAGS } from "./playback";
 import { raceView } from "./view";
 import {
+  energyText,
   eventText,
   finishMargin,
   finishTime,
@@ -102,6 +103,23 @@ describe("race words", () => {
     for (const r of view.byPlace) {
       const modes = modesText(whyModel(canyon, r, winner).modes);
       expect(modes).not.toMatch(/\{|ui\.race/);
+    }
+  });
+
+  it("words where the energy went: climbing and holding only where she flies", () => {
+    const flight = raceView(runFreeRace(simContext("v5"), defaultForm(content)), labels);
+    for (const [view, flies] of [
+      [raceView(canyon, labels), false],
+      [flight, true],
+    ] as const) {
+      const winner = view.byPlace[0];
+      if (!winner) throw new Error("no winner");
+      for (const r of view.byPlace) {
+        const text = energyText(whyModel(view.log, r, winner).energy);
+        expect(text).toMatch(/^gastada .+ · lift .+ · queda [\d.,]+$/);
+        expect(/ · subir [\d.,]+ · sostener [\d.,]+ · /.test(text)).toBe(flies);
+        expect(text).not.toMatch(/\{|undefined|NaN/);
+      }
     }
   });
 

@@ -25,6 +25,7 @@ import type { ReplayClock } from "./clock";
 import s from "./RaceViewer.module.css";
 import { cellRuns, type RaceView, type RunnerView } from "./view";
 import {
+  energyText,
   eventIcon,
   factor,
   finishMargin,
@@ -191,16 +192,7 @@ function WhyDetail({ m, view, id }: { m: WhyModel; view: RaceView; id: string })
             </span>
           </WhyRow>
         )}
-        <WhyRow label={ui("ui.race.why.energy")}>
-          {ui("ui.race.why.energy.text", {
-            spent: units(m.energy.spent),
-            lift: units(m.energy.lift),
-            regen: units(m.energy.regen),
-            refunded: units(m.energy.refunded),
-            heat: units(m.energy.fromHeat),
-            left: units(m.energy.left),
-          })}
-        </WhyRow>
+        <WhyRow label={ui("ui.race.why.energy")}>{energyText(m.energy)}</WhyRow>
         <WhyRow label={ui("ui.race.why.body")}>
           {ui("ui.race.why.body.text", {
             hp: formatFixed(m.body.hpEnd, 1000, 0),

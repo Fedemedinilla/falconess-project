@@ -936,6 +936,7 @@
   "ui.race.why.draws": "Sorteos",
   "ui.race.why.energy": "Energía",
   "ui.race.why.energy.text": "gastada {spent} · lift {lift} · regeneración +{regen} · reembolso +{refunded} · del calor +{heat} · queda {left}",
+  "ui.race.why.energy.text.air": "gastada {spent} · lift {lift} · subir {climb} · sostener {hold} · regeneración +{regen} · reembolso +{refunded} · del calor +{heat} · queda {left}",
   "ui.race.why.gains": "A favor",
   "ui.race.why.gains.boost": "Boost {start} / {middle} / {final} s",
   "ui.race.why.gains.draft": "Rebufo {s} s",
