@@ -30,7 +30,8 @@ orden. El recomendado es el de la tabla.
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**No empezado:** los pasos A1 a A6 de `docs/ROADMAP.md` §12, que esperan una decisión o el merge de otro PR.
+**No empezado:** los pasos A1 a A6 de `docs/ROADMAP.md` §12. Federico ya decidió los que lo necesitaban; ahora
+esperan el merge de #207 a #216.
 
 ## Decisiones
 
@@ -92,6 +93,10 @@ Decisiones que llegaron del Manager:
 - En la pregunta de ULTRACODE para esa noche se decidió por: sí, con Opus 5.6 (Federico, vía el Manager, 22/12/2026).
 - En la pregunta del objetivo se decidió por: cerrar lo que se pueda del proyecto y dejar el resto para mantenimiento (Federico, vía el Manager, 22/12/2026).
 - En la pregunta de P3 se decidió por: acotar la regla al cambio de remate, ADR-0036 (Federico, card, 22/12/2026).
+- En la pregunta de dónde va el crecimiento nuevo de Eleonora se decidió por: en el calendario de la v5, con ADR, y después sus metas vueltas a medir (Federico, card, 22/12/2026).
+- En la pregunta del margen de B3, B4 y E1 se decidió por: los tres ajustes, en un PR con reporte: Mirador en vez de Pista larga en el mes 1, metas Normal de Caracara 1,5 % más duras y final Exigente de Peregrina a 1220 (Federico, card, 22/12/2026).
+- En la pregunta de los arreglos chicos del motor y el esquema se decidió por: los siete, en dos PR. Uno sin mover resultados (M2, M3, M7, M9, M10 y M16) y otro que topa el aterrizaje en la v5 (M4), con ADR y reporte (Federico, card, 22/12/2026).
+- En la pregunta de la cuenta de `/gm/` se decidió por: su propia cuenta (Federico, card, 22/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).

@@ -336,16 +336,17 @@ el número del hallazgo.
 - 🟣 Metas v5 de Alcotana y Eleonora (#214).
 - 🟣 60 partidas viejas grabadas, con padres, Exigente y su caja (#215).
 
-**Para cerrar el proyecto**
+**Para cerrar el proyecto.** Las decisiones de A1 a A5 ya están tomadas (Federico, cards del 2026-12-22); están
+en el traspaso.
 
-- **A1** ⬜ 👤 **El crecimiento de Eleonora, solo en la v5** (M1). Después de #213 y #214.
-- **A2** ⬜ 👤 **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
+- **A1** ⬜ **El crecimiento de Eleonora, solo en la v5** (M1). Después de #213 y #214.
+- **A2** ⬜ **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
   que hoy no se ve (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
   de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
-- **A3** ⬜ 👤 **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
-- **A4** ⬜ 👤 **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
+- **A3** ⬜ **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
+- **A4** ⬜ **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
   Caracara y la final Exigente de Peregrina, en un PR con reporte. Después de #214.
-- **A5** ⬜ 👤 **`/gm/` con su propia cuenta** (W1). Después de #211.
+- **A5** ⬜ **`/gm/` con su propia cuenta** (W1). Después de #211.
 - **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14). Después de #210.
 
 **Para mantenimiento**
@@ -365,7 +366,7 @@ el número del hallazgo.
 ## Próximos pasos, en orden
 
 1. 👤 Mergear los PR de §12, `vite` (#207) primero.
-2. 👤 A1 y A4: el crecimiento de Eleonora con sus metas, y el margen de B3, B4 y E1.
+2. A1 y A4: el crecimiento de Eleonora con sus metas, y el margen de B3, B4 y E1.
 3. A2 y A3, los arreglos chicos del motor y el esquema.
 4. A5 y A6, `/gm/` aparte y el panel «Por qué».
 5. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
