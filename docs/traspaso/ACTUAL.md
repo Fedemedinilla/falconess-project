@@ -113,6 +113,8 @@ Las del traspaso anterior (1 a 15) siguen valiendo. Nuevas desde el 17/12:
     - las dos llevan pasiva, en fichas antes del código;
     - sus metas se vuelven a medir en la v5 y entran a B4 y E1 cuando pasen;
     - la historia la escribo en borrador para que él la corrija.
+27. **P3 de Agilidad:** acotar la regla al cambio de remate, con tope de 0,5 %; el resto sigue en un
+    tick y no cambia ninguna carrera (Federico, card del 2026-12-22, ADR-0036).
 
 Decisiones que llegaron del Manager:
 

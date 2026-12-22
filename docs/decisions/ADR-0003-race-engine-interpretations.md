@@ -248,7 +248,8 @@ pide el ADR aceptado entero, huecos incluidos (CLAUDE.md: "preguntar antes de de
   Falconess con la política "entrenar la stat más baja"; la versión de la revisión 2 ("pasar los
   cuatro objetivos") era necesaria pero no suficiente, porque B exige además `seasonScore ≥ 2900`.
 - **D41 [desviación: BRIEF §12 "más agility nunca da peor tiempo en flat"] Propiedades de monotonía** en tres niveles (estricta sin boost; un tick sin agotamiento, una
-  ráfaga para bastidores de pulsos; 0,5 % con agotamiento).
+  ráfaga para bastidores de pulsos; 0,5 % con agotamiento). ADR-0036 acota el nivel de un tick
+  cuando más Agilidad cambia el remate.
 - **D42 [hueco] `RaceRule = ManufacturerRule | "none"`** (tipo nuevo en `packages/schema/src/race.ts`):
   `RaceEntry.rule` lo usa; `Manufacturer.rule` no cambia; `rules/index.ts` es un
   `Record<RaceRule, RuleSpec>` con `none` sin efecto. Solo `neutralFixtureEntry` (lote y pruebas)
