@@ -27,10 +27,9 @@ on:
       - ".github/workflows/demo.yml"
   workflow_dispatch:
 
+# the build runs every dependency's code, so it only reads; what publishes is the deploy job's
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: demo-pages
@@ -65,6 +64,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
