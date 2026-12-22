@@ -26,13 +26,15 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 | 8     | #209 | La guarda de pureza usa una lista de lo permitido                         |           |
 | 9     | #208 | Permisos mínimos en los trabajos de la CI                                 | `balance` |
 | 10    | #216 | Los dos informes, el ROADMAP y este traspaso                              |           |
+| 11    | #217 | A2: seis arreglos del motor que no mueven resultados                      | `balance` |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**En PR:** A2 de `docs/ROADMAP.md` §12, los arreglos que no mueven resultados (M2, M3, M7, M9, M10 y M16).
+**En PR:** A3 de `docs/ROADMAP.md` §12, el tope del aterrizaje en la v5 (M4, ADR-0040).
 
-**No empezado:** A1 y A3 a A6. Federico ya decidió los que lo necesitaban. Van de a uno: el próximo PR se abre
-con el anterior mergeado y verificado.
+**Hechos en ramas, sin PR:** A1, A4, A5 y A6, revisados aparte. Van de a uno: el próximo PR se abre con el
+anterior mergeado y verificado. Hay copia de las ramas y de los cuerpos de los PR en los archivos del proyecto,
+`auditoria-2026-12-22/ramas-listas/`.
 
 ## Decisiones
 

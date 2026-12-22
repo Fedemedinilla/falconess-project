@@ -4,7 +4,7 @@
  * are retired. v1-v4 stay byte for byte: nothing here is imported by them. The Némesis left
  * `calendars/v5.json` in F-5; the skill conditions (`SKILLS`, F-7b) apply when a runner enters a race.
  */
-import type { FieldConstants, SeasonConstants } from "../v1/constants.js";
+import type { FieldConstants, RaceConstants, SeasonConstants } from "../v1/constants.js";
 
 export const RULESET_VERSION = "v5" as const;
 
@@ -146,6 +146,9 @@ export type SkillKnobs = {
  * or distance stays out, `skillsForRace`), and she learned golds with no hint.
  */
 export const FIELD: Pick<FieldConstants, "rivalKit"> = { rivalKit: true };
+
+/** ADR-0040 (owner 2026-12-22): a landing keeps at most the speed she brought. */
+export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 };
 
 /** ADR-0020 (2026-12-22): the inheritance card shows what the grandparents gave at the start. */
 export const SEASON: Pick<SeasonConstants, "logAncestors"> = { logAncestors: true };

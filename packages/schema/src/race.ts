@@ -454,7 +454,8 @@ export const RaceEvent = z.discriminatedUnion("kind", [
   raceEvent("overheat", { on: z.boolean(), heat: Nat }),
   raceEvent("hpEmpty", {}),
   raceEvent("durabilityBroken", { powerToWeight: Nat }),
-  raceEvent("landing", { speedLossMms: Nat }),
+  /** `speedLossMms` below 0 = she left faster than she landed: only the v4 can (ADR-0040). */
+  raceEvent("landing", { speedLossMms: Int }),
   raceEvent("repair", { amount: Nat }),
   raceEvent("heatToEnergy", { heat: Nat, energy: Nat }),
   raceEvent("finish", { finishMilli: Nat, place: Int.min(1) }),
@@ -509,10 +510,11 @@ export const RaceEvent = z.discriminatedUnion("kind", [
   /**
    * Every end of a flight; `cause` plan (planned point), energy (could not pay to hold: no dive,
    * the landing loss `lossMms`), knock (knocked down to the low band, the dive was lost) or nerve.
+   * `lossMms` below 0 as in `landing`.
    */
   raceEvent("touchdown", {
     fromBand: Int.min(1).max(3),
-    lossMms: Nat,
+    lossMms: Int,
     cause: z.enum(["plan", "energy", "knock", "nerve"]),
   }),
   /**
@@ -655,7 +657,8 @@ export const RaceLedger = z.strictObject({
   durabilityRepaired: Nat,
   hpEmptyMm: Nat.nullable(),
   draftTicks: Nat,
-  landingLossMms: Nat,
+  /** Sum of her landings; below 0 as in `landing` (v4 only). */
+  landingLossMms: Int,
   jumpsOk: Nat,
   jumpsFailed: Nat,
   detours: Nat,

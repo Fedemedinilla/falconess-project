@@ -428,7 +428,13 @@ const FIELD_V1 = {
     ground: [200, 230, 220, 190, 160],
   },
 } as const;
-export type RaceConstants = Widen<typeof RACE_V1>;
+export type RaceConstants = Widen<typeof RACE_V1> & {
+  /**
+   * ADR-0040 (v5): ‰ of `vCore` a landing keeps at most, so a high technique never speeds her up.
+   * Absent = no cap (v1-v4; the v4 passes 1000 from technique 1026 on).
+   */
+  readonly landKeepMaxPm?: number;
+};
 export type FieldConstants = Widen<typeof FIELD_V1> & {
   /**
    * ADR-0028 §10 (v5, F-10.5): a rival draws her skills only among the whites and generics that

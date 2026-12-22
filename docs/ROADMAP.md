@@ -340,10 +340,10 @@ el número del hallazgo.
 en el traspaso.
 
 - **A1** ⬜ **El crecimiento de Eleonora, solo en la v5** (M1).
-- **A2** 🟣 **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
-  que hoy no se ve (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
+- **A2** ✅ (#217) **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
+  que no se veía (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
   de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
-- **A3** ⬜ **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
+- **A3** 🟣 **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
 - **A4** ⬜ **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
   Caracara y la final Exigente de Peregrina, en un PR con reporte.
 - **A5** ⬜ **`/gm/` con su propia cuenta** (W1).
@@ -365,7 +365,7 @@ en el traspaso.
 
 ## Próximos pasos, en orden
 
-1. A2 y A3, los arreglos chicos del motor y el esquema.
+1. A3, el aterrizaje con Técnica alta (en PR).
 2. A1 y A4: el crecimiento de Eleonora con sus metas, y el margen de B3, B4 y E1.
 3. A5 y A6, `/gm/` aparte y el panel «Por qué».
 4. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.

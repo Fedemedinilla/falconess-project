@@ -646,7 +646,8 @@ valores apagados). Constantes en `packages/sim/src/rulesets/v4/constants.ts`.
 - **Curva limpia:** la curva lee `fl(A × (1000 − w) + T × w, 1000)` con `w = curvesTechPm` 300 (A·0,7 +
   T·0,3).
 - **Aterrizaje limpio:** la fórmula de «Salto» con `landBasePm` 830 y `landTechPm` 200: 880 ‰ a T 300,
-  930 a T 600 (lo mismo que la v3), 980 a T 900.
+  930 a T 600 (lo mismo que la v3), 980 a T 900. En la v5 topa en `landKeepMaxPm` 1000, desde T 1026
+  (ADR-0040): aterrizar nunca acelera.
 - **Aceleración:** sin cambios (`accK0` 600, `accK1Pm` 1000).
 - **Letras del tramo final:** en la fase final, la Agilidad que lee el crucero es `fl(A × finalAgiPm[letra],
   1000)` con S..G = 2000, 1700, 1000, 370, 150, 50, 10, 0 (B, la de las rivales, es 1000). Las letras

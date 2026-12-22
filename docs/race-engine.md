@@ -2213,8 +2213,7 @@ planErrorMax = 0`, and for the exact tie of P2 also `flight.airWPm = 0` (each fl
 - **P9 stamina monotonicity** (flat, solo, noise off): same tiers as P3 (b), (c).
 - **Ruleset v5** (ADR-0038): runs all of these, with one 1 % bound for P3 (b)(c) and P9; P3 (a)
   without the three terms that read a stat against the build's own mean (`diveCourRel`, `airTechRel`,
-  `techFinal`); and P5's schema parse up to 1025 of Technique, because a v4 or v5 landing past it
-  gives speed (audit of 2026-12-22).
+  `techFinal`).
 
 ### 24.3 Golden and determinism
 
