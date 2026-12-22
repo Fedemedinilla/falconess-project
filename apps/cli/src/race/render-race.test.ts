@@ -578,7 +578,7 @@ describe("why", () => {
       const f = r.ledger.flight;
       if (!f) throw new Error("no flight ledger");
       expect(rows(log)[k]).toContain(
-        ` · subir ${tenths(f.energyClimb)} · sostener ${tenths(f.energyHold)} · regen `,
+        ` · subir ${tenths(f.energyClimb)} · sostener altura ${tenths(f.energyHold)} · regen `,
       );
     });
     for (const row of rows(loadRaceFixture("canyon"))) expect(row).not.toContain("sostener");

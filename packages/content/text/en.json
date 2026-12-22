@@ -936,7 +936,7 @@
   "ui.race.why.draws": "Draws",
   "ui.race.why.energy": "Energy",
   "ui.race.why.energy.text": "spent {spent} · lift {lift} · regen +{regen} · refund +{refunded} · from heat +{heat} · left {left}",
-  "ui.race.why.energy.text.air": "spent {spent} · lift {lift} · climb {climb} · hold {hold} · regen +{regen} · refund +{refunded} · from heat +{heat} · left {left}",
+  "ui.race.why.energy.text.air": "spent {spent} · lift {lift} · climb {climb} · hold height {hold} · regen +{regen} · refund +{refunded} · from heat +{heat} · left {left}",
   "ui.race.why.gains": "In her favor",
   "ui.race.why.gains.boost": "Boost {start} / {middle} / {final} s",
   "ui.race.why.gains.draft": "Slipstream {s} s",

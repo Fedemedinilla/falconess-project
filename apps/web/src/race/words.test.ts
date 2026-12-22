@@ -18,6 +18,7 @@ import {
   runnerShort,
   secsMilli,
   sinkText,
+  units,
   whySummary,
   withSign,
 } from "./words";
@@ -117,7 +118,13 @@ describe("race words", () => {
       for (const r of view.byPlace) {
         const text = energyText(whyModel(view.log, r, winner).energy);
         expect(text).toMatch(/^gastada .+ · lift .+ · queda [\d.,]+$/);
-        expect(/ · subir [\d.,]+ · sostener [\d.,]+ · /.test(text)).toBe(flies);
+        const f = r.result.ledger.flight;
+        expect(f !== undefined).toBe(flies);
+        if (f)
+          expect(text).toContain(
+            ` · subir ${units(f.energyClimb)} · sostener altura ${units(f.energyHold)} · `,
+          );
+        else expect(text).not.toMatch(/subir|sostener/);
         expect(text).not.toMatch(/\{|undefined|NaN/);
       }
     }
