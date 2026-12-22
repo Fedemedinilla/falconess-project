@@ -75,6 +75,9 @@ describe.each(["v1", "v2", "v3", "v4", "v5"])("%s: a season with grandparents", 
       }
       expect(s.status, seed).toBe("ended");
       expect(SeasonState.safeParse(s).error?.issues ?? [], `${seed}, end`).toEqual([]);
+      // it did go through a week that logs all six boxes, where the schema fell short
+      const boxes = s.log.flatMap((e) => e.inspirations ?? []).map((r) => r.parent);
+      if (ctx.ruleset.season.inheritance) expect(Math.max(...boxes), seed).toBe(5);
     }
   });
 });
@@ -115,10 +118,12 @@ describe("what the grandparents give at the start is in the log (M16)", () => {
   });
 
   it("the record changes nothing else: the same stats and letters as in the v4", () => {
-    const v4 = newSeason(context("v4"), "start-7", start);
-    const v5 = start5("start-7");
-    expect(v5.stats).toEqual(v4.stats);
-    expect(v5.positionAptitude).toEqual(v4.positionAptitude);
-    expect(v5.inheritance).toEqual(v4.inheritance);
+    for (let i = 0; i < 40; i++) {
+      const v4 = newSeason(context("v4"), `start-${i}`, start);
+      const v5 = start5(`start-${i}`);
+      expect(v5.stats).toEqual(v4.stats);
+      expect(v5.positionAptitude).toEqual(v4.positionAptitude);
+      expect(v5.inheritance).toEqual(v4.inheritance);
+    }
   });
 });
