@@ -40,6 +40,10 @@ y que las habilidades de una caja sirvan de algo.
 
    Las abuelas sortean al empezar de su propio `Rng(`${seed}/ancestors`)`: ningún sorteo de la
    temporada se corre.
+   **Lo que suman al empezar queda en el registro** (Federico, 2026-12-22, auditoría M16): desde la v5
+   (`logAncestors`) la primera entrada anota cada abuela después de los padres, como ya hacían las
+   semanas de inspiración, y la tarjeta «¡Herencia!» lo muestra. No cambia sorteos, stats ni cajas. La
+   v3 y la v4 anotan solo a los padres, así sus estados quedan igual.
 3. **Las habilidades de una caja abaratan aprenderlas:** 10 % por estrella desde un padre, 5 % desde
    una abuela, hasta 50 % (`skillHints` del estado, `skillCost` en `packages/sim/src/season/workshop.ts`).
    Es el «posibilidad de aprender con descuento» del BRIEF §8.
