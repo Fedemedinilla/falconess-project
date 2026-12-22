@@ -190,6 +190,27 @@ habilidad: las habilidades no eran una decisión.
     partidas viejas (v1-v4). Lo resolvió ADR-0041 (2026-12-22): el crecimiento va en el calendario de la
     v5, y con él las metas de Eleonora suben a 1030, 1080, 1090 y 1090 en Normal y a 1330 en la final
     Exigente.
+14. **Margen para B3, B4 y E1** (dueño 2026-12-22, card «Los tres ajustes»). Las tres pasaban, pero tan
+    cerca del borde que un cambio neutro, con solo volver a sortear las carreras, podía dejarlas en rojo
+    (`docs/auditorias/2026-12-22-motor.md` §6). Todo va en `calendars/v5.json`:
+
+    | Baranda | Cambio                                                      | Antes (v3a / v3b) | Ahora (v3a / v3b) |
+    | ------- | ----------------------------------------------------------- | ----------------- | ----------------- |
+    | B3      | Pista del mes 1: de la Pista larga al Mirador; Remate a 750 | 22,15 / 22,63 %   | 22,45 / 22,92 %   |
+    | B4      | Metas Normal de Caracara × 1,015 (1076 → 1092, 1023 → 1038) | 86,1 / 86,7 %     | 83,1 / 83,6 %     |
+    | E1      | Final Exigente de Peregrina, 1200 → 1220                    | 82,8 / 79,5 %     | 80,6 / 75,7 %     |
+
+    B4 y E1, 1000 temporadas por base; B3, las 1600 carreras por celda de la baranda. La diferencia entre
+    la Falconess que más pasa y la que menos baja de 9 a unos 6 puntos (el tope es 12). El riesgo de que
+    B3 dé rojo por puro ruido baja de 29 a 8 %, pero la Remate a 750 sigue marcada frágil: su intervalo
+    todavía toca el 22 %.
+
+    La temporada no ofrece carreras opcionales todavía (`packages/schema/src/calendar.ts`), así que la
+    pista del mes solo pesa en B3 y quien juega no la ve. Las letras de pista no cambian: la semana de
+    referencia del Mirador está fija y la de la Pista larga sale de una meta.
+
+    **Nota de cambio para el jugador:** «Las rivales de las metas de Caracara y de la final Exigente de
+    Peregrina son un poco más fuertes.»
 
 ## Consecuencias
 
