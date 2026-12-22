@@ -64,9 +64,9 @@ describe("an id this version does not know (a box or a season of another one)", 
   });
 
   it("the inheritance card names an unknown parent or grandparent by its id", async () => {
-    const { InspirationOverlay } = await screen<{ InspirationOverlay: ComponentType<object> }>(
-      "Inspiration",
-    );
+    const { InspirationOverlay } = await screen<{
+      InspirationOverlay: ComponentType<Record<string, unknown>>;
+    }>("Inspiration");
     const parent = {
       ...box("caracara"),
       ancestors: [{ falconessId: "nadie", factors: box().factors }],
