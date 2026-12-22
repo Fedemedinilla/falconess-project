@@ -28,12 +28,13 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 | 10    | #216 | Los dos informes, el ROADMAP y este traspaso                              |           |
 | 11    | #217 | A2: seis arreglos del motor que no mueven resultados                      | `balance` |
 | 12    | #218 | A3: el tope del aterrizaje en la v5 (ADR-0040)                            | `balance` |
+| 13    | #219 | A1: el crecimiento de Eleonora solo en la v5 (ADR-0041)                   | `balance` |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**En PR:** A1 de `docs/ROADMAP.md` §12, el crecimiento de Eleonora solo en la v5 (M1, ADR-0041).
+**En PR:** A4 de `docs/ROADMAP.md` §12, el margen de B3, B4 y E1 (ADR-0028 §14).
 
-**Hechos en ramas, sin PR:** A4, A5 y A6, revisados aparte. Van de a uno: el próximo PR se abre con el
+**Hechos en ramas, sin PR:** A5 y A6, revisados aparte. Van de a uno: el próximo PR se abre con el
 anterior mergeado y verificado. Hay copia de las ramas y de los cuerpos de los PR en los archivos del proyecto,
 `auditoria-2026-12-22/ramas-listas/`.
 
@@ -121,13 +122,11 @@ cada PR.
 
 ## Próximos pasos
 
-1. **A1, el crecimiento de Eleonora solo en la v5.** Listo cuando B8 da 0 bytes en la v1 a la v4 y
-   Eleonora vuelve a quedar cerca de 80 % en Normal.
-2. **A4, el margen de B3, B4 y E1.** Listo cuando las tres pasan con más margen, con su reporte. B3 sigue
+1. **A4, el margen de B3, B4 y E1.** Listo cuando las tres pasan con más margen, con su reporte. B3 sigue
    marcada frágil: su riesgo de dar rojo por ruido baja de 29 a 8 %.
-3. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
+2. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
    demo y la energía del panel cierra.
-4. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
+3. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige.
 
 ## Riesgos y dudas
