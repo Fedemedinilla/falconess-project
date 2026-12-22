@@ -43,6 +43,7 @@ export function PickSteps({
   more,
   sheetFoot,
   heading,
+  locked,
 }: {
   ctx: SimContext;
   roster: readonly Falconess[];
@@ -66,6 +67,8 @@ export function PickSteps({
   sheetFoot: ReactNode;
   /** Step 1's heading and hint, when they are not the season's (the starter choice). */
   heading?: { readonly title: string; readonly hint: string };
+  /** The ones she does not own yet (paso 8): their slice stays grey, open or not. */
+  locked?: ReadonlySet<string>;
 }) {
   const content = ctx.content;
   const f = content.getFalconess(picked);
@@ -208,6 +211,7 @@ export function PickSteps({
                     index={i}
                     after={i > openIndex}
                     on={r.id === picked}
+                    locked={locked?.has(r.id) === true}
                     onPick={onPick}
                   />
                 ))}
@@ -311,6 +315,7 @@ function Slice({
   index,
   after,
   on,
+  locked,
   onPick,
 }: {
   f: Falconess;
@@ -318,6 +323,8 @@ function Slice({
   /** She is right of the open slice. */
   after: boolean;
   on: boolean;
+  /** Not hers yet: grey even when open. */
+  locked: boolean;
   onPick: (id: string, repeat: boolean) => void;
 }) {
   const art = runnerArt(f.id);
@@ -338,7 +345,8 @@ function Slice({
       aria-pressed={on}
       aria-label={name}
       id={`m-elegir-${f.id}`}
-      className={cx(p.slice, on && p.sliceOn)}
+      className={cx(p.slice, on && p.sliceOn, locked && p.sliceLocked)}
+      data-locked={locked || undefined}
       style={style}
       onClick={(e) => onPick(f.id, isRepeatTap(e))}
     >
