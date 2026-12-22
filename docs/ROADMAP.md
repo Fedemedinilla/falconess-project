@@ -1,6 +1,6 @@
 # Roadmap de Falconess
 
-Versión 1.4 · 2026-12-17 · Fuente de verdad del diseño: `docs/BRIEF.md` y
+Versión 1.5 · 2026-12-22 · Fuente de verdad del diseño: `docs/BRIEF.md` y
 `docs/design/flujo-de-juego.md`.
 
 Reemplaza al plan del MVP de 30 días, que se siguió hasta su fase 2 y quedó atrás con el cambio de
@@ -17,10 +17,13 @@ transversal (§11).
 - 🟡 en parte: lo hecho está mergeado y falta el resto
 - ⬜ pendiente
 - 👤 necesita una decisión o una aprobación del dueño
+- 🔧 para mantenimiento: no frena nada y se hace cuando se toque esa parte
 
-**Foco actual: etapa 3, la gacha y el roster.** La etapa 2 está cerrada; solo queda medir con una
-persona cuánto dura una temporada repetida. Desde el 2026-12-03 toda prueba juega como quien ya
-tiene cajas: dos padres de otras Falconess (§11, «Pruebas con dos cajas»).
+**Foco actual: cerrar la etapa 3.** De la gacha y el roster queda solo el paso 4, Alcotana y Eleonora.
+Después de las auditorías del 2026-12-22 (§12), el plan del dueño es cerrar lo que se pueda y dejar el
+resto para mantenimiento. De la etapa 2 falta medir con una persona cuánto dura una temporada repetida.
+Desde el 2026-12-03 toda prueba juega como quien ya tiene cajas: dos padres de otras Falconess (§11,
+«Pruebas con dos cajas»).
 
 ## El juego en una línea
 
@@ -64,7 +67,7 @@ en los ADR 0001–0018.
 - ⬜ 👤 **Medir con una persona** cuánto dura una temporada repetida. Hoy solo hay un piso de máquina
   y un modelo.
 
-## 3. La gacha y el roster ⬜ ← foco
+## 3. La gacha y el roster 🟡 ← foco
 
 ADR-0022 (PR #39) y ADR-0026 (PR #88, que la reemplaza en parte). Decidido:
 - **Una sola categoría de Falconess:** todas con única, metas, historia y arte al nivel de las
@@ -72,10 +75,11 @@ ADR-0022 (PR #39) y ADR-0026 (PR #88, que la reemplaza en parte). Decidido:
 - **Cinco al lanzamiento:** Peregrina, Cernícala, Caracara, Alcotana (milla, Punta) y Eleonora
   (larga, Punta). Lanaria, Primilla, Chimanga, Azora y Mixta llegan por banner cuando estén completas.
 - **La inicial a elección** entre las tres principales (`gacha.json`, `account.starters`). La
-  demo normal ya muestra a las cinco en la elección (dueño, 2026-12-05, PR #105, `DEMO_ROSTER` en
-  `apps/web/src/mobile/SelectScreen.tsx`); `account.starters` sigue con tres porque lo leen el lote,
+  demo normal ya muestra a las cinco en la elección (dueño, 2026-12-05, PR #105, `LAUNCH_ROSTER` en
+  `apps/web/src/mobile/roster.ts`); `account.starters` sigue con tres porque lo leen el lote,
   los golden y la simulación de economía.
-- **Spark:** 150, con tope, y la mitad pasa al banner siguiente.
+- **Tirada y chispa:** 1800 plumas la tirada y chispa de 25, con tope; la mitad de los puntos pasa al
+  banner siguiente (dueño, 2026-12-22, `gacha.json`). El banner de lanzamiento es parejo, sin destacada.
 - **Herencia:** sin parientes directos.
 
 Pasos, en orden:
@@ -92,19 +96,24 @@ Pasos, en orden:
    Sprint B y el crecimiento de Técnica de Alcotana y las dos únicas con su heredada
    (`temporada-v3.md`, «Alcotana y Eleonora: perfil y únicas»). Sus metas propias sobre la v4
    (F-2, `temporada-v3.md`, «Metas propias de Alcotana y Eleonora en la v4»): Alcotana corre la
-   Milla y las dos quedan en ≈ 80 % Normal ≥ B y ≈ 69-70 % Exigente. Faltan el crecimiento de
-   Eleonora, su pasiva, su historia y entrar a las puertas B4 y E1. Su splash sin alas (PR #105) y
-   el chibi de Alcotana (PR #109) ya están.
-5. ⬜ **La elección de la inicial** (sobre el rediseño, §11): animación y tres cartas con stats,
-   única y su historia. El texto sigue las dos biblias de escritura.
-6. ⬜ **La pantalla de la gacha:** probabilidades antes de tirar, spark y el aviso de los puntos que
-   pasan.
+   Milla y las dos quedan en ≈ 80 % Normal ≥ B y ≈ 69-70 % Exigente. Su splash sin alas (PR #105) y
+   el chibi de Alcotana (PR #109) ya están. En la v5:
+   - ✅ las pasivas de las dos, Quiebre de alcotán y Aliento de migrante (ADR-0037, PR #206);
+   - 🟣 sus metas y su entrada a B4 y E1 (PR #214);
+   - ⬜ 👤 el crecimiento de Eleonora, Resistencia 0,2 y Agilidad 0,1: primero hay que elegir cómo dárselo
+     solo a la v5 (§12, A1), y después volver a subir sus metas;
+   - ⬜ 👤 su historia: hay un borrador del canon de cada una para corregir.
+5. ✅ **La elección de la inicial** (PR #199): una cuenta nueva elige entre las tres principales. La
+   animación y los textos definitivos quedan para corregir.
+6. ✅ **La pantalla de la gacha** (PR #200): probabilidades antes de tirar, chispa, canje y el aviso de
+   los puntos que pasan.
 7. ✅ **La colección (R4, PR #195):** las cinco, sin etiquetas de rareza, con copias y niveles cosméticos.
    El nivel 2 desbloquea primero el fondo de pantalla de cada una (ADR-0026 §6).
-8. ⬜ **Cada modo historia se abre al tener a su Falconess.**
-9. 🟡 **`econ:sim`** con las tasas, las copias y el spark, y la cadencia de banners (ADR-0026 §7).
-   Hecho: la mitad del spark pasa al banner siguiente (`carrySpark`, PR #112). Faltan las tasas,
-   las copias y la cadencia.
+8. ✅ **Cada modo historia se abre al tener a su Falconess** (PR #202), y solo se corre la temporada de las
+   que tenés (PR #201). Hoy solo Peregrina tiene escenas.
+9. ✅ **`econ:sim`** con el banner parejo, las copias, los niveles y la chispa (PR #198): con la tirada a
+   1800, una jugadora gratis activa tiene las cinco el día 25. ⬜ 👤 La cadencia de banners (ADR-0026 §7)
+   se decide cuando llegue la sexta.
 
 ## 4. La Falconess random ⬜
 
@@ -149,6 +158,15 @@ Pasos, en orden:
 
    Las migraciones van como archivo en un PR, y se aplican en una sesión dedicada.
 3. ⬜ **El PvP pasa al servidor,** con `Build` firmadas.
+4. ⬜ 👤 **Lo que pidió la auditoría del 2026-12-22** (`docs/auditorias/2026-12-22-web.md` §4 y
+   `docs/auditorias/2026-12-22-motor.md`, M5 a M7), antes de la primera cuenta real:
+   - la semilla de cada temporada y la de cada tirada las da el servidor;
+   - se guarda de a cuántas se tiró, porque diez juntas no dan lo mismo que diez sueltas;
+   - la caja negra se sortea con una sal del servidor, para que no se pueda elegir;
+   - toda entrada pasa por `RunInput.parse` antes de repetirse;
+   - la botella diaria mira que el día sea posterior, no distinto;
+   - cada partida queda atada a la cuenta que la jugó;
+   - dominio propio, con la política de contenido (CSP) como cabecera.
 
 ## 8. Monetización ⬜
 
@@ -301,13 +319,56 @@ Se trabaja en paralelo, sin cambiar el foco:
     distancia, la ficha con el nivel por copias (barra 1/2/4/6) y el fondo de pantalla desde el
     Nv 2; las tres iniciales cuentan como tuyas hasta la gacha (dueño, 2026-12-21).
 
+## 12. Auditorías del 2026-12-22
+
+Informes: `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`. Entre paréntesis,
+el número del hallazgo.
+
+**En PR**
+
+- 🟣 `vite` 8.3.8, por un aviso crítico (#207).
+- 🟣 Permisos mínimos en los trabajos de la CI (#208).
+- 🟣 La guarda de pureza usa una lista de lo permitido y mira también `packages/schema` (#209).
+- 🟣 Un toque, una decisión: gacha, inventario lleno y menú (#210).
+- 🟣 Lo guardado y lo pegado no se pierde, no se repite y no rompe la pantalla (#211).
+- 🟣 La v5 corre las 14 propiedades de carrera (#212, ADR-0038).
+- 🟣 B8 mira a las diez Falconess y las stats altas (#213, ADR-0039).
+- 🟣 Metas v5 de Alcotana y Eleonora (#214).
+- 🟣 60 partidas viejas grabadas, con padres, Exigente y su caja (#215).
+
+**Para cerrar el proyecto.** Las decisiones de A1 a A5 ya están tomadas (Federico, cards del 2026-12-22); están
+en el traspaso.
+
+- **A1** ⬜ **El crecimiento de Eleonora, solo en la v5** (M1). Después de #213 y #214.
+- **A2** ⬜ **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
+  que hoy no se ve (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
+  de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
+- **A3** ⬜ **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
+- **A4** ⬜ **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
+  Caracara y la final Exigente de Peregrina, en un PR con reporte. Después de #214.
+- **A5** ⬜ **`/gm/` con su propia cuenta** (W1). Después de #211.
+- **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14). Después de #210.
+
+**Para mantenimiento**
+
+- 🔧 Con el próximo ruleset: el ritmo final sin redondeos encadenados (M8), la puerta sin mirar el
+  carril (M11) y el golpe de la picada que replanea (M13).
+- 🔧 Textos corridos y cotas de la v5 en `race-engine.md`, `formulas.md` y
+  `packages/schema/src/falconess.ts` (M12 y M15).
+- 🔧 Opcional: que el B8 rápido de cada PR juegue las cuatro temporadas, unos 2 segundos más (G6).
+- 🔧 Opcional: una huella del contenido que leen la v1 a la v4. Avisa también de lo que ninguna partida
+  grabada usa.
+- 🔧 `pnpm audit` o Dependabot una vez por semana, y las acciones de terceros por SHA.
+- 🔧 La energía con el reloj adelantado y la copia de lo ilegible con el almacenamiento lleno.
+- 🔧 Más de un banner a la vez pide una chispa por banner.
+- 🔧 Probar el doble toque y la partida pegada en Safari y en un iPhone.
+
 ## Próximos pasos, en orden
 
-1. 👤 Alcotana y Eleonora: metas, crecimiento y pasiva de Eleonora, historia y B4 (etapa 3,
-   paso 4).
-2. Los pasos 5 a 9 de la etapa 3 sobre el diseño nuevo.
-3. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
-4. 👤 Medir cuánto dura una temporada repetida (etapa 2).
-5. 👤 Decidir si la energía frena también en la demo pública o espera al servidor.
-6. Las metas propias de Alcotana y Eleonora sobre la v4: con la adopción subieron a 88 y 64 %
-   (≥ B Normal; ADR-0027, «Registro de la adopción»).
+1. 👤 Mergear los PR de §12, `vite` (#207) primero.
+2. A1 y A4: el crecimiento de Eleonora con sus metas, y el margen de B3, B4 y E1.
+3. A2 y A3, los arreglos chicos del motor y el esquema.
+4. A5 y A6, `/gm/` aparte y el panel «Por qué».
+5. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
+6. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
+7. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
