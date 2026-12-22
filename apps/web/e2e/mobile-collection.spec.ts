@@ -9,26 +9,26 @@ import { pastTitle, test } from "./mobile-helpers";
 const ACCOUNT_KEY = "falconess.juego.cuenta";
 
 async function openCollection(page: Page, owned?: Record<string, number>): Promise<void> {
-  if (owned)
-    await page.addInitScript(
-      ({ key, owned }) => {
-        // with the starter the tests' account has (`seedStarter`), whichever script runs first
-        if (sessionStorage.getItem("e2e.owned") !== null) return;
-        sessionStorage.setItem("e2e.owned", "1");
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            v: 1,
-            feathers: 0,
-            credited: [],
-            firstGrade: [],
-            starter: "peregrina",
-            owned: { peregrina: 1, ...owned },
-          }),
-        );
-      },
-      { key: ACCOUNT_KEY, owned },
-    );
+  // always its own account: the tests' one has the five (`seedStarter`)
+  await page.addInitScript(
+    ({ key, owned }) => {
+      // with the starter the tests' account has (`seedStarter`), whichever script runs first
+      if (sessionStorage.getItem("e2e.owned") !== null) return;
+      sessionStorage.setItem("e2e.owned", "1");
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          v: 1,
+          feathers: 0,
+          credited: [],
+          firstGrade: [],
+          starter: "peregrina",
+          owned: { peregrina: 1, ...owned },
+        }),
+      );
+    },
+    { key: ACCOUNT_KEY, owned: owned ?? {} },
+  );
   await page.goto("./#juego");
   await pastTitle(page);
   await page.click("#m-pestana-collection");
