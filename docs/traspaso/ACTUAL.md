@@ -129,6 +129,8 @@ Decisiones que llegaron del Manager:
 - En la pregunta de cómo estabilizar B7 se decidió por: factor por CPU, medir primero (Federico, 19/12/2026).
 - En la pregunta del merge de #172 se decidió por: SI, con Squash (Federico, vía el Manager, 19/12/2026).
 - En la pregunta de cómo se trabaja se decidió por: tareas en secuencia, PR acumulados y revisión conjunta (Federico, vía el Manager, 20/12/2026).
+- En la pregunta de la tirada y la chispa se decidió por: tirada de 1800 plumas, chispa 25, banner parejo y sorteo con la semilla de la cuenta más un contador (Federico, card del 22/12/2026).
+- En la pregunta del rojo de la Agilidad (P3) se decidió por: va en un hilo aparte, no en el de la etapa 3 (Federico, vía el Manager, 22/12/2026).
 
 La decisión de P3 que llegó del Manager («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
