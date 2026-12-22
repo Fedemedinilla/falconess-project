@@ -9,27 +9,39 @@ import { describe, expect, it } from "vitest";
  */
 const SIM_SRC = join(process.cwd(), "packages/sim/src");
 const RNG_SRC = join(process.cwd(), "packages/rng/src");
+const SCHEMA_SRC = join(process.cwd(), "packages/schema/src");
 
 const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [
   { re: /\bMath\.random\b/, why: "randomness must come from rng.next*(stream)" },
   { re: /\bDate\b/, why: "no clock in the simulation" },
-  { re: /\bperformance\.now\b/, why: "no clock in the simulation" },
   {
-    re: /\bMath\.(pow|sin|cos|tan|exp|log|sqrt|cbrt|atan2?)\b/,
-    why: "no transcendental floats; use tables and integer products",
+    re: /\b(performance|setTimeout|setInterval|queueMicrotask)\b/,
+    why: "no clock in the simulation",
   },
+  {
+    // the exact ones only: a list of the forbidden ones forgets some (log2, hypot, fround)
+    re: /\bMath\.(?!(?:abs|ceil|clz32|floor|imul|max|min|round|sign|trunc)\b)\w/,
+    why: "only the exact Math functions; use tables and integer products",
+  },
+  { re: /\bMath\b(?!\.)/, why: "Math only as Math.<name>, or this test cannot read it" },
   { re: /\*\*/, why: "no exponent operator; use integer products" },
   {
-    re: /from\s+["'](react|phaser|@supabase\/[^"']*|vite|node:[^"']*)["']/,
-    why: "sim has no runtime or framework deps",
+    re: /\bfrom\s+["'](?!\.{1,2}\/|@falconess\/(?:rng|schema)["']|zod["'])/,
+    why: "sim imports only itself, @falconess/rng and @falconess/schema (and schema, zod)",
   },
-  { re: /\bimport\(["']/, why: "no dynamic imports in sim" },
+  { re: /\bimport\s*\(/, why: "no dynamic imports in sim" },
+  { re: /\bIntl\b|\.localeCompare\b|\.toLocale\w+/, why: "no order or text by machine language" },
+  { re: /\bcrypto\b/, why: "randomness must come from rng.next*(stream)" },
+  { re: /\b(globalThis|eval|WeakRef|FinalizationRegistry)\b/, why: "no way around this list" },
+  { re: /^(export\s+)?(let|var)\s/, why: "no module state: a race would depend on the last one" },
   { re: /\bprocess\.\w+/, why: "no process access in sim" },
   { re: /\bwindow\b|\bdocument\b|\blocalStorage\b/, why: "no DOM in sim" },
   { re: /\bas unknown as\b/, why: "CLAUDE.md forbids `as unknown as`" },
-  { re: /@ts-ignore|@ts-expect-error/, why: "CLAUDE.md forbids ts-ignore" },
   { re: /:\s*any\b|<any>|as any\b/, why: "CLAUDE.md forbids any" },
 ];
+
+/** Read on the whole text: TypeScript takes these from comments, which the rules above skip. */
+const DIRECTIVE = /@ts-(ignore|expect-error|nocheck)\b/;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -40,13 +52,20 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** A string or a trailing comment, whichever starts first: a `//` inside quotes is not a comment. */
+const STRING_OR_COMMENT = /(["'`])(?:\\.|(?!\1).)*\1|\/\/.*$/g;
+
 /** The rules broken by one source text, each with its line. */
 function scan(text: string): { line: number; why: string; code: string }[] {
   const found: { line: number; why: string; code: string }[] = [];
+  text.split("\n").forEach((line, i) => {
+    if (DIRECTIVE.test(line))
+      found.push({ line: i + 1, why: "CLAUDE.md forbids ts-ignore", code: line.trim() });
+  });
   // Blank out block comments but keep newlines so line numbers stay right.
   const source = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
   source.split("\n").forEach((line, i) => {
-    const code = line.replace(/\/\/.*$/, ""); // ignore trailing comments
+    const code = line.replace(STRING_OR_COMMENT, (m) => (m.startsWith("//") ? "" : m));
     for (const { re, why } of FORBIDDEN)
       if (re.test(code)) found.push({ line: i + 1, why, code: line.trim() });
   });
@@ -66,6 +85,10 @@ describe("purity guard", () => {
 
   it("packages/rng has no nondeterministic code", () => {
     expect(violations(RNG_SRC)).toEqual([]);
+  });
+
+  it("packages/schema, which the engine reads its data with, has no nondeterministic code", () => {
+    expect(violations(SCHEMA_SRC)).toEqual([]);
   });
 
   it("packages/sim declares no third-party dependencies", () => {
