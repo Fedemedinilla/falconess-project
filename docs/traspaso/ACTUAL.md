@@ -131,6 +131,8 @@ Decisiones que llegaron del Manager:
 - En la pregunta de cómo se trabaja se decidió por: tareas en secuencia, PR acumulados y revisión conjunta (Federico, vía el Manager, 20/12/2026).
 - En la pregunta de la tirada y la chispa se decidió por: tirada de 1800 plumas, chispa 25, banner parejo y sorteo con la semilla de la cuenta más un contador (Federico, card del 22/12/2026).
 - En la pregunta del rojo de la Agilidad (P3) se decidió por: va en un hilo aparte, no en el de la etapa 3 (Federico, vía el Manager, 22/12/2026).
+- En la pregunta de cómo encadenar los PR se decidió por: no encadenar; el próximo PR se abre recién cuando el anterior está mergeado y verificado, y solo se encadena uno muy importante que haya que revisar en partes, con el porqué en el parte (Federico, vía el Manager, 22/12/2026; regla 30 de roadmap-2026/docs/manager/REGLAS.md).
+- En la pregunta de qué modelo usar se decidió por: Opus 5.6 para auditorías y ampliaciones de código (Federico, vía el Manager, 22/12/2026; regla 29).
 
 La decisión de P3 que llegó del Manager («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
