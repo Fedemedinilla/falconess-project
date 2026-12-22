@@ -113,6 +113,7 @@ export const RULESET_V5: RulesetV3 = {
   ...RULESET_V4,
   version: V5.RULESET_VERSION,
   season: { ...RULESET_V4.season, ...V5.SEASON },
+  race: { ...RULESET_V4.race, ...V5.RACE },
   field: { ...RULESET_V4.field, ...V5.FIELD },
   workshop: V5.WORKSHOP,
   skills: V5.SKILLS,

@@ -39,7 +39,8 @@ describe("ruleset v5 (ADR-0028)", () => {
   it("is registered and is the ruleset new runs start on (ADR-0033 §3)", () => {
     expect(getRuleset("v5")).toBe(RULESET_V5);
     expect(CURRENT_RULESET).toBe(RULESET_V5);
-    expect(RULESET_V5.race).toBe(RULESET_V4.race);
+    // ADR-0040: a landing never speeds her up
+    expect(RULESET_V5.race).toEqual({ ...RULESET_V4.race, landKeepMaxPm: 1000 });
     // the v4's season to the last constant; all it adds is what the start writes in the log
     expect(RULESET_V5.season).toEqual({ ...RULESET_V4.season, logAncestors: true });
     expect(RULESET_V4.workshop).toBeUndefined();

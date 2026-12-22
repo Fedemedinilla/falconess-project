@@ -157,7 +157,8 @@ export function overheatDamage(
 /**
  * ‰ of `vCore` kept on landing (14.2, table 3.3 `landPm`):
  * `landBase = R.landBasePm + fl(R.landTechPm × min(T, 1200), 1200)`,
- * `landPm = max(0, 1000 − fl((1000 − landBase) × landRule, 1000))`.
+ * `landPm = max(0, 1000 − fl((1000 − landBase) × landRule, 1000))`, and at most `R.landKeepMaxPm`
+ * where the ruleset has it (ADR-0040, v5).
  */
 export function landingKeepPm(
   R: RaceConstants,
@@ -165,7 +166,8 @@ export function landingKeepPm(
   terms: Pick<RuleTerms, "landLossPm">,
 ): number {
   const landBase = R.landBasePm + Math.floor((R.landTechPm * Math.min(technique, 1200)) / 1200);
-  return Math.max(0, 1000 - Math.floor(((1000 - landBase) * terms.landLossPm) / 1000));
+  const keep = Math.max(0, 1000 - Math.floor(((1000 - landBase) * terms.landLossPm) / 1000));
+  return R.landKeepMaxPm === undefined ? keep : Math.min(keep, R.landKeepMaxPm);
 }
 
 /**
