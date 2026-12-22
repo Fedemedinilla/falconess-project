@@ -27,6 +27,7 @@ import {
 } from "@falconess/sim";
 import { putHistory, readHistory, type SeasonEntry } from "./history";
 import {
+  parsePastedRun,
   parseSavedRun,
   runFingerprint,
   SAVE_SCHEMA_VERSION,
@@ -299,9 +300,12 @@ export class GameController {
     return this.#replayInto(saved);
   }
 
-  /** Replay a pasted run (the JSON of "Copiar partida", or the `replay:` line of `pnpm play`). */
+  /**
+   * Replay a pasted run (the JSON of "Copiar partida", or the `replay:` line of `pnpm play`), when
+   * it is no larger than a season (`PASTE_LIMITS`).
+   */
   loadText(text: string): boolean {
-    const parsed = parseSavedRun(text, CLI_REPLAY_RULESET);
+    const parsed = parsePastedRun(text, CLI_REPLAY_RULESET);
     if (!parsed.ok) {
       this.#fail(`load-${parsed.error}`, parsed.detail);
       return false;

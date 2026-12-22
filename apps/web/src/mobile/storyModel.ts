@@ -68,7 +68,7 @@ export const STORY_KEY = "falconess.juego.historia";
 export const CHAT_KEY = "falconess.juego.chat";
 
 type Seen = {
-  readonly runs: Readonly<Record<string, readonly string[]>>;
+  readonly runs: ReadonlyMap<string, readonly string[]>;
   readonly ever: readonly string[];
 };
 
@@ -116,20 +116,25 @@ function parse(raw: string | undefined): unknown {
  * false when a stored value was dropped (the text could not be read, or part of it).
  */
 function decodeSeen(raw: string | undefined): { seen: Seen; whole: boolean } {
-  if (raw === undefined) return { seen: { runs: {}, ever: [] }, whole: true };
+  if (raw === undefined) return { seen: { runs: new Map(), ever: [] }, whole: true };
   const v = parse(raw);
   if (typeof v !== "object" || v === null || !("runs" in v) || !("ever" in v))
-    return { seen: { runs: {}, ever: [] }, whole: false };
+    return { seen: { runs: new Map(), ever: [] }, whole: false };
   const ever = strings(v.ever);
   let whole = ever !== undefined && typeof v.runs === "object" && v.runs !== null;
-  const runs: Record<string, readonly string[]> = {};
+  const runs = new Map<string, readonly string[]>();
   if (typeof v.runs === "object" && v.runs !== null)
     for (const [seed, ids] of Object.entries(v.runs)) {
       const list = strings(ids);
-      if (list) runs[seed] = list;
+      if (list) runs.set(seed, list);
       else whole = false;
     }
   return { seen: { runs, ever: ever ?? [] }, whole };
+}
+
+/** The scenes as the storage keeps them: `runs` is an object by seed (`fromEntries` takes any name). */
+function encodeSeen(seen: Seen): string {
+  return JSON.stringify({ runs: Object.fromEntries(seen.runs), ever: seen.ever });
 }
 
 /** `theirs`, then what `mine` adds to it, in each one's order. */
@@ -147,9 +152,8 @@ function sameIds(a: readonly string[] | undefined, b: readonly string[] | undefi
  * marked scenes since this one read it (each one either tab marked stays marked).
  */
 function mergeSeen(stored: Seen, mine: Seen): Seen {
-  const runs: Record<string, readonly string[]> = { ...mine.runs };
-  for (const [seed, ids] of Object.entries(stored.runs))
-    runs[seed] = union(ids, mine.runs[seed] ?? []);
+  const runs = new Map(mine.runs);
+  for (const [seed, ids] of stored.runs) runs.set(seed, union(ids, mine.runs.get(seed) ?? []));
   return { runs, ever: union(stored.ever, mine.ever) };
 }
 
@@ -184,8 +188,8 @@ export function createStoryStore(kv: KeyValueStore | undefined): StoryStore {
     }
     const mine = seen;
     const merged = mergeSeen(stored, mine);
-    const differs = (s: string) => !sameIds(merged.runs[s], mine.runs[s]);
-    const seeds = new Set([...Object.keys(merged.runs), ...Object.keys(mine.runs)]);
+    const differs = (s: string) => !sameIds(merged.runs.get(s), mine.runs.get(s));
+    const seeds = new Set([...merged.runs.keys(), ...mine.runs.keys()]);
     const moved = [...seeds].filter(differs);
     if (moved.length === 0 && sameIds(merged.ever, mine.ever)) return seen;
     seen = merged;
@@ -221,7 +225,7 @@ export function createStoryStore(kv: KeyValueStore | undefined): StoryStore {
       const data = seenData();
       let set = runs.get(seed);
       if (!set) {
-        set = new Set(data.runs[seed] ?? []);
+        set = new Set(data.runs.get(seed) ?? []);
         runs.set(seed, set);
       }
       return set;
@@ -233,14 +237,14 @@ export function createStoryStore(kv: KeyValueStore | undefined): StoryStore {
     },
     markSeen: (seed, sceneId) => {
       const mine = seenData();
-      if (mine.runs[seed]?.includes(sceneId) && mine.ever.includes(sceneId)) return;
+      if (mine.runs.get(seed)?.includes(sceneId) && mine.ever.includes(sceneId)) return;
       seen = {
-        runs: { ...mine.runs, [seed]: union(mine.runs[seed] ?? [], [sceneId]) },
+        runs: new Map(mine.runs).set(seed, union(mine.runs.get(seed) ?? [], [sceneId])),
         ever: union(mine.ever, [sceneId]),
       };
       ever = undefined;
       runs.delete(seed);
-      writeKey(kv, STORY_KEY, JSON.stringify(seen));
+      writeKey(kv, STORY_KEY, encodeSeen(seen));
       // what the storage holds now: one that refused the write leaves this tab's marks for the visit
       storedSeen = readKey(kv, STORY_KEY);
       changed();
