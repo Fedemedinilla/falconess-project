@@ -5,7 +5,7 @@ import { resolveEvent, rollEvent } from "./events.js";
 import { seasonFeathers } from "./feathers.js";
 import { goalForTurn, inputPosition, runGoalRace } from "./goals.js";
 import { gradeFor } from "./grade.js";
-import { rollCrewPresence } from "./hangar.js";
+import { hangarManufacturers, rollCrewPresence } from "./hangar.js";
 import { inspire } from "./inheritance.js";
 import { actionBlock } from "./rules.js";
 import { applyOuting, applyRest, applyTraining } from "./training.js";
@@ -97,6 +97,8 @@ export function advanceSeason(
   if (d.pendingEvent) {
     if (input.kind !== "event:choose")
       throw new InvalidInputError("an event is pending: expected event:choose");
+    if (ctx.content.getEvent(d.pendingEvent.eventId).options[input.option] === undefined)
+      throw new InvalidInputError(`event ${d.pendingEvent.eventId} has no option ${input.option}`);
     resolveEvent(ctx, d, input.option, rng);
     const goalFailed = d.lastRace?.turn === d.turn && d.lastRace.outcome === "goal-failed";
     finishTurn(ctx, d, rng, goalFailed);
@@ -104,6 +106,7 @@ export function advanceSeason(
   }
   if (input.kind === "event:choose") throw new InvalidInputError("no event is pending");
   checkPosition(ctx, d, input);
+  checkCrew(ctx, d, input);
 
   applyAction(ctx, d, input, rng);
   closeTurn(ctx, d, rng, input, options);
@@ -139,6 +142,13 @@ function checkPosition(ctx: SimContext, s: SeasonState, input: RunInput): void {
     throw new InvalidInputError(
       `turn ${s.turn} has no goal race: a position is only for a race week`,
     );
+}
+
+/** An outing goes with a crew of her hangar; any other name would earn a bond from nowhere. */
+function checkCrew(ctx: SimContext, s: SeasonState, input: RunInput): void {
+  if (input.kind !== "outing" || input.manufacturer === undefined) return;
+  if (!hangarManufacturers(ctx, s).includes(input.manufacturer))
+    throw new InvalidInputError(`outing: no wings of "${input.manufacturer}" in her hangar`);
 }
 
 /**
@@ -196,6 +206,7 @@ export function goalRaceState(
     return undefined;
   const d = draft(state);
   checkPosition(ctx, d, input); // the season rejects it, so the rebuild does too
+  checkCrew(ctx, d, input);
   if (!goalForTurn(ctx, d)) return undefined;
   const rng = rngForInput(d.seed, d.inputsApplied);
   d.inputsApplied += 1;
