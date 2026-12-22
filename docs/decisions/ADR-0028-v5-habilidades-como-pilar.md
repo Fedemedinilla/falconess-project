@@ -209,6 +209,10 @@ habilidad: las habilidades no eran una decisión.
     pista del mes solo pesa en B3 y quien juega no la ve. Las letras de pista no cambian: la semana de
     referencia del Mirador está fija y la de la Pista larga sale de una meta.
 
+    Una partida v5 de Caracara a medio jugar se repite con las metas nuevas y puede no abrirse (ADR-0041): el
+    15 % de las guardadas en la semana 20 y el 32 % de las de la semana 40, con la jugadora de referencia. A
+    las de Peregrina no les pasa: solo cambia su última carrera.
+
     **Nota de cambio para el jugador:** «Las rivales de las metas de Caracara y de la final Exigente de
     Peregrina son un poco más fuertes.»
 
