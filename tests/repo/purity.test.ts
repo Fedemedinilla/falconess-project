@@ -40,22 +40,23 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function violations(dir: string): string[] {
-  const found: string[] = [];
-  for (const file of walk(dir)) {
-    // Blank out block comments but keep newlines so line numbers stay right.
-    const source = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, (m) =>
-      m.replace(/[^\n]/g, " "),
-    );
-    const lines = source.split("\n");
-    lines.forEach((line, i) => {
-      const code = line.replace(/\/\/.*$/, ""); // ignore trailing comments
-      for (const { re, why } of FORBIDDEN) {
-        if (re.test(code)) found.push(`${file}:${i + 1}: ${why}\n    ${line.trim()}`);
-      }
-    });
-  }
+/** The rules broken by one source text, each with its line. */
+function scan(text: string): { line: number; why: string; code: string }[] {
+  const found: { line: number; why: string; code: string }[] = [];
+  // Blank out block comments but keep newlines so line numbers stay right.
+  const source = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  source.split("\n").forEach((line, i) => {
+    const code = line.replace(/\/\/.*$/, ""); // ignore trailing comments
+    for (const { re, why } of FORBIDDEN)
+      if (re.test(code)) found.push({ line: i + 1, why, code: line.trim() });
+  });
   return found;
+}
+
+function violations(dir: string): string[] {
+  return walk(dir).flatMap((file) =>
+    scan(readFileSync(file, "utf8")).map((v) => `${file}:${v.line}: ${v.why}\n    ${v.code}`),
+  );
 }
 
 describe("purity guard", () => {
@@ -75,5 +76,50 @@ describe("purity guard", () => {
     };
     const deps = Object.keys(pkg.dependencies ?? {});
     expect(deps.filter((d) => !d.startsWith("@falconess/"))).toEqual([]);
+  });
+});
+
+/**
+ * What the guard has to see. The audit of 2026-12-22 found that a blacklist lets these through:
+ * every line below broke a rule of CLAUDE.md «Arquitectura» and the test stayed green.
+ */
+describe("purity guard sees", () => {
+  const CASES: ReadonlyArray<[string, string]> = [
+    ["a Math function outside the exact ones", "const a = Math.log2(x);"],
+    ["Math.hypot, whose last bit depends on the engine", "const a = Math.hypot(x, y);"],
+    ["Math by index", 'const a = Math["pow"](x, 2);'],
+    ["Math taken apart", "const { pow } = Math;"],
+    ["an order that depends on the machine's language", "ids.sort((a, b) => a.localeCompare(b));"],
+    ["a text that depends on the machine's language", "const a = n.toLocaleString();"],
+    ["Intl", "const f = new Intl.NumberFormat();"],
+    ["a random source outside the rng", "crypto.getRandomValues(buf);"],
+    ["a timer", "setTimeout(run, 0);"],
+    ["any clock of the page", "const a = performance.timeOrigin;"],
+    ["a Node module by its old name", 'import fs from "fs";'],
+    ["code after a URL in a string", 'const u = "https://x"; const a = Math.random();'],
+    ["globalThis", "const g = globalThis;"],
+    ["state kept between races", "let lastRace = 0;"],
+    ["an exported counter", "export let races = 0;"],
+    ["a dynamic import by name", "const m = await import(name);"],
+    ["a package outside the engine", 'import { z } from "zod-other";'],
+    ["a ts-ignore in a comment", "// @ts-ignore\nconst x = 1;"],
+    ["a ts-expect-error in a block comment", "/* @ts-expect-error */ const x = 1;"],
+    ["a ts-nocheck", "// @ts-nocheck"],
+  ];
+  for (const [what, code] of CASES)
+    it(what, () => {
+      expect(scan(code), code).not.toEqual([]);
+    });
+
+  it("lets the exact Math functions, the rng and comments through", () => {
+    for (const ok of [
+      "const a = Math.floor(x) + Math.min(a, b) + Math.max(a, b) + Math.abs(c);",
+      'import { Rng } from "@falconess/rng";',
+      'import { z } from "zod";',
+      'import { at } from "./state.js";',
+      "// Math.log2 would drift between engines",
+      "  let local = 0;",
+    ])
+      expect(scan(ok), ok).toEqual([]);
   });
 });
