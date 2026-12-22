@@ -211,7 +211,7 @@ function SelectFrame({ desk, title }: { desk: boolean; title: ReactElement | und
               onAccount={() => setRev((r) => r + 1)}
             />
           ) : tab === "story" ? (
-            <StoryTab />
+            <StoryTab ctx={ctx} />
           ) : tab === "collection" ? (
             <CollectionTab
               ctx={ctx}
