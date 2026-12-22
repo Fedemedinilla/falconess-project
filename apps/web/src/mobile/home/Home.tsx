@@ -46,6 +46,7 @@ export function HomeShell({
   tab,
   onTab,
   children,
+  bare = false,
 }: {
   ctx: SimContext;
   /** The Falconess the theme follows: the one picked, or the one of the saved run. */
@@ -53,6 +54,8 @@ export function HomeShell({
   tab: HomeTab;
   onTab: (tab: HomeTab) => void;
   children: ReactNode;
+  /** Without the strip and the tab bar: the starter choice, before there is a home. */
+  bare?: boolean;
 }) {
   const f = ctx.content.falconess.get(runner);
   const theme = themeFor(f?.sponsor);
@@ -67,7 +70,7 @@ export function HomeShell({
         <span className={h.band3} />
         <span className={h.band4} />
       </div>
-      {econ && (
+      {econ && !bare && (
         <p className={h.strip} id="m-franja">
           <span className={h.res}>
             <Glyph name="feather" size={16} />
@@ -82,7 +85,7 @@ export function HomeShell({
         </p>
       )}
       <div className={cx(h.main, tab === "home" && h.mainHome)}>{children}</div>
-      <TabBar tab={tab} onTab={onTab} />
+      {!bare && <TabBar tab={tab} onTab={onTab} />}
     </div>
   );
 }

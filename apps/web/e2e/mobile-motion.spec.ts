@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
-import { t } from "./fixtures";
+import { seedStarter, t } from "./fixtures";
 import {
   continueRun,
   openSheet,
@@ -1444,6 +1444,7 @@ test("the second click of a double tap that ends a week's scene opens no race ca
     await expect(p.locator("#m-capitulo")).toHaveAttribute("data-scene", "peregrina-first-vos");
   };
   const other = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await seedStarter(other, "peregrina");
   const measure = await other.newPage();
   await toScene(measure);
   await measure.click("#m-capitulo-saltar");
@@ -1543,6 +1544,7 @@ for (const [control, what] of [
       viewport: { width: 390, height: 844 },
       hasTouch: true,
     });
+    await seedStarter(other, "peregrina");
     const measure = await other.newPage();
     await toScene(measure);
     await measure.click("#m-capitulo-saltar");
@@ -1580,6 +1582,7 @@ test.describe("reduced motion: the inheritance card is whole at once", () => {
       hasTouch: true,
       reducedMotion: "reduce",
     });
+    await seedStarter(other, "peregrina");
     const measure = await other.newPage();
     await toEffects(measure);
     await measure.click("#m-efectos");

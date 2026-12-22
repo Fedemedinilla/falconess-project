@@ -12,11 +12,20 @@ async function openCollection(page: Page, owned?: Record<string, number>): Promi
   if (owned)
     await page.addInitScript(
       ({ key, owned }) => {
-        if (localStorage.getItem(key) === null)
-          localStorage.setItem(
-            key,
-            JSON.stringify({ v: 1, feathers: 0, credited: [], firstGrade: [], owned }),
-          );
+        // with the starter the tests' account has (`seedStarter`), whichever script runs first
+        if (sessionStorage.getItem("e2e.owned") !== null) return;
+        sessionStorage.setItem("e2e.owned", "1");
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            v: 1,
+            feathers: 0,
+            credited: [],
+            firstGrade: [],
+            starter: "peregrina",
+            owned: { peregrina: 1, ...owned },
+          }),
+        );
       },
       { key: ACCOUNT_KEY, owned },
     );

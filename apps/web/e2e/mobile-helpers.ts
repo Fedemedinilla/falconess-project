@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
-import { test as appTest, t } from "./fixtures";
+import { test as appTest, seedStarter, t } from "./fixtures";
 import { describeIssue, expectUniqueIds, type FrameIssue, frameIssues } from "./motion";
 
 /**
@@ -270,7 +270,13 @@ type ProbeFixtures = { probe: Probe };
 export const test = appTest.extend<ProbeFixtures>({ probe: [runProbe, { auto: true }] });
 
 /** The phone screenshot specs: the real fonts, no console check, and the probe. */
-export const shotTest = base.extend<ProbeFixtures>({ probe: [runProbe, { auto: true }] });
+export const shotTest = base.extend<ProbeFixtures>({
+  probe: [runProbe, { auto: true }],
+  page: async ({ page, context }, use) => {
+    await seedStarter(context, "peregrina");
+    await use(page);
+  },
+});
 
 // ---- the hands ----
 

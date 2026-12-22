@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { test as base, expect, type Page } from "@playwright/test";
+import { type BrowserContext, test as base, expect, type Page } from "@playwright/test";
 
 /** The interface and game texts, read from the same es.json the page shows. */
 const ES: Readonly<Record<string, string>> = JSON.parse(
@@ -57,13 +57,38 @@ export async function stubFonts(page: Page): Promise<void> {
   );
 }
 
+/**
+ * A player who already chose her starter (ADR-0026 §8), so the tests open on the home as before:
+ * before each page loads, an account without a starter gets `id` and her first copy. Its own spec
+ * (`mobile-starter.spec.ts`) turns it off with `test.use({ starter: null })`.
+ */
+export async function seedStarter(context: BrowserContext, id: string): Promise<void> {
+  await context.addInitScript((starter) => {
+    const key = "falconess.juego.cuenta";
+    let account: Record<string, unknown> = { v: 1, feathers: 0, credited: [], firstGrade: [] };
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw !== null) account = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (account.starter !== undefined) return;
+    const owned = (account.owned ?? {}) as Record<string, number>;
+    owned[starter] = Math.max(owned[starter] ?? 0, 1);
+    localStorage.setItem(key, JSON.stringify({ ...account, starter, owned }));
+  }, id);
+}
+
 type Fixtures = {
   /** Console errors and page errors seen so far (the fixture fails the test on any). */
   errors: string[];
+  /** The starter the account already has (`seedStarter`); null: none, the choice shows. */
+  starter: string | null;
 };
 
 /** The app tests: fonts stubbed, clipboard allowed, failing on any console error. */
 export const test = base.extend<Fixtures>({
+  starter: ["peregrina", { option: true }],
   errors: [
     async ({ page }, use) => {
       const errors = watchErrors(page);
@@ -72,9 +97,10 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
-  page: async ({ page, context }, use) => {
+  page: async ({ page, context, starter }, use) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await stubFonts(page);
+    if (starter !== null) await seedStarter(context, starter);
     await use(page);
   },
 });

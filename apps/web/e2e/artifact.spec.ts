@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type BrowserContext, expect, type Frame, type Page, test } from "@playwright/test";
 import { ARTIFACT_TITLE, artifactProblems, VIEWPORT_FIT_META } from "../scripts/artifact";
-import { isFontUrl, t, watchErrors } from "./fixtures";
+import { isFontUrl, seedStarter, t, watchErrors } from "./fixtures";
 import {
   openSheet,
   passStartCard,
@@ -152,6 +152,7 @@ test("the phone game is the default view: art inlined, a week trained, only font
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = watchErrors(page, { allowFontFailures: true });
   const blocked = await serve(context);
+  await seedStarter(context, "peregrina");
   await seedTestBoxes(page);
   await page.goto(ORIGIN);
   await page.click("#m-titulo");

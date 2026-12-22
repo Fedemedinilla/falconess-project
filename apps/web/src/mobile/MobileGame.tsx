@@ -14,9 +14,12 @@ import { cx } from "../ui/cx";
 import { useMedia } from "../ui/useMedia";
 import s from "./Mobile.module.css";
 import "./motion.css";
+import { readAccount } from "../game/account";
 import { CollectionTab } from "./home/CollectionTab";
 import { BoxesTab, HomeShell, type HomeTab, SoonTab } from "./home/Home";
+import { StarterScreen } from "./home/StarterScreen";
 import { StoryTab } from "./home/StoryTab";
+import { needsStarter } from "./home/starter";
 import { setMusic, stopMusic, type Track } from "./music";
 import { guideSeen, markGuideSeen, type PanelTab } from "./Panels";
 import { type RunMusic, RunView } from "./RunView";
@@ -169,6 +172,29 @@ function SelectFrame({ desk, title }: { desk: boolean; title: ReactElement | und
   });
   // the strip reads the account again when a tab changes it (a box dismantled)
   const [, setRev] = useState(0);
+  // ADR-0026 §8: an account without a starter picks one first, before the home
+  const starters = ctx.content.economy?.account?.starters ?? [];
+  const [choosing, setChoosing] = useState(() => needsStarter(readAccount(), starters));
+  if (choosing)
+    return (
+      <>
+        {desk ? <div className={s.deskBg} aria-hidden="true" /> : null}
+        <div className={cx(s.app, desk && s.appDesk, desk && s.appDeskSolo)} data-app>
+          <HomeShell ctx={ctx} runner={runner} tab="home" onTab={setTab} bare>
+            <StarterScreen
+              ctx={ctx}
+              starters={starters}
+              onPick={setRunner}
+              onChosen={(id) => {
+                setRunner(id);
+                setChoosing(false);
+              }}
+            />
+          </HomeShell>
+          {title}
+        </div>
+      </>
+    );
   return (
     <>
       {desk ? <div className={s.deskBg} aria-hidden="true" /> : null}
