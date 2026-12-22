@@ -168,10 +168,17 @@ export function freezeEntry(
   // the Falconess's own (her signature frame's, now her skill). The style stays: it is the gesture.
   const F = flightOf(ruleset);
   const neutral = F !== null && F.neutralFrames;
-  const ownPassive =
+  // ADR-0037: only in the rulesets her passive's skill lists (absent: every ruleset), so a passive
+  // added for v5 leaves the v3 and v4 entries, and their saved seasons, as they were
+  const listed =
     neutral && input.falconessId !== null
       ? (content.getFalconess(input.falconessId).passive ?? null)
       : null;
+  const runsHere = (id: string) => {
+    const rs = content.getPassive(id).rulesets;
+    return rs === undefined || rs.includes(ruleset.version);
+  };
+  const ownPassive = listed !== null && runsHere(listed) ? listed : null;
   const fb = neutral
     ? {
         ...fb0,
