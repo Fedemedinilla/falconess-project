@@ -27,12 +27,13 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 | 9     | #208 | Permisos mínimos en los trabajos de la CI                                 | `balance` |
 | 10    | #216 | Los dos informes, el ROADMAP y este traspaso                              |           |
 | 11    | #217 | A2: seis arreglos del motor que no mueven resultados                      | `balance` |
+| 12    | #218 | A3: el tope del aterrizaje en la v5 (ADR-0040)                            | `balance` |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**En PR:** A3 de `docs/ROADMAP.md` §12, el tope del aterrizaje en la v5 (M4, ADR-0040).
+**En PR:** A1 de `docs/ROADMAP.md` §12, el crecimiento de Eleonora solo en la v5 (M1, ADR-0041).
 
-**Hechos en ramas, sin PR:** A1, A4, A5 y A6, revisados aparte. Van de a uno: el próximo PR se abre con el
+**Hechos en ramas, sin PR:** A4, A5 y A6, revisados aparte. Van de a uno: el próximo PR se abre con el
 anterior mergeado y verificado. Hay copia de las ramas y de los cuerpos de los PR en los archivos del proyecto,
 `auditoria-2026-12-22/ramas-listas/`.
 
@@ -115,17 +116,18 @@ los números de la rama, Federico eligió «solo ritmo» (decisión 17).
 
 El [mapa de falconess-project](https://claude.ai/artifact/MNJKDabwvNj1RKqW2jGMWN) está en
 `roadmap-2026/mapas/falconess-project/`. Con
-roadmap-2026#110 suma el área «Auditorías del 22/12» (siete pasos en verde, uno en violeta y cinco en azul), y pasan a verde `gacha-8` (#202) y `serv-1` (#196).
+roadmap-2026#110 suma el área «Auditorías del 22/12» y pasan a verde `gacha-8` (#202) y `serv-1` (#196). Se pone al día con
+cada PR.
 
 ## Próximos pasos
 
-1. **A3, el tope del aterrizaje en la v5** (M4). Listo cuando su test del anexo pasa a verde y las barandas pasan.
-2. **A1, el crecimiento de Eleonora solo en la v5.** Listo cuando B8 da 0 bytes en la v1 a la v4 y
+1. **A1, el crecimiento de Eleonora solo en la v5.** Listo cuando B8 da 0 bytes en la v1 a la v4 y
    Eleonora vuelve a quedar cerca de 80 % en Normal.
-3. **A4, el margen de B3, B4 y E1.** Listo cuando las tres pasan sin ser frágiles, con su reporte.
-4. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
+2. **A4, el margen de B3, B4 y E1.** Listo cuando las tres pasan con más margen, con su reporte. B3 sigue
+   marcada frágil: su riesgo de dar rojo por ruido baja de 29 a 8 %.
+3. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
    demo y la energía del panel cierra.
-5. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
+4. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige.
 
 ## Riesgos y dudas

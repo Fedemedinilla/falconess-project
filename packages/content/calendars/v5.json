@@ -280,6 +280,15 @@
     "crossing"
   ],
   "optionalRunsPerSeason": 8,
+  "growth": {
+    "eleonora": {
+      "agility": 0.1,
+      "stamina": 0.2,
+      "technique": 0,
+      "courage": 0,
+      "intelligence": 0
+    }
+  },
   "goals": {
     "peregrina": [
       {
@@ -515,25 +524,25 @@
         "turn": 12,
         "courseId": "breakaway",
         "minPlace": 5,
-        "fieldPm": 980
+        "fieldPm": 1030
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
-        "fieldPm": 1030
+        "fieldPm": 1080
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
-        "fieldPm": 1040
+        "fieldPm": 1090
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "fieldPm": 1040
+        "fieldPm": 1090
       }
     ],
     "mixta": [
@@ -897,7 +906,7 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1260
+        "fieldPm": 1330
       }
     ],
     "mixta": [

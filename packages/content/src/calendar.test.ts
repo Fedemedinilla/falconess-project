@@ -154,3 +154,30 @@ describe("a ruleset's own tracks (ADR-0032)", () => {
     }
   });
 });
+
+describe("a ruleset's own growth (ADR-0041)", () => {
+  const cal = loadCalendar("v5");
+  const shared = loadContent().getFalconess("eleonora").growth;
+  const mine = { agility: 0.1, stamina: 0.2, technique: 0, courage: 0, intelligence: 0 };
+  const season = (growth: unknown) =>
+    withCalendar(loadContent(), Calendar.parse({ ...cal, growth }), loadCatalogueCourses());
+
+  it("trains the calendar's growth instead of the shared one, and only hers", () => {
+    const idx = season({ alcotana: mine });
+    expect(idx.getFalconess("alcotana").growth).toEqual(mine);
+    expect(idx.falconess.get("alcotana")?.growth).toEqual(mine);
+    expect(idx.getFalconess("eleonora").growth).toEqual(shared);
+  });
+  it("needs a known Falconess, the five stats and the same cap as hers (0.3)", () => {
+    expect(() => season({ nobody: mine })).toThrow(/unknown falconess "nobody"/);
+    expect(() => season({ eleonora: { agility: 0.1 } })).toThrow();
+    expect(() => season({ eleonora: { ...mine, agility: 0.4 } })).toThrow();
+  });
+  it("gives Eleonora Stamina 0.2 and Agility 0.1 in the v5; v1 to v4 keep hers (M1)", () => {
+    expect(loadSeasonContent("v5").getFalconess("eleonora").growth).toEqual(mine);
+    for (const rs of ["v1", "v2", "v3", "v4"])
+      expect(loadSeasonContent(rs).getFalconess("eleonora").growth, rs).toEqual(shared);
+    for (const rs of ["v3", "v4"]) expect(loadCalendar(rs).growth, rs).toBeUndefined();
+    expect(Object.keys(cal.growth ?? {})).toEqual(["eleonora"]);
+  });
+});

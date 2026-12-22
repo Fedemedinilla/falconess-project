@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ContentError, type ContentIndex } from "./content-index.js";
 import { Aptitude, RulesetVersion, Slug, StatName } from "./core.js";
 import { Course } from "./course.js";
-import { type Falconess, SeasonGoal } from "./falconess.js";
+import { type Falconess, Growth, SeasonGoal } from "./falconess.js";
 
 /**
  * One stat a track asks for, as a letter (owner 2026-11-10: what a track asks is shown with
@@ -54,6 +54,12 @@ export const Calendar = z
      * track. The other rulesets keep theirs, so a track can change in one ruleset only.
      */
     courses: z.array(Course).min(1).optional(),
+    /**
+     * ADR-0041: a Falconess's `growth` on this ruleset, whole, by Falconess id; it replaces hers,
+     * which the older rulesets keep reading (a saved season replays on the growth it trained with).
+     * A Falconess absent here keeps her own.
+     */
+    growth: z.record(Slug, Growth).optional(),
   })
   .superRefine((c, ctx) => {
     for (const t of c.monthTrack)
@@ -114,8 +120,9 @@ export function calendarOptionalRuns(c: Calendar): Record<string, number> {
 
 /**
  * The content index a season of the calendar's ruleset plays on: the catalogue tracks join the
- * courses, the calendar's own tracks (`courses`, ADR-0032) replace theirs, and each Falconess named in `calendar.goals` races those goals instead of her
- * `seasonGoals`. Pure; the base index is not changed. Throws ContentError if a goal names an
+ * courses, the calendar's own tracks (`courses`, ADR-0032) replace theirs, each Falconess named in
+ * `calendar.goals` races those goals instead of her `seasonGoals`, and each one named in
+ * `calendar.growth` trains with it (ADR-0041). Pure; the base index is not changed. Throws ContentError if a goal names an
  * unknown Falconess or track, or a catalogue track has no text.
  */
 export function withCalendar(
@@ -145,10 +152,12 @@ export function withCalendar(
   for (const [id, f] of base.falconess) {
     const goals = calendar.goals?.[id];
     const exigente = calendar.exigenteGoals?.[id];
+    const growth = calendar.growth?.[id];
     falconess.set(id, {
       ...f,
       ...(goals === undefined ? {} : { seasonGoals: goals }),
       ...(exigente === undefined ? {} : { exigenteGoals: exigente }),
+      ...(growth === undefined ? {} : { growth }),
     });
   }
   const allGoals = [
@@ -164,6 +173,9 @@ export function withCalendar(
           `calendars/${calendar.id}: goal ${id} T${g.turn}: unknown course "${g.courseId}"`,
         );
   }
+  for (const id of Object.keys(calendar.growth ?? {}))
+    if (!base.falconess.has(id))
+      problems.push(`calendars/${calendar.id}: growth: unknown falconess "${id}"`);
   if (problems.length > 0) throw new ContentError(problems);
   const getter =
     <T>(map: ReadonlyMap<string, T>, kind: string) =>
