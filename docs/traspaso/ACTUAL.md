@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4`, con la CI de ese commit en verde. Solo cambia documentación.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #222.
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 
 ## Estado
 
-**Mergeados el 2026-12-22,** en este orden, por Federico.
+**Mergeados el 2026-12-22 y el 23,** en este orden, por Federico.
 
 | Orden | PR   | Qué                                                                       | Etiqueta  |
 | ----- | ---- | ------------------------------------------------------------------------- | --------- |
@@ -30,14 +30,13 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 | 12    | #218 | A3: el tope del aterrizaje en la v5 (ADR-0040)                            | `balance` |
 | 13    | #219 | A1: el crecimiento de Eleonora solo en la v5 (ADR-0041)                   | `balance` |
 | 14    | #220 | A4: margen para B3, B4 y E1 en la v5 (ADR-0028 §14)                       | `balance` |
+| 15    | #221 | A5: `/gm/` guarda su propia cuenta                                        |           |
+| 16    | #222 | A6: el panel «Por qué» explica toda la energía                            |           |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**En PR:** A5 de `docs/ROADMAP.md` §12, `/gm/` con su propia cuenta.
-
-**Hecho en una rama, sin PR:** A6, revisado aparte. Los PR van de a uno: el próximo se abre con el anterior
-mergeado y verificado. Hay copia de la rama y del cuerpo del PR en los archivos del proyecto,
-`auditoria-2026-12-22/ramas-listas/`.
+**La auditoría quedó cerrada** con #222, que trae esta línea. Los seis pasos A1 a A6 de `docs/ROADMAP.md` §12
+están hechos y lo que sigue ahí es mantenimiento.
 
 ## Decisiones
 
@@ -123,17 +122,19 @@ cada PR.
 
 ## Próximos pasos
 
-1. **A5, `/gm/` con su cuenta.** Listo cuando «Borrar todo» en `/gm/` no toca la demo.
-2. **A6, el panel «Por qué».** Listo cuando la energía que muestra el panel cierra.
-3. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
-   `etapa3-paso2/`. Listo cuando Federico los corrige.
+1. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
+   `etapa3-paso2/`. Listo cuando Federico los corrige. Con eso cierra la etapa 3.
+2. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).
+3. **Cuánto dura una temporada repetida,** medido con una persona. Decide si la energía frena también en la
+   demo.
+4. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
 
 ## Riesgos y dudas
 
 - **B1 y B3 siguen marcadas frágiles** en el reporte de #220; B4 y E1 ya no. El riesgo de que B3 dé rojo por
   ruido bajó de 29 a 8 %.
-- **B1 y B3 pueden salir en rojo sin que nada empeore** cuando un cambio vuelve a sortear las carreras: 38 %
-  y 30 % de las veces. Antes de culpar al cambio, repetir esas celdas con 3200 carreras.
+- **B1 puede salir en rojo sin que nada empeore** cuando un cambio vuelve a sortear las carreras: el 38 % de las
+  veces. Antes de culpar al cambio, repetir esas celdas con 3200 carreras.
 
 ## Afirmaciones sin verificar
 

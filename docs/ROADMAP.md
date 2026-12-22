@@ -336,8 +336,8 @@ el número del hallazgo.
 - ✅ Metas v5 de Alcotana y Eleonora (#214).
 - ✅ 60 partidas viejas grabadas, con padres, Exigente y su caja (#215).
 
-**Para cerrar el proyecto.** Las decisiones de A1 a A5 ya están tomadas (Federico, cards del 2026-12-22); están
-en el traspaso.
+**Los pasos que dejó la auditoría,** todos hechos. Las decisiones de A1 a A5 son de Federico (cards del
+2026-12-22) y están en el traspaso.
 
 - **A1** ✅ (#219) **El crecimiento de Eleonora, solo en la v5** (M1, ADR-0041).
 - **A2** ✅ (#217) **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
@@ -346,8 +346,8 @@ en el traspaso.
 - **A3** ✅ (#218) **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
 - **A4** ✅ (#220) **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
   Caracara y la final Exigente de Peregrina, en un PR con reporte.
-- **A5** 🟣 **`/gm/` con su propia cuenta** (W1): todo lo que guarda lleva el prefijo `gm/`.
-- **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14).
+- **A5** ✅ (#221) **`/gm/` con su propia cuenta** (W1): todo lo que guarda lleva el prefijo `gm/`.
+- **A6** ✅ (#222) **El panel «Por qué» explica toda la energía** (M14): suma subir y sostener la altura.
 
 **Para mantenimiento**
 
@@ -365,8 +365,6 @@ en el traspaso.
 
 ## Próximos pasos, en orden
 
-1. A5, `/gm/` con su propia cuenta (en PR).
-2. A6, el panel «Por qué».
-3. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
-4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
-5. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
+1. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
+2. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
+3. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
