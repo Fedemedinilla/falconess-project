@@ -101,7 +101,9 @@ describe("the browser's storage keys", () => {
     expect(built.map((f) => f.path)).toEqual([]);
   });
   it("are reached only through game/storage.ts, which sets the game-master build's apart", () => {
-    const direct = files.filter((f) => /\b(local|session)Storage\s*(\?\.|\.|\[|\))/.test(f.text));
+    // any mention in the code: a comment may name them
+    const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "");
+    const direct = files.filter((f) => /\b(local|session)Storage\b/.test(code(f.text)));
     expect(direct.map((f) => f.path)).toEqual([join("game", "storage.ts")]);
   });
   it("the scan catches each way of building one, and not a text key", () => {

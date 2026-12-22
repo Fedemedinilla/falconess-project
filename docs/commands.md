@@ -105,7 +105,8 @@ scripts above are checked by `tests/repo/commands.test.ts`.
 - `build:artifact`: the single-file page to dist-artifact/falconess-playtest.html.
 - `build:gm`: the game-master build to dist-gm/: the app with the panel that moves energy and makes
   black boxes to order (`apps/web/src/gm/flag.ts`); published at …/gm/ next to the demo, with its
-  own account: every browser key it keeps starts with `gm/` (`apps/web/src/game/storage.ts`).
+  own account: every browser key the game keeps there starts with `gm/`
+  (`apps/web/src/game/storage.ts`). The Modo Historia page shares its language with the demo's.
 - `build:demo`: `build:artifact`, then dist-demo/index.html, the same page with its own doctype,
   charset and viewport, to open as a file or from a static host (`apps/web/scripts/demo.mjs:1-4`).
 - `preview`: `vite preview` of dist/.
