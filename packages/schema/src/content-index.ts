@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { Course } from "./course.js";
-import { GameEvent } from "./event.js";
+import { type EventEffects, GameEvent } from "./event.js";
 import { Falconess } from "./falconess.js";
 import { Frame, Part, type Quirk, QuirkList } from "./frame.js";
 import { Economy } from "./gacha.js";
@@ -248,16 +248,21 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
   for (const s of skills.values())
     if (s.uniqueTo !== undefined && s.inheritOf === undefined && !inheritedBy.has(s.id))
       problems.push(`skills/${s.id}: unique "${s.id}" has no inherited version (ADR-0020 §4)`);
+  /** What an event's option, or one of its chance branches, points at. */
+  const needEffects = (fx: EventEffects, w: string) => {
+    for (const b of Object.keys(fx.bond)) need(manufacturers, b, w, "manufacturer");
+    if (fx.learnSkill !== undefined) need(skills, fx.learnSkill, w, "skill");
+  };
   for (const e of events.values()) {
     const w = `events/${e.id}`;
     needText(e.textKey, w);
     e.options.forEach((o, i) => {
       needText(o.textKey, `${w}.options[${i}]`);
+      needEffects(o.effects, w);
       o.chance?.forEach((b, j) => {
         if (b.textKey !== undefined) needText(b.textKey, `${w}.options[${i}].chance[${j}]`);
+        needEffects(b.effects, `${w}.options[${i}].chance[${j}]`);
       });
-      for (const b of Object.keys(o.effects.bond)) need(manufacturers, b, w, "manufacturer");
-      if (o.effects.learnSkill !== undefined) need(skills, o.effects.learnSkill, w, "skill");
     });
     if (e.source.kind === "crew") need(manufacturers, e.source.manufacturer, w, "manufacturer");
     if (e.source.kind === "falconess") need(falconess, e.source.falconess, w, "falconess");

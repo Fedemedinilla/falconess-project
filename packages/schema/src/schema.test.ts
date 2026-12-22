@@ -494,6 +494,30 @@ describe("buildContentIndex", () => {
     expect(buildContentIndex(raw).getEvent("koryu-data-session-1").options).toHaveLength(1);
   });
 
+  it("checks what a chance branch points at as it does an option's effects", () => {
+    const problems = (effects: unknown, where: "option" | "branch") => {
+      const raw = minimal();
+      (raw.events[0] as { options: unknown[] }).options = [
+        where === "option"
+          ? { textKey: "ev.koryu.data1.a", effects }
+          : { textKey: "ev.koryu.data1.a", chance: [{ p: 0.5, effects }, { p: 0.5 }] },
+      ];
+      try {
+        buildContentIndex(raw);
+        return [];
+      } catch (e) {
+        return (e as ContentError).problems.map((p) => p.replace(/^events\/[^:]*: /, ""));
+      }
+    };
+    for (const where of ["option", "branch"] as const) {
+      expect(problems({ learnSkill: "ghost" }, where), where).toEqual(['unknown skill "ghost"']);
+      expect(problems({ bond: { ghost: 5 } }, where), where).toEqual([
+        'unknown manufacturer "ghost"',
+      ]);
+      expect(problems({ bond: { koryu: 5 } }, where), where).toEqual([]);
+    }
+  });
+
   it("keeps parts and quirks out of gacha pools", () => {
     const raw = minimal();
     raw.economy = {
