@@ -111,8 +111,7 @@ los números de la rama, Federico eligió «solo ritmo» (decisión 17).
 
 El [mapa de falconess-project](https://claude.ai/artifact/MNJKDabwvNj1RKqW2jGMWN) está en
 `roadmap-2026/mapas/falconess-project/`. Con
-roadmap-2026#110 suma el área «Auditorías del 22/12» (siete pasos en violeta, cuatro en amarillo y dos en
-azul), y pasan a verde `gacha-8` (#202) y `serv-1` (#196).
+roadmap-2026#110 suma el área «Auditorías del 22/12» (siete pasos en violeta y seis en azul), y pasan a verde `gacha-8` (#202) y `serv-1` (#196).
 
 ## Próximos pasos
 
