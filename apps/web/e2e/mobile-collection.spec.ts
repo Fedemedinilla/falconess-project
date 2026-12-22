@@ -2,8 +2,8 @@ import { expect, type Page } from "@playwright/test";
 import { pastTitle, test } from "./mobile-helpers";
 
 /**
- * «Colección» (R4, owner 2026-12-21; mocks B and A): the five as cards, the three starters hers
- * from a new account, filters by distance, her sheet with her level from her copies (ADR-0026 §6)
+ * «Colección» (R4, owner 2026-12-21; mocks B and A): the five as cards, hers the account's own
+ * (her starter and what the gacha gave, paso 6), filters by distance, her sheet with her level from her copies (ADR-0026 §6)
  * and, from level 2, her wallpaper.
  */
 const ACCOUNT_KEY = "falconess.juego.cuenta";
@@ -37,15 +37,19 @@ async function openCollection(page: Page, owned?: Record<string, number>): Promi
 
 const cards = (page: Page) => page.locator("#m-coleccion-grilla [data-card]");
 
-test("a new account sees the five, the three starters as hers (3 / 5)", async ({ page }) => {
+test("a new account sees the five, only her starter as hers (1 / 5)", async ({ page }) => {
   await openCollection(page);
   const ids = await cards(page).evaluateAll((cs) => cs.map((c) => c.getAttribute("data-card")));
   expect(ids).toEqual(["peregrina", "cernicala", "caracara", "alcotana", "eleonora"]);
-  await expect(page.locator("#m-coleccion-cuenta")).toHaveText("3 / 5");
-  await expect(page.locator("#m-coleccion-grilla [data-owned]")).toHaveCount(3);
+  await expect(page.locator("#m-coleccion-cuenta")).toHaveText("1 / 5");
+  await expect(page.locator("#m-coleccion-grilla [data-owned]")).toHaveCount(1);
   await expect(page.locator('[data-card="peregrina"]')).toHaveAttribute(
     "aria-label",
     "Peregrina, nivel 1",
+  );
+  await expect(page.locator('[data-card="cernicala"]')).toHaveAttribute(
+    "aria-label",
+    "Cernícala, todavía no es tuya",
   );
   await expect(page.locator('[data-card="alcotana"]')).toHaveAttribute(
     "aria-label",
@@ -69,7 +73,7 @@ test("filters by distance", async ({ page }) => {
 test("her sheet: level 1 with one copy, the wallpaper locked; «Correr» picks her", async ({
   page,
 }) => {
-  await openCollection(page);
+  await openCollection(page, { caracara: 1 });
   await page.click('[data-card="caracara"]');
   await expect(page.locator("#m-ficha")).toHaveAttribute("data-ficha", "caracara");
   await expect(page.locator("#m-ficha-nivel")).toHaveText("Nv 1");
