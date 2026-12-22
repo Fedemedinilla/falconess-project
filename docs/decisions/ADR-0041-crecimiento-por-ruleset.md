@@ -32,7 +32,6 @@ Temporadas v5 de Eleonora con la jugadora de referencia, en las dos bases de sem
 | ------------------------------ | ------------- | ------------------- | -------------------- |
 | Normal, nota B o mejor (B4)    | 79,9 y 79,1 % | 91,4 y 90,8 %       | 81,6 y 81,0 %        |
 | Exigente, todas las metas (E1) | 77,8 y 78,0 % | 90,0 y 85,6 %       | 78,6 y 76,8 %        |
-
 - Una partida v5 de Eleonora guardada antes de este cambio se repite con el crecimiento y las metas nuevas,
   igual que con cualquier cambio de metas de la v5.
 - Las stats base, las letras y la posición siguen sin versión. Si hace falta calibrar una en un solo
