@@ -50,8 +50,11 @@ import { defaultHangar } from "../src/screens/model/new-season";
 const SAVES = fileURLToPath(new URL("../e2e/saves/", import.meta.url));
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const WRITE = process.env.WRITE_SAVES === "1";
+/** Writing them again hides the first case: it saves seasons of the current ruleset instead. */
 const DRIFT =
-  "content changed: run `WRITE_SAVES=1 pnpm vitest run --project web-flow scripts/e2e-saves.test.ts`";
+  "if its season moved and its ruleset is an old one, put the change behind its ruleset; " +
+  "if only scenes or recipes changed, run " +
+  "`WRITE_SAVES=1 pnpm vitest run --project web-flow scripts/e2e-saves.test.ts`";
 /** Seeds tried per fixture when writing, as the phone draws them: "1", "2"… */
 const MAX_SEEDS = 400;
 
