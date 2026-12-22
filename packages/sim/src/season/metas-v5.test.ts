@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
  * Etapa 3, paso 2 (owner 2026-12-21, ADR-0028 §13): Alcotana and Eleonora enter B4 and E1, so both
  * lists of the two carry their own fields. Measured on 2a3e6c4, 1000 seasons per base for B4 and
  * 500 for E1: Alcotana 80,8 / 82,5 and 80,0 / 77,6; Eleonora 79,9 / 79,1 and 81,2 / 77,8.
+ * With her own growth in the v5 (ADR-0041), 1000 per base: Eleonora 81,6 / 81,0 and 78,6 / 76,8.
  */
 const V5 = loadSeasonContent("v5");
 const V4 = loadSeasonContent("v4");
@@ -19,12 +20,12 @@ const WANT: Record<string, number> = {
   cernicala: 1200,
   caracara: 1300,
   alcotana: 1310,
-  eleonora: 1260,
+  eleonora: 1330,
 };
 /** The Normal goals of the two that entered B4 last, in order of week. */
 const NORMAL: Record<string, readonly number[]> = {
   alcotana: [800, 790, 950, 930, 1100],
-  eleonora: [980, 1030, 1040, 1040],
+  eleonora: [1030, 1080, 1090, 1090],
 };
 
 describe("v5 Exigente finals (F-10.6)", () => {
