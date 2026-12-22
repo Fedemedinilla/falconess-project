@@ -2209,7 +2209,7 @@ planErrorMax = 0`.
   without an arena or a cached geometry.
 - **P8 integers only:** every number in the log is a safe integer.
 - **P9 stamina monotonicity** (flat, solo, noise off): same tiers as P3 (b), (c).
-- **Ruleset v5** (ADR-0037): runs 10 of these 14 tests, with one 1 % bound for P3 (b)(c) and P9. The
+- **Ruleset v5** (ADR-0038): runs 10 of these 14 tests, with one 1 % bound for P3 (b)(c) and P9. The
   P2 tie, P3 (a), P5 and P7 stay out.
 
 ### 24.3 Golden and determinism

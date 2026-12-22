@@ -116,7 +116,7 @@ Las del traspaso anterior (1 a 15) siguen valiendo. Nuevas desde el 17/12:
 27. **P3 de Agilidad:** acotar la regla al cambio de remate, con tope de 0,5 %; el resto sigue en un
     tick y no cambia ninguna carrera (Federico, card del 2026-12-22, ADR-0036).
 28. **Propiedades de carrera en la v5:** la CI corre las 10 de 14 que valen ahí, con tope de 1 % en
-    Agilidad y Resistencia (Federico, card del 2026-12-22, ADR-0037).
+    Agilidad y Resistencia (Federico, card del 2026-12-22, ADR-0038).
 
 Decisiones que llegaron del Manager:
 

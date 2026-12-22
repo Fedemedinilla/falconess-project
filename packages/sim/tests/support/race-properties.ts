@@ -41,7 +41,7 @@ import type { Ruleset } from "../../src/rulesets/index.js";
  * full race. None pins a number measured on a ruleset: `properties.test.ts` runs the suite on
  * SPEC_RULESET (with the pinned D52 counterexamples) and `properties-live.test.ts` on RULESET_V1,
  * so a balance change that breaks an invariant fails there (ADR-0005). The same file runs
- * `FLIGHT_SUITE` on RULESET_V5 (ADR-0037).
+ * `FLIGHT_SUITE` on RULESET_V5 (ADR-0038).
  */
 
 const content = loadContent();
@@ -357,7 +357,7 @@ export function spurtOf(
  * The three tiers of ADR-0003 D41 for one stat raised by d (solo, flat, noise off, no actives),
  * tier (a) as ADR-0003 D52 narrows it and tier (b) as ADR-0036 does: more agility that turns a
  * spurt that starts at once into one that waits gets the 0.5 % of tier (c). The plans are read only
- * for a pair past the one-tick bound, so every other pair keeps it. With `capPm` (ADR-0037, the
+ * for a pair past the one-tick bound, so every other pair keeps it. With `capPm` (ADR-0038, the
  * flight engine) tiers (b) and (c) are one bound: `capPm` ‰ of the slower stat's time.
  */
 export function monotone(
@@ -382,7 +382,7 @@ export function monotone(
       if (!lo.exhausted && !hi.exhausted) expect(hi.milli).toBeLessThanOrEqual(lo.milli);
       else expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // tier (c), D52
     } else if (capPm !== null) {
-      expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * (1000 + capPm)); // ADR-0037
+      expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * (1000 + capPm)); // ADR-0038
     } else if (!lo.exhausted && !hi.exhausted) {
       const switched =
         statName === "agility" &&
@@ -398,7 +398,7 @@ export function monotone(
 
 /** What of the suite a ruleset runs, and how: the default is the whole suite with the 24.2 bounds. */
 export type PropertySuite = {
-  /** Properties written for the ground engine that do not hold with flight (ADR-0037). */
+  /** Properties written for the ground engine that do not hold with flight (ADR-0038). */
   omit: ReadonlySet<"P2-tie" | "P3-a" | "P5" | "P7">;
   /** ‰ of the time P3 (b)(c) and P9 tolerate as one bound; null keeps the tiers of 24.2. */
   monotoneCapPm: number | null;
@@ -410,7 +410,7 @@ export type PropertySuite = {
 };
 const WHOLE_SUITE: PropertySuite = { omit: new Set(), monotoneCapPm: null, agilitySeed: null };
 
-/** The suite of the flight engine (ADR-0037): 10 of the 14 properties, monotonicity capped at 1 %. */
+/** The suite of the flight engine (ADR-0038): 10 of the 14 properties, monotonicity capped at 1 %. */
 export const FLIGHT_SUITE: PropertySuite = {
   omit: new Set(["P2-tie", "P3-a", "P5", "P7"]),
   monotoneCapPm: 10,
@@ -512,7 +512,7 @@ export function raceProperties(R: Ruleset, suite: PropertySuite = WHOLE_SUITE): 
     it(
       cap === null
         ? "(b) within one tick (one burst for pulse frames) when neither run exhausts; (c) within 0.5 % otherwise"
-        : `(b)(c) within ${cap / 10} % (ADR-0037)`,
+        : `(b)(c) within ${cap / 10} % (ADR-0038)`,
       () => {
         fc.assert(monotone(R, "agility", "bc", cap), {
           numRuns: RUNS,
@@ -527,7 +527,7 @@ export function raceProperties(R: Ruleset, suite: PropertySuite = WHOLE_SUITE): 
     it(
       cap === null
         ? "more stamina never costs more than one tick (one burst) without exhaustion, 0.5 % with it"
-        : `more stamina never costs more than ${cap / 10} % (ADR-0037)`,
+        : `more stamina never costs more than ${cap / 10} % (ADR-0038)`,
       () => {
         fc.assert(monotone(R, "stamina", "bc", cap), { numRuns: RUNS });
       },

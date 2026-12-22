@@ -1,4 +1,4 @@
-# ADR-0037 · La v5 corre 10 de las 14 propiedades de carrera, con tope de 1 % en monotonía
+# ADR-0038 · La v5 corre 10 de las 14 propiedades de carrera, con tope de 1 % en monotonía
 
 - **Estado:** aceptada por el dueño (2026-12-22, card «¿Qué hacemos con las propiedades de carrera en
   la v5?», opción «Correr en la v5 las que valen ahí»).
