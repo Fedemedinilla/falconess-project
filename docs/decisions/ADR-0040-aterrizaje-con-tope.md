@@ -30,6 +30,6 @@ de 169 metas jugadas así y en ninguna de las 1429 de las jugadoras de referenci
 - Con Técnica 1200 y corriendo sola, la v5 tarda 0,10 s más en la Escalera, 0,05 en la Pista de saltos y
   en la Escapada, y 0,003 en el Circuito (Remate en Picada, resto en 900, 40 semillas).
 - Una partida v5 guardada antes de este cambio con Técnica 1026 o más puede repetir una carrera apenas
-  distinta.
+  distinta. Si con eso cambia su puesto, puede no abrirse, como con cualquier cambio de la v5.
 - `packages/sim/src/race/landing-cap.test.ts` prueba el tope, que la v4 conserva su aterrizaje y que los
   dos registros son válidos.
