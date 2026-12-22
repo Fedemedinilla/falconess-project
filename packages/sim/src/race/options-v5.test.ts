@@ -1,7 +1,7 @@
 import { loadSeasonContent } from "@falconess/content";
-import type { RaceLog, Ruleset } from "@falconess/schema";
+import type { RaceLog } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
-import { RULESET_V2, RULESET_V4, RULESET_V5 } from "../rulesets/index.js";
+import { RULESET_V2, RULESET_V4, RULESET_V5, type Ruleset } from "../rulesets/index.js";
 import { simulateRace, simulateRaceReversed } from "./engine.js";
 import { buildCourseGeometry } from "./geometry.js";
 import { canonicalJson } from "./golden.js";
