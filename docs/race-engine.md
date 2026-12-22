@@ -1849,8 +1849,10 @@ RaceResult = {
 ```
 
 Identity (property P5): `energyStart − energySpent − energyLift + energyRegen + energyRefunded +
-energyFromHeat = energyEnd` (every flow counts only what actually moved after clamps).
-`results` and `derived` are byte-identical in both detail modes.
+energyFromHeat = energyEnd` (every flow counts only what actually moved after clamps). With flight
+(v3 and later) `ledger.flight.energyClimb` and `energyHold` are spends too.
+`results` and `derived` are byte-identical in both detail modes, except `derived.flightPlan`, which
+only the full log of a flying race has.
 
 ### 20.6 "Why did I lose" from the log alone
 
@@ -2166,7 +2168,7 @@ an engine invariant or pushes a product past 2^53 fails there.
 
 Test rulesets are built as `{ ...RULESET_V1, race: { ...RULESET_V1.race, ... } }` (the `Ruleset`
 type must allow it: see the note in section 26). "Noise off" = `paceHalfWidth = paceCentreSpan =
-planErrorMax = 0`.
+planErrorMax = 0`, and for the exact tie of P2 also `flight.airWPm = 0` (each flight draws its air).
 
 - **P1 determinism:** two calls give deep-equal logs and equal JSON hashes; inputs not mutated;
   the order of the `entries` array is irrelevant (sorted by lane inside).
@@ -2209,8 +2211,10 @@ planErrorMax = 0`.
   without an arena or a cached geometry.
 - **P8 integers only:** every number in the log is a safe integer.
 - **P9 stamina monotonicity** (flat, solo, noise off): same tiers as P3 (b), (c).
-- **Ruleset v5** (ADR-0038): runs 10 of these 14 tests, with one 1 % bound for P3 (b)(c) and P9. The
-  P2 tie, P3 (a), P5 and P7 stay out.
+- **Ruleset v5** (ADR-0038): runs all of these, with one 1 % bound for P3 (b)(c) and P9; P3 (a)
+  without the three terms that read a stat against the build's own mean (`diveCourRel`, `airTechRel`,
+  `techFinal`); and P5's schema parse up to 1025 of Technique, because a v4 or v5 landing past it
+  gives speed (audit of 2026-12-22).
 
 ### 24.3 Golden and determinism
 
