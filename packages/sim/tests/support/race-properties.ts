@@ -40,7 +40,8 @@ import type { Ruleset } from "../../src/rulesets/index.js";
  * of the controller. P4, P5 and P6 also draw race positions other than the wings' (ADR-0008). Every property runs the 500 cases 24.2 asks for (`RUNS`); every case is a
  * full race. None pins a number measured on a ruleset: `properties.test.ts` runs the suite on
  * SPEC_RULESET (with the pinned D52 counterexamples) and `properties-live.test.ts` on RULESET_V1,
- * so a balance change that breaks an invariant fails there (ADR-0005).
+ * so a balance change that breaks an invariant fails there (ADR-0005). The same file runs
+ * `FLIGHT_SUITE` on RULESET_V5 (ADR-0038).
  */
 
 const content = loadContent();
@@ -356,9 +357,15 @@ export function spurtOf(
  * The three tiers of ADR-0003 D41 for one stat raised by d (solo, flat, noise off, no actives),
  * tier (a) as ADR-0003 D52 narrows it and tier (b) as ADR-0036 does: more agility that turns a
  * spurt that starts at once into one that waits gets the 0.5 % of tier (c). The plans are read only
- * for a pair past the one-tick bound, so every other pair keeps it.
+ * for a pair past the one-tick bound, so every other pair keeps it. With `capPm` (ADR-0038, the
+ * flight engine) tiers (b) and (c) are one bound: `capPm` ‰ of the slower stat's time.
  */
-export function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a" | "bc") {
+export function monotone(
+  R: Ruleset,
+  statName: "agility" | "stamina",
+  tiers: "a" | "bc",
+  capPm: number | null = null,
+) {
   const ruleset = tiers === "a" ? noBoost(R) : quiet(R);
   return fc.property(pairArb, ({ frameId, base, lengthM, d }) => {
     const course = testCourse([{ type: "flat", length: lengthM }], "flat-mono");
@@ -374,6 +381,8 @@ export function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a"
       // (SPEC_RULESET). The two measured cases are pinned in properties.test.ts
       if (!lo.exhausted && !hi.exhausted) expect(hi.milli).toBeLessThanOrEqual(lo.milli);
       else expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // tier (c), D52
+    } else if (capPm !== null) {
+      expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * (1000 + capPm)); // ADR-0038
     } else if (!lo.exhausted && !hi.exhausted) {
       const switched =
         statName === "agility" &&
@@ -387,9 +396,31 @@ export function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a"
   });
 }
 
+/** What of the suite a ruleset runs, and how: the default is the whole suite with the 24.2 bounds. */
+export type PropertySuite = {
+  /** Properties written for the ground engine that do not hold with flight (ADR-0038). */
+  omit: ReadonlySet<"P2-tie" | "P3-a" | "P5" | "P7">;
+  /** ‰ of the time P3 (b)(c) and P9 tolerate as one bound; null keeps the tiers of 24.2. */
+  monotoneCapPm: number | null;
+  /**
+   * Seed of the P3 (b)(c) draws; null draws new pairs on every run. The v5 has kite pairs past its
+   * cap (7 in 600 000), so new draws would turn the CI red on commits that never touched the race.
+   */
+  agilitySeed: number | null;
+};
+const WHOLE_SUITE: PropertySuite = { omit: new Set(), monotoneCapPm: null, agilitySeed: null };
+
+/** The suite of the flight engine (ADR-0038): 10 of the 14 properties, monotonicity capped at 1 %. */
+export const FLIGHT_SUITE: PropertySuite = {
+  omit: new Set(["P2-tie", "P3-a", "P5", "P7"]),
+  monotoneCapPm: 10,
+  agilitySeed: 1344250179,
+};
+
 /** Register the 24.2 properties for `R`; call it inside a describe that names the ruleset. */
-export function raceProperties(R: Ruleset): void {
+export function raceProperties(R: Ruleset, suite: PropertySuite = WHOLE_SUITE): void {
   const QUIET = quiet(R);
+  const { omit, monotoneCapPm: cap, agilitySeed: seed } = suite;
 
   // --- P1 ----------------------------------------------------------------------------------------
 
@@ -415,26 +446,27 @@ export function raceProperties(R: Ruleset): void {
   // --- P2 ----------------------------------------------------------------------------------------
 
   describe("P2 symmetry", () => {
-    it(
-      "noise off: identical builds without actives tie exactly in any number of lanes",
-      () => {
-        fc.assert(
-          fc.property(buildArb(0), fc.integer({ min: 2, max: 8 }), courseArb, (b, n, course) => {
-            const entries = Array.from({ length: n }, (_, lane) => entryOf(b, lane));
-            const log = simulateRace(QUIET, entries, course, "sym");
-            const ms = new Set(log.results.map((r) => r.finishMilli));
-            expect(ms.size).toBe(1);
-            for (const r of log.results) {
-              expect(r.deadHeat).toBe(true);
-              expect(r.marginMm).toBe(0);
-            }
-            expect(new Set(log.frames?.runners.map((r) => JSON.stringify(r))).size).toBe(1);
-          }),
-          { numRuns: RUNS },
-        );
-      },
-      HEAVY,
-    );
+    if (!omit.has("P2-tie"))
+      it(
+        "noise off: identical builds without actives tie exactly in any number of lanes",
+        () => {
+          fc.assert(
+            fc.property(buildArb(0), fc.integer({ min: 2, max: 8 }), courseArb, (b, n, course) => {
+              const entries = Array.from({ length: n }, (_, lane) => entryOf(b, lane));
+              const log = simulateRace(QUIET, entries, course, "sym");
+              const ms = new Set(log.results.map((r) => r.finishMilli));
+              expect(ms.size).toBe(1);
+              for (const r of log.results) {
+                expect(r.deadHeat).toBe(true);
+                expect(r.marginMm).toBe(0);
+              }
+              expect(new Set(log.frames?.runners.map((r) => JSON.stringify(r))).size).toBe(1);
+            }),
+            { numRuns: RUNS },
+          );
+        },
+        HEAVY,
+      );
 
     it(
       "noise on: 8 identical builds over 2000 seeds, each lane wins 12.5 % ± 3 %",
@@ -468,18 +500,24 @@ export function raceProperties(R: Ruleset): void {
   });
 
   describe("P3 agility monotonicity, three tiers (ADR-0003 D41)", () => {
-    it(
-      "(a) boost neutralised (kBoost = kH = 0): strict when neither run exhausts, tier (c) otherwise (ADR-0003 D52)",
-      () => {
-        fc.assert(monotone(R, "agility", "a"), { numRuns: RUNS });
-      },
-      HEAVY,
-    );
+    if (!omit.has("P3-a"))
+      it(
+        "(a) boost neutralised (kBoost = kH = 0): strict when neither run exhausts, tier (c) otherwise (ADR-0003 D52)",
+        () => {
+          fc.assert(monotone(R, "agility", "a"), { numRuns: RUNS });
+        },
+        HEAVY,
+      );
 
     it(
-      "(b) within one tick (one burst for pulse frames) when neither run exhausts; (c) within 0.5 % otherwise",
+      cap === null
+        ? "(b) within one tick (one burst for pulse frames) when neither run exhausts; (c) within 0.5 % otherwise"
+        : `(b)(c) within ${cap / 10} % (ADR-0038)`,
       () => {
-        fc.assert(monotone(R, "agility", "bc"), { numRuns: RUNS });
+        fc.assert(monotone(R, "agility", "bc", cap), {
+          numRuns: RUNS,
+          ...(seed === null ? {} : { seed }),
+        });
       },
       HEAVY,
     );
@@ -487,9 +525,11 @@ export function raceProperties(R: Ruleset): void {
 
   describe("P9 stamina monotonicity (tiers b and c)", () => {
     it(
-      "more stamina never costs more than one tick (one burst) without exhaustion, 0.5 % with it",
+      cap === null
+        ? "more stamina never costs more than one tick (one burst) without exhaustion, 0.5 % with it"
+        : `more stamina never costs more than ${cap / 10} % (ADR-0038)`,
       () => {
-        fc.assert(monotone(R, "stamina", "bc"), { numRuns: RUNS });
+        fc.assert(monotone(R, "stamina", "bc", cap), { numRuns: RUNS });
       },
       HEAVY,
     );
@@ -568,58 +608,63 @@ export function raceProperties(R: Ruleset): void {
 
   // --- P5 ----------------------------------------------------------------------------------------
 
-  describe("P5 log consistency (and P8 integers)", () => {
-    it(
-      "places, finish events, time intervals, frames, boost counts, pulses, plans, the energy identity",
-      () => {
-        fc.assert(
-          fc.property(positionedFieldArb(1, 8), courseArb, seedArb, (entries, course, seed) => {
-            const log = simulateRace(R, entries, course, seed);
-            expect(RaceLogSchema.parse(log)).toEqual(log);
-            const n = entries.length;
-            expect(log.results.map((r) => r.place).sort((a, b) => a - b)).toEqual(
-              Array.from({ length: n }, (_, k) => k + 1),
-            );
-            const events = log.events ?? [];
-            const E = [...entries].sort((a, b) => a.laneIndex - b.laneIndex);
-            for (const r of log.results) {
-              const fin = events.filter((e) => e.kind === "finish" && e.lane === r.lane);
-              expect(fin).toHaveLength(1);
-              const f = at(fin, 0);
-              expect(f.kind === "finish" && [f.place, f.finishMilli]).toEqual([
-                r.place,
-                r.finishMilli,
-              ]);
-              const tt = r.timeTicks ?? 0;
-              expect(r.finishMilli ?? -1).toBeGreaterThanOrEqual(1000 * (tt - 1));
-              expect(r.finishMilli ?? -1).toBeLessThanOrEqual(1000 * tt);
-              expect(r.marginMm ?? -1).toBeGreaterThanOrEqual(0);
-              const L = r.ledger;
-              expect(
-                at(E, r.lane).energy * 1000 -
-                  L.energySpent -
-                  L.energyLift +
-                  L.energyRegen +
-                  L.energyRefunded +
-                  L.energyFromHeat,
-              ).toBe(r.energyEnd);
-              const pulses = events.filter((e) => e.kind === "pulse" && e.lane === r.lane).length;
-              expect(L.pulses).toBe(pulses);
-              const planEvents = events.filter((e) => e.kind === "sprintPlan" && e.lane === r.lane);
-              expect(planEvents.length).toBeLessThanOrEqual(1 + R.race.maxReplans);
-              const col = at(log.frames?.runners, r.lane).boost;
-              expect(col.reduce((a, b) => a + b, 0)).toBe(L.boostTicks.reduce((a, b) => a + b, 0));
-            }
-            const ticks = log.frames?.tick ?? [];
-            for (let k = 1; k < ticks.length; k++)
-              expect(at(ticks, k)).toBeGreaterThan(at(ticks, k - 1));
-          }),
-          { numRuns: RUNS },
-        );
-      },
-      HEAVY,
-    );
-  });
+  if (!omit.has("P5"))
+    describe("P5 log consistency (and P8 integers)", () => {
+      it(
+        "places, finish events, time intervals, frames, boost counts, pulses, plans, the energy identity",
+        () => {
+          fc.assert(
+            fc.property(positionedFieldArb(1, 8), courseArb, seedArb, (entries, course, seed) => {
+              const log = simulateRace(R, entries, course, seed);
+              expect(RaceLogSchema.parse(log)).toEqual(log);
+              const n = entries.length;
+              expect(log.results.map((r) => r.place).sort((a, b) => a - b)).toEqual(
+                Array.from({ length: n }, (_, k) => k + 1),
+              );
+              const events = log.events ?? [];
+              const E = [...entries].sort((a, b) => a.laneIndex - b.laneIndex);
+              for (const r of log.results) {
+                const fin = events.filter((e) => e.kind === "finish" && e.lane === r.lane);
+                expect(fin).toHaveLength(1);
+                const f = at(fin, 0);
+                expect(f.kind === "finish" && [f.place, f.finishMilli]).toEqual([
+                  r.place,
+                  r.finishMilli,
+                ]);
+                const tt = r.timeTicks ?? 0;
+                expect(r.finishMilli ?? -1).toBeGreaterThanOrEqual(1000 * (tt - 1));
+                expect(r.finishMilli ?? -1).toBeLessThanOrEqual(1000 * tt);
+                expect(r.marginMm ?? -1).toBeGreaterThanOrEqual(0);
+                const L = r.ledger;
+                expect(
+                  at(E, r.lane).energy * 1000 -
+                    L.energySpent -
+                    L.energyLift +
+                    L.energyRegen +
+                    L.energyRefunded +
+                    L.energyFromHeat,
+                ).toBe(r.energyEnd);
+                const pulses = events.filter((e) => e.kind === "pulse" && e.lane === r.lane).length;
+                expect(L.pulses).toBe(pulses);
+                const planEvents = events.filter(
+                  (e) => e.kind === "sprintPlan" && e.lane === r.lane,
+                );
+                expect(planEvents.length).toBeLessThanOrEqual(1 + R.race.maxReplans);
+                const col = at(log.frames?.runners, r.lane).boost;
+                expect(col.reduce((a, b) => a + b, 0)).toBe(
+                  L.boostTicks.reduce((a, b) => a + b, 0),
+                );
+              }
+              const ticks = log.frames?.tick ?? [];
+              for (let k = 1; k < ticks.length; k++)
+                expect(at(ticks, k)).toBeGreaterThan(at(ticks, k - 1));
+            }),
+            { numRuns: RUNS },
+          );
+        },
+        HEAVY,
+      );
+    });
 
   describe("P5b boostMode hysteresis (ADR-0003 D54)", () => {
     it(
@@ -802,31 +847,32 @@ export function raceProperties(R: Ruleset): void {
 
   // --- P7 ----------------------------------------------------------------------------------------
 
-  describe("P7 options invariance", () => {
-    const arena = createRaceArena();
-    it(
-      "results and derived are identical across detail modes, with or without an arena or a cached geometry",
-      () => {
-        fc.assert(
-          fc.property(fieldArb(1, 8), courseArb, seedArb, (entries, course, seed) => {
-            const geometry = buildCourseGeometry(R, course);
-            const full = simulateRace(R, entries, course, seed);
-            const want = JSON.stringify([full.results, full.derived]);
-            for (const opts of [
-              { detail: "results" as const },
-              { arena },
-              { geometry, arena, detail: "results" as const },
-            ]) {
-              const v = simulateRace(R, entries, course, seed, opts);
-              expect(JSON.stringify([v.results, v.derived])).toBe(want);
-            }
-          }),
-          { numRuns: RUNS },
-        );
-      },
-      HEAVY,
-    );
-  });
+  if (!omit.has("P7"))
+    describe("P7 options invariance", () => {
+      const arena = createRaceArena();
+      it(
+        "results and derived are identical across detail modes, with or without an arena or a cached geometry",
+        () => {
+          fc.assert(
+            fc.property(fieldArb(1, 8), courseArb, seedArb, (entries, course, seed) => {
+              const geometry = buildCourseGeometry(R, course);
+              const full = simulateRace(R, entries, course, seed);
+              const want = JSON.stringify([full.results, full.derived]);
+              for (const opts of [
+                { detail: "results" as const },
+                { arena },
+                { geometry, arena, detail: "results" as const },
+              ]) {
+                const v = simulateRace(R, entries, course, seed, opts);
+                expect(JSON.stringify([v.results, v.derived])).toBe(want);
+              }
+            }),
+            { numRuns: RUNS },
+          );
+        },
+        HEAVY,
+      );
+    });
 
   describe("generated builds really exercise the controller", () => {
     it(

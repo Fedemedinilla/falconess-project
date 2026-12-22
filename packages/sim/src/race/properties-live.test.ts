@@ -1,9 +1,10 @@
 import { floorDiv } from "@falconess/rng";
 import { RACE_RULES } from "@falconess/schema";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { raceProperties } from "../../tests/support/race-properties.js";
+import { FLIGHT_SUITE, monotone, raceProperties } from "../../tests/support/race-properties.js";
 import { compileRule } from "../rules/index.js";
-import { RULESET_V1 } from "../rulesets/index.js";
+import { RULESET_V1, RULESET_V5 } from "../rulesets/index.js";
 import {
   accelVu,
   agilityCruiseVu,
@@ -25,12 +26,31 @@ import { engineUnits, POS_PER_MM } from "./units.js";
  * pin numbers to SPEC_RULESET, so a balance pass that broke an invariant of the engine on
  * RULESET_V1 would pass them all. This file runs the number-free properties of
  * docs/race-engine.md 24.2 (P1-P7, P9 and the controller coverage check; the suite is
- * packages/sim/tests/support/race-properties.ts) on RULESET_V1, and evaluates the overflow table
- * of 1.5 with the live constants. Nothing here pins a measured value: a balance change fails only
+ * packages/sim/tests/support/race-properties.ts) on RULESET_V1 and 10 of the 14 on RULESET_V5
+ * (ADR-0038), and evaluates the overflow table of 1.5 with the live constants. Nothing here pins a measured value: a balance change fails only
  * if it breaks an invariant or pushes a product past 2^53.
  */
 
 describe("RULESET_V1 (live)", () => raceProperties(RULESET_V1));
+
+// the flight engine: 10 of the 14 properties, monotonicity capped at 1 % (ADR-0038)
+describe("RULESET_V5 (current)", () => {
+  raceProperties(RULESET_V5, FLIGHT_SUITE);
+
+  it("a measured exhausted pair stays under the cap: kite A 938 → 1002, 2215 m, +0.76 %", () => {
+    const pair = {
+      frameId: "kite",
+      base: { agility: 938, stamina: 60, technique: 50, courage: 951, intelligence: 458 },
+      lengthM: 2215,
+      d: 64,
+    };
+    fc.assert(monotone(RULESET_V5, "agility", "bc", FLIGHT_SUITE.monotoneCapPm), {
+      examples: [[pair]],
+      numRuns: 1,
+      endOnFailure: true,
+    });
+  });
+});
 
 describe("2^53 bounds of docs/race-engine.md 1.5 on the live constants", () => {
   const R = RULESET_V1.race;
