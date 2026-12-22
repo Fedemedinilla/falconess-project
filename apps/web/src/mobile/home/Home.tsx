@@ -112,22 +112,8 @@ function TabBar({ tab, onTab }: { tab: HomeTab; onTab: (tab: HomeTab) => void })
   );
 }
 
-/** A tab that comes with the gacha (ADR-0022): its place on the bar, and a line. */
-export function SoonTab({ what }: { what: "gacha" }) {
-  return (
-    <div className={h.page}>
-      <div className={h.plate}>
-        <h1 className={h.title}>{ui(`ui.m.tab.${what}`)}</h1>
-        <p className={h.plateLine} id={`m-pronto-${what}`}>
-          {ui(`ui.m.soon.${what}`)}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 /** The portrait of a box's Falconess: her chibi, or her initial on her team's color. */
-function Portrait({ ctx, falconessId }: { ctx: SimContext; falconessId: string }) {
+export function Portrait({ ctx, falconessId }: { ctx: SimContext; falconessId: string }) {
   const f = ctx.content.falconess.get(falconessId);
   const art = runnerArt(falconessId);
   const color = f ? ctx.content.getManufacturer(f.sponsor).palette.primary : "#4a5a6a";

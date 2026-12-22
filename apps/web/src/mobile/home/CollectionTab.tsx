@@ -17,7 +17,6 @@ import {
   levelBar,
   maxLevel,
   WALLPAPER_LEVEL,
-  withStarters,
 } from "./collection";
 import h from "./Home.module.css";
 import { themeFor, themeVars } from "./theme";
@@ -28,8 +27,8 @@ const NO_LEVELS = { ssrExtraCopies: [] };
 /**
  * «Colección» (R4, owner 2026-12-21; mocks B for the cards and A for her sheet): the five, with no
  * rarity, each in her team's colors, grey while she is not hers. Her copies raise cosmetic levels
- * (ADR-0026 §6), never power; level 2 shows her wallpaper. The starters count as hers from the
- * first day (owner 2026-12-21: «las tres iniciales»).
+ * (ADR-0026 §6), never power; level 2 shows her wallpaper. Hers are the account's `owned`: her
+ * starter and what the gacha gave (until the gacha, the three starters counted as hers).
  */
 export function CollectionTab({
   ctx,
@@ -44,7 +43,7 @@ export function CollectionTab({
   const content = ctx.content;
   const econ = content.economy?.account;
   const levels = econ?.levels ?? NO_LEVELS;
-  const account = withStarters(readAccount(), econ?.starters ?? []);
+  const account = readAccount();
   // in the roster's order: the three starters first
   const roster = [...LAUNCH_ROSTER].flatMap((id) => content.falconess.get(id) ?? []);
   const cards = collectionCards(roster, account, levels);

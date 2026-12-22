@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pullCost": 150,
+  "pullCost": 1800,
   "premiumEnabled": false,
   "rerollBaseScrap": 40,
   "feathersByGrade": {
@@ -78,7 +78,7 @@
         "SR": 0,
         "R": 0
       },
-      "pity": 150,
+      "pity": 25,
       "items": ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"],
       "featured": [],
       "featuredSharePm": 500

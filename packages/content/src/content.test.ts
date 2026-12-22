@@ -202,7 +202,9 @@ describe("MVP content", () => {
   it("the Falconess pool follows ADR-0026: one rate, every pull a Falconess, the five at launch", () => {
     const pool = idx.economy?.pools.find((p) => p.id === "falconess-standard");
     expect(pool?.rates).toEqual({ SSR: 1000, SR: 0, R: 0 });
-    expect(pool?.pity).toBe(150);
+    // spark 25 and a pull at 1800 feathers (owner 2026-12-21, docs/design/economia-gacha.md)
+    expect(pool?.pity).toBe(25);
+    expect(idx.economy?.pullCost).toBe(1800);
     expect(pool?.featured).toEqual([]);
     expect(pool?.featuredSharePm).toBe(500);
     expect([...(pool?.items ?? [])].sort()).toEqual([

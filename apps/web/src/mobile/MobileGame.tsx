@@ -16,7 +16,8 @@ import s from "./Mobile.module.css";
 import "./motion.css";
 import { readAccount } from "../game/account";
 import { CollectionTab } from "./home/CollectionTab";
-import { BoxesTab, HomeShell, type HomeTab, SoonTab } from "./home/Home";
+import { GachaTab } from "./home/GachaTab";
+import { BoxesTab, HomeShell, type HomeTab } from "./home/Home";
 import { StarterScreen } from "./home/StarterScreen";
 import { StoryTab } from "./home/StoryTab";
 import { needsStarter } from "./home/starter";
@@ -221,7 +222,7 @@ function SelectFrame({ desk, title }: { desk: boolean; title: ReactElement | und
               onStory={() => setTab("story")}
             />
           ) : (
-            <SoonTab what={tab} />
+            <GachaTab ctx={ctx} onAccount={() => setRev((r) => r + 1)} />
           )}
         </HomeShell>
         {title}

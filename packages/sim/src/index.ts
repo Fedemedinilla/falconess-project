@@ -7,6 +7,7 @@ export {
   type SeasonPay,
   ssrCosmeticLevel,
 } from "./account/account.js";
+export { type AccountPull, pullFor, sparkFor } from "./account/pull.js";
 export { type FrameBuild, installPart, resolveFrameBuild } from "./frame-build.js";
 export {
   carrySpark,

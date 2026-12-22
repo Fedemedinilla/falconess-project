@@ -11,6 +11,8 @@ describe("AccountState: the gacha's fields are additive (ADR-0022)", () => {
     expect(a).toEqual({ ...OLD, owned: {} });
     expect(a.starter).toBeUndefined();
     expect(a.spark).toBeUndefined();
+    expect(a.seed).toBeUndefined();
+    expect(a.pulls).toBeUndefined();
   });
 
   it("keeps the starter, the copies and the banner's spark", () => {
@@ -19,6 +21,8 @@ describe("AccountState: the gacha's fields are additive (ADR-0022)", () => {
       starter: "cernicala",
       owned: { cernicala: 1, eleonora: 4 },
       spark: { pool: "falconess-standard", points: 75 },
+      seed: "a1b2c3d4e5f6",
+      pulls: 12,
     };
     expect(AccountState.parse(full)).toEqual(full);
   });
@@ -29,6 +33,9 @@ describe("AccountState: the gacha's fields are additive (ADR-0022)", () => {
       { ...OLD, spark: { pool: "falconess-standard", points: -1 } },
       { ...OLD, spark: { pool: "falconess-standard", points: 201 } },
       { ...OLD, starter: "Not A Slug" },
+      { ...OLD, seed: "" },
+      { ...OLD, pulls: -1 },
+      { ...OLD, pulls: 1.5 },
     ];
     for (const b of bad) expect(AccountState.safeParse(b).success, JSON.stringify(b)).toBe(false);
   });

@@ -34,5 +34,12 @@ export const AccountState = z.strictObject({
    * rounded down, pass to the next banner. Missing: no points.
    */
   spark: z.strictObject({ pool: Slug, points: z.number().int().min(0).max(200) }).optional(),
+  /**
+   * The account's gacha seed, drawn once by the client when it first pulls: each roll comes from
+   * `${seed}/${pulls}` (`rollGacha`), so a server can repeat every pull. Missing: no pull yet.
+   */
+  seed: z.string().min(1).max(64).optional(),
+  /** The pulls made so far, every banner counted: the next roll's index. Missing: none. */
+  pulls: z.number().int().min(0).optional(),
 });
 export type AccountState = z.infer<typeof AccountState>;

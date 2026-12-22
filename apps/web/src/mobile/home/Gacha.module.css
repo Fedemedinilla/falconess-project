@@ -1,0 +1,158 @@
+/*
+ * «Gacha» (etapa 3, paso 6): on the home's dark ground, the banner's odds and spark in a panel and
+ * the two pull buttons at its foot. Text never sits on the speed bands (Home.module.css, .plate).
+ */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #c6d1de;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row,
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.pickRow {
+  padding: 6px 10px 6px 6px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.06);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 700;
+}
+.owned {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fb0c4;
+}
+.pct {
+  flex: none;
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.tag {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9fb0c4;
+}
+.tagNew {
+  color: var(--h-acc);
+}
+.spark {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.sparkHead {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--h-acc);
+}
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #9fb0c4;
+}
+.foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pull,
+.go,
+.back {
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pull {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: none;
+  background: var(--h-acc);
+  color: #07090d;
+  font-size: 16px;
+}
+.pull:disabled {
+  background: rgb(255 255 255 / 0.12);
+  color: #7d8ca0;
+  cursor: default;
+}
+.cost {
+  font-size: 12px;
+  font-weight: 700;
+}
+.go {
+  flex: none;
+  border: none;
+  background: var(--h-acc);
+  color: #07090d;
+  font-size: 15px;
+}
+.back {
+  flex: none;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+}
+.short {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: #c6d1de;
+}
+/* the lit «Inicio» rises over the tab bar: the buttons stop above it */
+.page {
+  padding-bottom: 18px;
+}
