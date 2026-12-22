@@ -2,7 +2,7 @@ import { loadContent } from "@falconess/content";
 import { NEW_ACCOUNT } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { LAUNCH_ROSTER } from "../roster";
-import { collectionCards, distanceGroups, levelBar, maxLevel, withStarters } from "./collection";
+import { collectionCards, distanceGroups, levelBar, maxLevel } from "./collection";
 
 const content = loadContent();
 const levels = { ssrExtraCopies: [1, 3, 5] };
@@ -20,20 +20,20 @@ describe("Colección (R4)", () => {
     });
   });
 
-  it("counts the starters as hers from a new account, one copy each", () => {
-    const starters = content.economy?.account?.starters ?? [];
-    expect(starters).toEqual(["peregrina", "cernicala", "caracara"]);
-    const cards = collectionCards(roster, withStarters(NEW_ACCOUNT, starters), levels);
+  it("counts only what the account owns: a new one has her starter alone (paso 6)", () => {
+    const cards = collectionCards(
+      roster,
+      { ...NEW_ACCOUNT, starter: "peregrina", owned: { peregrina: 1 } },
+      levels,
+    );
     const of = (id: string) => cards.find((c) => c.id === id);
     expect(of("peregrina")).toMatchObject({ copies: 1, level: 1 });
     expect(of("alcotana")).toMatchObject({ copies: 0, level: 0 });
-    expect(cards.filter((c) => c.copies > 0)).toHaveLength(3);
+    expect(cards.filter((c) => c.copies > 0)).toHaveLength(1);
   });
 
-  it("keeps the copies the account already has over the starter's one", () => {
-    const account = withStarters({ ...NEW_ACCOUNT, owned: { peregrina: 4, eleonora: 2 } }, [
-      "peregrina",
-    ]);
+  it("counts every copy the account has", () => {
+    const account = { ...NEW_ACCOUNT, owned: { peregrina: 4, eleonora: 2 } };
     const cards = collectionCards(roster, account, levels);
     expect(cards.find((c) => c.id === "peregrina")).toMatchObject({ copies: 4, level: 3 });
     expect(cards.find((c) => c.id === "eleonora")).toMatchObject({ copies: 2, level: 2 });

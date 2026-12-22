@@ -15,16 +15,6 @@ export function distanceGroups(f: Falconess): DistanceGroup[] {
   return out;
 }
 
-/**
- * The account as «Colección» counts it: the starters (`economy.account.starters`, ADR-0026 §8)
- * are hers from the first day, one copy each, until the gacha puts them in `owned`.
- */
-export function withStarters(account: AccountState, starters: readonly string[]): AccountState {
-  const owned = { ...account.owned };
-  for (const id of starters) owned[id] = Math.max(owned[id] ?? 0, 1);
-  return { ...account, owned };
-}
-
 /** A card of «Colección». */
 export type CollectionCard = {
   readonly id: string;
