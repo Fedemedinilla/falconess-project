@@ -5,12 +5,13 @@ import {
   type SimContext,
   sparkFor,
 } from "@falconess/sim";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { readAccount, writeAccount } from "../../game/account";
 import { browserStore } from "../../game/storage";
 import { formatFixed, formatInt } from "../../text/format";
 import { gameText, ui } from "../../text/ui";
 import { cx } from "../../ui/cx";
+import { isRepeatTap } from "../../ui/tap";
 import g from "./Gacha.module.css";
 import { gachaOdds, newOnes, withSeed } from "./gacha";
 import { Portrait } from "./Home";
@@ -24,12 +25,16 @@ type Shown = { readonly id: string; readonly isNew: boolean };
  * each one's chance, the price and the spark (its points, its price and the half that passes to
  * the next banner); a pull pays from the feathers and draws from the account's seed (`pullFor`).
  * Every pull is a Falconess (ADR-0026 §7); a repeated one raises her cosmetic level.
+ *
+ * Its buttons take each other's place at the foot, so each one ignores the second click of a double
+ * tap (`isRepeatTap`, F50): it would pay another roll or close the result it just paid for.
  */
 export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () => void }) {
   const economy = ctx.content.economy;
   const pool = economy?.pools.find((p) => p.kind === "falconess");
   const [shown, setShown] = useState<readonly Shown[]>();
   const [picking, setPicking] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
   if (!economy || !pool) return null;
   const rarityOf = rarityOfContent(ctx.content);
   const account = readAccount();
@@ -46,18 +51,27 @@ export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () =>
     setShown(ids.flatMap((id, i) => (id === undefined ? [] : [{ id, isNew: isNew[i] === true }])));
     onAccount();
   };
+  // Keep what a roll did, then show it. Nothing is paid when another tab spent what this one still
+  // shows (`r` is undefined), or when the browser refuses to keep it: then the tab says so and
+  // shows the account as it is, instead of a button that seems dead
+  const settle = (before: typeof account, r: ReturnType<typeof pullFor>) => {
+    const kept = r !== undefined && writeAccount(browserStore(), r.account);
+    setUnsaved(r !== undefined && !kept);
+    if (r !== undefined && kept) show(before, r.results);
+    else onAccount();
+  };
   const pull = (n: number) => {
     const before = withSeed(readAccount());
-    const r = pullFor(before, pool, cost, rarityOf, n);
-    if (!r || !writeAccount(browserStore(), r.account)) return;
-    show(before, r.results);
+    settle(before, pullFor(before, pool, cost, rarityOf, n));
   };
   const spark = (id: string) => {
     const before = readAccount();
-    const r = sparkFor(before, pool, id, rarityOf);
-    if (!r || !writeAccount(browserStore(), r.account)) return;
     setPicking(false);
-    show(before, r.results);
+    settle(before, sparkFor(before, pool, id, rarityOf));
+  };
+  /** A click that counts once: the second one of a double tap does nothing. */
+  const once = (act: () => void) => (e: MouseEvent) => {
+    if (!isRepeatTap(e)) act();
   };
 
   return (
@@ -88,7 +102,7 @@ export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () =>
             type="button"
             className={g.go}
             id="m-gacha-seguir"
-            onClick={() => setShown(undefined)}
+            onClick={once(() => setShown(undefined))}
           >
             {ui("ui.m.gacha.next")}
           </button>
@@ -104,7 +118,7 @@ export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () =>
                     type="button"
                     className={g.pickRow}
                     id={`m-chispa-${id}`}
-                    onClick={() => spark(id)}
+                    onClick={once(() => spark(id))}
                   >
                     <Portrait ctx={ctx} falconessId={id} />
                     <span className={g.name}>{name(id)}</span>
@@ -118,7 +132,7 @@ export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () =>
             type="button"
             className={g.back}
             id="m-chispa-volver"
-            onClick={() => setPicking(false)}
+            onClick={once(() => setPicking(false))}
           >
             {ui("ui.m.gacha.back")}
           </button>
@@ -155,7 +169,7 @@ export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () =>
                   type="button"
                   className={g.go}
                   id="m-gacha-canjear"
-                  onClick={() => setPicking(true)}
+                  onClick={once(() => setPicking(true))}
                 >
                   {ui("ui.m.gacha.spark.use")}
                 </button>
@@ -170,13 +184,18 @@ export function GachaTab({ ctx, onAccount }: { ctx: SimContext; onAccount: () =>
                 className={g.pull}
                 id={`m-gacha-${n}`}
                 disabled={account.feathers < n * cost}
-                onClick={() => pull(n)}
+                onClick={once(() => pull(n))}
               >
                 <span>{ui("ui.m.gacha.pull", { n })}</span>
                 <span className={g.cost}>{ui("ui.m.gacha.cost", { n: formatInt(n * cost) })}</span>
               </button>
             ))}
           </div>
+          {unsaved && (
+            <p className={g.short} id="m-gacha-sin-guardar" role="alert">
+              {ui("ui.m.gacha.unsaved")}
+            </p>
+          )}
           {account.feathers < cost && (
             <p className={g.short} id="m-gacha-faltan">
               {ui("ui.m.gacha.short", { n: formatInt(cost - account.feathers) })}

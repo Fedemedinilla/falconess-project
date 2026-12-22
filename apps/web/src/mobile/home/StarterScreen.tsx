@@ -55,7 +55,10 @@ export function StarterScreen({
   }, [stage]);
   const name = gameText(ctx.content.getFalconess(picked).textKey);
   const choose = () => {
-    writeAccount(browserStore(), chooseStarter(readAccount(), picked, starters));
+    const account = readAccount();
+    // chosen in another tab since this one opened: she is the starter, once and for good
+    if (account.starter !== undefined) return onChosen(account.starter);
+    writeAccount(browserStore(), chooseStarter(account, picked, starters));
     onChosen(picked);
   };
   const sheetFoot = confirming ? (

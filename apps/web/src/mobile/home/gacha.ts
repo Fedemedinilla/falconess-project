@@ -13,8 +13,10 @@ export function gachaOdds(pool: GachaPool, rarityOf: RarityOf): GachaOdds[] {
   const top = topRarity(pool);
   const rarity = (id: string) => rarityOf(id) ?? top;
   const featured = pool.featured;
-  const share = featured.length > 0 ? (pool.featuredSharePm ?? 0) : 0;
   const topRest = pool.items.filter((id) => rarity(id) === top && !featured.includes(id));
+  // with no other item at the top rarity the featured take all of it, whatever the share says
+  const share =
+    featured.length === 0 ? 0 : topRest.length === 0 ? 1000 : (pool.featuredSharePm ?? 0);
   return pool.items.map((id) => {
     const r = rarity(id);
     const rate = (pool.rates[r] ?? 0) / 10;

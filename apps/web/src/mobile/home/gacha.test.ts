@@ -22,6 +22,12 @@ describe("the gacha tab (etapa 3, paso 6)", () => {
     expect(odds.reduce((a, o) => a + o.percent, 0)).toBeCloseTo(100);
   });
 
+  it("publishes what rollGacha draws when every item is featured: no rest to share with", () => {
+    const items = ["peregrina", "eleonora"];
+    const odds = gachaOdds({ ...pool, items, featured: items, featuredSharePm: 500 }, rarityOf);
+    expect(odds.map((o) => o.percent)).toEqual([50, 50]);
+  });
+
   it("draws the seed once, in hex, and keeps one already there", () => {
     const a = withSeed(NEW_ACCOUNT, () => new Uint8Array([0, 15, 255]));
     expect(a.seed).toBe("000fff");

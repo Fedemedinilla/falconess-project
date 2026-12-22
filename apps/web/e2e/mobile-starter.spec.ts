@@ -99,3 +99,29 @@ for (const [w, h, font] of [
     const note = await page.locator("#m-inicial-aviso").boundingBox();
     expect(unique && note && unique.y + unique.height <= note.y + 1).toBe(true);
   });
+
+test("chosen in another tab meanwhile: this one goes on with her, not with a dead button", async ({
+  page,
+}) => {
+  await page.goto("./#juego");
+  await pastTitle(page);
+  await openSheetOf(page, "cernicala");
+  await page.click("#m-inicial-elegir");
+  await page.evaluate(([key, a]) => localStorage.setItem(key as string, JSON.stringify(a)), [
+    ACCOUNT_KEY,
+    {
+      v: 1,
+      feathers: 0,
+      credited: [],
+      firstGrade: [],
+      starter: "caracara",
+      owned: { caracara: 1 },
+    },
+  ] as const);
+  await page.click("#m-inicial-confirmar");
+  await expect(page.locator("#m-inicial")).toHaveCount(0);
+  await expect(page.locator("#m-pestanas")).toBeVisible();
+  const kept = await account(page);
+  expect(kept.starter).toBe("caracara");
+  expect(kept.owned).toEqual({ caracara: 1 });
+});

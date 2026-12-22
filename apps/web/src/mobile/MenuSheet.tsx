@@ -3,6 +3,7 @@ import { readKey, removeKey, sessionStore, writeKey } from "../game/storage";
 import { type Lang, lang, setLang } from "../text/lang";
 import { ui } from "../text/ui";
 import { cx } from "../ui/cx";
+import { isRepeatTap } from "../ui/tap";
 import { useHeld, useModalDialog } from "../ui/useModalDialog";
 import { Glyph, type GlyphName } from "./Glyph";
 import m from "./MenuSheet.module.css";
@@ -253,13 +254,21 @@ function ActionRow({
 /**
  * «Nueva temporada»: two taps, always. The confirm takes the row's place in the same box, so
  * nothing under it moves between the two taps (it used to grow from 48 to 56 px and wrap, pushing
- * «Cerrar» down about 24 px).
+ * «Cerrar» down about 24 px). It sits under the same finger, so the second click of a double tap
+ * does not count as the answer (`isRepeatTap`).
  */
 function NewSeasonRow({ onNew }: { onNew: () => void }) {
   const [confirm, setConfirm] = useState(false);
   if (confirm)
     return (
-      <button type="button" className={cx(m.newBtn, m.newYes)} id="m-nueva-si" onClick={onNew}>
+      <button
+        type="button"
+        className={cx(m.newBtn, m.newYes)}
+        id="m-nueva-si"
+        onClick={(e) => {
+          if (!isRepeatTap(e)) onNew();
+        }}
+      >
         {ui("ui.m.new.confirm")}
       </button>
     );
