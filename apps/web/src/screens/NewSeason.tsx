@@ -6,6 +6,7 @@ import { ScreenExplainDefault } from "../app/ExplainDefault";
 import { useDetail, useGlobalDetail } from "../app/explain";
 import { SavedRunNotice } from "../app/SavedRunNotice";
 import { navigate } from "../app/useRoute";
+import { PASTE_LIMITS } from "../game/run";
 import { randomSeed } from "../game/seed";
 import { useGame } from "../game/useGame";
 import { gameBrief, uiAt } from "../text/brief";
@@ -278,6 +279,8 @@ export function NewSeason() {
             className={s.seedInput}
             value={seed}
             onChange={(e) => setSeed(e.target.value)}
+            // what this season exports can be pasted back
+            maxLength={PASTE_LIMITS.seed}
             autoComplete="off"
             spellCheck={false}
             inputMode="text"

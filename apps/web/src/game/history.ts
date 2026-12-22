@@ -5,10 +5,11 @@ import { type KeyValueStore, keepUnreadable, readKey, writeKey } from "./storage
 
 /**
  * This browser's seasons (owner 2026-11-11: «exportar temporadas anteriores»): every run played
- * here, finished or not, newest first, one entry per seed, at most `MAX_SEASONS`. Each entry keeps
- * the save itself (seed + inputs, what «Exportar» hands out) and a few facts for the list. The
- * controller updates the entry of the run in play after every step, so starting a new season
- * never loses the old one. Anything stored that does not read back is dropped.
+ * here, finished or not, newest first, one entry per season, at most `MAX_SEASONS`. Each entry
+ * keeps the save itself (seed + inputs, what «Exportar» hands out) and a few facts for the list.
+ * The controller updates the entry of the run in play after every step, so starting or loading a
+ * season never loses another one, not even of the same seed. Anything stored that does not read
+ * back is dropped.
  */
 export const HISTORY_KEY = "falconess.juego.temporadas";
 export const MAX_SEASONS = 30;
@@ -51,9 +52,25 @@ export function readHistory(store: KeyValueStore | undefined): SeasonEntry[] {
   return out;
 }
 
-/** Keep `entry` first, replacing the entry of the same seed. True when stored. */
-export function putHistory(store: KeyValueStore | undefined, entry: SeasonEntry): boolean {
-  const rest = readHistory(store).filter((e) => e.seed !== entry.seed);
+/** A save's text with its fields in the schema's order (a run in play keeps them as they came). */
+function canonical(save: string): string {
+  const parsed = parseSavedRun(save, "v1");
+  return parsed.ok ? serializeRun(parsed.run) : save;
+}
+
+/**
+ * Keep `entry` first, in place of the same season: the one with its save, or with `before`, the
+ * save of the run in play before this step. True when stored.
+ */
+export function putHistory(
+  store: KeyValueStore | undefined,
+  entry: SeasonEntry,
+  before?: string,
+): boolean {
+  const same = new Set([entry.save, ...(before === undefined ? [] : [before])].map(canonical));
+  const rest = readHistory(store).filter(
+    (e) => e.seed !== entry.seed || !same.has(canonical(e.save)),
+  );
   return writeKey(store, HISTORY_KEY, JSON.stringify([entry, ...rest].slice(0, MAX_SEASONS)));
 }
 

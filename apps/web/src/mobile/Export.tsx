@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { exportFileName, type SeasonEntry } from "../game/history";
 import { locale } from "../text/lang";
-import { gameText, ui } from "../text/ui";
+import { gameTextOr, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { useHeld, useModalDialog } from "../ui/useModalDialog";
 import { Glyph } from "./Glyph";
@@ -198,7 +198,7 @@ export function ExportSheet({
 
 /** One season of the history as a line: «Peregrina · Exigente», «Nota B · completa». */
 function entryLine(entry: SeasonEntry): { name: string; detail: string } {
-  const name = `${gameText(`falconess.${entry.falconessId}`)} · ${ui(`ui.m.difficulty.${entry.difficulty}`)}`;
+  const name = `${gameTextOr(`falconess.${entry.falconessId}`, entry.falconessId)} · ${ui(`ui.m.difficulty.${entry.difficulty}`)}`;
   const detail =
     entry.status === "active"
       ? ui("ui.m.history.active", { turn: entry.turn })
@@ -255,7 +255,7 @@ export function HistorySheet({
             const line = entryLine(e);
             const when = new Date(e.updatedAt);
             return (
-              <li key={e.seed} className={s.histRow} data-seed={e.seed}>
+              <li key={e.save} className={s.histRow} data-seed={e.seed}>
                 <span className={s.histT}>
                   <b>{line.name}</b>
                   <span>{line.detail}</span>

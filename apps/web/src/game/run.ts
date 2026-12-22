@@ -73,6 +73,30 @@ export function parseSavedRun(text: string, currentRuleset: string): ParseRunRes
   };
 }
 
+/**
+ * What a pasted run may bring: a season is 48 weeks with an event at most each plus its workshop
+ * visits, and the seed is what the page's own field takes. Past them it is refused before it
+ * replays: the visits cost quadratic time on the page's thread, and the seed is stored four times.
+ */
+export const PASTE_LIMITS = { chars: 100_000, inputs: 500, seed: 64 } as const;
+
+/** `parseSavedRun` for a text somebody pasted: refused as `format` when it is past the limits. */
+export function parsePastedRun(text: string, currentRuleset: string): ParseRunResult {
+  const over = (what: string, n: number, max: number): ParseRunResult => ({
+    ok: false,
+    error: "format",
+    detail: `${what}: ${n} > ${max}`,
+  });
+  if (text.length > PASTE_LIMITS.chars) return over("$", text.length, PASTE_LIMITS.chars);
+  const parsed = parseSavedRun(text, currentRuleset);
+  if (!parsed.ok) return parsed;
+  const { seed, inputs } = parsed.run;
+  if (seed.length > PASTE_LIMITS.seed) return over("$.seed", seed.length, PASTE_LIMITS.seed);
+  if (inputs.length > PASTE_LIMITS.inputs)
+    return over("$.inputs", inputs.length, PASTE_LIMITS.inputs);
+  return parsed;
+}
+
 /** One line of JSON, field order fixed: easy to paste into a chat or an issue. */
 export function serializeRun(run: SavedRun): string {
   return JSON.stringify({

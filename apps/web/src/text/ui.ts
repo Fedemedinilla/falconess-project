@@ -27,3 +27,15 @@ export function uiCount(key: string, n: number): string {
 export function gameText(textKey: string): string {
   return getContent().t(textKey);
 }
+
+/**
+ * The game text of an id that came from storage, or the id itself when this version has no text for
+ * it: a box or a season kept by another version must not take the page down.
+ */
+export function gameTextOr(textKey: string, id: string): string {
+  try {
+    return gameText(textKey);
+  } catch {
+    return id;
+  }
+}

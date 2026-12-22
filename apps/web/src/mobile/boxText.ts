@@ -1,5 +1,5 @@
 import type { BlackBox } from "@falconess/schema";
-import { gameText, ui } from "../text/ui";
+import { gameText, gameTextOr, ui } from "../text/ui";
 
 /**
  * «Caja negra: Agilidad ★★ · Remate A», then what a farming season's box adds (ADR-0020): its
@@ -33,7 +33,7 @@ export function boxText(box: BlackBox): string {
   if (f.unique !== undefined)
     parts.push(
       ui("ui.m.box.more.unique", {
-        skill: gameText(`skill.${f.unique.skill}`),
+        skill: gameTextOr(`skill.${f.unique.skill}`, f.unique.skill),
         stars: "★".repeat(f.unique.stars),
       }),
     );

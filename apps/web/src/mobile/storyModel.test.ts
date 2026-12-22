@@ -348,3 +348,20 @@ describe("her reply after a scene (usted → tú, chapter 6)", () => {
     expect(replyKeysFor(plain, new Set(["peregrina-first-vos"]))).toEqual(topic.replyKeys);
   });
 });
+
+describe("a seed named like something every object has (a pasted run may bring one)", () => {
+  it.each(["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"])(
+    "«%s» has seen nothing, then what it marks, and it is kept",
+    (seed) => {
+      const kv = memoryStore();
+      const story = createStoryStore(kv);
+      expect([...story.seenInRun(seed)]).toEqual([]);
+      story.markSeen(seed, "peregrina-prologue");
+      expect([...story.seenInRun(seed)]).toEqual(["peregrina-prologue"]);
+      expect([...createStoryStore(kv).seenInRun(seed)]).toEqual(["peregrina-prologue"]);
+      // another tab marks another scene of the same season: both stay
+      createStoryStore(kv).markSeen(seed, "peregrina-1");
+      expect([...story.seenInRun(seed)]).toEqual(["peregrina-prologue", "peregrina-1"]);
+    },
+  );
+});

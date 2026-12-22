@@ -1,6 +1,6 @@
 import type { BlackBox } from "@falconess/schema";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { gameText, ui } from "../text/ui";
+import { gameText, gameTextOr, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { useFlowTimer } from "../ui/flowTimer";
 import { isRepeatTap } from "../ui/tap";
@@ -91,7 +91,7 @@ export function InspirationOverlay({
         <ul className={s.list}>
           {scene.records.map((r) => {
             const id = boxes[r.parent];
-            const f = id && gameText(`falconess.${id}`);
+            const f = id && gameTextOr(`falconess.${id}`, id);
             return (
               <li
                 key={r.parent}
