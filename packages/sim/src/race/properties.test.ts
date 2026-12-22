@@ -4,8 +4,10 @@ import {
   frameEntry,
   monotone,
   noBoost,
+  quiet,
   raceProperties,
   solo,
+  spurtOf,
   testCourse,
 } from "../../tests/support/race-properties.js";
 import { SPEC_RULESET } from "./testing/spec-ruleset.js";
@@ -78,5 +80,20 @@ describe("P3 tier (b): the counterexample of the CI run on 90d9372 (fast-check s
       numRuns: 1,
       endOnFailure: true,
     });
+  });
+});
+
+describe("P3 tier (b) and the sprint plan (ADR-0036)", () => {
+  const course = testCourse([{ type: "flat", length: 912 }], "flat-mono");
+  const base = { agility: 723, stamina: 297, technique: 50, courage: 54, intelligence: 50 };
+  const plan = (agility: number) =>
+    spurtOf(
+      quiet(SPEC_RULESET),
+      frameEntry(SPEC_RULESET, "etoile", { ...base, agility }, course),
+      course,
+    );
+
+  it("one more point of agility (918 → 919) turns the spurt that starts at once into one that waits", () => {
+    expect([plan(723), plan(918), plan(919)]).toEqual(["atOnce", "atOnce", "waits"]);
   });
 });

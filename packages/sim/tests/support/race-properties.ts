@@ -33,7 +33,8 @@ import type { Ruleset } from "../../src/rulesets/index.js";
 /**
  * The properties of docs/race-engine.md 24.2 as a suite parameterised by ruleset, with fast-check:
  * P1 determinism, P2 symmetry (exact with noise off, statistical with noise), P3 agility
- * monotonicity in the three tiers of ADR-0003 D41 with tier (a) as D52 narrows it (and P9 for
+ * monotonicity in the three tiers of ADR-0003 D41 with tier (a) as D52 narrows it
+ * and tier (b) as ADR-0036 does (and P9 for
  * stamina), P4 bounds on every tick, P5 log consistency (P5b boostMode hysteresis), P6 RNG
  * accounting and isolation (P6b ablation alignment), P7 options invariance and a coverage check
  * of the controller. P4, P5 and P6 also draw race positions other than the wings' (ADR-0008). Every property runs the 500 cases 24.2 asks for (`RUNS`); every case is a
@@ -336,9 +337,26 @@ export function solo(ruleset: Ruleset, e: RaceEntry, course: Course) {
   return { milli: r.finishMilli ?? Number.MAX_SAFE_INTEGER, exhausted: r.exhausted, q };
 }
 
+/** The first sprint plan of a solo run: a spurt from the plan point, one that waits, or none. */
+export function spurtOf(
+  ruleset: Ruleset,
+  e: RaceEntry,
+  course: Course,
+): "atOnce" | "waits" | "none" {
+  const log = simulateRace(ruleset, [e], course, "mono", { detail: "full" });
+  for (const ev of log.events ?? [])
+    if (ev.kind === "sprintPlan") {
+      if (ev.levelMms === 0) return "none";
+      return ev.startMm > ev.posMm ? "waits" : "atOnce";
+    }
+  return "none";
+}
+
 /**
  * The three tiers of ADR-0003 D41 for one stat raised by d (solo, flat, noise off, no actives),
- * tier (a) as ADR-0003 D52 narrows it.
+ * tier (a) as ADR-0003 D52 narrows it and tier (b) as ADR-0036 does: more agility that turns a
+ * spurt that starts at once into one that waits gets the 0.5 % of tier (c). The plans are read only
+ * for a pair past the one-tick bound, so every other pair keeps it.
  */
 export function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a" | "bc") {
   const ruleset = tiers === "a" ? noBoost(R) : quiet(R);
@@ -356,9 +374,16 @@ export function monotone(R: Ruleset, statName: "agility" | "stamina", tiers: "a"
       // (SPEC_RULESET). The two measured cases are pinned in properties.test.ts
       if (!lo.exhausted && !hi.exhausted) expect(hi.milli).toBeLessThanOrEqual(lo.milli);
       else expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // tier (c), D52
-    } else if (!lo.exhausted && !hi.exhausted)
-      expect(hi.milli).toBeLessThanOrEqual(lo.milli + 1000 * lo.q); // tier (b)
-    else expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // tier (c)
+    } else if (!lo.exhausted && !hi.exhausted) {
+      const switched =
+        statName === "agility" &&
+        hi.milli > lo.milli + 1000 * lo.q &&
+        spurtOf(ruleset, frameEntry(R, frameId, base, course), course) === "atOnce" &&
+        spurtOf(ruleset, frameEntry(R, frameId, raised, course), course) === "waits";
+      if (switched)
+        expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // ADR-0036
+      else expect(hi.milli).toBeLessThanOrEqual(lo.milli + 1000 * lo.q); // tier (b)
+    } else expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * 1005); // tier (c)
   });
 }
 

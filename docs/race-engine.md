@@ -2181,7 +2181,10 @@ planErrorMax = 0`.
   `q = 1` for continuous frames (accumulator and plan quantisation: at most one tick) and, for pulse
   frames, `q = 1 + ceilDiv(R.pulseTicks × BpMax, vC0)` (one burst of the largest pulse thrust,
   `BpMax = fl(fl(Bpc[0] × max(airPm), 1000) × stoopMax, 1000)`, at the slowest flat cruise `vC0`:
-  ≈ 4 ticks for shiden; a faster runner can lose its last whole burst to the line);
+  ≈ 4 ticks for shiden; a faster runner can lose its last whole burst to the line); a pair whose
+  first sprint plan goes from a spurt that starts at once to one that waits falls under the 0.5 % of
+  (c) (ADR-0036: 4 pairs in 600 000 of every frame, all etoile, and
+  17 in 150 000 of etoile alone, worst 0.32 %);
   (c) either run exhausts: `≤ finishMilli(A) × 1005 / 1000` (a genuine plan/exhaustion
   interaction). Spec-prototype measurement (revision 2 constants): 0 inversions in 1500 pairs for
   (a); (b) 15 inversions in 976 pairs, worst 121 mt for continuous frames and 1106 mt for one
