@@ -9,27 +9,39 @@ import { describe, expect, it } from "vitest";
  */
 const SIM_SRC = join(process.cwd(), "packages/sim/src");
 const RNG_SRC = join(process.cwd(), "packages/rng/src");
+const SCHEMA_SRC = join(process.cwd(), "packages/schema/src");
 
 const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [
   { re: /\bMath\.random\b/, why: "randomness must come from rng.next*(stream)" },
   { re: /\bDate\b/, why: "no clock in the simulation" },
-  { re: /\bperformance\.now\b/, why: "no clock in the simulation" },
   {
-    re: /\bMath\.(pow|sin|cos|tan|exp|log|sqrt|cbrt|atan2?)\b/,
-    why: "no transcendental floats; use tables and integer products",
+    re: /\b(performance|setTimeout|setInterval|queueMicrotask)\b/,
+    why: "no clock in the simulation",
   },
+  {
+    // the exact ones only: a list of the forbidden ones forgets some (log2, hypot, fround)
+    re: /\bMath\.(?!(?:abs|ceil|clz32|floor|imul|max|min|round|sign|trunc)\b)\w/,
+    why: "only the exact Math functions; use tables and integer products",
+  },
+  { re: /\bMath\b(?!\.)/, why: "Math only as Math.<name>, or this test cannot read it" },
   { re: /\*\*/, why: "no exponent operator; use integer products" },
   {
-    re: /from\s+["'](react|phaser|@supabase\/[^"']*|vite|node:[^"']*)["']/,
-    why: "sim has no runtime or framework deps",
+    re: /\bfrom\s+["'](?!\.{1,2}\/|@falconess\/(?:rng|schema)["']|zod["'])/,
+    why: "sim imports only itself, @falconess/rng and @falconess/schema (and schema, zod)",
   },
-  { re: /\bimport\(["']/, why: "no dynamic imports in sim" },
+  { re: /\bimport\s*\(/, why: "no dynamic imports in sim" },
+  { re: /\bIntl\b|\.localeCompare\b|\.toLocale\w+/, why: "no order or text by machine language" },
+  { re: /\bcrypto\b/, why: "randomness must come from rng.next*(stream)" },
+  { re: /\b(globalThis|eval|WeakRef|FinalizationRegistry)\b/, why: "no way around this list" },
+  { re: /^(export\s+)?(let|var)\s/, why: "no module state: a race would depend on the last one" },
   { re: /\bprocess\.\w+/, why: "no process access in sim" },
   { re: /\bwindow\b|\bdocument\b|\blocalStorage\b/, why: "no DOM in sim" },
   { re: /\bas unknown as\b/, why: "CLAUDE.md forbids `as unknown as`" },
-  { re: /@ts-ignore|@ts-expect-error/, why: "CLAUDE.md forbids ts-ignore" },
   { re: /:\s*any\b|<any>|as any\b/, why: "CLAUDE.md forbids any" },
 ];
+
+/** Read on the whole text: TypeScript takes these from comments, which the rules above skip. */
+const DIRECTIVE = /@ts-(ignore|expect-error|nocheck)\b/;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -40,22 +52,30 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function violations(dir: string): string[] {
-  const found: string[] = [];
-  for (const file of walk(dir)) {
-    // Blank out block comments but keep newlines so line numbers stay right.
-    const source = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, (m) =>
-      m.replace(/[^\n]/g, " "),
-    );
-    const lines = source.split("\n");
-    lines.forEach((line, i) => {
-      const code = line.replace(/\/\/.*$/, ""); // ignore trailing comments
-      for (const { re, why } of FORBIDDEN) {
-        if (re.test(code)) found.push(`${file}:${i + 1}: ${why}\n    ${line.trim()}`);
-      }
-    });
-  }
+/** A string or a trailing comment, whichever starts first: a `//` inside quotes is not a comment. */
+const STRING_OR_COMMENT = /(["'`])(?:\\.|(?!\1).)*\1|\/\/.*$/g;
+
+/** The rules broken by one source text, each with its line. */
+function scan(text: string): { line: number; why: string; code: string }[] {
+  const found: { line: number; why: string; code: string }[] = [];
+  text.split("\n").forEach((line, i) => {
+    if (DIRECTIVE.test(line))
+      found.push({ line: i + 1, why: "CLAUDE.md forbids ts-ignore", code: line.trim() });
+  });
+  // Blank out block comments but keep newlines so line numbers stay right.
+  const source = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  source.split("\n").forEach((line, i) => {
+    const code = line.replace(STRING_OR_COMMENT, (m) => (m.startsWith("//") ? "" : m));
+    for (const { re, why } of FORBIDDEN)
+      if (re.test(code)) found.push({ line: i + 1, why, code: line.trim() });
+  });
   return found;
+}
+
+function violations(dir: string): string[] {
+  return walk(dir).flatMap((file) =>
+    scan(readFileSync(file, "utf8")).map((v) => `${file}:${v.line}: ${v.why}\n    ${v.code}`),
+  );
 }
 
 describe("purity guard", () => {
@@ -67,6 +87,10 @@ describe("purity guard", () => {
     expect(violations(RNG_SRC)).toEqual([]);
   });
 
+  it("packages/schema, which the engine reads its data with, has no nondeterministic code", () => {
+    expect(violations(SCHEMA_SRC)).toEqual([]);
+  });
+
   it("packages/sim declares no third-party dependencies", () => {
     const pkg = JSON.parse(
       readFileSync(join(process.cwd(), "packages/sim/package.json"), "utf8"),
@@ -75,5 +99,50 @@ describe("purity guard", () => {
     };
     const deps = Object.keys(pkg.dependencies ?? {});
     expect(deps.filter((d) => !d.startsWith("@falconess/"))).toEqual([]);
+  });
+});
+
+/**
+ * What the guard has to see. The audit of 2026-12-22 found that a blacklist lets these through:
+ * every line below broke a rule of CLAUDE.md «Arquitectura» and the test stayed green.
+ */
+describe("purity guard sees", () => {
+  const CASES: ReadonlyArray<[string, string]> = [
+    ["a Math function outside the exact ones", "const a = Math.log2(x);"],
+    ["Math.hypot, whose last bit depends on the engine", "const a = Math.hypot(x, y);"],
+    ["Math by index", 'const a = Math["pow"](x, 2);'],
+    ["Math taken apart", "const { pow } = Math;"],
+    ["an order that depends on the machine's language", "ids.sort((a, b) => a.localeCompare(b));"],
+    ["a text that depends on the machine's language", "const a = n.toLocaleString();"],
+    ["Intl", "const f = new Intl.NumberFormat();"],
+    ["a random source outside the rng", "crypto.getRandomValues(buf);"],
+    ["a timer", "setTimeout(run, 0);"],
+    ["any clock of the page", "const a = performance.timeOrigin;"],
+    ["a Node module by its old name", 'import fs from "fs";'],
+    ["code after a URL in a string", 'const u = "https://x"; const a = Math.random();'],
+    ["globalThis", "const g = globalThis;"],
+    ["state kept between races", "let lastRace = 0;"],
+    ["an exported counter", "export let races = 0;"],
+    ["a dynamic import by name", "const m = await import(name);"],
+    ["a package outside the engine", 'import { z } from "zod-other";'],
+    ["a ts-ignore in a comment", "// @ts-ignore\nconst x = 1;"],
+    ["a ts-expect-error in a block comment", "/* @ts-expect-error */ const x = 1;"],
+    ["a ts-nocheck", "// @ts-nocheck"],
+  ];
+  for (const [what, code] of CASES)
+    it(what, () => {
+      expect(scan(code), code).not.toEqual([]);
+    });
+
+  it("lets the exact Math functions, the rng and comments through", () => {
+    for (const ok of [
+      "const a = Math.floor(x) + Math.min(a, b) + Math.max(a, b) + Math.abs(c);",
+      'import { Rng } from "@falconess/rng";',
+      'import { z } from "zod";',
+      'import { at } from "./state.js";',
+      "// Math.log2 would drift between engines",
+      "  let local = 0;",
+    ])
+      expect(scan(ok), ok).toEqual([]);
   });
 });
