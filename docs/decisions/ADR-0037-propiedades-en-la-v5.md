@@ -1,0 +1,53 @@
+# ADR-0037 · La v5 corre 10 de las 14 propiedades de carrera, con tope de 1 % en monotonía
+
+- **Estado:** aceptada por el dueño (2026-12-22, card «¿Qué hacemos con las propiedades de carrera en
+  la v5?», opción «Correr en la v5 las que valen ahí»).
+- **Alcance:** `FLIGHT_SUITE` en `packages/sim/tests/support/race-properties.ts` y su corrida sobre
+  `RULESET_V5` en `packages/sim/src/race/properties-live.test.ts`. No cambian el motor, los rulesets,
+  los golden ni ninguna carrera. Sobre `SPEC_RULESET` y la v1 la suite sigue entera y con los topes
+  de `docs/race-engine.md` §24.2 (ADR-0036 incluido).
+- **Relacionadas:** ADR-0003 D41 y D52, ADR-0033, ADR-0036.
+
+## Contexto
+
+La suite de §24.2 se escribió para el motor de suelo y corría solo sobre `SPEC_RULESET` y la v1. La
+v5 es la versión actual (ADR-0033) y nada vigilaba estas propiedades en ella. Corrida entera sobre la
+v3, la v4 y la v5, fallan las mismas 5 de 14.
+
+Medido en la v5, con los mismos pares que sortea la propiedad:
+
+| Stat        | Alas      | Pares   | Fuera de la regla de §24.2 | Peor caso       | Fuera del 1 % |
+| ----------- | --------- | ------- | -------------------------- | --------------- | ------------- |
+| Agilidad    | todas     | 450 000 | 15                         | 0,76 % (kite)   | 0             |
+| Agilidad    | solo kite | 600 000 | 39                         | 2,08 %, agotada | 7             |
+| Resistencia | todas     | 250 000 | 15 232                     | 0,15 % (6 alas) | 0             |
+
+En Resistencia, kite sola no tiene ningún par fuera de la regla en 300 000, así que P9 no necesita
+semilla fija. Con todas las stats en 150 o más, ningún par de Agilidad pasa la regla en 150 000.
+
+## Decisión
+
+La v5 corre 10 de las 14 propiedades. P3 (b)(c) y P9 usan un solo tope: más Agilidad o más
+Resistencia nunca cuesta más de 1 % del tiempo, se agote o no. Las otras 8 corren sin cambios.
+
+Los pares de P3 salen de una semilla fija. Kite pasa el 1 % en 7 de 600 000 pares propios, todos con
+Resistencia y Técnica por debajo de 100. Con pares nuevos en cada corrida, la CI volvería a fallar al
+azar en commits que no tocan la carrera. Con la semilla fija solo falla si cambia el motor, el
+contenido o la prueba.
+
+Quedan afuera cuatro:
+
+- **P2, empate exacto:** builds iguales sin ruido no llegan juntas.
+- **P3 (a), sin boost:** se pasa por milésimas de tick (5 mt en el contraejemplo).
+- **P5, registro:** la cuenta de energía de la prueba no cierra.
+- **P7, opciones:** `derived.flightPlan` solo sale en el registro completo. Los resultados dan iguales.
+
+De P2, P3 (a) y P5 no se diagnosticó la causa.
+
+## Consecuencias
+
+- Un cambio que rompa en la v5 el determinismo, los límites por tick, los sorteos o la monotonía más
+  allá del 1 % falla en `verify`.
+- La semilla fija mira siempre los mismos 500 pares: no encuentra casos raros nuevos.
+- Que más Resistencia cueste hasta 0,15 % en 1 de cada 16 pares queda tolerado y sin causa conocida.
+- Sumar una de las cuatro que faltan pide adaptarla al vuelo y sacarla de `omit`.
