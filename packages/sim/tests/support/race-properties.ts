@@ -463,29 +463,21 @@ export type PropertySuite = {
    * cap (7 in 600 000), so new draws would turn the CI red on commits that never touched the race.
    */
   agilitySeed: number | null;
-  /**
-   * The most Technique of the fields whose log P5 parses with the schema; null takes any. In v4 and
-   * v5 a landing past 1025 gives speed instead of taking it, and its log carries a negative loss
-   * the schema refuses (docs/auditorias/2026-12-22-motor.md): null again when the engine is fixed.
-   */
-  schemaTechniqueMax: number | null;
 };
 const WHOLE_SUITE: PropertySuite = {
   monotoneCapPm: null,
   agilitySeed: null,
-  schemaTechniqueMax: null,
 };
 
 /** The bounds of the flight engine (ADR-0038): monotonicity capped at 1 %. */
 export const FLIGHT_SUITE: PropertySuite = {
   monotoneCapPm: 10,
   agilitySeed: 1344250179,
-  schemaTechniqueMax: 1025,
 };
 
 /** Register the 24.2 properties for `R`; call it inside a describe that names the ruleset. */
 export function raceProperties(R: Ruleset, suite: PropertySuite = WHOLE_SUITE): void {
-  const { monotoneCapPm: cap, agilitySeed: seed, schemaTechniqueMax } = suite;
+  const { monotoneCapPm: cap, agilitySeed: seed } = suite;
   const F = flightOf(R);
 
   // --- P1 ----------------------------------------------------------------------------------------
@@ -751,17 +743,10 @@ export function raceProperties(R: Ruleset, suite: PropertySuite = WHOLE_SUITE): 
     );
 
     it(
-      schemaTechniqueMax === null
-        ? "the log is one its own schema takes, field by field"
-        : `the log is one its own schema takes, field by field, up to ${schemaTechniqueMax} of Technique`,
+      "the log is one its own schema takes, field by field",
       () => {
-        const max = schemaTechniqueMax ?? Number.POSITIVE_INFINITY;
         fc.assert(
-          fc.property(positionedFieldArb(1, 8), courseArb, seedArb, (drawn, course, seed) => {
-            const entries = drawn.map((e) => ({
-              ...e,
-              stats: { ...e.stats, technique: Math.min(e.stats.technique, max) },
-            }));
+          fc.property(positionedFieldArb(1, 8), courseArb, seedArb, (entries, course, seed) => {
             const log = simulateRace(R, entries, course, seed);
             expect(RaceLogSchema.parse(log)).toEqual(log);
           }),

@@ -67,3 +67,5 @@ entonces la v5 corre la suite entera; `omit` se borró. No cambia el motor ni ni
 
 P5 suma además un caso con ocho corredoras casi iguales y un solo replaneo permitido, porque con
 campos al azar el tope de replaneos casi no se toca.
+
+Desde ADR-0040 el aterrizaje de la v5 no acelera, y P5 valida el registro con cualquier Técnica.
