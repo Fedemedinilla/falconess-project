@@ -13,6 +13,7 @@ import {
   vigor,
 } from "@falconess/sim";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
+import { browserStore, readKey, writeKey } from "../game/storage";
 import { goalStatuses } from "../screens/model/season";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
@@ -401,18 +402,12 @@ const GUIDE_KEY = "falconess.juego.guia";
 
 /** Whether this browser has opened the guide (the dot on its tab until then). */
 export function guideSeen(): boolean {
-  try {
-    return globalThis.localStorage?.getItem(GUIDE_KEY) === "1";
-  } catch {
-    return true;
-  }
+  const store = browserStore();
+  // with no storage the dot would come back on every visit
+  return store === undefined || readKey(store, GUIDE_KEY) === "1";
 }
 export function markGuideSeen(): void {
-  try {
-    globalThis.localStorage?.setItem(GUIDE_KEY, "1");
-  } catch {
-    // no storage: it shows again next visit
-  }
+  writeKey(browserStore(), GUIDE_KEY, "1");
 }
 
 export function GuidePanel({ onDone }: { onDone?: () => void }) {

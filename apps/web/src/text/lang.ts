@@ -4,6 +4,7 @@
  * English lacks falls back to it. The choice is kept in this browser (when storage works) and the
  * page re-renders in place: the run in play is untouched, it is only words.
  */
+import { browserStore, readKey, writeKey } from "../game/storage";
 
 export type Lang = "es" | "en";
 export const LANGS: readonly Lang[] = ["es", "en"];
@@ -12,12 +13,8 @@ const KEY = "falconess.lang";
 const LOCALES: Readonly<Record<Lang, string>> = { es: "es-ES", en: "en-US" };
 
 function stored(): Lang {
-  try {
-    const v = globalThis.localStorage?.getItem(KEY);
-    return v === "en" || v === "es" ? v : "es";
-  } catch {
-    return "es";
-  }
+  const v = readKey(browserStore(), KEY);
+  return v === "en" || v === "es" ? v : "es";
 }
 
 let current: Lang = stored();
@@ -42,11 +39,8 @@ export function otherLang(l: Lang = current): Lang {
 export function setLang(next: Lang): void {
   if (next === current) return;
   current = next;
-  try {
-    globalThis.localStorage?.setItem(KEY, next);
-  } catch {
-    // no storage (a sandboxed frame): the choice lasts this visit
-  }
+  // with no storage (a sandboxed frame) the choice lasts this visit
+  writeKey(browserStore(), KEY, next);
   if (typeof document !== "undefined") document.documentElement.lang = next;
   for (const f of listeners) f();
 }
