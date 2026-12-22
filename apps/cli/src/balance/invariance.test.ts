@@ -4,8 +4,9 @@
  * step 4): its logs and its reference-policy seasons, recorded on the commit before.
  */
 import { readFileSync } from "node:fs";
+import { loadSeasonContent } from "@falconess/content";
 import { describe, expect, it } from "vitest";
-import { GATED_GROUPS } from "./invariance.js";
+import { baseGroup, GATED_GROUPS, SEASON_FALCONESS } from "./invariance.js";
 
 const REFS = JSON.parse(readFileSync(new URL("./invariance.json", import.meta.url), "utf8")) as {
   full: Record<string, string>;
@@ -16,6 +17,22 @@ describe("B8 gated groups", () => {
   it("gates the v4 logs and seasons (F-10.9a)", () => {
     expect(GATED_GROUPS).toContain("v4");
     expect(GATED_GROUPS).toContain("v4-seasons");
+  });
+
+  it("plays seasons of the whole roster in every frozen version (ADR-0039)", () => {
+    // the letters, growth, passive and unique of a Falconess live in content every version reads:
+    // editing one that no season plays moved old saves with B8 at 0 bytes
+    for (const v of ["v2", "v3", "v4"]) {
+      const played = GATED_GROUPS.filter((g) => baseGroup(g) === v)
+        .flatMap((g) => SEASON_FALCONESS[g] ?? [])
+        .sort();
+      expect(played, v).toEqual([...loadSeasonContent(v).falconess.keys()].sort());
+    }
+  });
+
+  it("races the frozen flight engines up to the cap of 1200 (ADR-0039)", () => {
+    expect(GATED_GROUPS).toContain("v3-high");
+    expect(GATED_GROUPS).toContain("v4-high");
   });
 
   it("has a full and a quick reference for every gated group, and none more", () => {
