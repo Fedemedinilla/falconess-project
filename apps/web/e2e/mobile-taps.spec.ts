@@ -94,15 +94,32 @@ test("another tab spent the feathers: the pull does nothing and the tab says so"
   // the other tab pulls ten: this one still shows its old feathers
   const other = await context.newPage();
   await other.goto("./#juego");
-  await other.evaluate(
-    ([key, a]) => localStorage.setItem(key as string, JSON.stringify(a)),
-    [ACCOUNT_KEY, owner({ feathers: COST, pulls: 10 })] as const,
-  );
+  await other.evaluate(([key, a]) => localStorage.setItem(key as string, JSON.stringify(a)), [
+    ACCOUNT_KEY,
+    owner({ feathers: COST, pulls: 10 }),
+  ] as const);
   await expect(page.locator("#m-gacha-10")).toBeEnabled();
   await page.click("#m-gacha-10");
   await expect(page.locator("#m-gacha-10")).toBeDisabled();
   await expect(page.locator("#m-franja")).toContainText(String(COST));
   expect((await account(page)).pulls).toBe(10);
+});
+
+test("the browser refuses to keep the pull: nothing is paid, and the tab says so", async ({
+  page,
+}) => {
+  await openGacha(page);
+  await page.evaluate((key) => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k === key) throw new DOMException("full", "QuotaExceededError");
+      set.call(this, k, v);
+    };
+  }, ACCOUNT_KEY);
+  await page.click("#m-gacha-10");
+  await expect(page.locator("#m-gacha-sin-guardar")).toHaveText(t("ui.m.gacha.unsaved"));
+  await expect(page.locator("#m-gacha-resultado")).toHaveCount(0);
+  expect((await account(page)).feathers).toBe(COST * 40);
 });
 
 test("a double tap on a full inventory takes one box out, not two", async ({ page }) => {

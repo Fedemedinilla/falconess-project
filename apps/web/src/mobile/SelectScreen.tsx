@@ -615,7 +615,9 @@ function InventoryFull({
               type="button"
               className={h.pill}
               data-action="dismantle"
-              onClick={() => onTakeOut(b.id, true)}
+              onClick={(e) => {
+                if (!isRepeatTap(e)) onTakeOut(b.id, true);
+              }}
             >
               {ui("ui.m.inv.dismantle", { n: value })}
             </button>
@@ -623,7 +625,9 @@ function InventoryFull({
               type="button"
               className={h.pill}
               data-action="break"
-              onClick={() => onTakeOut(b.id, false)}
+              onClick={(e) => {
+                if (!isRepeatTap(e)) onTakeOut(b.id, false);
+              }}
             >
               {ui("ui.m.inv.break")}
             </button>
