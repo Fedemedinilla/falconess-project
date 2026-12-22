@@ -339,9 +339,9 @@ el número del hallazgo.
 **Para cerrar el proyecto**
 
 - **A1** ⬜ 👤 **El crecimiento de Eleonora, solo en la v5** (M1). Después de #213 y #214.
-- **A2** ⬜ 👤 **Entradas y esquema:** el estado con abuelas (M2), la Salida fuera del hangar (M3), las
-  ramas de evento sin validar (M10), el hash de las entradas (M7) y `diveSkill` (M9). Un PR chico que no
-  mueve resultados.
+- **A2** ⬜ 👤 **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
+  que hoy no se ve (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
+  de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
 - **A3** ⬜ 👤 **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
 - **A4** ⬜ 👤 **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
   Caracara y la final Exigente de Peregrina, en un PR con reporte. Después de #214.

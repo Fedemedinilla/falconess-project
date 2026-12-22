@@ -25,7 +25,7 @@ orden. El recomendado es el de la tabla.
 | 6     | #215 | 60 partidas viejas grabadas, con padres, Exigente y su caja               |           |
 | 7     | #212 | La v5 corre las 14 propiedades de carrera (ADR-0038)                      |           |
 | 8     | #209 | La guarda de pureza usa una lista de lo permitido                         |           |
-| 9     | #208 | Permisos mínimos en los trabajos de la CI                                 |           |
+| 9     | #208 | Permisos mínimos en los trabajos de la CI                                 | `balance` |
 | 10    | este | Los dos informes, el ROADMAP y este traspaso                              |           |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
@@ -98,7 +98,7 @@ los números de la rama, Federico eligió «solo ritmo» (decisión 17).
 
 ## Verificación
 
-- Los 13 tests del anexo del informe del motor fallan sobre `2a3e6c4`, cada uno por su motivo.
+- Los 15 tests del anexo del informe del motor fallan sobre `2a3e6c4`, cada uno por su motivo.
 - Cada PR lleva en su cuerpo los comandos que corrió y su resultado.
 - Node es 22.24.0, el de `.nvmrc`, verificado por SHA256.
 
