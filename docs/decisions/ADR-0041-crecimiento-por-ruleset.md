@@ -32,8 +32,12 @@ Temporadas v5 de Eleonora con la jugadora de referencia, en las dos bases de sem
 | ------------------------------ | ------------- | ------------------- | -------------------- |
 | Normal, nota B o mejor (B4)    | 79,9 y 79,1 % | 91,4 y 90,8 %       | 81,6 y 81,0 %        |
 | Exigente, todas las metas (E1) | 77,8 y 78,0 % | 90,0 y 85,6 %       | 78,6 y 76,8 %        |
-- Una partida v5 de Eleonora guardada antes de este cambio se repite con el crecimiento y las metas nuevas,
-  igual que con cualquier cambio de metas de la v5.
+- Una partida v5 de Eleonora a medio jugar se repite con el crecimiento y las metas nuevas, y puede no
+  abrirse: si con las metas nuevas gana menos puntos, una compra de habilidades ya no le alcanza, y si pierde
+  una meta, la temporada termina antes. Le pasa al 5 % de las guardadas en la semana 20 y al 9 % de las de la
+  semana 40 (200 temporadas de la jugadora de referencia, que gasta los puntos al límite). La web avisa «La
+  partida no se pudo reproducir con el contenido de esta versión.». Vale para cualquier cambio de metas de
+  la v5.
 - Las stats base, las letras y la posición siguen sin versión. Si hace falta calibrar una en un solo
   ruleset, se suma al calendario de la misma forma.
 
