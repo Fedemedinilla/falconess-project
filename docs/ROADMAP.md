@@ -344,9 +344,9 @@ en el traspaso.
   que no se veía (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
   de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
 - **A3** ✅ (#218) **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
-- **A4** 🟣 **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
+- **A4** ✅ (#220) **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
   Caracara y la final Exigente de Peregrina, en un PR con reporte.
-- **A5** ⬜ **`/gm/` con su propia cuenta** (W1).
+- **A5** 🟣 **`/gm/` con su propia cuenta** (W1): todo lo que guarda lleva el prefijo `gm/`.
 - **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14).
 
 **Para mantenimiento**
@@ -365,8 +365,8 @@ en el traspaso.
 
 ## Próximos pasos, en orden
 
-1. A4, el margen de B3, B4 y E1 (en PR).
-2. A5 y A6, `/gm/` aparte y el panel «Por qué».
+1. A5, `/gm/` con su propia cuenta (en PR).
+2. A6, el panel «Por qué».
 3. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
 4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 5. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
