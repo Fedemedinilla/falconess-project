@@ -1,5 +1,5 @@
 {
-  "note": "B8 (ADR-0010) references of pnpm balance:barandas: digests of v1 and v2 logs, v2 reference seasons and v3 with each ADR-0011 §7 switch off. Recorded on the prototype race-v3-proto (c3c801a) and identical on race-v3; playtest-ui (0f0460c) gives the same v1, v2 and v2-seasons. v3 and v3-seasons (logs and reference-policy seasons on calendars/v3.json) added by ADR-0027 on playtest-ui (356b745), before ruleset v4. v4 and v4-seasons (logs on the shared tracks and reference-policy seasons on calendars/v4.json) added by ADR-0033 on playtest-ui (d2ca5c3), before the v5 becomes the current ruleset. Rewrite only with --record-invariance and an ADR.",
+  "note": "B8 (ADR-0010) references of pnpm balance:barandas: digests of v1 and v2 logs, v2 reference seasons and v3 with each ADR-0011 §7 switch off. Recorded on the prototype race-v3-proto (c3c801a) and identical on race-v3; playtest-ui (0f0460c) gives the same v1, v2 and v2-seasons. v3 and v3-seasons (logs and reference-policy seasons on calendars/v3.json) added by ADR-0027 on playtest-ui (356b745), before ruleset v4. v4 and v4-seasons (logs on the shared tracks and reference-policy seasons on calendars/v4.json) added by ADR-0033 on playtest-ui (d2ca5c3), before the v5 becomes the current ruleset. The -roster groups (seasons of the other seven Falconess, v1 to v4) and the -high groups (v3 and v4 logs at 900 to 1200) added by ADR-0039 on playtest-ui (2a3e6c4). Rewrite only with --record-invariance and an ADR.",
   "full": {
     "v1": "3f359e98eb18471d9f5f20e9",
     "v2": "af3b15e98247554e6635ed36",
@@ -19,7 +19,13 @@
     "off-lines": "30d1d40567f0414711e2448c",
     "off-r5": "fd5f5478b0c46232b9736835",
     "off-1-3": "b0e1fe990bff62361532c9a8",
-    "off-1-2": "ddcd8e0cfe86fc0b172a8716"
+    "off-1-2": "ddcd8e0cfe86fc0b172a8716",
+    "v1-roster": "3d0e91eb6e751baaaee44df5",
+    "v2-roster": "b26e6d6ce1a1f3e839d82d56",
+    "v3-roster": "b9d15e505b9fd4ed5c18a060",
+    "v4-roster": "f5af7dd89657c47b2dc07e7e",
+    "v3-high": "357f50647a565163584234d9",
+    "v4-high": "6e9077a1bed5696269bdf924"
   },
   "quick": {
     "v1": "36d9797ed6c5f17c3be5ff25",
@@ -40,6 +46,12 @@
     "off-lines": "1a358fbc83616a19d1d0476e",
     "off-r5": "c73935d4ceaf23a728677e83",
     "off-1-3": "fb1337ef3b56ac2fd04f7ee1",
-    "off-1-2": "1f93164daa70e056d30c7e9e"
+    "off-1-2": "1f93164daa70e056d30c7e9e",
+    "v1-roster": "a05b2bd43574952889893962",
+    "v2-roster": "34c7eadae629640f636cfb22",
+    "v3-roster": "780a2b720c8f945353248702",
+    "v4-roster": "9b93bcc12bb0367a2343cc19",
+    "v3-high": "c0159c5249e019fcc0604836",
+    "v4-high": "dc8bcb22b41593b59d73d28d"
   }
 }
