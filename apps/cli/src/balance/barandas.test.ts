@@ -278,7 +278,8 @@ describe("barandas.json keeps ADR-0010's thresholds", () => {
       maxPct: 85,
       statScalePm: 1200,
       seasonsPerBase: 1000,
-      falconess: ["peregrina", "cernicala", "caracara"],
+      // the five that can be drawn (packages/content/gacha.json), not only the three of ADR-0012
+      falconess: ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"],
       parents: {
         peregrina: [
           { stat: "agility", stars: 2 },

@@ -128,6 +128,7 @@ del prototipo, commit `f08bde5`).
   entrenar (palancas 1 a 3). Nunca la Agilidad ni una regla del motor.
 - **Hoy:** pasa. Peregrina 70,7 %, Cernícala 74,9 %, Caracara 70,7 %; 4,2 puntos entre la mejor y la
   peor.
+- **2026-12-22:** mide también a Alcotana y Eleonora, que salen en la gacha (ADR-0028 §13).
 
 ### B5 · La Agilidad es el pilar
 
@@ -206,6 +207,7 @@ del prototipo, commit `f08bde5`).
   con `fieldPm` 1100 (sus propias metas, ADR-0014) y queda en 80,1 / 78,6 %. Peregrina baja a 64-65 %
   por la Inteligencia de las semanas que ya no van al taller (Milana la convierte en sus stats): es
   del diseño y sigue en la banda (`temporada-v3.md`, «El taller sin semana en Exigente»).
+- **2026-12-22:** mide también a Alcotana y Eleonora, sin cajas (ADR-0028 §13).
 
 ## 5. Las cuatro palancas
 

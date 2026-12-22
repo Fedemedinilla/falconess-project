@@ -457,35 +457,35 @@
         "courseId": "steps",
         "minPlace": 1,
         "grade": "g3",
-        "fieldPm": 735
+        "fieldPm": 800
       },
       {
         "turn": 20,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g3",
-        "fieldPm": 735
+        "fieldPm": 790
       },
       {
         "turn": 30,
         "courseId": "steps",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 893
+        "fieldPm": 950
       },
       {
         "turn": 40,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 893
+        "fieldPm": 930
       },
       {
         "turn": 48,
         "courseId": "overlook",
         "minPlace": 3,
         "grade": "g1",
-        "fieldPm": 945
+        "fieldPm": 1100
       }
     ],
     "azora": [
@@ -515,25 +515,25 @@
         "turn": 12,
         "courseId": "breakaway",
         "minPlace": 5,
-        "fieldPm": 940
+        "fieldPm": 980
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
-        "fieldPm": 940
+        "fieldPm": 1030
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
-        "fieldPm": 940
+        "fieldPm": 1040
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "fieldPm": 940
+        "fieldPm": 1040
       }
     ],
     "mixta": [
@@ -825,7 +825,7 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 900
+        "fieldPm": 1310
       }
     ],
     "azora": [
@@ -897,7 +897,7 @@
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1100
+        "fieldPm": 1260
       }
     ],
     "mixta": [

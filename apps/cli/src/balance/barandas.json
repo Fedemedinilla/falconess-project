@@ -81,7 +81,7 @@
       "protects": "que ninguna Falconess sea la mala del juego",
       "metric": "métrica 7: % de temporadas con nota B o mejor, política de referencia (v3: la jugadora atenta, desde 2026-11-10), por Falconess y base",
       "gate": {
-        "falconess": ["peregrina", "cernicala", "caracara"],
+        "falconess": ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"],
         "seasonsPerBase": 1000,
         "wilsonLowMinPct": 60,
         "maxSpreadPts": 12
@@ -176,7 +176,7 @@
       "metric": "% de temporadas de Exigente que pasan todas las metas (endReason completed), jugadora atenta que decide con sus stats reales; solo cada carrera de meta corre con sus stats × 1,2 (tope 1200); por Falconess y base. Método aprobado por el dueño el 2026-11-28",
       "gate": {
         "difficulty": "exigente",
-        "falconess": ["peregrina", "cernicala", "caracara"],
+        "falconess": ["peregrina", "cernicala", "caracara", "alcotana", "eleonora"],
         "seasonsPerBase": 1000,
         "statScalePm": 1200,
         "parents": {
