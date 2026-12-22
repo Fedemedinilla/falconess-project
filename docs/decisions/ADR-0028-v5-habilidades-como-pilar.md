@@ -187,7 +187,9 @@ habilidad: las habilidades no eran una decisión.
 
     El crecimiento de Eleonora (Resistencia 0,2 y Agilidad 0,1) no entra acá: vive en
     `packages/content/falconess/eleonora.json`, que leen todas las versiones, y movería las
-    partidas viejas (v1-v4). Pide su propia decisión.
+    partidas viejas (v1-v4). Lo resolvió ADR-0041 (2026-12-22): el crecimiento va en el calendario de la
+    v5, y con él las metas de Eleonora suben a 1030, 1080, 1090 y 1090 en Normal y a 1330 en la final
+    Exigente.
 
 ## Consecuencias
 

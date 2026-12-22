@@ -37,3 +37,6 @@ Temporadas v5 de Eleonora con la jugadora de referencia, en las dos bases de sem
   igual que con cualquier cambio de metas de la v5.
 - Las stats base, las letras y la posición siguen sin versión. Si hace falta calibrar una en un solo
   ruleset, se suma al calendario de la misma forma.
+
+**Nota de cambio para el jugador:** «Eleonora crece más: Resistencia y también Agilidad. A cambio, las
+rivales de sus metas son un poco más fuertes.»
