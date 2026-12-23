@@ -45,7 +45,7 @@ import { formatFixed, formatSeconds } from "../../text/format";
 import { gameText, ui } from "../../text/ui";
 import { cx } from "../../ui/cx";
 import { useReducedMotion } from "../../ui/useMedia";
-import { ReplayClock } from "../clock";
+import { REPLAY_TICKS_PER_SECOND, ReplayClock } from "../clock";
 import s from "../RaceViewer.module.css";
 import { Results } from "../Results";
 import { rememberSpeed, startSpeed } from "../speed";
@@ -522,7 +522,7 @@ export function FlightReplay({
             setStopping("");
           }
         } else {
-          let rate = 15 * L.speed;
+          let rate = REPLAY_TICKS_PER_SECOND * L.speed;
           const inSlow = L.slow && !reduced && st.slow.some(([a, b]) => L.row >= a && L.row <= b);
           if (inSlow && L.slowBudget < 4) {
             rate *= 0.4;

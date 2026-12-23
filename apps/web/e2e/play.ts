@@ -284,7 +284,7 @@ export function parsePlace(text: string): { place: number; field: number } {
  */
 export async function playReplayToEnd(page: Page, prefix: string): Promise<number> {
   if ((await page.locator(`#${prefix}-vuelo`).count()) > 0) {
-    // the v3 flight view: from 3 s before the end, at ×4
+    // the v3 flight view: from 45 rows before the end, at ×4
     const max = Number(await page.locator(`#${prefix}-tiempo`).getAttribute("max"));
     await page.click(`#${prefix}-vuelo-x4`);
     await page.fill(`#${prefix}-tiempo`, String(Math.max(0, max - 45)));

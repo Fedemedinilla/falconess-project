@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type FrameScheduler, ReplayClock } from "./clock";
+import { type FrameScheduler, REPLAY_TICKS_PER_SECOND, ReplayClock } from "./clock";
 
 /** A frame scheduler driven by hand: `frame(ms)` advances the wall clock and runs one frame. */
 function fakeFrames() {
@@ -27,15 +27,19 @@ function fakeFrames() {
 }
 
 describe("ReplayClock", () => {
-  it("moves 15 ticks per second at ×1 and twice as fast at ×2", () => {
+  it("shows a race second (15 ticks) in a second and a half at ×1", () => {
+    expect(15 / REPLAY_TICKS_PER_SECOND).toBe(1.5);
+  });
+
+  it("moves 10 ticks per second at ×1 and twice as fast at ×2", () => {
     const { scheduler, frame } = fakeFrames();
     const clock = new ReplayClock(600, scheduler);
     clock.play();
     for (let i = 0; i < 10; i++) frame(100);
-    expect(clock.time).toBeCloseTo(15, 6);
+    expect(clock.time).toBeCloseTo(10, 6);
     clock.setSpeed(2);
     for (let i = 0; i < 10; i++) frame(100);
-    expect(clock.time).toBeCloseTo(45, 6);
+    expect(clock.time).toBeCloseTo(30, 6);
   });
 
   it("caps a long frame (a background tab) instead of jumping ahead", () => {
@@ -43,7 +47,7 @@ describe("ReplayClock", () => {
     const clock = new ReplayClock(600, scheduler);
     clock.play();
     frame(5000);
-    expect(clock.time).toBeCloseTo(1.5, 6);
+    expect(clock.time).toBeCloseTo(1, 6);
   });
 
   it("stops at the end and plays again from the start", () => {
