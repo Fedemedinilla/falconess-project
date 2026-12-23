@@ -1,13 +1,24 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, t, test, textPattern } from "./fixtures";
-import { continueRun, settle, skipScene } from "./mobile-helpers";
+import {
+  continueRun,
+  openSheet,
+  passStartCard,
+  pastTitle,
+  settle,
+  skipScene,
+  startMobile,
+  toHeirs,
+} from "./mobile-helpers";
 
 /**
  * F-10.7a (ADR-0028 §8, owner 2026-12-19): the v5 workshop marks her kit, shows a hint's price and
  * lists a gold she cannot learn yet greyed, «Pide pista». A v5 run of Peregrina (the browser plays
  * the ruleset its save names), seed `kit-1`, at week 11: she learned «lead-kick», which is not in
  * her kit (closer-kick, clean-start-v5), so its gold needs a hint she does not have; her kit's
- * whites start with the kit's hint (200 ‰). Written with the sim on 2026-12-19 (ef62849).
+ * whites start with the kit's hint (200 ‰). Written with the sim on 2026-12-19 (ef62849). Its
+ * `start` has no repertoire's mark (ADR-0042): it is the season of a player who was halfway through
+ * one, and she keeps the open workshop, with its filter. The marked ones are at the end.
  */
 const SAVE = {
   schemaVersion: 1,
@@ -275,3 +286,231 @@ for (const [w, h, font] of [
     });
     expect(fits).toBe(true);
   });
+
+/** A box a v5 season can leave: its Falconess, her best position and what it carries. */
+const box = (falconessId: string, position: string, skills: string[], unique?: string) => ({
+  id: `kit-${falconessId}`,
+  rulesetVersion: "v5",
+  falconessId,
+  grade: "A",
+  factors: {
+    stat: { stat: "agility", stars: 3 },
+    aptitude: { kind: "position", key: position, letter: "A", stars: 2 },
+    skills,
+    skillStars: skills.map(() => 2),
+    ...(unique === undefined ? {} : { unique: { skill: unique, stars: 2 } }),
+    frameAffinity: "koryu",
+  },
+  charges: 2,
+  seed: `kit-${falconessId}`,
+  inputsHash: "h",
+});
+
+/** Caracara's brings a gold and her unique, Cernícala's a white: none of them is Peregrina's. */
+const HEIRLOOMS = [
+  box("caracara", "pack", ["pack-breath-gold"], "scavenger-stride-v5"),
+  box("cernicala", "stalk", ["stalk-kick"]),
+];
+
+/**
+ * ADR-0042: a season of Peregrina with her repertoire's mark and those two parents, at week 10 with
+ * 135 points. By then Altair's bond is at 100, and as its own gold is not hers it taught her
+ * «lead-kick-gold» (seed found with the sim on 2026-12-23; the log names it, `hints`).
+ */
+const MARKED = {
+  schemaVersion: 1,
+  rulesetVersion: "v5",
+  seed: "herencia-5",
+  inputs: [
+    {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: HEIRLOOMS,
+      repertoire: true,
+    },
+    ...Array.from({ length: 9 }, () => ({ kind: "train:simulator" })),
+  ],
+};
+
+/** The skills on sale in `scope`, by id. */
+const onSale = (page: import("@playwright/test").Page, scope = "") =>
+  page
+    .locator(`${scope} [id^="m-habilidad-"]`)
+    .evaluateAll((els) => els.map((el) => el.id.replace("m-habilidad-", "")).sort());
+
+/** Her other seven whites: she starts with «sprint-kick» (`packages/content/calendars/v5.json`). */
+const HER_WHITES = [
+  "clean-start-v5",
+  "curve-breath",
+  "gravity-friend",
+  "lead-breath",
+  "lead-kick",
+  "mile-kick",
+  "second-wind",
+];
+
+test("ADR-0042: a new season sells only her repertoire, with no filter", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startMobile(page, "peregrina", { parents: 0 });
+  await settle(page);
+  await page.click("#m-taller");
+  await expect(page.locator("#m-taller-skills")).toHaveAttribute("aria-selected", "true");
+  expect(await onSale(page)).toEqual(HER_WHITES);
+  // the list is already hers: nothing to filter and nothing folded, with her letters as before
+  await expect(page.locator("#m-taller-para-ella, #m-taller-todas")).toHaveCount(0);
+  await expect(page.locator("#m-taller-ver-ocultas")).toHaveCount(0);
+  await expect(page.locator("li:has(#m-habilidad-mile-kick) [data-cond]")).toHaveText(
+    `${t("ui.flight.distance.mile")} A`,
+  );
+  // what she starts with takes two places, and the screen says which skills they are
+  await expect(page.locator("#m-taller-sabe")).toHaveText(
+    t("ui.m.skills.known", { list: `${t("skill.stoop-strike")}, ${t("skill.sprint-kick")}` }),
+  );
+  await expect(page.locator("#m-taller-puntos + span")).toContainText(
+    t("ui.workshop.skillCap.value", { n: 2, cap: 6 }),
+  );
+  // with no boxes there is no inheritance
+  await expect(page.locator("#m-taller-herencia")).toHaveCount(0);
+});
+
+test("ADR-0042: a new season with parents shows what they opened, by name", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((boxes) => {
+    if (localStorage.getItem("falconess.juego.cajas") === null)
+      localStorage.setItem("falconess.juego.cajas", boxes);
+  }, JSON.stringify(HEIRLOOMS));
+  await page.goto("./");
+  await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
+  for (const { id } of HEIRLOOMS) await page.click(`[data-box="${id}"]`);
+  await page.click("#m-empezar");
+  await expect(page.locator("#m-capitulo")).toBeVisible();
+  await skipScene(page);
+  await passStartCard(page);
+  await settle(page);
+  await page.click("#m-taller");
+  const heirs = "#m-taller-herencia";
+  await expect(page.locator(heirs)).toContainText(t("ui.m.skills.inherited"));
+  await expect(page.locator(heirs)).toContainText(t("ui.m.skills.inherited.note"));
+  // the gold opened its white, which goes under the name of who brought the gold
+  expect(await onSale(page, heirs)).toEqual(["pack-breath", "scavenger-stride-v5", "stalk-kick"]);
+  const from = (id: string) => page.locator(`li:has(#m-habilidad-${id}) [data-from]`);
+  const of = (id: string) => t("ui.m.skills.inherited.from", { names: t(`falconess.${id}`) });
+  await expect(from("pack-breath")).toHaveText(of("caracara"));
+  await expect(from("scavenger-stride-v5")).toHaveText(of("caracara"));
+  await expect(from("stalk-kick")).toHaveText(of("cernicala"));
+  // and her moments keep only hers
+  expect(await onSale(page, "section[data-phase]")).toEqual(HER_WHITES);
+});
+
+test("ADR-0042: she learns what she inherited, and a reload keeps it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWorkshop(page, MARKED);
+  const heirs = "#m-taller-herencia";
+  await page.click("#m-habilidad-pack-breath");
+  await page.click("#m-taller-confirmar");
+  await expect(page.locator('[data-skill="pack-breath"]')).toBeVisible();
+  await page.reload();
+  await continueRun(page);
+  await settle(page);
+  await page.click("#m-taller");
+  await expect(page.locator("#m-taller-sabe")).toContainText(t("skill.pack-breath"));
+  // the gold Caracara's box brought goes over that white: now it is on sale, still in her name
+  expect(await onSale(page, heirs)).toEqual([
+    "pack-breath-gold",
+    "scavenger-stride-v5",
+    "stalk-kick",
+  ]);
+  await expect(page.locator("li:has(#m-habilidad-pack-breath-gold) [data-from]")).toHaveText(
+    t("ui.m.skills.inherited.from", { names: t("falconess.caracara") }),
+  );
+});
+
+test("ADR-0042: the workshop with an inheritance passes axe", async ({ page }) => {
+  await openWorkshop(page, MARKED);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+    [],
+  );
+});
+
+for (const [w, h, font] of [
+  [360, 640, "fallback"],
+  [360, 640, "wide"],
+  [390, 844, "wide"],
+  [1600, 900, "wide"],
+] as const)
+  test(`ADR-0042: nothing is cut in her workshop at ${w} × ${h} (${font})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    // four names on one row is the most a pair of parents with theirs can bring
+    const [first, ...rest] = MARKED.inputs;
+    const [caracara, cernicala] = HEIRLOOMS;
+    const elder = (falconessId: string) => ({
+      falconessId,
+      factors: box(falconessId, "lead", ["stalk-kick", "pack-breath-gold"]).factors,
+    });
+    const parents = [
+      { ...caracara, ancestors: [elder("eleonora"), elder("alcotana")] },
+      { ...cernicala, ancestors: [elder("chimanga")] },
+    ];
+    await openWorkshop(page, { ...MARKED, inputs: [{ ...first, parents }, ...rest] });
+    if (font === "wide") await page.addStyleTag({ content: WIDE });
+    await expect(page.locator("li:has(#m-habilidad-stalk-kick) [data-from]")).toHaveText(
+      t("ui.m.skills.inherited.from", { names: "Cernícala, Eleonora, Alcotana y Chimanga" }),
+    );
+    const cut = await page.locator("#m-taller-sabe").evaluate((known) => {
+      const body = known.parentElement;
+      if (!body) return ["no body"];
+      const out: string[] = [];
+      const inside = (el: Element, box: DOMRect, name: string) => {
+        const e = el.getBoundingClientRect();
+        const wide = e.left < box.left - 0.5 || e.right > box.right + 0.5;
+        // text cut inside its own box (0: an inline element has no box of its own to measure)
+        const clipped = el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
+        if (wide || clipped) out.push(`${name}: ${el.tagName} ${el.textContent}`);
+      };
+      inside(known, body.getBoundingClientRect(), "known");
+      for (const li of body.querySelectorAll("li"))
+        for (const el of li.querySelectorAll("span, b, s, button"))
+          inside(el, li.getBoundingClientRect(), li.querySelector("button")?.id ?? "?");
+      // no block of the column over the next one, and each as tall as what it holds
+      const blocks = [...body.children];
+      blocks.forEach((el, i) => {
+        const next = blocks[i + 1]?.getBoundingClientRect();
+        if (next && el.getBoundingClientRect().bottom > next.top + 0.5) out.push(`over: ${el.id}`);
+        if (el.scrollHeight > el.clientHeight + 1) out.push(`shrunk: ${el.id || el.tagName}`);
+      });
+      // and it scrolls, down to the last inherited row
+      body.scrollTop = body.scrollHeight;
+      const last = [...body.querySelectorAll("#m-taller-herencia li")].at(-1);
+      const bottom = last?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY;
+      if (body.scrollTop === 0) out.push("the column does not scroll");
+      if (bottom > body.getBoundingClientRect().bottom + 0.5) out.push("the last row is cut");
+      return out;
+    });
+    expect(cut).toEqual([]);
+  });
+
+test("ADR-0042: Cuadrillas names the gold a bond really taught, and promises none it cannot", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWorkshop(page, MARKED);
+  await page.click("#m-volver");
+  await settle(page);
+  await page.click("#m-leer-crews");
+  const gold = (crew: string) =>
+    page.locator(`#m-panel-hoja[open] li[data-crew="${crew}"] small[data-gold]`);
+  // Altair's own («stalk-break-gold») is not hers: it taught her «lead-kick-gold»
+  await expect(gold("altair")).toHaveText(
+    t("ui.m.crews.gold.taught", { gold: t("skill.lead-kick-gold") }),
+  );
+  // Kōryū's is not hers either, and Steinhaus's is the one Altair already taught
+  for (const crew of ["koryu", "steinhaus"]) {
+    await expect(gold(crew)).toHaveAttribute("data-gold", "hers");
+    await expect(gold(crew)).toHaveText(textPattern("ui.m.crews.gold.hers"));
+  }
+});
