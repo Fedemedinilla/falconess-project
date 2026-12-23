@@ -81,7 +81,8 @@ las reglas de antes. Un v6 también las protegería, pero pide su calendario, su
 
 ## Consecuencias
 
-- **En la web el juego sigue igual** hasta que ponga la marca. Las barandas ya miden el juego con repertorio.
+- **En la web el juego sigue igual** hasta que ponga la marca, salvo dos finales de Exigente un poco más duras (ver
+  «El ajuste de Exigente»). Las barandas ya miden el juego con repertorio.
 - **La política de referencia** no paga por lo que `offered` rechaza y, con la marca, tampoco por una habilidad que
   no se dispara en ninguna meta que le queda, en la posición que corre (`apps/cli/src/policy.ts:85`, `:120`,
   `:126`). Sin la marca compra lo mismo que antes.
@@ -102,7 +103,8 @@ las reglas de antes. Un v6 también las protegería, pero pide su calendario, su
 
 ## Medición
 
-2026-12-23, antes en `519efa7` y después en `05ea602`, con las mismas semillas. No se ajustó nada.
+2026-12-23, antes en `519efa7` y después en `05ea602`, con las mismas semillas. La tabla es de
+antes del ajuste de Exigente, que está más abajo.
 
 ### B4 y E1
 
@@ -121,8 +123,24 @@ Las barandas dan PASA. B4 tiene cota mínima 74,5 % (Peregrina v3a) y brecha 6,0
 da 0 bytes en 27 chequeos. B1 (14,2 a 39,8 %) y B3 (Remate a 750, 22,4 %) quedan FRÁGIL: no juegan temporadas, así
 que el repertorio no las mueve.
 
-**E1 pasa de 82 % en dos celdas:** Cernícala v3b, 82,7, y Peregrina v3a, 82,6. La puerta es 85 y las dos cotas
-altas la rozan (84,9 y 84,8). La palanca, si se toca, son sus metas (ADR-0014).
+### El ajuste de Exigente
+
+El plan aprobado fija 82 % como tope propio para E1, más corto que la puerta de 85: si se pasa, primero se cambia
+una blanca y después se sube la final Exigente de la semana 48. Se pasaron dos celdas, Cernícala v3b (82,7) y
+Peregrina v3a (82,6). Mil temporadas por celda, v3a / v3b:
+
+| Palanca                                      | Peregrina                     | Cernícala                     |
+| -------------------------------------------- | ----------------------------- | ----------------------------- |
+| Sin tocar                                    | 82,6 / 78,0                   | 81,9 / 82,7                   |
+| Sacar una blanca de afuera del kit, la mejor | 81,5 / 76,6 (Segundo aliento) | 81,8 / 82,7 (Segundo aliento) |
+| Final de la semana 48, +10 ‰                 | **81,8 / 76,9**               | **80,9 / 81,7**               |
+| Final de la semana 48, +20 ‰                 | 80,1 / 75,9                   | 79,6 / 80,2                   |
+- **Cambiar una blanca no alcanza.** En Cernícala ninguna mueve más de medio punto. En Peregrina solo Segundo aliento,
+  que es de las pocas que le rinden en Remate: sacarla sería quitarle una que le sirve para bajar un número.
+- **Queda el +10 ‰:** Peregrina 1220 → 1230 y Cernícala 1200 → 1210 (`packages/content/calendars/v5.json:740`, `:781`).
+  Peregrina queda 1,2 puntos arriba de lo que daba antes del repertorio y Cernícala, 0,3 abajo como mucho. Es solo
+  de Exigente, así que B4 no se mueve, y es la última meta: no hay ninguna entrada después que una partida en curso
+  tenga que repetir.
 
 ### Qué movió cada parte
 
