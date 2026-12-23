@@ -111,7 +111,7 @@ const STATS = ["agility", "stamina", "technique", "courage", "intelligence"] as 
  * What a finished season leaves, for a season report (it served `balance:sr`, ADR-0026 removed it):
  * final stats, grade and its black box's stars. Extra sums; the guardrails read none of them.
  */
-function addOutcome(
+export function addOutcome(
   ctx: SimContext,
   add: (k: string, v: number) => void,
   s: SeasonState,
