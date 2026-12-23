@@ -44,7 +44,7 @@ error y la partida no abre. Ningún test repetía una partida v5 guardada: `old-
 4. La pone un solo lugar, `withRepertoire` (`packages/sim/src/season/repertoire.ts:20`), si el contenido trae el
    de esa Falconess. Va última en el JSON: el id y el sorteo de la caja salen de las decisiones con sus claves en
    orden (`packages/sim/src/season/grade.ts:66`). La CLI pasa por ahí en todas las temporadas que juega, menos en
-   B8, que graba de la v1 a la v4 (`apps/cli/src/marked-starts.test.ts:31`).
+   B8, que graba de la v1 a la v4 (`apps/cli/src/marked-starts.test.ts:51`).
 
 ### Las reglas con la marca
 
@@ -124,29 +124,54 @@ que el repertorio no las mueve.
 **E1 pasa de 82 % en dos celdas:** Cernícala v3b, 82,7, y Peregrina v3a, 82,6. La puerta es 85 y las dos cotas
 altas la rozan (84,9 y 84,8). La palanca, si se toca, son sus metas (ADR-0014).
 
-### Qué movió el filtro y qué movió «se dispara»
+### Qué movió cada parte
 
-Quinientas temporadas por celda. «Filtro» es solo `offered`; «todo» suma no comprar lo que no se dispara.
+Quinientas temporadas por celda, v3a / v3b, con las mismas semillas. Cada columna suma algo a la anterior:
 
-| Falconess | B4 antes    | B4 filtro   | B4 todo     | E1 antes    | E1 filtro   | E1 todo     |
-| --------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
-| Peregrina | 78,8 / 75,8 | 78,8 / 76,8 | 78,8 / 76,6 | 80,8 / 75,2 | 81,8 / 76,2 | 82,8 / 78,0 |
-| Cernícala | 81,0 / 84,2 | 80,8 / 84,4 | 80,8 / 84,4 | 82,6 / 82,0 | 83,0 / 82,6 | 83,4 / 82,8 |
-| Caracara  | 84,2 / 84,0 | 84,2 / 84,4 | 84,0 / 84,4 | 77,0 / 73,4 | 77,4 / 74,2 | 78,4 / 74,4 |
-| Alcotana  | 80,0 / 84,4 | 80,8 / 84,8 | 81,0 / 84,8 | 80,0 / 77,6 | 80,4 / 77,8 | 80,2 / 77,8 |
-| Eleonora  | 83,0 / 82,4 | 83,8 / 83,2 | 83,8 / 83,2 | 81,8 / 77,2 | 82,4 / 77,6 | 82,4 / 77,6 |
+- **Antes:** sin la marca.
+- **Solo `offered`:** sin la marca, pero la política compra solo lo de su repertorio. El taller, el kit y las
+  pistas son los de antes.
+- **La marca:** la temporada con repertorio entera (la blanca que ya sabe, el kit nuevo, el taller cerrado y las
+  reglas 10 y 11), con la política sin `firesIn`.
+- **Todo:** además, la política no compra lo que no se dispara. Es lo que queda en el código.
 
-El filtro mueve hasta 1 punto en estas cinco y casi siempre para arriba.
+En B4:
 
+| Falconess | Antes       | Solo `offered` | La marca    | Todo        |
+| --------- | ----------- | -------------- | ----------- | ----------- |
+| Peregrina | 78,8 / 75,8 | 78,6 / 75,4    | 78,8 / 76,8 | 78,8 / 76,6 |
+| Cernícala | 81,0 / 84,2 | 80,6 / 83,8    | 80,8 / 84,4 | 80,8 / 84,4 |
+| Caracara  | 84,2 / 84,0 | 84,2 / 84,2    | 84,2 / 84,4 | 84,0 / 84,4 |
+| Alcotana  | 80,0 / 84,4 | 80,4 / 84,4    | 80,8 / 84,8 | 81,0 / 84,8 |
+| Eleonora  | 83,0 / 82,4 | 83,4 / 83,0    | 83,8 / 83,2 | 83,8 / 83,2 |
+
+En E1:
+
+| Falconess | Antes       | Solo `offered` | La marca    | Todo        |
+| --------- | ----------- | -------------- | ----------- | ----------- |
+| Peregrina | 80,8 / 75,2 | 81,4 / 76,0    | 81,8 / 76,2 | 82,8 / 78,0 |
+| Cernícala | 82,6 / 82,0 | 82,8 / 82,6    | 83,0 / 82,6 | 83,4 / 82,8 |
+| Caracara  | 77,0 / 73,4 | 77,2 / 73,6    | 77,4 / 74,2 | 78,4 / 74,4 |
+| Alcotana  | 80,0 / 77,6 | 80,4 / 77,8    | 80,4 / 77,8 | 80,2 / 77,8 |
+| Eleonora  | 81,8 / 77,2 | 82,0 / 77,8    | 82,4 / 77,6 | 82,4 / 77,6 |
+
+Una temporada son 0,2 puntos.
+
+- Comprar solo de su lista mueve B4 entre −0,4 y +0,6 puntos (a Peregrina y a Cernícala las baja) y E1 entre
+  +0,2 y +0,8.
+- Lo demás que trae la marca suma entre 0 y +1,4 puntos en B4 y entre −0,2 y +0,6 en E1. El +1,4 es Peregrina en
+  la v3b: el punto que gana ahí contra el antes sale de esto y no del taller cerrado.
 - No comprar lo que no se dispara no mueve B4 (0,2 como mucho) y en E1 le suma a Peregrina 1,0 y 1,8 puntos. En
   las otras cuatro, entre −0,2 y +1,0. Es una mejora de la jugadora de referencia, no del juego.
 - Las otras cinco no tienen baranda. Lanaria llega a B en Normal el 49,2 / 50,0 % (antes 48,4 / 47,8).
 
 ### Las cajas cargadas
 
-`pnpm sim:season-batch -- --loaded-boxes` (`apps/cli/src/season-batch.ts:365`) juega 500 temporadas con dos madres
+`pnpm sim:season-batch -- --loaded-boxes` (`apps/cli/src/season-batch.ts:366`) juega 500 temporadas con dos madres
 de 3★ que traen su única y las doradas de afuera que se disparan en la posición de la hija, y las repite con las
-mismas cajas sin habilidades. No tiene puerta: ninguna baranda juega con habilidades heredadas.
+mismas cajas sin habilidades. No tiene puerta: ninguna baranda juega con habilidades heredadas. Solo juega con
+la política de referencia: las doradas salen de la posición en que ella la corre, y a una política que la corre
+en la de sus alas no se le dispararían.
 
 - Con la política de referencia, pasar las metas da igual en las diez y la nota sube 11 puntos como mucho
   (Peregrina, 3438 contra 3427). Es un piso: aprende entre 0 y 1,42 heredadas por temporada, casi todas blancas.
@@ -162,4 +187,6 @@ mismas cajas sin habilidades. No tiene puerta: ninguna baranda juega con habilid
 - **`pnpm sim:batch` da igual celda por celda.** Su métrica de temporada (S7) juega con el contenido sin calendario
   (`apps/cli/src/batch/worker.ts:56`), donde no hay repertorios.
 - Las notas se movieron poco y `apps/cli/src/economy/grades.json` se rehízo. Los 16 tests de economía pasan sin
-  cambiar un número.
+  cambiar un número. En `pnpm econ:sim` ningún plazo cambia más de un día. Lo que más cambia es la parte de cajas
+  guardadas con S o más del perfil gratis-casual: de 56,9 a 61,9 % con temporadas de 10 minutos y de 27,7 a
+  30,3 % con las de 20.
