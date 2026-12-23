@@ -88,9 +88,10 @@ Reemplaza la frase «Las blancas siguen abiertas para todas» de ADR-0028 §8 pa
   sin nombre. Sin nada heredado, la sección no aparece.
 - **«Ya sabe»** nombra las que tiene, porque la blanca del inicio ocupa un lugar
   (`apps/web/src/mobile/WorkshopScreen.tsx:248`).
-- **Cuadrillas** nombra la dorada que el vínculo enseñó de verdad, según el registro. Antes de 100 nombra la de la
-  cuadrilla solo si es la que le daría hoy; si no, dice que le va a enseñar una de su repertorio. Si no le queda
-  ninguna, lo dice, y al llegar a 100 no hay aviso (`apps/web/src/mobile/crewGold.ts:27`).
+- **Cuadrillas** nombra la dorada que el vínculo enseñó de verdad, según el registro. Dice que ya está en el taller
+  solo si tiene su blanca; si no, que aparece cuando la aprenda. Antes de 100 nombra la de la cuadrilla solo si es
+  la que le daría hoy; si no, dice que le va a enseñar una de su repertorio. Si no le queda ninguna, lo dice, y al
+  llegar a 100 no hay aviso (`apps/web/src/mobile/crewGold.ts:28`).
 
 ### Por qué una marca y no un ruleset nuevo
 

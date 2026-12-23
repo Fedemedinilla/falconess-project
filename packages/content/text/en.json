@@ -2011,6 +2011,7 @@
   "ui.m.crews.here": "This week: {training}",
   "ui.m.crews.gold.learned": "{gold}: learned",
   "ui.m.crews.gold.taught": "It taught {gold}: it is in the workshop",
+  "ui.m.crews.gold.waits": "It taught {gold}: it shows in the workshop once you learn the skill it upgrades",
   "ui.m.crews.gold.bond": "At bond {max} it teaches {gold} ({n} to go)",
   "ui.m.crews.gold.hers": "At bond {max} it teaches a gold from your repertoire ({n} to go)",
   "ui.m.crews.gold.none": "It has no gold left to teach you",

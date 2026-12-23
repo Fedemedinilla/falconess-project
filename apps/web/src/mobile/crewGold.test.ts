@@ -2,6 +2,7 @@ import type { RunInput, SeasonState } from "@falconess/schema";
 import { advanceSeason, startSeason, withRepertoire } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent, simContext } from "../content/load";
+import { workshopSkills } from "../screens/model/workshop";
 import { crewGold } from "./crewGold";
 import { trainResultOf } from "./flow/trainResult";
 import { weekFx } from "./weekFx";
@@ -67,6 +68,9 @@ describe("crewGold with her repertoire (ADR-0042): the gold she really gets", ()
     return { after, notice: fx.find((e) => e.kind === "bond-gold") };
   };
   const nameless = { status: "hers", toGo: 40 };
+  /** What the log says the bonds taught her. */
+  const bondHints = (s: SeasonState) =>
+    s.log.flatMap((e) => e.hints ?? []).filter((h) => h.source === "bond");
 
   it("on the way: the crew's own gold when it is hers, else one of hers with no promise", () => {
     const s = start({ bond: { steinhaus: 60, lumiere: 60, koryu: 60, altair: 60 } });
@@ -82,14 +86,28 @@ describe("crewGold with her repertoire (ADR-0042): the gold she really gets", ()
 
   it("at 100 it is the one the log names, not the crew's own, and the notice says the same", () => {
     const { after, notice } = reach("koryu");
-    const taught = after.log.flatMap((e) => e.hints ?? []).find((h) => h.source === "bond")?.skill;
+    const taught = bondHints(after)[0]?.skill ?? "";
     expect(HERS).toContain(taught);
     expect(v5.content.getManufacturer("koryu").crew.bondGold).not.toBe(taught);
-    expect(crewGold(v5, after, "koryu")).toEqual({ gold: taught, status: "taught", toGo: 0 });
+    expect(crewGold(v5, after, "koryu")).toMatchObject({ gold: taught, toGo: 0 });
     expect(notice?.crews).toEqual(["koryu"]);
     expect(notice?.skills).toEqual([taught]);
-    const learned = { ...after, learnedSkills: [...after.learnedSkills, taught ?? ""] };
-    expect(crewGold(v5, learned, "koryu")?.status).toBe("learned");
+  });
+
+  it("says it is in the workshop only once it is there: with its white, until she learns it", () => {
+    const { after } = reach("koryu");
+    const gold = bondHints(after)[0]?.skill ?? "";
+    const skill = v5.content.getSkill(gold);
+    const white = (skill.kind === "active" && skill.upgradeOf) || "";
+    /** What Cuadrillas says, and whether the workshop lists the gold. */
+    const seen = (...learned: string[]) => {
+      const s = { ...after, learnedSkills: [...after.learnedSkills, ...learned] };
+      const listed = workshopSkills(v5, s).some((k) => k.id === gold);
+      return { status: crewGold(v5, s, "koryu")?.status, listed };
+    };
+    expect(seen()).toEqual({ status: "waits", listed: false });
+    expect(seen(white)).toEqual({ status: "taught", listed: true });
+    expect(seen(gold)).toEqual({ status: "learned", listed: false });
   });
 
   it("with none of her golds left it says so, before and at 100, and there is no notice", () => {

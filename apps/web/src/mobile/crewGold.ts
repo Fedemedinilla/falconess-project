@@ -3,18 +3,19 @@
  * and the Cuadrillas panel read it.
  */
 import type { SeasonState } from "@falconess/schema";
-import { bondGoldFor, kitOf, type SimContext, skillAvailable } from "@falconess/sim";
+import { bondGoldFor, kitOf, type SimContext, skillAvailable, upgradeAllows } from "@falconess/sim";
 
 /**
  * Where she stands with a crew's bond gold, `toGo` points from `bondMax`: `bond`, on the way to
  * `gold`; `taught` once the bond reached the top (the gold is unlocked, at least `bondGoldPm` ‰
- * off); `learned` once she bought it. With her repertoire (ADR-0042) also `hers`, on the way to one
- * of her golds that the crew cannot name yet, and `none`, it taught nothing or has nothing left to
- * teach: in those two `gold` is the crew's own, which is not what she gets.
+ * off); `learned` once she bought it. With her repertoire (ADR-0042) also `waits`, taught but not in
+ * the workshop until she learns its white; `hers`, on the way to one of her golds that the crew
+ * cannot name yet; and `none`, it taught nothing or has nothing left to teach: in those last two
+ * `gold` is the crew's own, which is not what she gets.
  */
 export type CrewGold = {
   readonly gold: string;
-  readonly status: "bond" | "hers" | "taught" | "learned" | "none";
+  readonly status: "bond" | "hers" | "waits" | "taught" | "learned" | "none";
   readonly toGo: number;
 };
 
@@ -38,7 +39,10 @@ export function crewGold(
     const gold = toGo === 0 ? bondHint(state, manufacturerId) : bondGoldFor(ctx, state, own, pm);
     if (gold === undefined) return { gold: own, status: "none", toGo };
     if (toGo > 0) return { gold: own, status: gold === own ? "bond" : "hers", toGo };
-    return { gold, status: state.learnedSkills.includes(gold) ? "learned" : "taught", toGo };
+    if (state.learnedSkills.includes(gold)) return { gold, status: "learned", toGo };
+    // the workshop does not list a gold until she has its white (ADR-0028 §7)
+    const listed = upgradeAllows(ctx, state.learnedSkills, gold);
+    return { gold, status: listed ? "taught" : "waits", toGo };
   }
   const status = state.learnedSkills.includes(own) ? "learned" : toGo === 0 ? "taught" : "bond";
   return { gold: own, status, toGo };

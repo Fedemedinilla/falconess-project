@@ -504,13 +504,32 @@ test("ADR-0042: Cuadrillas names the gold a bond really taught, and promises non
   await page.click("#m-leer-crews");
   const gold = (crew: string) =>
     page.locator(`#m-panel-hoja[open] li[data-crew="${crew}"] small[data-gold]`);
-  // Altair's own («stalk-break-gold») is not hers: it taught her «lead-kick-gold»
-  await expect(gold("altair")).toHaveText(
-    t("ui.m.crews.gold.taught", { gold: t("skill.lead-kick-gold") }),
-  );
+  // Altair's own («stalk-break-gold») is not hers: it taught her «lead-kick-gold», which the
+  // workshop does not list until she learns «lead-kick»
+  const named = { gold: t("skill.lead-kick-gold") };
+  await expect(gold("altair")).toHaveText(t("ui.m.crews.gold.waits", named));
   // Kōryū's is not hers either, and Steinhaus's is the one Altair already taught
   for (const crew of ["koryu", "steinhaus"]) {
     await expect(gold(crew)).toHaveAttribute("data-gold", "hers");
     await expect(gold(crew)).toHaveText(textPattern("ui.m.crews.gold.hers"));
   }
+  // she learns it, and the panel says the gold is there: it is
+  await page.keyboard.press("Escape");
+  await settle(page);
+  await page.click("#m-taller");
+  await expect(page.locator("#m-habilidad-lead-kick-gold")).toHaveCount(0);
+  await page.click("#m-habilidad-lead-kick");
+  await page.click("#m-taller-confirmar");
+  await expect(page.locator('[data-skill="lead-kick"]')).toBeVisible();
+  await page.reload();
+  await continueRun(page);
+  await settle(page);
+  await page.click("#m-leer-crews");
+  await expect(gold("altair")).toHaveText(t("ui.m.crews.gold.taught", named));
+  await page.keyboard.press("Escape");
+  await settle(page);
+  await page.click("#m-taller");
+  const listed = page.locator("li:has(#m-habilidad-lead-kick-gold)");
+  await expect(listed).toBeVisible();
+  await expect(listed).not.toHaveAttribute("data-locked", "true");
 });
