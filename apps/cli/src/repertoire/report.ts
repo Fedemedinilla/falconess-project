@@ -27,6 +27,12 @@ import { byPosition, CONTROL, type RepertoireJob, type RepertoireSums } from "./
 /** The rule adds both up: a repertoire serves Normal and Exigente. */
 export const DIFFICULTIES: readonly Difficulty[] = Difficulty.options;
 
+/**
+ * The run the approved lists came from (docs/design/medida-repertorio.md): half of its seasons
+ * already move six whites.
+ */
+export const APPROVED_RUN = { seasons: 60, bases: ["v3a", "v3b"] } as const;
+
 /** A saved run: what was measured, what the rule reads of the content, and the sums. */
 export type SavedRun = {
   readonly schema: "falconess-repertoire-report/1";
@@ -116,7 +122,7 @@ const IN_ES: Record<InReason, string> = {
   own: "suya",
   second: "de su segunda posición",
   fill: "del resto",
-  minimum: `kit aprobado, para llegar a ${MIN_WHITES}`,
+  minimum: `kit aprobado, por quedar en menos de ${MIN_WHITES}`,
 };
 const OUT_ES: Record<OutReason, string> = {
   silent: "no se dispara",
@@ -137,6 +143,34 @@ const whyText = (r: Repertoire, id: string): string => {
 
 const falconessName = (id: string) => content.text.get(`falconess.${id}`) ?? id;
 const names = (ids: readonly string[]) => ids.map(nameOf).join(", ") || "—";
+
+/** What to know before reading the lists of a run as the approved ones; none for a run without lists. */
+export function warnings(run: SavedRun): string[] {
+  const chosen = repertoires(run);
+  if (!chosen) return [];
+  const lists = run.runners.flatMap(({ id }) => {
+    const r = chosen[id];
+    return r ? [{ name: falconessName(id), ...r }] : [];
+  });
+  const short = lists.filter((r) => r.whites.length < MIN_WHITES);
+  const blank = lists.filter((r) => r.knows.length === 0);
+  const { seasons, bases } = APPROVED_RUN;
+  return [
+    ...(run.seasons < seasons || run.bases.length < bases.length
+      ? [
+          `Con menos temporadas o bases que la corrida aprobada (${seasons} por base, en ${bases.join(" y ")}), las listas se mueven por azar: no las leas como un cambio.`,
+        ]
+      : []),
+    ...(short.length > 0
+      ? [
+          `Con menos de ${MIN_WHITES} blancas: ${short.map((r) => `${r.name} (${r.whites.length})`).join(", ")}.`,
+        ]
+      : []),
+    ...(blank.length > 0
+      ? [`Sin una blanca para saber al empezar: ${blank.map((r) => r.name).join(", ")}.`]
+      : []),
+  ];
+}
 
 function falconessSection(run: SavedRun, runner: Runner, chosen: Repertoire | undefined): string[] {
   const sums = sumsOf(run, runner.id);
@@ -199,6 +233,8 @@ export function renderReport(run: SavedRun, label: string): string {
       if (c) md.push(row([falconessName(r.id), names(c.knows), names(c.kit), names(c.whites)]));
     }
     md.push("");
+    const notes = warnings(run);
+    if (notes.length > 0) md.push("**Avisos:**", "", ...notes.map((n) => `- ${n}`), "");
   } else
     md.push(
       `**Sin listas.** La regla necesita a las ${run.runners.length} Falconess en Normal y en Exigente: el promedio de las genéricas y su tope de repertorios salen de todas. Falta medir: ${missingText(run)}. Abajo va solo lo medido.`,
@@ -208,22 +244,18 @@ export function renderReport(run: SavedRun, label: string): string {
   md.push("## Por Falconess", "");
   for (const r of measured) md.push(...falconessSection(run, r, chosen?.[r.id]));
 
-  let pairs = 0;
-  let dnf = 0;
-  let stray = 0;
+  const count = { n: 0, can: 0, dnf: 0, stray: 0 };
   for (const sums of Object.values(run.cells))
     for (const [key, v] of Object.entries(sums)) {
       const [, , id, stat] = key.split("|");
       if (id === undefined || id === CONTROL) continue;
-      if (stat === "n") pairs += v;
-      if (stat === "dnf") dnf += v;
-      if (stat === "stray") stray += v;
+      if (stat === "n" || stat === "can" || stat === "dnf" || stat === "stray") count[stat] += v;
     }
   md.push(
     "## Controles",
     "",
-    `- Pares medidos: ${pairs}; fuera porque no terminó una de las dos carreras: ${dnf}.`,
-    `- Pares donde la habilidad no se activó y la carrera igual cambió: ${stray} (una habilidad que va antes que su única en el orden de ids le corre el sorteo de activación a la única).`,
+    `- Carreras de meta × habilidad: ${count.n + count.dnf}. Se corrieron ${count.can} pares; en el resto la habilidad no puede dispararse y cuenta 0 sin correr. Fuera de la cuenta porque no terminó una de las dos carreras: ${count.dnf}.`,
+    `- Pares donde la habilidad no se activó y la carrera igual cambió: ${count.stray}. Una habilidad que va antes que su única en el orden de ids le corre el sorteo de activación a la única. También pasa en pares donde sí se activó, que acá no se ven.`,
     "",
   );
   return md.join("\n");

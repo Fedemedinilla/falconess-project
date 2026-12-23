@@ -7,17 +7,18 @@
  *   pnpm exec tsx apps/cli/src/repertoire-report.ts [--falconess peregrina,lanaria]
  *     [--seasons 60] [--bases v3a,v3b] [--difficulties normal,exigente] [--ruleset v5]
  *     [--workers 3] [--shard 10] [--label x] [--out out/repertoire]
- *     [--from out/repertoire/repertoire-x.json]
+ *   pnpm exec tsx apps/cli/src/repertoire-report.ts --from out/repertoire/repertoire-x.json
  *
  * `--seasons` is per Falconess, difficulty and base; `--ruleset` defaults to `CURRENT_RULESET`.
- * Writes out/repertoire/repertoire-<label>.json (the sums) and .md (the lists and their tables);
- * `--from` renders a saved run again without racing. A run without every Falconess in both
- * difficulties reports what it measured and gives no list.
+ * Writes out/repertoire/repertoire-<label>.json (the sums) and .md (the lists and their tables).
+ * `--from` renders a saved run again without racing, next to the file it reads and with its label
+ * unless `--out` or `--label` says otherwise. A run without every Falconess in both difficulties
+ * reports what it measured and gives no list.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { argPath, argRuleset, argString, parseArgs, seasonContext } from "./args.js";
@@ -25,6 +26,7 @@ import type { BarandasSpec } from "./balance/evaluate.js";
 import { runnerOf, whitesOf } from "./repertoire/choose.js";
 import type { RepertoireJob, RepertoireSums } from "./repertoire/measure.js";
 import {
+  APPROVED_RUN,
   cellKey,
   DIFFICULTIES,
   missingText,
@@ -32,18 +34,27 @@ import {
   repertoireJobs,
   repertoires,
   type SavedRun,
+  warnings,
 } from "./repertoire/report.js";
 import { mergeSums } from "./unique/measure.js";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const args = parseArgs(process.argv.slice(2));
-const LABEL = argString(args, "label", "local");
-const OUT = argPath(args, "out", "out/repertoire", ROOT);
 
 function fail(message: string): never {
   console.error(message);
   process.exit(2);
 }
+
+if (args.from === true) fail("--from needs the .json of a run");
+const FROM = args.from === undefined ? null : argPath(args, "from", "", ROOT);
+// a saved run is rendered next to itself, never over the .md of another one
+const LABEL = argString(
+  args,
+  "label",
+  FROM ? basename(FROM, ".json").replace(/^repertoire-/, "") : "local",
+);
+const OUT = argPath(args, "out", FROM ? dirname(FROM) : "out/repertoire", ROOT);
 
 /** The values of a comma-separated flag, each one of `known` when it is given. */
 function list(key: string, fallback: readonly string[], known?: readonly string[]): string[] {
@@ -78,7 +89,7 @@ async function measure(): Promise<SavedRun> {
   const wanted = list("difficulties", DIFFICULTIES, DIFFICULTIES);
   const difficulties = DIFFICULTIES.filter((d) => wanted.includes(d));
   const bases = list("bases", spec.measurement.seedBases);
-  const seasons = whole("seasons", 60);
+  const seasons = whole("seasons", APPROVED_RUN.seasons);
   const shard = whole("shard", 10);
   const workers = whole("workers", Math.max(1, Math.min(4, availableParallelism() - 1)));
   const jobs = repertoireJobs({
@@ -180,7 +191,6 @@ function load(file: string): SavedRun {
   return run;
 }
 
-const FROM = typeof args.from === "string" ? argPath(args, "from", "", ROOT) : null;
 const run = FROM ? load(FROM) : await measure();
 mkdirSync(OUT, { recursive: true });
 const base = join(OUT, `repertoire-${LABEL}`);
@@ -194,4 +204,5 @@ if (chosen)
       `  ${id.padEnd(10)} sabe ${r.knows.join() || "—"} · kit ${r.kit.join(", ") || "—"} · ${r.whites.length}: ${r.whites.join(", ")}`,
     );
 else console.log(`  sin listas: falta medir ${missingText(run)}`);
+for (const w of warnings(run)) console.log(`  aviso: ${w}`);
 console.log(`→ ${relative(ROOT, `${base}.md`)}`);
