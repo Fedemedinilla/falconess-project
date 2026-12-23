@@ -546,6 +546,9 @@ function whyBlock(
     [
       `gastada ${milliUnits(E.spent)}`,
       `lift ${milliUnits(E.lift)}`,
+      ...(E.air
+        ? [`subir ${milliUnits(E.air.climb)}`, `sostener altura ${milliUnits(E.air.hold)}`]
+        : []),
       `regen +${milliUnits(E.regen)}`,
       `reembolso +${milliUnits(E.refunded)}`,
       `calor +${milliUnits(E.fromHeat)}`,

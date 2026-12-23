@@ -82,9 +82,17 @@ export type WhySegment = {
   readonly cruiseMms: number | null;
 };
 
+/**
+ * Where the energy went: `spent + lift + air − regen − refunded − fromHeat` is the tank she started
+ * with less what is `left`.
+ */
 export type WhyEnergy = {
+  /** Boost and pulses. */
   readonly spent: number;
+  /** Clearing jumps. */
   readonly lift: number;
+  /** Climbing to a band and holding it; null in a ruleset without flights (v1, v2). */
+  readonly air: { readonly climb: number; readonly hold: number } | null;
   readonly regen: number;
   readonly refunded: number;
   readonly fromHeat: number;
@@ -269,6 +277,7 @@ export function whyModel(log: RaceLog, r: Runner, winner: Runner): WhyModel {
     energy: {
       spent: L.energySpent,
       lift: L.energyLift,
+      air: L.flight ? { climb: L.flight.energyClimb, hold: L.flight.energyHold } : null,
       regen: L.energyRegen,
       refunded: L.energyRefunded,
       fromHeat: L.energyFromHeat,

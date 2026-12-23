@@ -1,5 +1,5 @@
 import { loadContent } from "@falconess/content";
-import { neutralFixtureEntry } from "@falconess/sim";
+import { neutralFixtureEntry, RULESET_V5, simulateRace } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { loadRaceFixture, RACE_FIXTURES, type RaceFixtureName } from "./__fixtures__/load.js";
 import { contentLabels } from "./labels.js";
@@ -560,6 +560,28 @@ describe("why", () => {
         );
       if (L.detours > 0) expect(line).toContain(`${L.detours} desvío(s) por tierra`);
     });
+  });
+
+  it("says what climbing and holding cost where they fly (v3 on), and nothing in a v1 log", () => {
+    const entries = [0, 1].map((laneIndex) =>
+      neutralFixtureEntry({
+        runnerId: `r${laneIndex}`,
+        laneIndex,
+        style: "hover",
+        stats: { agility: 600, stamina: 600, technique: 600, courage: 600, intelligence: 600 },
+      }),
+    );
+    const log = simulateRace(RULESET_V5, entries, loadContent().getCourse("ridge"), "energy");
+    const rows = (l: RaceLog) =>
+      renderRace(l, labels).filter((line) => line.startsWith("     energía "));
+    log.results.forEach((r, k) => {
+      const f = r.ledger.flight;
+      if (!f) throw new Error("no flight ledger");
+      expect(rows(log)[k]).toContain(
+        ` · subir ${tenths(f.energyClimb)} · sostener altura ${tenths(f.energyHold)} · regen `,
+      );
+    });
+    for (const row of rows(loadRaceFixture("canyon"))) expect(row).not.toContain("sostener");
   });
 
   it("compresses the boost-mode churn into repeated blocks", () => {
