@@ -59,7 +59,8 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   `pnpm sim` (default v3; on v3 metric 7 per Falconess is guardrail B4's number). `--loaded-boxes`
   (v5, ADR-0042) prints two columns per Falconess instead: her seasons with two 3★ boxes full of the
   golds her repertoire leaves out, and with the same boxes without skills
-  (`apps/cli/src/season-batch.ts:365`). Report only: no guardrail plays inherited skills.
+  (`apps/cli/src/season-batch.ts:366`). Report only: no guardrail plays inherited skills. Reference
+  policy only: with another `--policy` it stops.
 - `pnpm balance:barandas`: the eight balance guardrails B1-B8 of race v3 (ADR-0010) and
   Exigente's E1 (ADR-0012; `apps/cli/src/balance-barandas.ts:2`; docs/design/barandas-balance.md),
   measured as `apps/cli/src/balance/barandas.json` says (two seed bases, 1600 races per cell,

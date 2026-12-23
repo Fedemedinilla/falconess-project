@@ -14,6 +14,7 @@
  *
  * `--loaded-boxes` reports instead what two boxes full of skills give her over the same boxes
  * without them (ADR-0042, `loadedBoxes`): a report with no gate, no guardrail plays inherited skills.
+ * Reference policy only: the boxes carry what she can fire where that policy runs her.
  */
 import type { BlackBox, Grade, RunInput, SeasonGoal, SeasonState } from "@falconess/schema";
 import {
@@ -359,8 +360,8 @@ export function renderSeasonBatch(m: SeasonBatchSummary): string[] {
 /**
  * Two boxes full of what her season does not teach her, for `falconessId`, and the same two without
  * it (`bare`): 3★ boxes of two other Falconess (E1's, so nothing but the skills differs), with every
- * gold outside her repertoire that can fire in a goal race of hers, dealt one box each, and each
- * mother's unique, all at 3★.
+ * gold outside her repertoire that can fire in a goal race of hers where the reference policy runs her
+ * (her best letter), dealt one box each, and each mother's unique, all at 3★.
  */
 export function loadedBoxes(
   ctx: SimContext,
@@ -411,18 +412,20 @@ export type LoadedBoxesReport = {
   bare: SeasonBatchSummary;
 };
 
-/** The same seasons twice, with her loaded boxes and with the same boxes without skills. */
+/**
+ * The same seasons twice, with her loaded boxes and with the same boxes without skills. Always the
+ * reference policy: one that runs her on her wings' position could not fire the golds in the boxes.
+ */
 export function runLoadedBoxes(
   ctx: SimContext,
   falconessId: string,
   runs: number,
   hangar: readonly string[] = REFERENCE_HANGAR,
-  policy: SeasonPolicy = referencePolicy,
   seedPrefix = "batch",
 ): LoadedBoxesReport {
   const { loaded, bare } = loadedBoxes(ctx, falconessId);
   const run = (parents: readonly BlackBox[]) =>
-    runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix, parents);
+    runSeasonBatch(ctx, falconessId, runs, hangar, referencePolicy, seedPrefix, parents);
   return { boxes: loaded, loaded: run(loaded), bare: run(bare) };
 }
 
@@ -481,12 +484,14 @@ if (isMain) {
   console.log(`policy ${policyName}  seeds ${seedPrefix}-<i>`);
   const ids = who === "all" ? [...ctx.content.falconess.keys()] : [who];
   const withBoxes = args["loaded-boxes"] !== undefined;
+  if (withBoxes && policy !== POLICIES.referencia)
+    throw new Error("--loaded-boxes plays the reference policy only: drop --policy");
   if (withBoxes)
     console.log("loaded boxes (report only, no gate): no policy buys another's unique");
   for (const falconessId of ids)
     console.log(
       (withBoxes
-        ? renderLoadedBoxes(runLoadedBoxes(ctx, falconessId, runs, hangar, policy, seedPrefix))
+        ? renderLoadedBoxes(runLoadedBoxes(ctx, falconessId, runs, hangar, seedPrefix))
         : renderSeasonBatch(runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix))
       ).join("\n"),
     );
