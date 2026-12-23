@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, t, test } from "./fixtures";
+import { expect, GM_PREFIX, t, test } from "./fixtures";
 import {
   openSheet,
   passStartCard,
@@ -52,7 +52,10 @@ test("energy gates a season, a bottle brings it back, and a box made to order ca
   // the season starts and spends the energy
   await page.click("#m-empezar");
   await expect(page.locator("#m-capitulo, #m-entrenar").first()).toBeVisible();
-  const stored = await page.evaluate(() => localStorage.getItem("falconess.juego.energia"));
+  const stored = await page.evaluate(
+    (gm) => localStorage.getItem(`${gm}falconess.juego.energia`),
+    GM_PREFIX,
+  );
   expect(JSON.parse(stored ?? "{}").points).toBe(0);
 });
 
@@ -95,11 +98,60 @@ test("feathers, the clock, a full inventory and «Borrar todo» (ADR-0021)", asy
   await expect(page.locator("#m-empezar")).toBeEnabled();
 });
 
+test("«Borrar todo» leaves the demo's account, boxes, energy and run alone (W1)", async ({
+  page,
+}) => {
+  // what the demo keeps in the same browser: both pages are published under one address
+  const demo = {
+    "falconess.juego.cuenta": JSON.stringify({
+      v: 1,
+      feathers: 5400,
+      credited: [],
+      firstGrade: [],
+      starter: "cernicala",
+      owned: { cernicala: 1 },
+    }),
+    "falconess.juego.cajas": JSON.stringify([{ id: "demo" }]),
+    "falconess.juego.energia": JSON.stringify({ points: 40, at: 0, bottles: 2 }),
+    "falconess.juego.historia": '{"runs":{},"ever":["demo"]}',
+    "falconess.lang": "en",
+    "falconess.pruebas.partida": "a run",
+  };
+  await page.addInitScript((kept) => {
+    for (const [key, value] of Object.entries(kept)) localStorage.setItem(key, value);
+  }, demo);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await pastTitle(page);
+  await openSheet(page, "peregrina");
+  await toHeirs(page);
+  await page.click("#m-gm summary");
+  // its own account: none of the demo's 5400 feathers, nor its two bottles, nor its language
+  await expect(page.locator("#m-cuenta")).toHaveText(
+    t("ui.m.account", { feathers: 0, bottles: 0 }),
+  );
+  await page.click("#m-gm-plumas-mas");
+  await page.click("#m-gm-caja-crear");
+  await page.click("#m-gm-borrar-todo");
+  await expect(page.locator("#m-herencia")).toHaveCount(0);
+  const kept = await page.evaluate(
+    (keys) => Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])),
+    Object.keys(demo),
+  );
+  expect(kept).toEqual(demo);
+  // and everything the page wrote carries the prefix
+  const others = await page.evaluate(
+    (gm) => Object.keys(localStorage).filter((k) => !k.startsWith(gm)),
+    GM_PREFIX,
+  );
+  expect(others.sort()).toEqual(Object.keys(demo).sort());
+});
+
 test("the game-master build offers every Falconess, and a non-starter's season starts (ADR-0026)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedTestBoxes(page);
+  await seedTestBoxes(page, GM_PREFIX);
   await page.goto("./");
   await pastTitle(page);
   for (const id of ["lanaria", "primilla", "chimanga", "alcotana", "azora", "eleonora", "mixta"])
@@ -124,8 +176,9 @@ test("«Cajas de prueba» leaves the six test boxes of Agility ★★★ in plac
   // a box made to order first: the test boxes take its place
   await page.click("#m-gm-caja-crear");
   await page.click("#m-gm-cajas-prueba");
-  const boxes = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("falconess.juego.cajas") ?? "[]"),
+  const boxes = await page.evaluate(
+    (gm) => JSON.parse(localStorage.getItem(`${gm}falconess.juego.cajas`) ?? "[]"),
+    GM_PREFIX,
   );
   expect(boxes).toHaveLength(6);
   for (const b of boxes) expect(b.factors.stat).toEqual({ stat: "agility", stars: 3 });

@@ -29,13 +29,14 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 | 11    | #217 | A2: seis arreglos del motor que no mueven resultados                      | `balance` |
 | 12    | #218 | A3: el tope del aterrizaje en la v5 (ADR-0040)                            | `balance` |
 | 13    | #219 | A1: el crecimiento de Eleonora solo en la v5 (ADR-0041)                   | `balance` |
+| 14    | #220 | A4: margen para B3, B4 y E1 en la v5 (ADR-0028 §14)                       | `balance` |
 
 **Informes:** `docs/auditorias/2026-12-22-motor.md` y `docs/auditorias/2026-12-22-web.md`.
 
-**En PR:** A4 de `docs/ROADMAP.md` §12, el margen de B3, B4 y E1 (ADR-0028 §14).
+**En PR:** A5 de `docs/ROADMAP.md` §12, `/gm/` con su propia cuenta.
 
-**Hechos en ramas, sin PR:** A5 y A6, revisados aparte. Van de a uno: el próximo PR se abre con el
-anterior mergeado y verificado. Hay copia de las ramas y de los cuerpos de los PR en los archivos del proyecto,
+**Hecho en una rama, sin PR:** A6, revisado aparte. Los PR van de a uno: el próximo se abre con el anterior
+mergeado y verificado. Hay copia de la rama y del cuerpo del PR en los archivos del proyecto,
 `auditoria-2026-12-22/ramas-listas/`.
 
 ## Decisiones
@@ -122,15 +123,15 @@ cada PR.
 
 ## Próximos pasos
 
-1. **A4, el margen de B3, B4 y E1.** Listo cuando las tres pasan con más margen, con su reporte. B3 sigue
-   marcada frágil: su riesgo de dar rojo por ruido baja de 29 a 8 %.
-2. **A5 y A6, `/gm/` con su cuenta y el panel «Por qué».** Listo cuando «Borrar todo» en `/gm/` no toca la
-   demo y la energía del panel cierra.
+1. **A5, `/gm/` con su cuenta.** Listo cuando «Borrar todo» en `/gm/` no toca la demo.
+2. **A6, el panel «Por qué».** Listo cuando la energía que muestra el panel cierra.
 3. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige.
 
 ## Riesgos y dudas
 
+- **B1 y B3 siguen marcadas frágiles** en el reporte de #220; B4 y E1 ya no. El riesgo de que B3 dé rojo por
+  ruido bajó de 29 a 8 %.
 - **B1 y B3 pueden salir en rojo sin que nada empeore** cuando un cambio vuelve a sortear las carreras: 38 %
   y 30 % de las veces. Antes de culpar al cambio, repetir esas celdas con 3200 carreras.
 

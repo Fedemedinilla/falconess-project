@@ -309,13 +309,16 @@ export const TEST_BOXES: readonly { id: string; falconessId: string }[] = JSON.p
  * Put the six test boxes in this browser's inventory, in place of what it held, before the page
  * loads: a player with two boxes always starts with two parents (owner 2026-12-03).
  */
-export async function seedTestBoxes(page: Page): Promise<void> {
-  await page.addInitScript((boxes) => {
-    if (sessionStorage.getItem("e2e.test-boxes") !== null) return;
-    sessionStorage.setItem("e2e.test-boxes", "1");
-    localStorage.setItem("falconess.juego.cajas", JSON.stringify(boxes));
-    localStorage.removeItem("falconess.juego.cajas-nuevas");
-  }, TEST_BOXES);
+export async function seedTestBoxes(page: Page, prefix = ""): Promise<void> {
+  await page.addInitScript(
+    ({ boxes, prefix }) => {
+      if (sessionStorage.getItem("e2e.test-boxes") !== null) return;
+      sessionStorage.setItem("e2e.test-boxes", "1");
+      localStorage.setItem(`${prefix}falconess.juego.cajas`, JSON.stringify(boxes));
+      localStorage.removeItem(`${prefix}falconess.juego.cajas-nuevas`);
+    },
+    { boxes: TEST_BOXES, prefix },
+  );
 }
 
 /** Two test boxes that may be parents of `falconessId`: of two other, different Falconess. */

@@ -57,6 +57,9 @@ export async function stubFonts(page: Page): Promise<void> {
   );
 }
 
+/** What the game-master build puts before every browser key (src/game/storage.ts). */
+export const GM_PREFIX = "gm/";
+
 /**
  * A player who already chose her starter (ADR-0026 §8), so the tests open on the home as before:
  * before each page loads, an account without a starter gets `id` and her first copy. Its own spec
@@ -72,10 +75,11 @@ export async function seedStarter(
   context: BrowserContext,
   id: string,
   owns: readonly string[] = LAUNCH_FIVE,
+  prefix = "",
 ): Promise<void> {
   await context.addInitScript(
-    ({ starter, owns }) => {
-      const key = "falconess.juego.cuenta";
+    ({ starter, owns, prefix }) => {
+      const key = `${prefix}falconess.juego.cuenta`;
       let account: Record<string, unknown> = { v: 1, feathers: 0, credited: [], firstGrade: [] };
       try {
         const raw = localStorage.getItem(key);
@@ -88,7 +92,7 @@ export async function seedStarter(
       for (const f of [starter, ...owns]) owned[f] = Math.max(owned[f] ?? 0, 1);
       localStorage.setItem(key, JSON.stringify({ ...account, starter, owned }));
     },
-    { starter: id, owns },
+    { starter: id, owns, prefix },
   );
 }
 
@@ -110,10 +114,11 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
-  page: async ({ page, context, starter }, use) => {
+  page: async ({ page, context, starter }, use, testInfo) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await stubFonts(page);
-    if (starter !== null) await seedStarter(context, starter);
+    const prefix = testInfo.project.name === "gm" ? GM_PREFIX : "";
+    if (starter !== null) await seedStarter(context, starter, LAUNCH_FIVE, prefix);
     await use(page);
   },
 });

@@ -3,6 +3,7 @@
  * windows, blocked site data, sandboxed frames), so every access is guarded and the app works
  * without it. A run that must survive is copied out with "Copiar partida".
  */
+import { GM } from "../gm/flag";
 
 /** The part of `Storage` the app uses; tests pass a plain object. */
 export type KeyValueStore = {
@@ -20,6 +21,22 @@ export const EXPLAIN_KEY = "falconess.pruebas.explicaciones";
  * reload does not show it again. Kept apart from the run: the save format stays seed + inputs.
  */
 export const SEEN_KEY = "falconess.pruebas.vista";
+
+/**
+ * What the game-master build puts before every key it reads or writes (owner 2026-12-22). `/gm/` is
+ * published under the demo's address, so both see the same browser storage: without it, «Borrar
+ * todo» wiped the player's account.
+ */
+export const GM_PREFIX = "gm/";
+
+/** `store` with `prefix` before every key: it neither sees nor touches the others. */
+export function prefixed(store: KeyValueStore, prefix: string): KeyValueStore {
+  return {
+    getItem: (key) => store.getItem(prefix + key),
+    setItem: (key, value) => store.setItem(prefix + key, value),
+    removeItem: (key) => store.removeItem(prefix + key),
+  };
+}
 
 /** Written and removed at once, to see whether a store takes writes. */
 const PROBE_KEY = "falconess.pruebas.sonda";
@@ -45,7 +62,7 @@ function usable(get: () => Storage | undefined): KeyValueStore | undefined {
       const full = e instanceof DOMException && QUOTA_ERRORS.has(e.name);
       if (!full || store.length === 0) return undefined;
     }
-    return store;
+    return GM ? prefixed(store, GM_PREFIX) : store;
   } catch {
     return undefined;
   }
