@@ -1,0 +1,120 @@
+# Medida: el repertorio de cada Falconess
+
+Fecha: 2026-12-23. Estado: **regla y listas aprobadas por el dueño; todavía no rigen**. Este cambio
+es solo la herramienta. En el juego el taller le sigue vendiendo a cada una todas las blancas del
+ruleset (`packages/sim/src/season/workshop.ts:178` no mira de quién es la temporada) y el kit sigue
+siendo el de su ficha (`packages/schema/src/falconess.ts:112`). Las listas entran con los PR
+siguientes.
+
+Hay que volver a medir después de la tanda 3: si cambian las metas o las stats, cambian los números
+de esta página y las listas.
+
+## Qué se mide
+
+`apps/cli/src/repertoire-report.ts` juega temporadas con la jugadora de referencia, sin padres
+(`apps/cli/src/repertoire/measure.ts:98`, `:103`), y en cada carrera de meta corre pares: la carrera
+solo con sus únicas (`measure.ts:136`) y la misma carrera, con la misma semilla, sumándole una sola
+habilidad (`measure.ts:163-168`). Mide las 22 blancas y las 8 doradas que la v5 vende.
+
+- **Metros** = (t0 − t1) / t0 × largo (`measure.ts:173`), media por carrera de meta. Una meta donde la
+  habilidad no puede dispararse cuenta 0.
+- **Dispara** = parte de las carreras de meta en que se activó.
+- **Posiciones:** las que tienen letra A o B (`measure.ts:77-81`). Abajo, «su posición» es la
+  preferida de la ficha y «la segunda» es la otra. Chimanga, Eleonora, Lanaria y Primilla tienen una
+  sola.
+- **Dificultades:** Normal con sus stats y Exigente con las stats de la carrera × 1,2, el nivel del
+  dueño de E1. El número sale de `apps/cli/src/balance/barandas.json:181`. Las dos se suman.
+
+La diferencia con `unique-report.ts`: aquel mide una corredora neutra en un campo parejo
+(`docs/design/medida-unica-heredada.md`); este, a cada Falconess con sus stats, sus rivales y sus
+metas.
+
+La corrida: 60 temporadas por Falconess, dificultad y base (v3a y v3b), 2400 en total, con el motor y
+el contenido de `fb7771f`. Son 542 370 pares y ningún abandono, en 11,8 min con 3 hilos. Cada posición
+quedó con entre 931 carreras de meta (Lanaria) y 1189 (Mixta).
+
+## La regla
+
+Está en `apps/cli/src/repertoire/choose.ts`, con cada número en una constante (`choose.ts:12-37`). Los
+empates van por id.
+
+1. **Sirve** en una posición si da 0,25 m o más por carrera, el intervalo al 95 % queda arriba de 0 y se
+   dispara en el 25 % de las carreras o más.
+2. **Kit:** se quedan las blancas del kit aprobado que sirven en alguna de sus posiciones. Si faltan
+   para dos, entra la familia con dorada que más rinde, sumando blanca y dorada; primero las de su
+   posición o distancia que sirven en su posición. Acá y en el punto 4, un metro en la segunda
+   posición cuenta 0,6.
+3. **Suyas:** blancas de posición o de distancia que sirven en su posición, por metros, hasta 5 contando
+   el kit. Después, hasta 2 de posición que sirven solo en la segunda.
+4. **El resto, hasta 8:** genéricas y de terreno, ordenadas por lo que rinden sobre el promedio de las
+   diez, que cuenta como mínimo 0,2 m. Ninguna entra en más de 6 repertorios.
+5. **Mínimo:** la que no llega a 5 recupera su kit aprobado, aunque no pase el punto 1.
+6. **La que sabe al empezar:** de su lista, una blanca de 80 puntos, de su posición o de una distancia
+   con letra A, que sirve en su posición y se dispara en la mitad de las carreras o más; la más cercana
+   a 0,5 m. Si ninguna llega a la mitad, la que más se dispara. El precio es el del taller
+   (`packages/sim/src/rulesets/v5/constants.ts:93`).
+
+## Las listas
+
+`apps/cli/src/repertoire/choose.test.ts:378` comprueba que la regla da estas diez listas desde el
+resumen de la medida (`apps/cli/src/repertoire/__fixtures__/measure-v5.json`).
+
+| Falconess | Posición (segunda) | Sabe             | Kit                              | Suyas                                      | De la segunda               | Del resto                                                              |
+| --------- | ------------------ | ---------------- | -------------------------------- | ------------------------------------------ | --------------------------- | ---------------------------------------------------------------------- |
+| Alcotana  | Punta (Acecho)     | Escapada final   | Escapada final, Salida limpia    | Aire limpio, Milla firme                   | Paciencia, Salto de acecho  | Pulmones de cuesta, Amiga de la gravedad                               |
+| Azora     | Remate (Acecho)    | Ritmo de media   | Ahorro de cola, Ritmo de media   | Remate largo, Milla firme                  | Paciencia, Salto de acecho  | Segundo aliento, Rasante                                               |
+| Caracara  | Pelotón (Punta)    | Reserva de fondo | Rueda tranquila, Curva respirada | Fondo largo, Reserva de fondo              | Escapada final, Aire limpio | Salida limpia, Trazadora de curvas                                     |
+| Cernícala | Acecho (Punta)     | Ritmo de media   | Curva respirada, Ritmo de media  | Paciencia, Salto de acecho, Milla firme    | Aire limpio, Escapada final | Segundo aliento                                                        |
+| Chimanga  | Pelotón            | Reserva de fondo | Salida limpia, Curva respirada   | Fondo largo, Reserva de fondo              | —                           | Trazadora de curvas, Rasante, Pulmones de cuesta, Amiga de la gravedad |
+| Eleonora  | Punta              | Fondo largo      | Escapada final, Curva respirada  | Reserva de fondo, Aire limpio, Fondo largo | —                           | Sentido del pasillo, Salida limpia, Rasante                            |
+| Lanaria   | Remate             | Pique corto      | Remate largo, Ahorro de cola     | Milla firme, Pique corto                   | —                           | Segundo aliento                                                        |
+| Mixta     | Pelotón (Acecho)   | Ritmo de media   | Ritmo de media, Curva respirada  | Rueda tranquila                            | Paciencia, Salto de acecho  | Amiga de la gravedad, Trazadora de curvas, Pulmones de cuesta          |
+| Peregrina | Remate (Punta)     | Pique corto      | Salida limpia, Curva respirada   | Milla firme, Pique corto                   | Escapada final, Aire limpio | Segundo aliento, Amiga de la gravedad                                  |
+| Primilla  | Acecho             | Ritmo de media   | Ritmo de media, Salida limpia    | Paciencia, Salto de acecho, Milla firme    | —                           | Amiga de la gravedad, Segundo aliento, Rasante                         |
+
+Cuatro kits cambian contra la ficha de hoy, cada uno en una blanca:
+
+| Falconess | Sale                                     | Entra                                                            |
+| --------- | ---------------------------------------- | ---------------------------------------------------------------- |
+| Peregrina | Remate largo: 12 %, +0,12 ± 0,06 m       | Curva respirada: 83 %, +0,44 ± 0,03 m en Punta (+0,06 en Remate) |
+| Cernícala | Salida del pelotón: 12 %, +0,11 ± 0,11 m | Ritmo de media: 51 %, +0,49 ± 0,10 m                             |
+| Primilla  | Salida del pelotón: 10 %, +0,10 ± 0,02 m | Salida limpia: 83 %, +0,74 ± 0,34 m                              |
+| Chimanga  | Rueda tranquila: 45 %, +0,19 ± 0,26 m    | Curva respirada: 55 %, +0,39 ± 0,08 m                            |
+
+Lanaria conserva el suyo por el punto 5: Remate largo y Ahorro de cola se disparan en el 14 % de sus
+carreras (+0,19 ± 0,07 y +0,30 ± 0,07 m). Con las otras tres llega a 5 blancas.
+
+## Los límites
+
+- **La muestra alcanza justo.** Con una sola base (la mitad de las temporadas) cambian 6 de las 77
+  blancas, y las dos bases entre sí dan la misma lista en 2 de las 10 Falconess. Con 20 temporadas por
+  base en vez de 60 cambian 6 de las 77, 2 kits y 4 de las que saben al empezar. Un cambio de ese tamaño
+  en la próxima medida no dice nada sin más temporadas.
+- **Chimanga cambia el kit por un valor en duda.** Rueda tranquila no sale por disparar poco, sino por
+  rendir 0,19 m, y su intervalo (± 0,26) incluye el piso de 0,25. Con la base v3a sola se queda.
+- **Peregrina lleva un kit de Punta.** Sus dos blancas de kit sirven en la segunda posición y casi nada
+  en Remate (+0,01 ± 0,33 y +0,06 ± 0,06 m). Cinco de sus ocho blancas sirven solo en Punta.
+- **El tope de 6 no frena a un kit.** Salida limpia y Curva respirada ya están en 6 repertorios, y
+  Curva respirada llega solo con kits: un séptimo kit la llevaría a 7.
+- **Una habilidad a la vez.** No se mide cómo se combinan dos, ni con padres, ni con las que ya
+  aprendió: la carrera de control lleva solo sus únicas.
+- **Ruido del sorteo.** Cada habilidad toma su sorteo de activación por su lugar en el orden de ids
+  (`packages/sim/src/race/entry.ts:104`): una que va antes que la única le corre el sorteo a la única.
+  En 11 142 pares (el 5,2 % de los que podían dispararse) la habilidad no se activó y el tiempo cambió
+  igual. El informe lo cuenta en «Controles».
+- **Las doradas no se eligen.** Se miden y pesan en el punto 2, pero la regla no las filtra.
+
+## Cómo volver a correrlo
+
+```bash
+pnpm exec tsx apps/cli/src/repertoire-report.ts --label <nombre>
+```
+
+Escribe `out/repertoire/repertoire-<nombre>.json` (las sumas) y `.md` (las listas y, por Falconess, cada
+blanca con sus metros y el motivo por el que entra o queda afuera). `--from <json>` rehace el informe de
+una corrida guardada sin correr carreras, con las letras, los kits y los precios de ese día.
+
+`--seasons` es por Falconess, dificultad y base (60), y `--ruleset` usa el actual. También
+`--falconess`, `--bases`, `--difficulties`, `--workers`, `--shard` y `--out`. Si falta una Falconess o
+una dificultad, el informe muestra lo medido y no da listas
+(`apps/cli/src/repertoire/report.ts:107-108`): el promedio y el tope del punto 4 salen de las diez.
