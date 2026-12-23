@@ -54,6 +54,11 @@ export const RunInput = z.discriminatedUnion("kind", [
     parents: z.array(BlackBox).max(2).default([]),
     /** ADR-0012: absent = Normal (every save made before the difficulties). */
     difficulty: Difficulty.optional(),
+    /**
+     * ADR-0042: the season is played with her repertoire; absent = without it, as every save made
+     * before it. Last on purpose: the box hashes the inputs with their keys in this order.
+     */
+    repertoire: z.literal(true).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -153,9 +158,10 @@ export const TurnLogEntry = z.strictObject({
     .optional(),
   /**
    * ADR-0028 §8 (F-10.7b, v5): the hints a crew gave this entry, in the order they came: `crew`, a
-   * family's hint at a training (`skill` is its white; its gold rose with it); `bond`, the gold
-   * the crew taught when the bond reached the top (`skill` is that gold). Only what changed a
-   * hint; absent when none did (and always on v1-v4, which have no kit).
+   * family's hint at a training (`skill` is its white; its gold, if it has one, rose with it);
+   * `bond`, the gold the crew taught when the bond reached the top (`skill` is that gold). With a
+   * repertoire (ADR-0042) both are what the crew really gave her, which may be of no family of its
+   * own. Only what changed a hint; absent when none did (and always on v1-v4, which have no kit).
    */
   hints: z
     .array(z.strictObject({ source: z.enum(["crew", "bond"]), crew: Slug, skill: Slug }))
@@ -183,6 +189,8 @@ export const SeasonState = z.strictObject({
   falconessId: Slug,
   /** ADR-0012: the season's difficulty, from its `start` input; absent = Normal. */
   difficulty: Difficulty.optional(),
+  /** ADR-0042: the season is played with her repertoire (the mark of its `start`). */
+  repertoire: z.literal(true).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).
@@ -204,6 +212,11 @@ export const SeasonState = z.strictObject({
    * be learned in the workshop.
    */
   skillHints: z.record(Slug, z.number().int().min(0).max(1000)).optional(),
+  /**
+   * ADR-0042: the generic skills outside her repertoire that this season's boxes opened: she may
+   * learn them, and they never go into her own box. Absent when none did, and without a repertoire.
+   */
+  inheritedSkills: z.array(Slug).optional(),
   stats: FalconessStats,
   positionAptitude: PositionAptitudes,
   /**

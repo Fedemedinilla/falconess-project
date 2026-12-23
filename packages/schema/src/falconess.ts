@@ -90,6 +90,27 @@ export const Growth = z.record(StatName, z.number().min(0).max(0.3));
 export type Growth = z.infer<typeof Growth>;
 
 /**
+ * ADR-0042: the generic skills a Falconess works with, by their whites; each one's gold comes with
+ * it and is not listed. She starts the season knowing `knows`; `kit` takes the place of her
+ * `skillKit` (hints from the start, golds that need no other hint). Read only by a season whose
+ * `start` carries the mark.
+ */
+export const Repertoire = z
+  .strictObject({
+    knows: Slug,
+    kit: z.array(Slug).length(2),
+    whites: z.array(Slug).min(5).max(8),
+  })
+  .superRefine((r, ctx) => {
+    const issue = (message: string) => ctx.addIssue({ code: "custom", message });
+    if (new Set(r.whites).size !== r.whites.length) issue("whites repeats a skill");
+    if (new Set(r.kit).size !== r.kit.length) issue("kit repeats a skill");
+    for (const id of new Set([r.knows, ...r.kit]))
+      if (!r.whites.includes(id)) issue(`"${id}" is not one of her whites`);
+  });
+export type Repertoire = z.infer<typeof Repertoire>;
+
+/**
  * A playable character. Art is out of scope; `species` and `textKey` are the only identity fields.
  * A ruleset's calendar may give her its own `growth` (ADR-0041).
  */
@@ -110,6 +131,8 @@ export const Falconess = z.strictObject({
    * read it.
    */
   skillKit: z.array(Slug).max(2).optional(),
+  /** ADR-0042: her repertoire (from the ruleset's calendar); absent = every generic skill. */
+  repertoire: Repertoire.optional(),
   /**
    * v3 (owner 2026-11-08, wings lose their stats): her signature frame's passive as her own
    * skill, racing with her on any wings. v1 and v2 never read it (there the frame carries it).
