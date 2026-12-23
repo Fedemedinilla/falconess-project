@@ -192,7 +192,8 @@ export function renderReport(run: SavedRun, label: string): string {
     "",
   ];
   if (chosen) {
-    md.push("## Los repertorios", "", head(["Falconess", "Sabe", "Kit", "Blancas"]));
+    const columns = ["Falconess", "Sabe", "Kit", "Blancas"];
+    md.push("## Los repertorios", "", row(columns), row(columns.map(() => "---")));
     for (const r of run.runners) {
       const c = chosen[r.id];
       if (c) md.push(row([falconessName(r.id), names(c.knows), names(c.kit), names(c.whites)]));
