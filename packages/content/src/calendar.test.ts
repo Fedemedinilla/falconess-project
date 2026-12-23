@@ -200,12 +200,8 @@ describe("a Falconess's repertoire (ADR-0042)", () => {
     kit: ["clean-start-v5", "curve-breath"],
     whites: ["clean-start-v5", "curve-breath", "mile-kick", "sprint-kick", "second-wind"],
   };
-  const season = (repertoire: unknown, over: object = {}) =>
-    withCalendar(
-      loadContent(),
-      Calendar.parse({ ...cal, ...over, repertoire }),
-      loadCatalogueCourses(),
-    );
+  const season = (repertoire: unknown, over: object = {}, base = loadContent()) =>
+    withCalendar(base, Calendar.parse({ ...cal, ...over, repertoire }), loadCatalogueCourses());
   /** `mine` with one white changed for `id`. */
   const withWhite = (id: string) => ({
     peregrina: { ...mine, whites: [...mine.whites.slice(0, 4), id] },
@@ -245,6 +241,18 @@ describe("a Falconess's repertoire (ADR-0042)", () => {
     expect(() => season({ peregrina: mine }, { rulesetVersion: "v4" })).not.toThrow(/second-wind/);
     expect(() => season({ peregrina: { ...mine, kit: ["clean-start-v5", "mile-kick"] } })).toThrow(
       /kit skill "mile-kick" has no gold/,
+    );
+    // a white every ruleset has, whose gold is of the v5 only: a kit skill there and not in the v4
+    const base = loadContent();
+    const skills = new Map(base.skills);
+    for (const id of mine.whites) {
+      const { rulesets: _, ...everywhere } = base.getSkill(id);
+      skills.set(id, everywhere);
+    }
+    const open = { ...base, skills };
+    expect(() => season({ peregrina: mine }, {}, open)).not.toThrow();
+    expect(() => season({ peregrina: mine }, { rulesetVersion: "v4" }, open)).toThrow(
+      /kit skill "curve-breath" has no gold/,
     );
   });
 });
