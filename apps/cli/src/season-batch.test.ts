@@ -1,16 +1,22 @@
 import { loadContent, loadSeasonContent } from "@falconess/content";
+import { BlackBox } from "@falconess/schema";
 import { RULESET_V1, RULESET_V2, RULESET_V4, RULESET_V5, type SimContext } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { goalFlagged, goalPassRate } from "./goal-rate.js";
 import {
   addSpecialization,
   GRADE_ORDER,
+  loadedBoxes,
+  renderLoadedBoxes,
   renderSeasonBatch,
+  runLoadedBoxes,
   runSeasonBatch,
   type SeasonBatchSummary,
 } from "./season-batch.js";
 
 const ctx: SimContext = { ruleset: RULESET_V1, content: loadContent() };
+/** The skills of a box, emptied to compare the rest. */
+const EMPTY = { skills: [], skillStars: [], unique: undefined };
 
 describe("pnpm sim:season-batch", () => {
   // v2 plays the careful reference policy, v1 the lowest-stat one (referencePolicy)
@@ -123,16 +129,78 @@ describe("pnpm sim:season-batch", () => {
       expect(e.hints.crew).toBeGreaterThan(0);
       expect(e.golds).toBeLessThanOrEqual(e.kitLearned + e.hints.crew + e.hints.bond);
       expect(e.kitLearned).toBeGreaterThan(0);
+      // no boxes, nothing inherited
+      expect(e.inheritedLearned).toBe(0);
       const text = renderSeasonBatch(m).join("\n");
       expect(text).toMatch(
-        /skill economy \(report only\): points earned \d+ {2}spent \d+ {2}earned in the last goal week or after \d+ {2}golds [\d.]+ {2}from her kit [\d.]+ {2}hints: start [\d.]+ {2}crew [\d.]+ {2}bond [\d.]+ per season/,
+        /skill economy \(report only\): points earned \d+ {2}spent \d+ {2}earned in the last goal week or after \d+ {2}golds [\d.]+ {2}from her kit [\d.]+ {2}inherited [\d.]+ {2}hints: start [\d.]+ {2}crew [\d.]+ {2}bond [\d.]+ per season/,
       );
+    });
+
+    it("counts a bond's gold by the log: with a repertoire it may not be the crew's own", () => {
+      // one crew, whose bond brings a closer's gold: Peregrina's list has none of the closer's
+      const crew = v5.content.getManufacturer(v5.content.getFrame("shiden").manufacturer).crew;
+      expect(crew.bondGold).toBe("closer-kick-gold");
+      expect(v5.content.getFalconess("peregrina").repertoire?.whites).not.toContain("closer-kick");
+      const m = runSeasonBatch(v5, "peregrina", 2, ["shiden"]);
+      expect(m.economy?.hints.bond).toBeGreaterThan(0);
     });
 
     it("is not measured nor printed without the kit rules (v4)", () => {
       const m = runSeasonBatch(v4, "cernicala", 2);
       expect(m.economy).toBeUndefined();
       expect(renderSeasonBatch(m).join("\n")).not.toContain("skill economy");
+    });
+  });
+
+  // ADR-0042: what two boxes full of skills give her, next to the same boxes without them
+  describe("--loaded-boxes", () => {
+    const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+
+    it("loads what her season does not teach her and can fire, and changes nothing else", () => {
+      for (const id of v5.content.falconess.keys()) {
+        const { loaded, bare } = loadedBoxes(v5, id);
+        const f = v5.content.getFalconess(id);
+        expect(loaded.map((b) => ({ ...b, factors: { ...b.factors, ...EMPTY } }))).toEqual(
+          bare.map((b) => ({ ...b, factors: { ...b.factors, ...EMPTY } })),
+        );
+        expect(new Set(loaded.map((b) => b.falconessId)).size).toBe(2);
+        const golds = loaded.flatMap((b) => b.factors.skills);
+        expect(new Set(golds).size, id).toBe(golds.length);
+        for (const g of golds) {
+          const skill = v5.content.getSkill(g);
+          if (skill.kind !== "active") throw new Error(`${g} is not active`);
+          expect(f.repertoire?.whites, `${id} ${g}`).not.toContain(skill.upgradeOf);
+          expect([undefined, f.preferredPosition]).toContain(skill.trigger.runningPosition);
+        }
+        for (const b of loaded) {
+          // a box holds three skills at most
+          expect(BlackBox.safeParse(b).success, id).toBe(true);
+          const mother = v5.content.getFalconess(b.falconessId);
+          expect(mother.uniqueSkills).toContain(b.factors.unique?.skill);
+          expect([b.factors.unique?.stars, ...(b.factors.skillStars ?? [])]).not.toContain(1);
+        }
+        for (const b of bare) expect(b.factors.unique).toBeUndefined();
+      }
+      // Peregrina, a closer whose list has none of the closer's
+      const peregrina = loadedBoxes(v5, "peregrina").loaded.flatMap((b) => b.factors.skills);
+      expect(peregrina.sort()).toEqual(["closer-breath-gold", "closer-kick-gold"]);
+    });
+
+    it("prints each measure with and without them", () => {
+      const r = runLoadedBoxes(v5, "peregrina", 6);
+      expect(r.loaded.economy?.inheritedLearned).toBeGreaterThan(0);
+      expect(r.bare.economy?.inheritedLearned).toBe(0);
+      const text = renderLoadedBoxes(r).join("\n");
+      expect(text).toMatch(/closer-breath-gold.*closer-kick-gold/);
+      expect(text).toMatch(/loaded +no skills\n/);
+      for (const row of ["completed", "graded ≥ B", "mean seasonScore", "inherited learned"])
+        expect(text).toMatch(new RegExp(`${row} +[\\d.]+%? +[\\d.]+%?\\n`));
+    });
+
+    it("needs a ruleset with repertoires", () => {
+      const v4: SimContext = { ruleset: RULESET_V4, content: loadSeasonContent("v4") };
+      expect(() => loadedBoxes(v4, "peregrina")).toThrow("has no repertoires");
     });
   });
 });

@@ -20,6 +20,7 @@ import {
   restOptions,
   type SimContext,
   WorkshopError,
+  withRepertoire,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
 import { goalRaceView } from "./goal-race-view.js";
@@ -172,7 +173,7 @@ async function choosePosition(s: SeasonState, input: RunInput): Promise<RunInput
 }
 
 async function main(): Promise<void> {
-  const start: RunInput = { kind: "start", falconessId, hangar, parents: [] };
+  const start = withRepertoire(ctx, { kind: "start", falconessId, hangar, parents: [] });
   let state = newSeason(ctx, seed, start);
   const inputs: RunInput[] = [start];
   console.log(

@@ -4,14 +4,17 @@ import {
   advanceSeason,
   CURRENT_RULESET,
   getRuleset,
+  offered,
   RULESET_V1,
   RULESET_V2,
   RULESET_V4,
   RULESET_V5,
   type SimContext,
+  skillAvailable,
   skillCost,
   startSeason,
   trainingRisk,
+  withRepertoire,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { argRuleset, parseArgs } from "./args.js";
@@ -288,6 +291,25 @@ describe("skillPriceList: the prices the workshop of `pnpm play` shows (F-10.4)"
       if (price !== v5.content.getSkill(id).cost) differ++;
     }
     expect(differ).toBeGreaterThan(0);
+  });
+
+  it("lists only what the workshop sells her: her ruleset's, and hers with a repertoire", () => {
+    const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+    const plain = prices(skillPriceList(v5, start(v5)));
+    for (const id of plain.keys()) expect(skillAvailable(v5, id), id).toBe(true);
+    // retired in the v5 (ADR-0028 §4)
+    expect(plain.has("last-gasp")).toBe(false);
+    expect(plain.has("pack-breath")).toBe(true);
+
+    const s = startSeason(v5, "prices", withRepertoire(v5, START));
+    const hers = [...prices(skillPriceList(v5, s)).keys()];
+    const whites = v5.content.getFalconess(START.falconessId).repertoire?.whites ?? [];
+    const isWhite = (id: string) => v5.content.getSkill(id).upgradeOf === undefined;
+    expect(hers.filter(isWhite).sort()).toEqual(
+      whites.filter((w) => !s.learnedSkills.includes(w)).sort(),
+    );
+    for (const id of hers) expect(offered(v5, s, id), id).toBe(true);
+    expect(hers.some((id) => !isWhite(id))).toBe(true);
   });
 
   it("on v4, with no price table, the price is still the JSON's cost", () => {

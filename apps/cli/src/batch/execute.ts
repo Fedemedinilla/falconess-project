@@ -14,6 +14,7 @@ import {
   seasonScore,
   skillScore,
   statTotal,
+  withRepertoire,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
 import type { Catalog } from "./catalog.js";
@@ -141,12 +142,13 @@ function runSeason(
 ): { season: SeasonRecord; dnf: number } {
   const sim: SimContext = { ruleset: ctx.ruleset, content: ctx.content };
   const t0 = ctx.now();
-  let s = newSeason(sim, job.seed, {
+  const start = withRepertoire(sim, {
     kind: "start",
     falconessId: job.falconess,
     hangar: [...REFERENCE_HANGAR],
     parents: [],
   });
+  let s = newSeason(sim, job.seed, start);
   while (s.status === "active") s = advanceSeason(sim, s, referencePolicy(sim, s));
   ctx.timing.seasonMs += ctx.now() - t0;
   ctx.timing.seasons += 1;

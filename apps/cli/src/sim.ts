@@ -6,7 +6,13 @@
  * ruleset defaults to `CURRENT_RULESET`, the one new runs start on (ADR-0006).
  */
 import type { RunInput, SeasonState } from "@falconess/schema";
-import { advanceSeason, blackBoxFor, newSeason, type SimContext } from "@falconess/sim";
+import {
+  advanceSeason,
+  blackBoxFor,
+  newSeason,
+  type SimContext,
+  withRepertoire,
+} from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
 import { referencePolicy } from "./policy.js";
 import {
@@ -49,12 +55,8 @@ if (isMain) {
   const seed = argString(args, "seed", "42");
   const falconessId = argString(args, "falconess", "peregrina");
   const hangar = argString(args, "hangar", "shiden,mule,nimbus,falke").split(",");
-  const { lines, state, inputs } = runSeason(ctx, seed, {
-    kind: "start",
-    falconessId,
-    hangar,
-    parents: [],
-  });
+  const start = withRepertoire(ctx, { kind: "start", falconessId, hangar, parents: [] });
+  const { lines, state, inputs } = runSeason(ctx, seed, start);
   if (args.json) {
     console.log(
       JSON.stringify(

@@ -11,20 +11,37 @@
  * seasons (report only: stats ≥ 800 and ≥ 1000, the gap between the 2nd and 3rd stat). With the
  * kit rules (v5, ADR-0028 §8) it adds the skill economy (`SkillEconomy`, F-9a). Seeds `batch-0` … `batch-(N−1)`. The
  * ruleset defaults to `CURRENT_RULESET` (ADR-0006); `--ruleset v1` measures the old rules.
+ *
+ * `--loaded-boxes` reports instead what two boxes full of skills give her over the same boxes
+ * without them (ADR-0042, `loadedBoxes`): a report with no gate, no guardrail plays inherited skills.
  */
-import type { Grade, RunInput, SeasonGoal, SeasonState } from "@falconess/schema";
+import type { BlackBox, Grade, RunInput, SeasonGoal, SeasonState } from "@falconess/schema";
 import {
   advanceSeason,
+  kitWhitesOf,
   newSeason,
+  offered,
   type SimContext,
   STAT_ORDER,
+  seasonGoalsOf,
   seasonScore,
+  skillAvailable,
   skillScore,
   statTotal,
+  uniqueSkillsOf,
+  withRepertoire,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
+import { e1Box } from "./balance/jobs.js";
 import { goalFlagged, placeCounts } from "./goal-rate.js";
-import { POLICIES, type PolicyName, REFERENCE_HANGAR, referencePolicy } from "./policy.js";
+import {
+  bestLetterPosition,
+  canFire,
+  POLICIES,
+  type PolicyName,
+  REFERENCE_HANGAR,
+  referencePolicy,
+} from "./policy.js";
 
 /** A season policy: the week's input from the state. */
 export type SeasonPolicy = (ctx: SimContext, state: SeasonState) => RunInput;
@@ -77,9 +94,9 @@ export type SeasonBatchSummary = {
 /**
  * F-9a (plan of F-9, owner 2026-12-12), report only, summed over the seasons: skill points earned
  * and spent (each input's rise or fall), the points earned in the last goal week or after (the
- * reference policy buys nothing once the last goal is behind), the golds and the skills of her kit
- * learned at season end, and the hints by source, one per skill whose hint rose: at the start (her
- * kit, the boxes), at a crew's training, and from a bond that reached the top.
+ * reference policy buys nothing once the last goal is behind), the golds, the skills of her kit and
+ * the inherited ones learned at season end, and the hints by source, one per skill whose hint rose:
+ * at the start (her kit, the boxes), at a crew's training, and from a bond that reached the top.
  */
 export type SkillEconomy = {
   earned: number;
@@ -87,6 +104,8 @@ export type SkillEconomy = {
   earnedLast: number;
   golds: number;
   kitLearned: number;
+  /** What only her boxes opened: another's unique, and a generic outside her repertoire (ADR-0042). */
+  inheritedLearned: number;
   hints: { start: number; crew: number; bond: number };
 };
 
@@ -96,6 +115,7 @@ const emptyEconomy = (): SkillEconomy => ({
   earnedLast: 0,
   golds: 0,
   kitLearned: 0,
+  inheritedLearned: 0,
   hints: { start: 0, crew: 0, bond: 0 },
 });
 
@@ -107,18 +127,21 @@ function raisedHints(before: SeasonState, after: SeasonState): string[] {
     .map(([id]) => id);
 }
 
-/** The bond golds, and their whites, of the crews whose bond reached the top in this input. */
+/**
+ * The golds, and their whites, that a crew's bond taught in this input. Read from the log: with a
+ * repertoire the gold may not be the crew's own (ADR-0042 §11).
+ */
 function bondTaught(ctx: SimContext, before: SeasonState, after: SeasonState): Set<string> {
-  const max = ctx.ruleset.season.bondMax;
   const out = new Set<string>();
-  for (const [mfrId, bond] of Object.entries(after.bond ?? {})) {
-    if (bond < max || (before.bond?.[mfrId] ?? 0) >= max) continue;
-    const gold = ctx.content.getManufacturer(mfrId).crew.bondGold;
-    if (gold === undefined) continue;
-    out.add(gold);
-    const white = ctx.content.skills.get(gold)?.upgradeOf;
-    if (white !== undefined) out.add(white);
-  }
+  after.log.forEach((entry, i) => {
+    const seen = before.log[i]?.hints?.length ?? 0;
+    for (const { source, skill } of (entry.hints ?? []).slice(seen)) {
+      if (source !== "bond") continue;
+      out.add(skill);
+      const white = ctx.content.skills.get(skill)?.upgradeOf;
+      if (white !== undefined) out.add(white);
+    }
+  });
   return out;
 }
 
@@ -142,13 +165,14 @@ function addEconomyStep(
   }
 }
 
-/** What she learned, at season end: golds and the skills of her kit (a white or its gold). */
+/** What she learned, at season end: golds, the skills of her kit (a white or its gold), inherited. */
 function addEconomyEnd(ctx: SimContext, e: SkillEconomy, s: SeasonState): void {
-  const kit = ctx.content.getFalconess(s.falconessId).skillKit ?? [];
+  const kit = kitWhitesOf(ctx, s);
   for (const id of s.learnedSkills) {
-    const white = ctx.content.skills.get(id)?.upgradeOf;
-    if (white !== undefined) e.golds++;
-    if (kit.includes(white ?? id)) e.kitLearned++;
+    const skill = ctx.content.getSkill(id);
+    if (skill.upgradeOf !== undefined) e.golds++;
+    if (kit.includes(skill.upgradeOf ?? id)) e.kitLearned++;
+    if (skill.inheritOf !== undefined || s.inheritedSkills?.includes(id)) e.inheritedLearned++;
   }
 }
 
@@ -176,7 +200,7 @@ export function addSpecialization(spec: Specialization, stats: Record<string, nu
 
 /**
  * Plays `runs` seasons of one Falconess with `policy` (the ruleset's reference policy by default)
- * on seeds `<seedPrefix>-<i>`.
+ * on seeds `<seedPrefix>-<i>`, with `parents` as her boxes (none by default).
  */
 export function runSeasonBatch(
   ctx: SimContext,
@@ -185,6 +209,7 @@ export function runSeasonBatch(
   hangar: readonly string[] = REFERENCE_HANGAR,
   policy: SeasonPolicy = referencePolicy,
   seedPrefix = "batch",
+  parents: readonly BlackBox[] = [],
 ): SeasonBatchSummary {
   const goals = ctx.content.getFalconess(falconessId).seasonGoals;
   const out: SeasonBatchSummary = {
@@ -216,7 +241,12 @@ export function runSeasonBatch(
   const lastGoal = Math.max(0, ...goals.map((g) => g.turn));
   const places: number[] = [];
   for (let i = 0; i < runs; i++) {
-    const start: RunInput = { kind: "start", falconessId, hangar: [...hangar], parents: [] };
+    const start = withRepertoire(ctx, {
+      kind: "start",
+      falconessId,
+      hangar: [...hangar],
+      parents: [...parents],
+    });
     let s = newSeason(ctx, `${seedPrefix}-${i}`, start);
     let seen = 0;
     if (economy) economy.hints.start += Object.keys(s.skillHints ?? {}).length;
@@ -302,7 +332,7 @@ export function renderSeasonBatch(m: SeasonBatchSummary): string[] {
   if (e) {
     const per = (n: number) => (n / Math.max(1, m.runs)).toFixed(2);
     lines.push(
-      `  skill economy (report only): points earned ${mean(e.earned, m.runs)}  spent ${mean(e.spent, m.runs)}  earned in the last goal week or after ${mean(e.earnedLast, m.runs)}  golds ${per(e.golds)}  from her kit ${per(e.kitLearned)}  hints: start ${per(e.hints.start)}  crew ${per(e.hints.crew)}  bond ${per(e.hints.bond)} per season`,
+      `  skill economy (report only): points earned ${mean(e.earned, m.runs)}  spent ${mean(e.spent, m.runs)}  earned in the last goal week or after ${mean(e.earnedLast, m.runs)}  golds ${per(e.golds)}  from her kit ${per(e.kitLearned)}  inherited ${per(e.inheritedLearned)}  hints: start ${per(e.hints.start)}  crew ${per(e.hints.crew)}  bond ${per(e.hints.bond)} per season`,
     );
   }
   const sp = m.specialization;
@@ -321,6 +351,113 @@ export function renderSeasonBatch(m: SeasonBatchSummary): string[] {
   return lines;
 }
 
+/**
+ * Two boxes full of what her season does not teach her, for `falconessId`, and the same two without
+ * it (`bare`): 3★ boxes of two other Falconess (E1's, so nothing but the skills differs), with every
+ * gold outside her repertoire that can fire in a goal race of hers, dealt one box each, and each
+ * mother's unique, all at 3★.
+ */
+export function loadedBoxes(
+  ctx: SimContext,
+  falconessId: string,
+): { loaded: BlackBox[]; bare: BlackBox[] } {
+  const s = newSeason(
+    ctx,
+    "loaded-boxes",
+    withRepertoire(ctx, {
+      kind: "start",
+      falconessId,
+      hangar: [...REFERENCE_HANGAR],
+      parents: [],
+    }),
+  );
+  if (s.repertoire !== true)
+    throw new Error(`loaded boxes: ruleset ${ctx.ruleset.version} has no repertoires`);
+  const position = bestLetterPosition(ctx, s);
+  const courses = seasonGoalsOf(ctx, s).map((g) => ctx.content.getCourse(g.courseId));
+  const golds = [...ctx.content.skills.values()]
+    .filter((k) => k.kind === "active" && k.upgradeOf !== undefined)
+    .filter((k) => skillAvailable(ctx, k.id) && !offered(ctx, s, k.id))
+    .filter((k) => k.kind === "active" && courses.some((c) => canFire(ctx, s, k, c, position)))
+    .map((k) => k.id)
+    .sort();
+  const bare = (["agility", "stamina"] as const).map((stat, i) =>
+    e1Box(ctx, falconessId, { stat, stars: 3 }, i),
+  );
+  const loaded = bare.map((box, i): BlackBox => {
+    const skills = golds.filter((_, n) => n % bare.length === i);
+    const [unique] = uniqueSkillsOf(ctx, ctx.content.getFalconess(box.falconessId));
+    return {
+      ...box,
+      factors: {
+        ...box.factors,
+        skills,
+        skillStars: skills.map(() => 3),
+        ...(unique === undefined ? {} : { unique: { skill: unique, stars: 3 } }),
+      },
+    };
+  });
+  return { loaded, bare };
+}
+
+export type LoadedBoxesReport = {
+  boxes: BlackBox[];
+  loaded: SeasonBatchSummary;
+  bare: SeasonBatchSummary;
+};
+
+/** The same seasons twice, with her loaded boxes and with the same boxes without skills. */
+export function runLoadedBoxes(
+  ctx: SimContext,
+  falconessId: string,
+  runs: number,
+  hangar: readonly string[] = REFERENCE_HANGAR,
+  policy: SeasonPolicy = referencePolicy,
+  seedPrefix = "batch",
+): LoadedBoxesReport {
+  const { loaded, bare } = loadedBoxes(ctx, falconessId);
+  const run = (parents: readonly BlackBox[]) =>
+    runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix, parents);
+  return { boxes: loaded, loaded: run(loaded), bare: run(bare) };
+}
+
+/** The text of a loaded-boxes report: what the boxes carry, then each measure in two columns. */
+export function renderLoadedBoxes(r: LoadedBoxesReport): string[] {
+  const atLeast = (m: SeasonBatchSummary, floor: Grade) =>
+    GRADE_ORDER.slice(0, GRADE_ORDER.indexOf(floor) + 1).reduce(
+      (n, g) => n + (m.grades[g] ?? 0),
+      0,
+    );
+  const per = (m: SeasonBatchSummary, n: number | undefined) =>
+    ((n ?? 0) / Math.max(1, m.runs)).toFixed(2);
+  const rows: [string, (m: SeasonBatchSummary) => string][] = [
+    ["completed", (m) => `${pct1(m.completed, m.runs)}%`],
+    ["graded ≥ B", (m) => `${pct1(atLeast(m, "B"), m.runs)}%`],
+    ["graded ≥ A", (m) => `${pct1(atLeast(m, "A"), m.runs)}%`],
+    [
+      "mean seasonScore",
+      (m) => String(mean(m.score.stats + m.score.skills + m.score.races, m.runs)),
+    ],
+    ["goal races won", (m) => `${pct1(m.wins, m.races)}%`],
+    ["skills learned", (m) => per(m, m.skillsLearned)],
+    ["golds learned", (m) => per(m, m.economy?.golds)],
+    ["inherited learned", (m) => per(m, m.economy?.inheritedLearned)],
+    ["skill points left", (m) => String(mean(m.ptsLeft, m.runs))],
+  ];
+  const carried = r.boxes.map(({ falconessId, factors }) => {
+    const skills = [...factors.skills, ...(factors.unique ? [factors.unique.skill] : [])];
+    return `${falconessId} (${skills.join(", ") || "nothing"})`;
+  });
+  return [
+    "",
+    `${r.loaded.falconessId}  runs ${r.loaded.runs}  boxes at 3★: ${carried.join(" · ")}`,
+    `  ${"".padEnd(18)}${"loaded".padStart(10)}${"no skills".padStart(12)}`,
+    ...rows.map(
+      ([name, of]) => `  ${name.padEnd(18)}${of(r.loaded).padStart(10)}${of(r.bare).padStart(12)}`,
+    ),
+  ];
+}
+
 const isMain =
   process.argv[1]?.endsWith("season-batch.ts") || process.argv[1]?.endsWith("season-batch.js");
 if (isMain) {
@@ -337,10 +474,14 @@ if (isMain) {
   const seedPrefix = argString(args, "seeds", "batch");
   console.log(`policy ${policyName}  seeds ${seedPrefix}-<i>`);
   const ids = who === "all" ? [...ctx.content.falconess.keys()] : [who];
+  const withBoxes = args["loaded-boxes"] !== undefined;
+  if (withBoxes)
+    console.log("loaded boxes (report only, no gate): no policy buys another's unique");
   for (const falconessId of ids)
     console.log(
-      renderSeasonBatch(runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix)).join(
-        "\n",
-      ),
+      (withBoxes
+        ? renderLoadedBoxes(runLoadedBoxes(ctx, falconessId, runs, hangar, policy, seedPrefix))
+        : renderSeasonBatch(runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix))
+      ).join("\n"),
     );
 }
