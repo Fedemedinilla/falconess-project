@@ -28,10 +28,19 @@ type OldSeason = {
   readonly inputs: readonly RunInput[];
 };
 
-const seasons = readFileSync(new URL("./__fixtures__/old-seasons.jsonl", import.meta.url), "utf8")
-  .trim()
-  .split("\n")
-  .map((line) => JSON.parse(line) as OldSeason);
+const read = (file: string): readonly OldSeason[] =>
+  readFileSync(new URL(`./__fixtures__/${file}`, import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as OldSeason);
+
+const seasons = read("old-seasons.jsonl");
+
+const startOf = (old: OldSeason): Extract<RunInput, { kind: "start" }> => {
+  const [first] = old.inputs;
+  if (first?.kind !== "start") throw new Error(`${old.id}: the first input must be start`);
+  return first;
+};
 
 /** The digest of the season and its box, or why it no longer replays. */
 function replayed(ctx: SimContext, old: OldSeason): string {
@@ -56,11 +65,7 @@ describe("old seasons replay byte for byte, with their black box", () => {
     });
 
     it(`${version}: every Falconess, always with two parents`, () => {
-      const starts = recorded.map((s) => {
-        const [first] = s.inputs;
-        if (first?.kind !== "start") throw new Error(`${s.id}: the first input must be start`);
-        return first;
-      });
+      const starts = recorded.map(startOf);
       expect(starts.map((s) => s.parents.length)).toEqual(recorded.map(() => 2));
       const roster = [...content.falconess.keys()].sort();
       for (const difficulty of version === "v3" || version === "v4"
@@ -71,4 +76,39 @@ describe("old seasons replay byte for byte, with their black box", () => {
       }
     });
   }
+});
+
+/**
+ * Ten whole v5 seasons recorded before the repertoire (ADR-0042), one per Falconess, by the
+ * reference policy with a purchase plan written by hand: each buys skills her repertoire leaves out
+ * (whites, golds, some she would now know from the start, a unique a box brought), in the week and
+ * in a visit. A season without the repertoire's mark on its `start` keeps the v5 it was played on,
+ * so none of these digests may move with a rule of the workshop, the boxes or the crews.
+ *
+ * Unlike the v1-v4 above, the v5 is still being balanced: an approved change of its balance (a
+ * goal, a stat, a price) does move them. Record them again in that PR, with its ADR, and say there
+ * how many of the ten no longer replay: that is what happens to the players' own seasons.
+ */
+describe("v5 seasons without a repertoire replay byte for byte, with their black box", () => {
+  const recorded = read("v5-unmarked-seasons.jsonl");
+  const content = loadSeasonContent("v5");
+
+  it(`the ${recorded.length} recorded seasons`, { timeout: 30_000 }, () => {
+    const ctx: SimContext = { ruleset: getRuleset("v5"), content };
+    const got = Object.fromEntries(recorded.map((s) => [s.id, replayed(ctx, s)]));
+    expect(got).toEqual(Object.fromEntries(recorded.map((s) => [s.id, s.digest])));
+  });
+
+  it("every Falconess, both difficulties, two parents with theirs, both ways to the workshop", () => {
+    const starts = recorded.map(startOf);
+    expect(starts.map((s) => s.falconessId).sort()).toEqual([...content.falconess.keys()].sort());
+    expect(starts.filter((s) => s.difficulty === "exigente")).toHaveLength(5);
+    for (const s of starts) {
+      expect(s.parents, s.falconessId).toHaveLength(2);
+      for (const p of s.parents) expect(p.ancestors?.length, p.id).toBeGreaterThan(0);
+    }
+    const kinds = new Set(recorded.flatMap((s) => s.inputs.map((i) => i.kind)));
+    expect(kinds).toContain("workshop");
+    expect(kinds).toContain("workshop:visit");
+  });
 });
