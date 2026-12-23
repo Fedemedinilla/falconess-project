@@ -281,6 +281,14 @@ describe("rule 5: the minimum", () => {
     expect(choose(whites, sums, { kit: ["k1", "k2"] }).whites).toHaveLength(6);
   });
 
+  it("keeps the white that had taken the place of one of the kit, out of the kit", () => {
+    const swap = [...whites, ofPosition("in", "lead", "in-gold")];
+    const out = choose(swap, sumsOf(weakKit, worth("in", "lead", 0.5)), { kit: ["k1", "k2"] });
+    expect(out.kit).toEqual(["k1", "k2"]);
+    expect(out.whites).toEqual(["in", "k1", "k2"]);
+    expect(out.reasons.in).toBe("own");
+  });
+
   it("leaves the kit out when she gets to five without it", () => {
     const more = [...whites, generic("g3")];
     const sums = sumsOf(three, worth("g2", "lead", 0.5), worth("g3", "lead", 0.5));

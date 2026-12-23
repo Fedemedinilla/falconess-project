@@ -113,7 +113,7 @@ type Read = { readonly mean: number; readonly fires: number; readonly miss?: Mis
 const NOTHING: Read = { mean: 0, fires: 0, miss: "silent" };
 
 /** Rule 1: the read of `id` at `p`, with no `miss` when it serves there. */
-export function readAt(sums: UniqueSums, id: string, p: Position | undefined): Read {
+function readAt(sums: UniqueSums, id: string, p: Position | undefined): Read {
   if (p === undefined) return NOTHING;
   const cut = [`p:${p}`];
   const { mean, half } = metres(sums, id, cut);
@@ -296,6 +296,11 @@ function fill(drafts: readonly Draft[], whites: readonly White[]): void {
 /** Rule 5: a list under `MIN_WHITES` gets her approved kit back, whether it serves or not. */
 function complete(d: Draft): void {
   if (d.whites.length >= MIN_WHITES || d.runner.kit.length === 0) return;
+  // a white that had replaced one of the kit stays, as any other of the list
+  for (const id of d.kit) {
+    const w = d.worths.get(id);
+    if (w && !d.runner.kit.includes(id)) d.reasons.set(id, hers(w) ? "own" : "fill");
+  }
   for (const id of d.runner.kit) if (!d.whites.includes(id)) put(d, id, "minimum");
   d.kit = [...d.runner.kit];
 }
