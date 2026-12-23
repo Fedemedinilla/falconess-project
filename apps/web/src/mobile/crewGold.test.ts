@@ -191,4 +191,24 @@ describe("crewGold with her repertoire (ADR-0042): the gold she really gets", ()
     expect(families).not.toContain(hint?.skill);
     expect(v5.content.getFalconess("peregrina").repertoire?.whites).toContain(hint?.skill);
   });
+
+  it("a training's result names the gold when she already knows the white of the family", () => {
+    // Cernícala starts knowing «medium-kick»: Kōryū's crew can only lower its gold's price
+    const before = startSeason(
+      v5,
+      "min-0",
+      withRepertoire(v5, {
+        kind: "start",
+        falconessId: "cernicala",
+        hangar: ["shiden", "mule", "nimbus", "falke"],
+        parents: [],
+      }),
+    );
+    expect(before.learnedSkills).toContain("medium-kick");
+    const after = advanceSeason(v5, before, { kind: "train:agility" });
+    const step = { before, input: { kind: "train:agility" } as const, after };
+    const result = trainResultOf(v5, "train:agility", "success", step, 0);
+    expect(after.log.flatMap((e) => e.hints ?? []).map((h) => h.skill)).toEqual(["medium-kick"]);
+    expect(result.hints.map((h) => h.skill)).toEqual(["medium-kick-gold"]);
+  });
 });

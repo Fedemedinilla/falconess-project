@@ -92,6 +92,9 @@ Reemplaza la frase «Las blancas siguen abiertas para todas» de ADR-0028 §8 pa
   solo si tiene su blanca; si no, que aparece cuando la aprenda. Antes de 100 nombra la de la cuadrilla solo si es
   la que le daría hoy; si no, dice que le va a enseñar una de su repertorio. Si no le queda ninguna, lo dice, y al
   llegar a 100 no hay aviso (`apps/web/src/mobile/crewGold.ts:28`).
+- **El resultado del entrenamiento** nombra la dorada, y no su blanca, cuando la pista de una cuadrilla llega con la
+  blanca ya aprendida: la rebaja es de la dorada (`apps/web/src/mobile/flow/trainResult.ts:123`). Es la única
+  corrección que también ve una temporada en curso.
 
 ### Por qué una marca y no un ruleset nuevo
 
