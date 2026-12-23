@@ -217,11 +217,12 @@ function draftOf(runner: Runner, whites: readonly White[], sums: UniqueSums): Dr
     (w) => w.white.gold !== undefined && serves(w) && !d.whites.includes(w.white.id),
   );
   const own = (w: Worth) => hers(w) && servesHome(w);
+  const strength = (w: Worth) => w.value + w.gold;
   const families = [
-    ...best(spare.filter(own), (w) => w.value + w.gold),
+    ...best(spare.filter(own), strength),
     ...best(
       spare.filter((w) => !own(w)),
-      (w) => w.value + w.gold,
+      strength,
     ),
   ];
   for (const w of families.slice(0, Math.max(0, KIT_SIZE - d.whites.length)))

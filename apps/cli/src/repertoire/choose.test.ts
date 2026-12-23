@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { Distance, Position } from "@falconess/schema";
 import { getRuleset } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
@@ -5,6 +6,8 @@ import { seasonContext } from "../args.js";
 import { mergeSums, type UniqueSums } from "../unique/measure.js";
 import {
   chooseRepertoires,
+  MAX_WHITES,
+  MIN_WHITES,
   type Repertoire,
   type Runner,
   runnerOf,
@@ -133,6 +136,17 @@ describe("rule 2: the kit", () => {
     expect(choose(whites, sums, { kit: ["kept", "spent"] }).kit).toEqual(["kept", "rich"]);
   });
 
+  it("counts the gold between two families of her own too", () => {
+    const whites = [...w, ofPosition("rare", "lead", "rare-gold")];
+    const sums = sumsOf(
+      served,
+      worth("mine", "lead", 0.5),
+      worth("rare", "lead", 0.4),
+      worth("rare-gold", "lead", 1),
+    );
+    expect(choose(whites, sums, { kit: ["kept"] }).kit).toEqual(["kept", "rare"]);
+  });
+
   it("keeps a white that only serves in her second position", () => {
     const out = choose(w, worth("wide", "stalk", 0.5), { kit: ["wide"] });
     expect(out.kit).toEqual(["wide"]);
@@ -175,6 +189,27 @@ describe("rule 3: her own", () => {
       z: "second",
       far: "second-only",
     });
+    // one of the two in her kit takes one of the two places
+    expect(choose(whites, sums, { kit: ["x"] }).whites).toEqual(["x", "y"]);
+  });
+
+  it("never goes over eight with a kit of generics", () => {
+    const own = ["a", "b", "c", "d", "e"];
+    const whites = [
+      generic("k1", "k1-gold"),
+      generic("k2", "k2-gold"),
+      ...own.map((id) => ofPosition(id, "lead")),
+      ofPosition("x", "stalk"),
+      ofPosition("y", "stalk"),
+    ];
+    const sums = sumsOf(
+      ...["k1", "k2", ...own].map((id) => worth(id, "lead", 1)),
+      worth("x", "stalk", 0.9),
+      worth("y", "stalk", 0.8),
+    );
+    const out = choose(whites, sums, { kit: ["k1", "k2"] });
+    expect(out.whites).toEqual(["k1", "k2", ...own, "x"]);
+    expect(out.reasons.y).toBe("second-full");
   });
 });
 
@@ -196,7 +231,7 @@ describe("rule 4: the rest", () => {
   });
 
   it("stops at eight whites", () => {
-    const whites = Array.from({ length: 9 }, (_, i) => generic(`g${i}`));
+    const whites = Array.from({ length: 9 }, (_, i) => generic(`g${8 - i}`));
     const out = choose(whites, sumsOf(...whites.map((w) => worth(w.id, "lead", 1))));
     // all worth the same: the tie goes by id
     expect(out.whites).toEqual(["g0", "g1", "g2", "g3", "g4", "g5", "g6", "g7"]);
@@ -212,6 +247,13 @@ describe("rule 4: the rest", () => {
     );
     expect(ids.filter((id) => out[id]?.whites.includes("g"))).toEqual(ids.slice(1));
     expect(out.r0?.reasons.g).toBe("cap");
+    // the same to all seven: the last by id goes without
+    const even = chooseRepertoires(
+      ids.map((id) => runner({ id })).reverse(),
+      [generic("g")],
+      Object.fromEntries(ids.map((id) => [id, worth("g", "lead", 1)])),
+    );
+    expect(ids.filter((id) => even[id]?.whites.includes("g"))).toEqual(ids.slice(0, 6));
   });
 });
 
@@ -232,6 +274,11 @@ describe("rule 5: the minimum", () => {
     expect(out.kit).toEqual(["k1", "k2"]);
     expect(out.whites).toEqual(["m1", "m2", "g1", "k1", "k2"]);
     expect(out.reasons).toMatchObject({ k1: "minimum", k2: "minimum", g2: "silent" });
+  });
+
+  it("counts four as short: both whites of the kit come back", () => {
+    const sums = sumsOf(three, worth("g2", "lead", 0.5));
+    expect(choose(whites, sums, { kit: ["k1", "k2"] }).whites).toHaveLength(6);
   });
 
   it("leaves the kit out when she gets to five without it", () => {
@@ -280,6 +327,13 @@ describe("rule 6: the one she knows from the start", () => {
     );
     expect(choose(whites, sums).knows).toEqual(["mine"]);
     expect(choose(whites, worth("mine", "stalk", 0.5)).knows).toEqual([]);
+    // a tie goes by id, not by the place in the list
+    const tie = sumsOf(
+      worth("mine", "lead", 0.5, { fires: 0.3 }),
+      worth("mile-a", "lead", 0.4, { fires: 0.3 }),
+    );
+    expect(choose(whites, tie).whites).toEqual(["mine", "mile-a"]);
+    expect(choose(whites, tie).knows).toEqual(["mile-a"]);
   });
 });
 
@@ -310,5 +364,146 @@ describe("what the rule reads from the content (v5)", () => {
       distances: ["medium"],
     });
     expect(runnerOf(ctx, "lanaria").second).toBeUndefined();
+  });
+});
+
+describe("the rule on the measure of 2026-12-23", () => {
+  // [races, metres, squared metres, races fired] by Falconess, position and skill
+  type Row = [number, number, number, number];
+  const measure = JSON.parse(
+    readFileSync(new URL("./__fixtures__/measure-v5.json", import.meta.url), "utf8"),
+  ) as {
+    runners: Runner[];
+    whites: White[];
+    sums: Record<string, Record<string, Record<string, Row>>>;
+  };
+  const sums = Object.fromEntries(
+    Object.entries(measure.sums).map(([falconess, positions]) => {
+      const out: UniqueSums = {};
+      for (const [p, skills] of Object.entries(positions))
+        for (const [id, [n, m, m2, act]] of Object.entries(skills))
+          Object.assign(out, {
+            [`n|${id}|p:${p}`]: n,
+            [`m|${id}|p:${p}`]: m,
+            [`m2|${id}|p:${p}`]: m2,
+            [`act|${id}|p:${p}`]: act,
+          });
+      return [falconess, out];
+    }),
+  );
+  const chosen = chooseRepertoires(measure.runners, measure.whites, sums);
+
+  // the lists the owner approved: the known white, the kit, the rest
+  it.each([
+    [
+      "alcotana",
+      "lead-kick",
+      ["lead-kick", "clean-start-v5"],
+      ["lead-breath", "mile-kick", "stalk-breath", "stalk-kick", "hill-lungs", "gravity-friend"],
+    ],
+    [
+      "azora",
+      "medium-kick",
+      ["closer-breath", "medium-kick"],
+      ["closer-kick", "mile-kick", "stalk-breath", "stalk-kick", "second-wind", "water-skimmer"],
+    ],
+    [
+      "caracara",
+      "long-reserve",
+      ["pack-breath", "curve-breath"],
+      ["long-kick", "long-reserve", "lead-kick", "lead-breath", "clean-start-v5", "corner-carver"],
+    ],
+    [
+      "cernicala",
+      "medium-kick",
+      ["curve-breath", "medium-kick"],
+      ["stalk-breath", "stalk-kick", "mile-kick", "lead-breath", "lead-kick", "second-wind"],
+    ],
+    [
+      "chimanga",
+      "long-reserve",
+      ["clean-start-v5", "curve-breath"],
+      [
+        "long-kick",
+        "long-reserve",
+        "corner-carver",
+        "water-skimmer",
+        "hill-lungs",
+        "gravity-friend",
+      ],
+    ],
+    [
+      "eleonora",
+      "long-kick",
+      ["lead-kick", "curve-breath"],
+      [
+        "long-reserve",
+        "lead-breath",
+        "long-kick",
+        "canyon-sense",
+        "clean-start-v5",
+        "water-skimmer",
+      ],
+    ],
+    [
+      "lanaria",
+      "sprint-kick",
+      ["closer-kick", "closer-breath"],
+      ["mile-kick", "sprint-kick", "second-wind"],
+    ],
+    [
+      "mixta",
+      "medium-kick",
+      ["medium-kick", "curve-breath"],
+      [
+        "pack-breath",
+        "stalk-breath",
+        "stalk-kick",
+        "gravity-friend",
+        "corner-carver",
+        "hill-lungs",
+      ],
+    ],
+    [
+      "peregrina",
+      "sprint-kick",
+      ["clean-start-v5", "curve-breath"],
+      ["mile-kick", "sprint-kick", "lead-kick", "lead-breath", "second-wind", "gravity-friend"],
+    ],
+    [
+      "primilla",
+      "medium-kick",
+      ["medium-kick", "clean-start-v5"],
+      ["stalk-breath", "stalk-kick", "mile-kick", "gravity-friend", "second-wind", "water-skimmer"],
+    ],
+  ])("gives %s the approved list", (id, known, kit, rest) => {
+    const r = chosen[id];
+    expect(r?.knows).toEqual([known]);
+    expect([...(r?.kit ?? [])].sort()).toEqual([...kit].sort());
+    expect([...(r?.whites ?? [])].sort()).toEqual([...kit, ...rest].sort());
+  });
+
+  it("gives every white of the workshop a reason, in or out", () => {
+    expect(Object.keys(chosen)).toHaveLength(10);
+    const inside = new Set(["kit", "kit-swap", "own", "second", "fill", "minimum"]);
+    for (const { whites, reasons } of Object.values(chosen)) {
+      expect(whites.length).toBeGreaterThanOrEqual(MIN_WHITES);
+      expect(whites.length).toBeLessThanOrEqual(MAX_WHITES);
+      expect(Object.keys(reasons).sort()).toEqual(measure.whites.map((w) => w.id).sort());
+      expect([...whites].sort()).toEqual(
+        Object.keys(reasons)
+          .filter((id) => inside.has(reasons[id] ?? ""))
+          .sort(),
+      );
+    }
+  });
+
+  it("does not depend on the order the Falconess or the whites come in", () => {
+    const back = chooseRepertoires(
+      [...measure.runners].reverse(),
+      [...measure.whites].reverse(),
+      sums,
+    );
+    expect(back).toEqual(chosen);
   });
 });

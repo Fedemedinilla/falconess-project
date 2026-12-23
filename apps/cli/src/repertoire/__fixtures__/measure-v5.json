@@ -1,0 +1,400 @@
+{
+  "about": "The measure behind the approved repertoires (2026-12-23, docs/design/medida-repertorio.md): 60 seasons per Falconess, difficulty and base on fb7771f, both difficulties and every goal added up. sums: Falconess → position → skill → [races, metres, squared metres, races fired]; a skill that never fired there is left out. runners and whites are the content of that day.",
+  "runners": [
+    {
+      "id": "alcotana",
+      "home": "lead",
+      "second": "stalk",
+      "distances": ["mile"],
+      "kit": ["lead-kick", "clean-start-v5"]
+    },
+    {
+      "id": "azora",
+      "home": "closer",
+      "second": "stalk",
+      "distances": ["medium"],
+      "kit": ["closer-breath", "medium-kick"]
+    },
+    {
+      "id": "caracara",
+      "home": "pack",
+      "second": "lead",
+      "distances": ["long"],
+      "kit": ["pack-breath", "curve-breath"]
+    },
+    {
+      "id": "cernicala",
+      "home": "stalk",
+      "second": "lead",
+      "distances": ["medium"],
+      "kit": ["stalk-break", "curve-breath"]
+    },
+    {
+      "id": "chimanga",
+      "home": "pack",
+      "distances": ["long"],
+      "kit": ["pack-breath", "clean-start-v5"]
+    },
+    {
+      "id": "eleonora",
+      "home": "lead",
+      "distances": ["long"],
+      "kit": ["lead-kick", "curve-breath"]
+    },
+    {
+      "id": "lanaria",
+      "home": "closer",
+      "distances": ["sprint"],
+      "kit": ["closer-kick", "closer-breath"]
+    },
+    {
+      "id": "mixta",
+      "home": "pack",
+      "second": "stalk",
+      "distances": ["mile", "medium"],
+      "kit": ["medium-kick", "curve-breath"]
+    },
+    {
+      "id": "peregrina",
+      "home": "closer",
+      "second": "lead",
+      "distances": ["sprint", "mile"],
+      "kit": ["closer-kick", "clean-start-v5"]
+    },
+    {
+      "id": "primilla",
+      "home": "stalk",
+      "distances": ["medium"],
+      "kit": ["stalk-break", "medium-kick"]
+    }
+  ],
+  "whites": [
+    { "id": "canyon-sense", "price": 100 },
+    { "id": "clean-start-v5", "price": 100, "gold": "clean-start-gold" },
+    { "id": "closer-breath", "price": 80, "position": "closer", "gold": "closer-breath-gold" },
+    { "id": "closer-kick", "price": 80, "position": "closer", "gold": "closer-kick-gold" },
+    { "id": "corner-carver", "price": 100 },
+    { "id": "curve-breath", "price": 100, "gold": "curve-breath-gold" },
+    { "id": "gravity-friend", "price": 100 },
+    { "id": "hill-lungs", "price": 100 },
+    { "id": "lead-breath", "price": 80, "position": "lead" },
+    { "id": "lead-kick", "price": 80, "position": "lead", "gold": "lead-kick-gold" },
+    { "id": "long-kick", "price": 80, "distance": "long" },
+    { "id": "long-reserve", "price": 80, "distance": "long" },
+    { "id": "medium-kick", "price": 80, "distance": "medium", "gold": "medium-kick-gold" },
+    { "id": "mile-kick", "price": 80, "distance": "mile" },
+    { "id": "pack-breath", "price": 80, "position": "pack", "gold": "pack-breath-gold" },
+    { "id": "pack-kick", "price": 80, "position": "pack" },
+    { "id": "second-wind", "price": 100 },
+    { "id": "sprint-kick", "price": 80, "distance": "sprint" },
+    { "id": "stalk-break", "price": 80, "position": "stalk", "gold": "stalk-break-gold" },
+    { "id": "stalk-breath", "price": 80, "position": "stalk" },
+    { "id": "stalk-kick", "price": 80, "position": "stalk" },
+    { "id": "water-skimmer", "price": 100 }
+  ],
+  "sums": {
+    "alcotana": {
+      "lead": {
+        "clean-start-gold": [1148, 2073.2528, 19764.2169, 891],
+        "clean-start-v5": [1148, 860.2512, 8563.8357, 891],
+        "corner-carver": [1148, 310.0103, 2858.0511, 891],
+        "curve-breath-gold": [1148, 2035.0227, 5792.1586, 891],
+        "curve-breath": [1148, 518.6929, 2898.2936, 891],
+        "gravity-friend": [1148, 488.0273, 1269.6652, 551],
+        "hill-lungs": [1148, 560.5933, 1264.0627, 551],
+        "lead-breath": [1148, 732.2004, 1058.613, 859],
+        "lead-kick-gold": [1148, 1046.6949, 1563.7818, 882],
+        "lead-kick": [1148, 491.5186, 464.9899, 882],
+        "mile-kick": [1148, 408.7798, 322.2315, 882],
+        "second-wind": [1148, 256.9693, 260.7687, 882]
+      },
+      "stalk": {
+        "clean-start-gold": [1148, 926.5673, 52882.0177, 878],
+        "clean-start-v5": [1148, 439.0563, 45682.5873, 878],
+        "corner-carver": [1148, 645.4365, 35214.4078, 878],
+        "curve-breath-gold": [1148, 2006.2155, 13910.1693, 878],
+        "curve-breath": [1148, 642.4017, 10458.3689, 878],
+        "gravity-friend": [1148, 5135.1178, 55833.2592, 542],
+        "hill-lungs": [1148, 670.8691, 4070.7814, 542],
+        "mile-kick": [1148, 760.9168, 737.8319, 862],
+        "second-wind": [1148, 1214.3746, 1865.7228, 862],
+        "stalk-break-gold": [1148, 133.6586, 345.6743, 61],
+        "stalk-break": [1148, 56.6295, 82.3772, 61],
+        "stalk-breath": [1148, 688.1938, 1318.1994, 528],
+        "stalk-kick": [1148, 321.8527, 413.3461, 329]
+      }
+    },
+    "azora": {
+      "closer": {
+        "canyon-sense": [1119, 84.065, 131.8088, 88],
+        "clean-start-gold": [1119, 776.257, 45496.362, 899],
+        "clean-start-v5": [1119, 317.1249, 36871.534, 899],
+        "closer-breath-gold": [1119, 941.331, 3936.6833, 336],
+        "closer-breath": [1119, 457.7479, 897.9965, 336],
+        "closer-kick-gold": [1119, 1003.4509, 4311.8124, 336],
+        "closer-kick": [1119, 497.2752, 1267.8408, 336],
+        "corner-carver": [1119, 336.1037, 23225.0714, 707],
+        "curve-breath-gold": [1119, 468.8849, 1397.8532, 707],
+        "curve-breath": [1119, 204.2305, 254.3998, 707],
+        "gravity-friend": [1119, 400.416, 15978.8228, 430],
+        "hill-lungs": [1119, 247.1034, 11170.0833, 326],
+        "medium-kick-gold": [1119, 1452.3694, 4489.5813, 567],
+        "medium-kick": [1119, 636.7493, 1047.0558, 567],
+        "mile-kick": [1119, 304.7353, 842.9949, 332],
+        "second-wind": [1119, 1227.409, 1965.9663, 899],
+        "water-skimmer": [1119, 415.9699, 609.7558, 287]
+      },
+      "stalk": {
+        "canyon-sense": [1119, 86.0108, 93.2088, 87],
+        "clean-start-gold": [1119, 1316.9332, 45597.5533, 889],
+        "clean-start-v5": [1119, 763.6673, 32047.5572, 889],
+        "corner-carver": [1119, 518.8208, 12197.107, 697],
+        "curve-breath-gold": [1119, 915.0353, 7262.3829, 697],
+        "curve-breath": [1119, 374.7434, 3452.0876, 697],
+        "gravity-friend": [1119, 588.629, 3660.6754, 426],
+        "hill-lungs": [1119, 517.3902, 13395.6461, 321],
+        "medium-kick-gold": [1119, 1249.1666, 3270.9863, 563],
+        "medium-kick": [1119, 575.9537, 702.9127, 563],
+        "mile-kick": [1119, 302.0759, 290.5462, 326],
+        "second-wind": [1119, 1152.5202, 1869.4352, 884],
+        "stalk-break-gold": [1119, 309.1291, 863.7989, 125],
+        "stalk-break": [1119, 139.9838, 180.1262, 125],
+        "stalk-breath": [1119, 633.8695, 996.9907, 713],
+        "stalk-kick": [1119, 407.956, 505.2707, 410],
+        "water-skimmer": [1119, 414.6758, 611.5395, 284]
+      }
+    },
+    "caracara": {
+      "lead": {
+        "canyon-sense": [1164, 674.2904, 2923.0194, 574],
+        "clean-start-gold": [1164, 4411.294, 52628.9492, 950],
+        "clean-start-v5": [1164, 2118.8149, 25381.835, 950],
+        "corner-carver": [1164, 973.3616, 3386.1305, 657],
+        "curve-breath-gold": [1164, 1698.5412, 6830.42, 657],
+        "curve-breath": [1164, 527.4134, 2539.0121, 657],
+        "gravity-friend": [1164, 16.7875, 130.4717, 376],
+        "hill-lungs": [1164, 605.3129, 2987.2036, 359],
+        "lead-breath": [1164, 856.598, 3221.9448, 866],
+        "lead-kick-gold": [1164, 2090.6232, 7008.9515, 949],
+        "lead-kick": [1164, 997.7041, 3120.2845, 949],
+        "long-kick": [1164, 828.631, 1014.594, 884],
+        "long-reserve": [1164, 934.6299, 1685.7234, 884],
+        "medium-kick-gold": [1164, 246.1071, 2255.3374, 66],
+        "medium-kick": [1164, 147.6616, 2091.7887, 66],
+        "second-wind": [1164, 829.0143, 1174.3552, 945],
+        "water-skimmer": [1164, 647.2882, 976.0084, 517]
+      },
+      "pack": {
+        "canyon-sense": [1164, 11.9067, 3015.1434, 580],
+        "clean-start-gold": [1164, 4783.5879, 136938.1468, 958],
+        "clean-start-v5": [1164, 2268.292, 96907.5158, 958],
+        "corner-carver": [1164, 1596.4301, 53313.0286, 663],
+        "curve-breath-gold": [1164, 1248.5318, 24693.422, 663],
+        "curve-breath": [1164, 537.8621, 8222.1503, 663],
+        "gravity-friend": [1164, 553.8652, 6722.5545, 378],
+        "hill-lungs": [1164, 719.2747, 16121.3059, 363],
+        "long-kick": [1164, 1201.6584, 1978.5867, 890],
+        "long-reserve": [1164, 1188.6124, 8602.3472, 890],
+        "medium-kick-gold": [1164, 166.7386, 3269.2833, 68],
+        "medium-kick": [1164, 106.1084, 3172.0268, 68],
+        "pack-breath-gold": [1164, 1186.9484, 12976.1468, 531],
+        "pack-breath": [1164, 528.7709, 8260.997, 531],
+        "pack-kick": [1164, 346.6685, 3409.7597, 232],
+        "second-wind": [1164, 952.7857, 1328.0428, 883],
+        "water-skimmer": [1164, 690.9448, 19010.2183, 524]
+      }
+    },
+    "cernicala": {
+      "lead": {
+        "canyon-sense": [1121, 77.9049, 75.4775, 90],
+        "clean-start-gold": [1121, 2814.8032, 33807.0124, 935],
+        "clean-start-v5": [1121, 1177.5116, 19026.4949, 935],
+        "corner-carver": [1121, 695.1245, 10616.9211, 746],
+        "curve-breath-gold": [1121, 2124.9739, 34822.4249, 746],
+        "curve-breath": [1121, 718.9573, 7936.8719, 746],
+        "gravity-friend": [1121, 320.9706, 706.3867, 455],
+        "hill-lungs": [1121, 452.4145, 653.3931, 356],
+        "lead-breath": [1121, 884.2361, 6772.365, 894],
+        "lead-kick-gold": [1121, 1313.5011, 32057.2785, 930],
+        "lead-kick": [1121, 791.0571, 4019.658, 930],
+        "medium-kick-gold": [1121, 591.8669, 24849.8803, 572],
+        "medium-kick": [1121, 398.9162, 3531.5153, 572],
+        "mile-kick": [1121, 298.0469, 333.1265, 363],
+        "second-wind": [1121, 899.2639, 9071.1873, 935],
+        "water-skimmer": [1121, 347.04, 3643.4976, 293]
+      },
+      "stalk": {
+        "canyon-sense": [1121, 88.8704, 156.8784, 93],
+        "clean-start-gold": [1121, 1321.1542, 44670.8667, 946],
+        "clean-start-v5": [1121, 609.7298, 35731.4556, 946],
+        "corner-carver": [1121, 609.6872, 17083.0556, 756],
+        "curve-breath-gold": [1121, 1031.4865, 11013.1298, 756],
+        "curve-breath": [1121, 518.013, 7919.9108, 756],
+        "gravity-friend": [1121, 657.6794, 4174.8653, 461],
+        "hill-lungs": [1121, 382.4082, 17711.9823, 364],
+        "medium-kick-gold": [1121, 1214.6455, 5548.3115, 577],
+        "medium-kick": [1121, 549.7583, 3292.3246, 577],
+        "mile-kick": [1121, 347.8428, 1027.9851, 369],
+        "second-wind": [1121, 1399.9193, 5357.0246, 946],
+        "stalk-break-gold": [1121, 299.6583, 4103.2628, 135],
+        "stalk-break": [1121, 126.863, 3721.5644, 135],
+        "stalk-breath": [1121, 804.5399, 6888.8552, 818],
+        "stalk-kick": [1121, 475.3871, 3780.6123, 489],
+        "water-skimmer": [1121, 405.1577, 3056.3814, 294]
+      }
+    },
+    "chimanga": {
+      "pack": {
+        "canyon-sense": [1167, 44.8795, 4737.3212, 576],
+        "clean-start-gold": [1167, 5402.8811, 168305.355, 949],
+        "clean-start-v5": [1167, 1936.7575, 100020.3199, 949],
+        "corner-carver": [1167, 1729.087, 63118.5428, 647],
+        "curve-breath-gold": [1167, 854.2623, 6695.4746, 647],
+        "curve-breath": [1167, 450.5814, 2540.7594, 647],
+        "gravity-friend": [1167, 524.8893, 6402.2512, 361],
+        "hill-lungs": [1167, 792.7331, 21403.927, 371],
+        "long-kick": [1167, 1210.4576, 2010.281, 880],
+        "long-reserve": [1167, 297.9424, 2067.8196, 880],
+        "medium-kick-gold": [1167, 166.0214, 697.0315, 69],
+        "medium-kick": [1167, 85.5268, 281.4459, 69],
+        "pack-breath-gold": [1167, 571.5342, 2471.9227, 523],
+        "pack-breath": [1167, 217.969, 23341.7165, 523],
+        "pack-kick": [1167, 294.7742, 568.9437, 200],
+        "second-wind": [1167, 672.3942, 916.5606, 874],
+        "water-skimmer": [1167, 703.1019, 19984.0929, 519]
+      }
+    },
+    "eleonora": {
+      "lead": {
+        "canyon-sense": [1168, 668.6685, 4007.1935, 582],
+        "clean-start-gold": [1168, 4199.1671, 42479.9327, 960],
+        "clean-start-v5": [1168, 1745.5862, 20280.2809, 960],
+        "corner-carver": [1168, 867.771, 4866.5291, 661],
+        "curve-breath-gold": [1168, 1612.2949, 7361.3777, 661],
+        "curve-breath": [1168, 466.2537, 4570.8644, 661],
+        "gravity-friend": [1168, -22.0788, 2989.8623, 378],
+        "hill-lungs": [1168, 594.1351, 3290.8348, 368],
+        "lead-breath": [1168, 836.6158, 6651.818, 865],
+        "lead-kick-gold": [1168, 2014.7463, 8519.2751, 955],
+        "lead-kick": [1168, 934.2924, 6470.4962, 955],
+        "long-kick": [1168, 829.6343, 5286.0227, 891],
+        "long-reserve": [1168, 1057.524, 5757.4716, 891],
+        "medium-kick-gold": [1168, 195.7374, 608.9256, 69],
+        "medium-kick": [1168, 89.4982, 165.9663, 69],
+        "second-wind": [1168, 392.6539, 600.0874, 959],
+        "water-skimmer": [1168, 636.8604, 947.5103, 523]
+      }
+    },
+    "lanaria": {
+      "closer": {
+        "clean-start-gold": [931, 39.9481, 28942.3892, 704],
+        "clean-start-v5": [931, 77.6816, 22595.4324, 704],
+        "closer-breath-gold": [931, 584.96, 2925.9475, 132],
+        "closer-breath": [931, 282.2737, 1261.5926, 132],
+        "closer-kick-gold": [931, 359.2717, 1493.2666, 132],
+        "closer-kick": [931, 181.1114, 1052.3238, 132],
+        "corner-carver": [931, 108.9183, 29320.5342, 704],
+        "curve-breath-gold": [931, 15.1208, 1089.3432, 704],
+        "curve-breath": [931, 15.1208, 1089.3432, 704],
+        "gravity-friend": [931, 6.7911, 706.967, 294],
+        "hill-lungs": [931, 134.1031, 6206.4656, 294],
+        "mile-kick": [931, 314.0763, 328.5823, 301],
+        "second-wind": [931, 1124.6551, 1847.4447, 694],
+        "sprint-kick": [931, 236.3653, 145.7541, 412]
+      }
+    },
+    "mixta": {
+      "pack": {
+        "canyon-sense": [1189, -43.9146, 2901.5078, 93],
+        "clean-start-gold": [1189, 2558.0084, 76481.7082, 961],
+        "clean-start-v5": [1189, 1106.1854, 47809.6638, 961],
+        "corner-carver": [1189, 1198.1381, 53552.9892, 753],
+        "curve-breath-gold": [1189, 1700.2248, 36751.4472, 753],
+        "curve-breath": [1189, 874.4135, 30186.378, 753],
+        "gravity-friend": [1189, 1392.0973, 41278.7808, 461],
+        "hill-lungs": [1189, 466.2012, 14144.3361, 346],
+        "medium-kick-gold": [1189, 1444.9473, 27996.0974, 610],
+        "medium-kick": [1189, 699.3498, 20774.6452, 610],
+        "mile-kick": [1189, 241.5132, 4569.2557, 351],
+        "pack-breath-gold": [1189, 923.8669, 11028.8859, 407],
+        "pack-breath": [1189, 427.6415, 9567.6119, 407],
+        "pack-kick": [1189, 195.9653, 348.3915, 162],
+        "second-wind": [1189, 1036.5449, 1614.3385, 878],
+        "water-skimmer": [1189, 361.3721, 5777.9828, 317]
+      },
+      "stalk": {
+        "canyon-sense": [1189, 89.449, 85.9348, 93],
+        "clean-start-gold": [1189, 1879.0931, 63790.3482, 952],
+        "clean-start-v5": [1189, 893.6693, 50668.751, 952],
+        "corner-carver": [1189, 613.4881, 28223.787, 746],
+        "curve-breath-gold": [1189, 1051.249, 19985.4669, 746],
+        "curve-breath": [1189, 508.1944, 16634.9161, 746],
+        "gravity-friend": [1189, 1921.5869, 29602.1689, 457],
+        "hill-lungs": [1189, 572.808, 17340.5871, 344],
+        "medium-kick-gold": [1189, 1324.753, 11468.7382, 605],
+        "medium-kick": [1189, 643.0517, 7459.3726, 605],
+        "mile-kick": [1189, 407.7828, 8965.3761, 347],
+        "second-wind": [1189, 1205.0272, 1987.1753, 959],
+        "stalk-break-gold": [1189, 271.5715, 2311.7508, 129],
+        "stalk-break": [1189, 141.5469, 178.5896, 129],
+        "stalk-breath": [1189, 633.8886, 1078.4903, 718],
+        "stalk-kick": [1189, 447.9138, 522.6677, 447],
+        "water-skimmer": [1189, 458.5846, 681.138, 313]
+      }
+    },
+    "peregrina": {
+      "closer": {
+        "clean-start-gold": [1109, 205.5665, 46782.1854, 870],
+        "clean-start-v5": [1109, 10.3979, 35623.4053, 870],
+        "closer-breath-gold": [1109, 437.6195, 2716.0995, 135],
+        "closer-breath": [1109, 219.6384, 1491.8612, 135],
+        "closer-kick-gold": [1109, 297.1005, 1734.1516, 135],
+        "closer-kick": [1109, 137.7438, 1270.3881, 135],
+        "corner-carver": [1109, 393.9083, 41833.7918, 931],
+        "curve-breath-gold": [1109, 238.7953, 2173.3174, 931],
+        "curve-breath": [1109, 66.562, 1267.7378, 931],
+        "gravity-friend": [1109, 153.5336, 1425.0546, 395],
+        "hill-lungs": [1109, -69.2888, 11405.706, 347],
+        "mile-kick": [1109, 387.3091, 757.9119, 395],
+        "second-wind": [1109, 1340.8442, 2642.9729, 945],
+        "sprint-kick": [1109, 313.4413, 648.0742, 584]
+      },
+      "lead": {
+        "clean-start-gold": [1109, 1537.5379, 45150.2166, 859],
+        "clean-start-v5": [1109, 628.9226, 55278.1359, 859],
+        "corner-carver": [1109, 490.4493, 598.29, 917],
+        "curve-breath-gold": [1109, 1834.5838, 5414.4469, 917],
+        "curve-breath": [1109, 490.5181, 604.0704, 917],
+        "gravity-friend": [1109, 449.4557, 845.1115, 391],
+        "hill-lungs": [1109, 335.4003, 470.7921, 344],
+        "lead-breath": [1109, 586.8021, 787.1469, 856],
+        "lead-kick-gold": [1109, 1496.9518, 2627.4978, 964],
+        "lead-kick": [1109, 688.7997, 705.4293, 964],
+        "mile-kick": [1109, 181.848, 261.4396, 391],
+        "second-wind": [1109, 328.416, 623.7182, 512],
+        "sprint-kick": [1109, 356.2626, 229.6045, 573]
+      }
+    },
+    "primilla": {
+      "stalk": {
+        "canyon-sense": [1113, 68.5136, 1520.0838, 84],
+        "clean-start-gold": [1113, 1527.5666, 43267.335, 923],
+        "clean-start-v5": [1113, 826.093, 37044.404, 923],
+        "corner-carver": [1113, 583.579, 18308.1201, 738],
+        "curve-breath-gold": [1113, 1061.8382, 11823.1542, 738],
+        "curve-breath": [1113, 460.3785, 8365.6267, 738],
+        "gravity-friend": [1113, 653.7971, 3850.234, 449],
+        "hill-lungs": [1113, 496.6059, 11079.7034, 348],
+        "medium-kick-gold": [1113, 1202.081, 3642.1931, 572],
+        "medium-kick": [1113, 537.5422, 912.609, 572],
+        "mile-kick": [1113, 323.378, 308.3365, 354],
+        "second-wind": [1113, 1205.1675, 1979.8849, 919],
+        "stalk-break-gold": [1113, 259.632, 882.1404, 106],
+        "stalk-break": [1113, 111.1273, 136.8301, 106],
+        "stalk-breath": [1113, 712.0954, 1912.8073, 751],
+        "stalk-kick": [1113, 401.4005, 462.262, 413],
+        "water-skimmer": [1113, 433.7076, 640.3481, 297]
+      }
+    }
+  }
+}
