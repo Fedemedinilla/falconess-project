@@ -155,11 +155,11 @@ export function WorkshopScreen({
             {gameBrief(skill.textKey) ?? describeActiveSkill(skill)}
           </span>
           {listed && "from" in listed && listed.from.length > 0 && (
-            <span className={s.skd} data-from>
+            <b className={s.skd} data-from>
               {ui("ui.m.skills.inherited.from", {
                 names: nameList().format(listed.from.map(nameOf)),
               })}
-            </span>
+            </b>
           )}
           {listed && (
             <span className={s.sktags}>
@@ -189,7 +189,12 @@ export function WorkshopScreen({
             <Glyph name="lock" size={18} weight={2.2} />
           ) : (
             <>
-              {skill.listPrice > skill.cost && <s className={s.was}>{skill.listPrice}</s>}
+              {skill.listPrice > skill.cost && (
+                // the button's own colour: the grey of `.was` is too faint on the yellow (axe)
+                <s className={s.was} style={{ color: "inherit" }}>
+                  {skill.listPrice}
+                </s>
+              )}
               <b>{ui("ui.workshop.skills.cost", { cost: skill.cost })}</b>
             </>
           )}

@@ -408,7 +408,9 @@ function broughtBy(ctx: SimContext, parents: readonly BlackBox[], skillId: strin
     ...new Set(
       boxes
         .filter((b) => b.factors.skills.includes(id) || b.factors.unique?.skill === id)
-        .map((b) => b.falconessId),
+        .map((b) => b.falconessId)
+        // a box of one this content does not have has no name to say
+        .filter((f) => ctx.content.falconess.has(f)),
     ),
   ];
   const own = bringers(skillId);

@@ -539,6 +539,9 @@ describe("the v5 workshop of a season with her repertoire (ADR-0042)", () => {
     const s = start(parents);
     expect(inheritedRows(v5, s, parents).map((k) => k.from)).toEqual([["mixta"]]);
     expect(inheritedRows(v5, s, []).map((k) => k.from)).toEqual([[]]);
+    // a box of a Falconess this content does not have
+    const unknown = [box("nadie", factors(["pack-breath"]))];
+    expect(inheritedRows(v5, s, unknown).map((k) => k.from)).toEqual([[]]);
   });
 
   it("without the mark, content with repertoires lists what content without them does", () => {
