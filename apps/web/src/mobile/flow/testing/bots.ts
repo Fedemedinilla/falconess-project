@@ -18,6 +18,7 @@ import { CURRENT_RULESET, type SimContext, skillCost } from "@falconess/sim";
 import { testParents } from "../../../gm/testBoxes";
 import { vigorOf } from "../../../screens/model/actions";
 import { isRaceWeek, type WeekActionInput } from "../../../screens/model/position";
+import { emptyPlan, learnableSkills, planReport } from "../../../screens/model/workshop";
 import type { Pace } from "../../pace";
 import { isInstant } from "../beats";
 import type { Beat } from "../types";
@@ -76,9 +77,13 @@ export const restHeavy: IdlePolicy = (_ctx, s) =>
 /**
  * The cheapest active skill she could learn, if any is left (the sim may still refuse it), at what
  * learning it costs her (`skillCost`: the v5 price table less her hints, F-10.4), not the JSON's
- * `cost`.
+ * `cost`. With her repertoire (ADR-0042), the cheapest the workshop's screen lets her buy now.
  */
 export function cheapestSkill(ctx: SimContext, s: SeasonState): string | undefined {
+  if (s.repertoire === true)
+    return learnableSkills(ctx, s).find(
+      ({ id }) => !planReport(ctx, s, { ...emptyPlan(s), learn: [id] }).blocked,
+    )?.id;
   let best: { id: string; cost: number } | undefined;
   for (const [id, skill] of ctx.content.skills) {
     if (skill.kind !== "active" || s.learnedSkills.includes(id)) continue;
