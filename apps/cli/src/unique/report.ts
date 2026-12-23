@@ -33,26 +33,26 @@ export const cellKey = (base: string, track: string, level: number): string =>
   `${base}|${track}|${level}`;
 
 // Spanish decimals and a real minus sign, as the barandas report
-const dec = (x: number, d: number) =>
+export const dec = (x: number, d: number) =>
   x
     .toFixed(d)
     .replace(".", ",")
     .replace(/^-(0,0*)$/, "$1")
     .replace(/^-/, "−");
-const signed = (x: number, d = 2) => {
+export const signed = (x: number, d = 2) => {
   const s = dec(x, d);
   return x > 0 && !/^0,0*$/.test(s) ? `+${s}` : s;
 };
-const pct = (x: number) => `${dec(100 * x, 0)} %`;
-const nameOf = (id: string) => content.text.get(`skill.${id}`) ?? id;
-const POS_ES: Record<Position, string> = {
+export const pct = (x: number) => `${dec(100 * x, 0)} %`;
+export const nameOf = (id: string) => content.text.get(`skill.${id}`) ?? id;
+export const POS_ES: Record<Position, string> = {
   lead: "Punta",
   pack: "Pelotón",
   stalk: "Acecho",
   closer: "Remate",
 };
-const row = (cells: readonly string[]) => `| ${cells.join(" | ")} |`;
-const head = (cells: readonly string[]) =>
+export const row = (cells: readonly string[]) => `| ${cells.join(" | ")} |`;
+export const head = (cells: readonly string[]) =>
   `${row(cells)}\n${row(cells.map((_, i) => (i === 0 ? "---" : "---:")))}`;
 
 /** The positions where the Falconess `owner` has an A. */
@@ -63,7 +63,7 @@ export function homes(owner: string | undefined): Position[] {
 }
 
 /** Metres with their 95 % half-width, or a dash with no pair. */
-function mCell(s: UniqueSums, id: string, cuts: readonly string[]): string {
+export function mCell(s: UniqueSums, id: string, cuts: readonly string[]): string {
   const m = metres(s, id, cuts);
   return m.n === 0 ? "—" : `${signed(m.mean)} ± ${dec(m.half, 2)}`;
 }

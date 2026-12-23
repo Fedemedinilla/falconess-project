@@ -105,6 +105,11 @@ Decisiones que llegaron del Manager:
 - En la pregunta de la duración de las carreras se decidió por: que se vean más largas, como cambio solo visual y de tiempo, sin tocar energía, resultados ni el motor (Federico, vía el Manager, 23/12/2026).
 - En la pregunta del taller de habilidades se decidió por: que cada habilidad diga qué hace antes de comprarla, con el mismo resumen que hoy sale solo en el aviso de «se compraron estas habilidades» (Federico, vía el Manager, 23/12/2026).
 - En la pregunta del orden de los cambios de Federico se decidió por: tres tandas; esta es la 1. Después vienen el repertorio por Falconess y, al final, Coraje e INT, las metas y la duración de la temporada (Federico, vía el Manager, 23/12/2026).
+- En la pregunta del repertorio se decidió por: cada Falconess tiene sus habilidades aprendidas por defecto y el taller le ofrece solo su repertorio, no todas las del juego. Una habilidad fuera del repertorio llega solo por herencia o cajas negras (Federico, vía el Manager, 23/12/2026).
+- En la pregunta de la habilidad heredada se decidió por: vale solo en la temporada en la que llegó; no se suma para siempre al repertorio (Federico, vía el Manager, 23/12/2026).
+- En la pregunta del plan del repertorio se decidió por: el plan entero, que toca motor y esquema en la v5, en cuatro PR: la medida, el motor apagado, los diez repertorios y el taller (Federico, card, 23/12/2026).
+- En la pregunta de qué sabe cada Falconess al empezar la temporada se decidió por: su única y una blanca propia (Federico, card, 23/12/2026).
+- En la pregunta de las habilidades de kit que casi no se disparan se decidió por: cambiar esos kits ahora, y volver a medirlos después de la tanda 3 (Federico, card, 23/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
