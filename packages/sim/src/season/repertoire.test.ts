@@ -1,4 +1,9 @@
-import { loadCalendar, loadCatalogueCourses, loadContent } from "@falconess/content";
+import {
+  loadCalendar,
+  loadCatalogueCourses,
+  loadContent,
+  loadSeasonContent,
+} from "@falconess/content";
 import {
   type BlackBox,
   Calendar,
@@ -155,8 +160,30 @@ describe("the mark of the start (ADR-0042)", () => {
     const m = start("peregrina", { repertoire: true });
     expect(() => startSeason(BARE, "x", m)).toThrow(/ruleset v5 has no repertoire for peregrina/);
     for (const v of ["v1", "v2", "v3", "v4"]) {
-      const ctx: SimContext = { ruleset: getRuleset(v), content: loadContent() };
-      expect(() => startSeason(ctx, "x", m), v).toThrow(/has no repertoire for peregrina/);
+      const ctx: SimContext = { ruleset: getRuleset(v), content: loadSeasonContent(v) };
+      for (const id of FALCONESS) {
+        const plain = start(id);
+        expect(withRepertoire(ctx, plain), `${v} ${id}`).toBe(plain);
+        expect(() => startSeason(ctx, "x", { ...plain, repertoire: true }), v).toThrow(
+          `ruleset ${v} has no repertoire for ${id}`,
+        );
+      }
+    }
+  });
+
+  it("rejects a repertoire with a white the ruleset retired, which the calendar cannot see", () => {
+    const { whites, knows, kit } = list("peregrina");
+    const others = whites.filter((w) => w !== knows);
+    for (const r of [
+      { knows: "clean-start", kit, whites: ["clean-start", ...others] },
+      { knows, kit, whites: [...whites.slice(0, 7), "clean-start"] },
+    ]) {
+      const ctx: SimContext = { ...REP, content: contentWith({ peregrina: r }) };
+      const plain = start("peregrina");
+      expect(() => startSeason(ctx, "x", withRepertoire(ctx, plain))).toThrow(
+        /repertoire of peregrina: clean-start is not in ruleset v5/,
+      );
+      expect(() => startSeason(ctx, "x", plain)).not.toThrow();
     }
   });
 

@@ -144,6 +144,9 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
 
   for (const f of falconess.values()) {
     const w = `falconess/${f.id}`;
+    // ADR-0042: on the sheet every ruleset would read it, and `withCalendar` would not check it
+    if (f.repertoire !== undefined)
+      problems.push(`${w}: a repertoire goes in a ruleset's calendar, not on the sheet`);
     (f.skillKit ?? []).forEach((s, i) => {
       if (f.skillKit?.indexOf(s) !== i) problems.push(`${w}: kit skill "${s}" twice`);
       else needFamily(s, w, "kit skill");

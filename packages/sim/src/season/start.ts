@@ -18,7 +18,7 @@ import { aptitudeRank, upgradeAptitude } from "../stats.js";
 import { type Draft, logInspiration, note, rngForInput, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollCrewPresence } from "./hangar.js";
-import { kitWhitesOf, openInherited, repertoireOf } from "./repertoire.js";
+import { kitWhitesOf, openInherited, startingRepertoire } from "./repertoire.js";
 import { goldFor, kitOf, raiseHint, rollQuirks, uniqueSkillsOf } from "./workshop.js";
 
 type StartInput = Extract<RunInput, { kind: "start" }>;
@@ -192,7 +192,8 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
 
   if (input.difficulty === "exigente" && ctx.ruleset.season.statCapByDifficulty === undefined)
     throw new Error(`ruleset ${ctx.ruleset.version} has no Exigente difficulty`);
-  const repertoire = repertoireOf(ctx, input); // ADR-0042: throws on a mark with none to read
+  // ADR-0042: throws on a mark with none to read, or with a skill the ruleset retired
+  const repertoire = startingRepertoire(ctx, input);
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
     (f) => DEFAULT_POSITION[ctx.content.getFrame(f).style] === falconess.preferredPosition,

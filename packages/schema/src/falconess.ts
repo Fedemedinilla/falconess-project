@@ -131,7 +131,7 @@ export const Falconess = z.strictObject({
    * read it.
    */
   skillKit: z.array(Slug).max(2).optional(),
-  /** ADR-0042: her repertoire (from the ruleset's calendar); absent = every generic skill. */
+  /** ADR-0042: her repertoire (only from the ruleset's calendar); absent = every generic skill. */
   repertoire: Repertoire.optional(),
   /**
    * v3 (owner 2026-11-08, wings lose their stats): her signature frame's passive as her own

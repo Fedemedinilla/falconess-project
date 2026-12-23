@@ -126,7 +126,7 @@ export function calendarOptionalRuns(c: Calendar): Record<string, number> {
 /**
  * What is wrong with a calendar's repertoires (ADR-0042): an unknown Falconess, a skill that is not
  * a generic active white of the calendar's ruleset, or a kit skill with no gold there. The skills a
- * ruleset retires live in the sim, so this does not see them.
+ * ruleset retires live in the sim, so this does not see them: `startSeason` rejects those.
  */
 function repertoireProblems(base: ContentIndex, calendar: Calendar): string[] {
   const problems: string[] = [];

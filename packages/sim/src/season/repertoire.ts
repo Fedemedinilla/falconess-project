@@ -35,6 +35,20 @@ export function repertoireOf(ctx: SimContext, state: Marked): Repertoire | undef
   return mine;
 }
 
+/**
+ * The repertoire a season starts with. A skill the ruleset retired is an error here: `withCalendar`
+ * does not see those, and what she knows from the start never goes through the workshop's checks.
+ */
+export function startingRepertoire(ctx: SimContext, input: StartInput): Repertoire | undefined {
+  const mine = repertoireOf(ctx, input);
+  const retired = mine?.whites.find((id) => !skillAvailable(ctx, id));
+  if (retired !== undefined)
+    throw new Error(
+      `repertoire of ${input.falconessId}: ${retired} is not in ruleset ${ctx.ruleset.version}`,
+    );
+  return mine;
+}
+
 /** The whites of her kit (ADR-0028 §8): her repertoire's with the mark, else her `skillKit`. */
 export function kitWhitesOf(ctx: SimContext, state: Marked): readonly string[] {
   const mine = repertoireOf(ctx, state);

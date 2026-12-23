@@ -505,6 +505,17 @@ describe("buildContentIndex", () => {
     expect(build([og])).toThrow(/"dive" has no inherited version/);
   });
 
+  it("a sheet brings no repertoire: only a ruleset's calendar gives one (ADR-0042)", () => {
+    const raw = minimal();
+    const whites = ["w-a", "w-b", "w-c", "w-d", "w-e"];
+    Object.assign(raw.falconess[0] as object, {
+      repertoire: { knows: "w-c", kit: ["w-a", "w-b"], whites },
+    });
+    expect(() => buildContentIndex(raw)).toThrow(
+      /falconess\/peregrina: a repertoire goes in a ruleset's calendar/,
+    );
+  });
+
   it("requires sponsor lists to agree in both directions", () => {
     const raw = minimal();
     (raw.manufacturers[0] as { sponsors: string[] }).sponsors = [];
