@@ -1,8 +1,10 @@
-import type { SeasonState } from "@falconess/schema";
-import { startSeason } from "@falconess/sim";
+import type { RunInput, SeasonState } from "@falconess/schema";
+import { advanceSeason, startSeason, withRepertoire } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent, simContext } from "../content/load";
 import { crewGold } from "./crewGold";
+import { trainResultOf } from "./flow/trainResult";
+import { weekFx } from "./weekFx";
 
 describe("crewGold: what a crew's bond teaches (F-10.7b, ADR-0028 §8)", () => {
   const v5 = simContext("v5");
@@ -34,5 +36,91 @@ describe("crewGold: what a crew's bond teaches (F-10.7b, ADR-0028 §8)", () => {
       parents: [],
     });
     expect(crewGold(v4, s, "koryu")).toBeUndefined();
+  });
+});
+
+describe("crewGold with her repertoire (ADR-0042): the gold she really gets", () => {
+  const v5 = simContext("v5");
+  // Peregrina's golds: Salida limpia's, Curva respirada's (Lumière's) and Escapada's (Steinhaus's);
+  // Kōryū's and Altair's are not hers
+  const HERS = ["clean-start-gold", "curve-breath-gold", "lead-kick-gold"];
+  const start = (over: Partial<SeasonState> = {}): SeasonState => ({
+    ...startSeason(
+      v5,
+      "crew-gold",
+      withRepertoire(v5, {
+        kind: "start",
+        falconessId: "peregrina",
+        hangar: ["shiden", "mule", "nimbus", "falke"],
+        parents: [],
+      }),
+    ),
+    ...over,
+  });
+  const outing = (manufacturer: string): RunInput => ({ kind: "outing", manufacturer });
+  /** The week her bond with `crew` reaches 100, by an outing with it, and what its notice names. */
+  const reach = (crew: string, over: Partial<SeasonState> = {}) => {
+    const before = start({ ...over, bond: { [crew]: 99 } });
+    const input = outing(crew);
+    const after = advanceSeason(v5, before, input);
+    const fx = weekFx({ before, input, after }, v5.ruleset, "all", v5.content);
+    return { after, notice: fx.find((e) => e.kind === "bond-gold") };
+  };
+  const nameless = { status: "hers", toGo: 40 };
+
+  it("on the way: the crew's own gold when it is hers, else one of hers with no promise", () => {
+    const s = start({ bond: { steinhaus: 60, lumiere: 60, koryu: 60, altair: 60 } });
+    const own = { gold: "lead-kick-gold", status: "bond", toGo: 40 };
+    expect(crewGold(v5, s, "steinhaus")).toEqual(own);
+    expect(crewGold(v5, s, "lumiere")).toMatchObject({ gold: "curve-breath-gold", status: "bond" });
+    expect(crewGold(v5, s, "koryu")).toMatchObject(nameless);
+    expect(crewGold(v5, s, "altair")).toMatchObject(nameless);
+    // hers but already learned: it will be another
+    const got = { ...s, learnedSkills: [...s.learnedSkills, "lead-kick-gold"] };
+    expect(crewGold(v5, got, "steinhaus")).toMatchObject(nameless);
+  });
+
+  it("at 100 it is the one the log names, not the crew's own, and the notice says the same", () => {
+    const { after, notice } = reach("koryu");
+    const taught = after.log.flatMap((e) => e.hints ?? []).find((h) => h.source === "bond")?.skill;
+    expect(HERS).toContain(taught);
+    expect(v5.content.getManufacturer("koryu").crew.bondGold).not.toBe(taught);
+    expect(crewGold(v5, after, "koryu")).toEqual({ gold: taught, status: "taught", toGo: 0 });
+    expect(notice?.crews).toEqual(["koryu"]);
+    expect(notice?.skills).toEqual([taught]);
+    const learned = { ...after, learnedSkills: [...after.learnedSkills, taught ?? ""] };
+    expect(crewGold(v5, learned, "koryu")?.status).toBe("learned");
+  });
+
+  it("with none of her golds left it says so, before and at 100, and there is no notice", () => {
+    const learnedSkills = [...start().learnedSkills, ...HERS];
+    const before = start({ learnedSkills, bond: { steinhaus: 60 } });
+    expect(crewGold(v5, before, "steinhaus")).toMatchObject({ status: "none", toGo: 40 });
+    // Kōryū's own is not hers: a notice that read the crew's sheet would name it
+    const { after, notice } = reach("koryu", { learnedSkills });
+    expect(after.bond.koryu).toBe(100);
+    expect(crewGold(v5, after, "koryu")).toMatchObject({ status: "none", toGo: 0 });
+    expect(notice).toBeUndefined();
+  });
+
+  it("a training's result puts on the crew the hint it gave, also of no family of its own", () => {
+    // Kōryū's family in her repertoire at its cap: its hint is of another family of hers
+    const families = v5.content.getManufacturer("koryu").crew.hints ?? [];
+    const full = { "clean-start-v5": 1000, "clean-start-gold": 1000 };
+    const found = Array.from({ length: 400 }, (_, i) => {
+      const s = start({ seed: `pista-${i}` });
+      const before: SeasonState = {
+        ...s,
+        skillHints: { ...s.skillHints, ...full },
+        crewPresence: { ...s.crewPresence, "train:agility": ["koryu"] },
+      };
+      const after = advanceSeason(v5, before, { kind: "train:agility" });
+      const step = { before, input: { kind: "train:agility" } as const, after };
+      return trainResultOf(v5, "train:agility", "success", step, 0).hints;
+    }).find((h) => h.length > 0);
+    expect(found?.map((h) => h.crew)).toEqual(["koryu"]);
+    const [hint] = found ?? [];
+    expect(families).not.toContain(hint?.skill);
+    expect(v5.content.getFalconess("peregrina").repertoire?.whites).toContain(hint?.skill);
   });
 });

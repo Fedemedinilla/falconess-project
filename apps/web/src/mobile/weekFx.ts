@@ -85,14 +85,17 @@ function weekFxAll(step: WeekStep, ruleset?: Ruleset, content?: ContentIndex): W
     );
     if (synced.length > 0) out.push({ kind: "sync", good: true, crews: synced });
   }
-  // F-10.7b (ADR-0028 §8): a crew whose bond reached the top this week taught its gold (after a
-  // training too: it is a milestone); none if she had already learned it
+  // F-10.7b (ADR-0028 §8): a crew whose bond reached the top this week taught a gold (after a
+  // training too: it is a milestone), the one the log names with her repertoire (ADR-0042); no
+  // notice if she had already learned it or nothing was left to teach
   if (ruleset !== undefined && content !== undefined) {
     const max = ruleset.season.bondMax;
     const taught = crews.flatMap((id) => {
       if ((before.bond[id] ?? 0) >= max || (after.bond[id] ?? 0) < max) return [];
       const g = crewGold({ ruleset, content }, after, id);
-      return g && !before.learnedSkills.includes(g.gold) ? [{ id, gold: g.gold }] : [];
+      return g && g.status !== "none" && !before.learnedSkills.includes(g.gold)
+        ? [{ id, gold: g.gold }]
+        : [];
     });
     if (taught.length > 0)
       out.push({
