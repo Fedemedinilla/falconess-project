@@ -108,12 +108,15 @@ test("the rivals' skills glow without stopping the replay", async ({ page }) => 
   await skillRace(page);
   const flight = page.locator("#libre-vuelo");
   await playFrom(page, 280);
-  // 2 s at ×1 is 30 rows: through every rival skill of rows 293-297, none stops it
-  for (let k = 0; k < 10; k++) {
+  // 3 s at ×1 is 30 rows: through every rival skill of rows 293-297, none stops it
+  for (let k = 0; k < 15; k++) {
     await page.clock.runFor(200);
     await expect(flight).toHaveAttribute("data-skill-stop", "");
   }
-  expect(await rowOf(page)).toBeGreaterThanOrEqual(308);
+  const at = await rowOf(page);
+  expect(at).toBeGreaterThanOrEqual(308);
+  // 10 rows a second, not the engine's 15 (it would be past row 320)
+  expect(at).toBeLessThanOrEqual(312);
 });
 
 test("«Ir a la meta» during a stop goes to the result", async ({ page }) => {
@@ -135,7 +138,7 @@ test("with «reducir movimiento» her skills do not freeze the race, the name st
   await skillRace(page);
   const flight = page.locator("#libre-vuelo");
   await playFrom(page, UNIQUE_ROW - 14);
-  expect(await runToStop(page, 1100)).toBe("");
+  expect(await runToStop(page, 1650)).toBe("");
   await expect(flight).toHaveAttribute("data-banner", "skillUnique");
   const at = await rowOf(page);
   expect(at).toBeGreaterThan(UNIQUE_ROW);

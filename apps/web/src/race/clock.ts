@@ -1,14 +1,19 @@
 /**
- * The replay clock: race time in ticks (15 per second) moved by animation frames at ×1, ×2, ×4 or
- * ×8. The track listens to every frame and draws itself; React listens to a coarse snapshot (a few
- * times per second and on every control change), so a replay never re-renders the page per frame.
+ * The replay clock: race time in ticks moved by animation frames at ×1, ×2, ×4 or ×8. The track
+ * listens to every frame and draws itself; React listens to a coarse snapshot (a few times per
+ * second and on every control change), so a replay never re-renders the page per frame.
  * Framework-free; the frame scheduler is injectable for tests.
  */
 
 export const SPEEDS = [1, 2, 4, 8] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-const TICK_HZ = 15;
+/**
+ * Race ticks a replay shows per second of wall time at ×1, in both views. The engine runs 15 ticks
+ * per race second, so a race takes a time and a half to watch what it takes to run (owner
+ * 2026-12-23: longer races, on the screen only). The race's own clock still counts race seconds.
+ */
+export const REPLAY_TICKS_PER_SECOND = 10;
 /** React hears about the running clock at most this often (ms of wall time). */
 const COARSE_MS = 120;
 /** A frame longer than this (a background tab) advances the race as if it took this long. */
@@ -133,7 +138,10 @@ export class ReplayClock {
     if (!this.#playing) return;
     const elapsed = Math.min(MAX_FRAME_MS, Math.max(0, now - this.#lastFrame));
     this.#lastFrame = now;
-    this.#t = Math.min(this.end, this.#t + (elapsed * TICK_HZ * this.#speed) / 1000);
+    this.#t = Math.min(
+      this.end,
+      this.#t + (elapsed * REPLAY_TICKS_PER_SECOND * this.#speed) / 1000,
+    );
     if (this.#t >= this.end) this.#playing = false;
     this.#emitFrame();
     this.#publish(!this.#playing);
