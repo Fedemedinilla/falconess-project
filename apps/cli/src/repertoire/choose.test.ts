@@ -147,6 +147,23 @@ describe("rule 2: the kit", () => {
     expect(choose(whites, sums, { kit: ["kept"] }).kit).toEqual(["kept", "rare"]);
   });
 
+  it("counts a gold in her second position as 0.6 of its metres, and the white with it", () => {
+    const family = (id: string, p: Position, white: number, gold: number) =>
+      sumsOf(worth(id, p, white), worth(`${id}-gold`, p, gold));
+    const swap = (...families: UniqueSums[]) =>
+      choose(
+        [...w, ...["one", "two"].map((id) => generic(id, `${id}-gold`))],
+        sumsOf(served, ...families),
+        { kit: ["kept"] },
+      ).kit[1];
+    // 0.6 × (0.5 + 2) = 1.5 m, over 0.6 × (0.9 + 1) = 1.14 and under 0.5 + 1.3 = 1.8 at home
+    const one = family("one", "stalk", 0.5, 2);
+    expect(swap(one, family("two", "stalk", 0.9, 1))).toBe("one");
+    expect(swap(one, family("two", "lead", 0.5, 1.3))).toBe("two");
+    // 2 + 1 = 3 m over 0.5 + 1.5 = 2: the better gold is not enough
+    expect(swap(family("one", "lead", 0.5, 1.5), family("two", "lead", 2, 1))).toBe("two");
+  });
+
   it("keeps a white that only serves in her second position", () => {
     const out = choose(w, worth("wide", "stalk", 0.5), { kit: ["wide"] });
     expect(out.kit).toEqual(["wide"]);
@@ -166,6 +183,16 @@ describe("rule 3: her own", () => {
     const out = choose(whites, sums, { kit: ["a", "c"] });
     expect(out.whites).toEqual(["a", "c", "f", "e", "d"]);
     expect(out.reasons.b).toBe("own-full");
+  });
+
+  it("ranks them by their metres at home, though they give more in her second position", () => {
+    const whites = [ofDistance("away", "mile"), ofDistance("here", "mile")];
+    const sums = sumsOf(
+      worth("away", "lead", 0.3),
+      worth("away", "stalk", 2),
+      worth("here", "lead", 0.5),
+    );
+    expect(choose(whites, sums).whites).toEqual(["here", "away"]);
   });
 
   it("then at most two that serve only in her second position", () => {
@@ -209,7 +236,8 @@ describe("rule 3: her own", () => {
     );
     const out = choose(whites, sums, { kit: ["k1", "k2"] });
     expect(out.whites).toEqual(["k1", "k2", ...own, "x"]);
-    expect(out.reasons.y).toBe("second-full");
+    // the list is full: she has only one of her second position
+    expect(out.reasons.y).toBe("full");
   });
 });
 
@@ -225,9 +253,50 @@ describe("rule 4: the rest", () => {
   });
 
   it("counts a metre in her second position as 0.6", () => {
-    // 0.3 m there are 0.18: under the 0.2 m floor of the average, so «away» goes last
-    const sums = sumsOf(worth("away", "stalk", 0.3), worth("here", "lead", 0.7));
-    expect(choose([generic("away"), generic("here")], sums).whites).toEqual(["here", "away"]);
+    // over the 0.2 m floor of the average, 0.3 m there are × 0.9 and 0.36 m are × 1.08; «here» is
+    // the average itself, × 1
+    const order = (away: number) => {
+      const sums = sumsOf(worth("away", "stalk", away), worth("here", "lead", 0.7));
+      return choose([generic("away"), generic("here")], sums).whites;
+    };
+    expect(order(0.3)).toEqual(["here", "away"]);
+    expect(order(0.36)).toEqual(["away", "here"]);
+  });
+
+  /** The order in which «ada» takes «g» and «h», worth to each runner what `sums` says. */
+  const taken = (sums: Record<string, UniqueSums>) =>
+    chooseRepertoires(
+      Object.keys(sums).map((id) => runner({ id })),
+      [generic("g"), generic("h")],
+      sums,
+    ).ada?.whites;
+
+  it("takes the average as 0.2 m at least, and no more", () => {
+    const h = { ada: worth("h", "lead", 0.95), bea: worth("h", "lead", 0.05) }; // × 1.9
+    // on average 0.21 m: × 2 as it is, × 1.87 with a floor of 0.225
+    const g = { ada: worth("g", "lead", 0.42), bea: worth("g", "lead", 0) };
+    expect(taken({ ada: sumsOf(g.ada, h.ada), bea: sumsOf(g.bea, h.bea) })).toEqual(["g", "h"]);
+    // on average 0.15 m: × 2 as it is, × 1.5 with the floor
+    const low = { ada: worth("g", "lead", 0.3), bea: worth("g", "lead", 0) };
+    expect(taken({ ada: sumsOf(low.ada, h.ada), bea: sumsOf(low.bea, h.bea) })).toEqual(["h", "g"]);
+  });
+
+  it("averages what it gives at home, a loss as nothing", () => {
+    // «g» averages 2 / 3 with the loss as 0 (× 1.5; 1 / 3 and × 3 with it); «h» 0.5 (× 2)
+    expect(
+      taken({
+        ada: sumsOf(worth("g", "lead", 1), worth("h", "lead", 1)),
+        bea: sumsOf(worth("g", "lead", 1), worth("h", "lead", 0.5)),
+        cya: sumsOf(worth("g", "lead", -1), worth("h", "lead", 0)),
+      }),
+    ).toEqual(["h", "g"]);
+    // «g» averages 0.5 (× 2): what it gives «bea» in her second position is not in the average
+    expect(
+      taken({
+        ada: sumsOf(worth("g", "lead", 1), worth("h", "lead", 1)),
+        bea: sumsOf(worth("g", "stalk", 3), worth("h", "lead", 0.8)),
+      }),
+    ).toEqual(["g", "h"]);
   });
 
   it("stops at eight whites", () => {
@@ -318,6 +387,9 @@ describe("rule 6: the one she knows from the start", () => {
     // over 80 points it is not given away
     const dear = whites.map((w) => (w.id === "mile-a" ? { ...w, price: 100 } : w));
     expect(choose(dear, sums).knows).toEqual(["mine"]);
+    // 0.06 m over is closer than 0.08 under
+    const near = sumsOf(worth("mine", "lead", 0.56), worth("mile-a", "lead", 0.42));
+    expect(choose(whites, near).knows).toEqual(["mine"]);
   });
 
   it("fires in half of the races", () => {

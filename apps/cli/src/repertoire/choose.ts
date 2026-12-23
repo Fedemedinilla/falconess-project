@@ -190,12 +190,12 @@ function put(d: Draft, id: string, why: InReason): void {
   d.reasons.set(id, why);
 }
 
-/** The first `n` of `ws` go in as `why`; the rest stay out as `left`. */
+/** The first `n` of `ws` go in as `why`; the rest stay out as `left`, or `full` with the list. */
 function putFirst(d: Draft, ws: readonly Worth[], n: number, why: InReason, left: OutReason): void {
-  const room = Math.max(0, Math.min(n, MAX_WHITES - d.whites.length));
   ws.forEach((w, i) => {
-    if (i < room) put(d, w.white.id, why);
-    else d.reasons.set(w.white.id, left);
+    if (i >= n) d.reasons.set(w.white.id, left);
+    else if (d.whites.length >= MAX_WHITES) d.reasons.set(w.white.id, "full");
+    else put(d, w.white.id, why);
   });
 }
 
