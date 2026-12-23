@@ -328,6 +328,8 @@ describe("the door: what the workshop and the events may teach (ADR-0042)", () =
         } else {
           const rejected = new RegExp(`^${skill.id} is not in her repertoire$`);
           expect(() => advanceSeason(REP, s, visit(skill.id)), id).toThrow(rejected);
+          // and that is the reason she gets also when she could not pay for it
+          expect(() => advanceSeason(REP, marked(id), visit(skill.id)), id).toThrow(rejected);
           const week: RunInput = {
             kind: "workshop",
             ops: [{ op: "learn-skill", skillId: skill.id }],
@@ -619,6 +621,18 @@ describe("the gold of a full bond (ADR-0042)", () => {
     expect(taught(gold, "boneyard")).toBe("lead-kick-gold");
     const all = { ...s, learnedSkills: [...s.learnedSkills, ...goldsOf(list("caracara").whites)] };
     expect(taught(all, "boneyard")).toBeUndefined();
+  });
+
+  it("a crew that teaches no gold teaches none of hers either", () => {
+    const k = LISTED.getManufacturer("koryu");
+    const { bondGold: _, ...crew } = k.crew;
+    const getManufacturer = (id: string) =>
+      id === "koryu" ? { ...k, crew } : LISTED.getManufacturer(id);
+    const ctx: SimContext = { ...NEVER, content: { ...LISTED, getManufacturer } };
+    const s = { ...marked("peregrina"), bond: { koryu: 95 } };
+    const t = advanceSeason(ctx, s, { kind: "outing", manufacturer: "koryu" });
+    expect(t.bond.koryu).toBe(100);
+    expect(risen(s, t)).toEqual({});
   });
 
   it("the fifty pairs: always a gold of hers, now and with the crew's golds learned", () => {
