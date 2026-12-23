@@ -106,6 +106,8 @@ export type SkillEconomy = {
   kitLearned: number;
   /** What only her boxes opened: another's unique, and a generic outside her repertoire (ADR-0042). */
   inheritedLearned: number;
+  /** The golds among them. */
+  inheritedGolds: number;
   hints: { start: number; crew: number; bond: number };
 };
 
@@ -116,6 +118,7 @@ const emptyEconomy = (): SkillEconomy => ({
   golds: 0,
   kitLearned: 0,
   inheritedLearned: 0,
+  inheritedGolds: 0,
   hints: { start: 0, crew: 0, bond: 0 },
 });
 
@@ -172,7 +175,9 @@ function addEconomyEnd(ctx: SimContext, e: SkillEconomy, s: SeasonState): void {
     const skill = ctx.content.getSkill(id);
     if (skill.upgradeOf !== undefined) e.golds++;
     if (kit.includes(skill.upgradeOf ?? id)) e.kitLearned++;
-    if (skill.inheritOf !== undefined || s.inheritedSkills?.includes(id)) e.inheritedLearned++;
+    if (skill.inheritOf === undefined && !s.inheritedSkills?.includes(id)) continue;
+    e.inheritedLearned++;
+    if (skill.upgradeOf !== undefined) e.inheritedGolds++;
   }
 }
 
@@ -442,6 +447,7 @@ export function renderLoadedBoxes(r: LoadedBoxesReport): string[] {
     ["skills learned", (m) => per(m, m.skillsLearned)],
     ["golds learned", (m) => per(m, m.economy?.golds)],
     ["inherited learned", (m) => per(m, m.economy?.inheritedLearned)],
+    ["  golds of them", (m) => per(m, m.economy?.inheritedGolds)],
     ["skill points left", (m) => String(mean(m.ptsLeft, m.runs))],
   ];
   const carried = r.boxes.map(({ falconessId, factors }) => {

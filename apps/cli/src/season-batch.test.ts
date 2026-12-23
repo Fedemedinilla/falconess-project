@@ -191,6 +191,9 @@ describe("pnpm sim:season-batch", () => {
       const r = runLoadedBoxes(v5, "peregrina", 6);
       expect(r.loaded.economy?.inheritedLearned).toBeGreaterThan(0);
       expect(r.bare.economy?.inheritedLearned).toBe(0);
+      expect(r.loaded.economy?.inheritedGolds).toBeLessThanOrEqual(
+        r.loaded.economy?.inheritedLearned ?? 0,
+      );
       const text = renderLoadedBoxes(r).join("\n");
       expect(text).toMatch(/closer-breath-gold.*closer-kick-gold/);
       expect(text).toMatch(/loaded +no skills\n/);
