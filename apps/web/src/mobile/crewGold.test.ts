@@ -1,5 +1,5 @@
 import type { RunInput, SeasonState } from "@falconess/schema";
-import { advanceSeason, startSeason, withRepertoire } from "@falconess/sim";
+import { advanceSeason, kitOf, startSeason, withRepertoire } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent, simContext } from "../content/load";
 import { workshopSkills } from "../screens/model/workshop";
@@ -84,6 +84,18 @@ describe("crewGold with her repertoire (ADR-0042): the gold she really gets", ()
     expect(crewGold(v5, got, "steinhaus")).toMatchObject(nameless);
   });
 
+  it("another too when her hint on the crew's own is already what the bond gives", () => {
+    const pm = kitOf(v5).bondGoldPm;
+    const hinted = (hint: number, bond: number) =>
+      start({ skillHints: { "lead-kick-gold": hint }, bond: { steinhaus: bond } });
+    expect(crewGold(v5, hinted(pm - 1, 60), "steinhaus")).toMatchObject({ status: "bond" });
+    expect(crewGold(v5, hinted(pm, 60), "steinhaus")).toMatchObject(nameless);
+    // and at 100 it does teach another
+    const after = advanceSeason(v5, hinted(pm, 99), outing("steinhaus"));
+    expect(bondHints(after)).toHaveLength(1);
+    expect(bondHints(after)[0]?.skill).not.toBe("lead-kick-gold");
+  });
+
   it("at 100 it is the one the log names, not the crew's own, and the notice says the same", () => {
     const { after, notice } = reach("koryu");
     const taught = bondHints(after)[0]?.skill ?? "";
@@ -108,6 +120,44 @@ describe("crewGold with her repertoire (ADR-0042): the gold she really gets", ()
     expect(seen()).toEqual({ status: "waits", listed: false });
     expect(seen(white)).toEqual({ status: "taught", listed: true });
     expect(seen(gold)).toEqual({ status: "learned", listed: false });
+  });
+
+  it("reads the bond's hint, not one the same crew gave her in a training before", () => {
+    // the first seed whose training with Kōryū gives a hint
+    const trained = Array.from({ length: 400 }, (_, i) => {
+      const s = start({ seed: `pista-${i}` });
+      const crewPresence = { ...s.crewPresence, "train:agility": ["koryu"] };
+      return advanceSeason(v5, { ...s, crewPresence }, { kind: "train:agility" });
+    }).find((s) => s.log.some((e) => (e.hints ?? []).length > 0));
+    if (trained === undefined) throw new Error("no hint in 400 seeds");
+    const before: SeasonState = { ...trained, bond: { koryu: 99 } };
+    const after = advanceSeason(v5, before, outing("koryu"));
+    const hints = after.log.flatMap((e) => e.hints ?? []);
+    expect(hints.map((h) => [h.source, h.crew])).toEqual([
+      ["crew", "koryu"],
+      ["bond", "koryu"],
+    ]);
+    const [crew, bond] = hints.map((h) => h.skill);
+    expect(HERS).toContain(bond);
+    expect(crew).not.toBe(bond);
+    expect(crewGold(v5, after, "koryu")?.gold).toBe(bond);
+    const fx = weekFx({ before, input: outing("koryu"), after }, v5.ruleset, "all", v5.content);
+    expect(fx.find((e) => e.kind === "bond-gold")?.skills).toEqual([bond]);
+  });
+
+  it("with two crews at 100, each says the gold it taught, and so does the second's notice", () => {
+    const first = advanceSeason(v5, start({ bond: { altair: 99, koryu: 99 } }), outing("altair"));
+    const after = advanceSeason(v5, first, outing("koryu"));
+    const hints = bondHints(after);
+    expect(hints.map((h) => h.crew)).toEqual(["altair", "koryu"]);
+    const [altairs, koryus] = hints.map((h) => h.skill);
+    expect(koryus).not.toBe(altairs);
+    expect(crewGold(v5, after, "altair")?.gold).toBe(altairs);
+    expect(crewGold(v5, after, "koryu")?.gold).toBe(koryus);
+    const step = { before: first, input: outing("koryu"), after };
+    const notice = weekFx(step, v5.ruleset, "all", v5.content).find((e) => e.kind === "bond-gold");
+    expect(notice?.crews).toEqual(["koryu"]);
+    expect(notice?.skills).toEqual([koryus]);
   });
 
   it("with none of her golds left it says so, before and at 100, and there is no notice", () => {

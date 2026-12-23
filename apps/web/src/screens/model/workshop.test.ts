@@ -502,10 +502,13 @@ describe("the v5 workshop of a season with her repertoire (ADR-0042)", () => {
 
   it("puts apart what the boxes opened, each with who brought it", () => {
     const parents = [
-      box("caracara", factors(["pack-breath-gold"], "scavenger-stride-v5")),
-      box("cernicala", factors(["stalk-kick"]), [
+      box("caracara", factors(["pack-breath-gold"], "scavenger-stride-v5"), [
         { falconessId: "mixta", factors: factors(["stalk-kick"]) },
+      ]),
+      // her grandmother is the other box's Falconess, with the same gold: she is named once
+      box("cernicala", factors(["stalk-kick"]), [
         { falconessId: "azora", factors: factors(["pack-breath-gold"]) },
+        { falconessId: "caracara", factors: factors(["pack-breath-gold"]) },
       ]),
     ];
     const s = start(parents);

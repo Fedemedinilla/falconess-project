@@ -72,6 +72,8 @@ test("the v5 workshop: her kit first, the hint's price, a gold without a hint gr
   page,
 }) => {
   await openWorkshop(page);
+  // what only a season with her repertoire shows (ADR-0042) is not here
+  await expect(page.locator("#m-taller-sabe, #m-taller-herencia")).toHaveCount(0);
   const rows = page.locator('li:has([id^="m-habilidad-"])');
   // F-10.8: the list goes by moment; in each, her kit's whites come first among what suits her,
   // each tagged and at the hint's price (80 → 64)
