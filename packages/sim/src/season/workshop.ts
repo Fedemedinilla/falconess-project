@@ -5,6 +5,7 @@ import { raceSkillId } from "../race/entry.js";
 import { flightOf } from "../race/flight.js";
 import type { KitKnobs } from "../rulesets/v5/constants.js";
 import { changeFatigue, type Draft, note, type SimContext } from "./context.js";
+import { kitWhitesOf, offered } from "./repertoire.js";
 
 export function rerollCost(ctx: SimContext, d: Draft): number {
   const base = ctx.content.economy?.rerollBaseScrap ?? ctx.ruleset.season.rerollBaseScrap;
@@ -111,6 +112,8 @@ function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
     !canLearnForeignUnique(d, skillId)
   )
     throw new WorkshopError(`${skillId} is unique to ${skill.uniqueTo}`);
+  // ADR-0042: with a repertoire, only hers and what her boxes opened
+  if (!offered(ctx, d, skillId)) throw new WorkshopError(`${skillId} is not in her repertoire`);
   const stored = raceSkillId(ctx.content, d.falconessId, skillId);
   if (d.learnedSkills.includes(skillId) || d.learnedSkills.includes(stored))
     throw new WorkshopError(`${skillId} already learned`);
@@ -223,13 +226,13 @@ export function goldFor(
  */
 export function goldUnlocked(
   ctx: Pick<SimContext, "ruleset" | "content">,
-  state: Pick<SeasonState, "falconessId" | "skillHints">,
+  state: Pick<SeasonState, "falconessId" | "skillHints" | "repertoire">,
   skillId: string,
 ): boolean {
   if (!kitOf(ctx).goldNeedsHint) return true;
   const white = ctx.content.skills.get(skillId)?.upgradeOf;
   if (white === undefined) return true;
-  if (ctx.content.getFalconess(state.falconessId).skillKit?.includes(white) === true) return true;
+  if (kitWhitesOf(ctx, state).includes(white)) return true;
   return state.skillHints?.[skillId] !== undefined;
 }
 

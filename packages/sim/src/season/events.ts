@@ -13,6 +13,7 @@ import {
 } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { addBond, hangarManufacturers } from "./hangar.js";
+import { offered } from "./repertoire.js";
 import {
   learnCap,
   maxDurability,
@@ -122,6 +123,8 @@ export function applyEffects(ctx: SimContext, d: Draft, fx: EventEffects): void 
     fx.learnSkill !== undefined &&
     // ADR-0028: an event never teaches a skill its ruleset does not have
     skillAvailable(ctx, fx.learnSkill) &&
+    // ADR-0042: nor one outside her repertoire that no box opened
+    offered(ctx, d, fx.learnSkill) &&
     !d.learnedSkills.includes(fx.learnSkill) &&
     // §7: a gold only over its white, in its place; never a white already upgraded
     upgradeAllows(ctx, d.learnedSkills, fx.learnSkill) &&

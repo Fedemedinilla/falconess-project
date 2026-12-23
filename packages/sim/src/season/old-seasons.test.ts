@@ -1,11 +1,18 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { loadSeasonContent } from "@falconess/content";
-import type { RunInput } from "@falconess/schema";
+import {
+  loadCalendar,
+  loadCatalogueCourses,
+  loadContent,
+  loadSeasonContent,
+} from "@falconess/content";
+import { Calendar, type RunInput, withCalendar } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { canonicalJson } from "../race/golden.js";
 import { getRuleset } from "../rulesets/index.js";
+import repertoire from "./__fixtures__/repertoires.json" with { type: "json" };
 import type { SimContext } from "./context.js";
+import { withRepertoire } from "./repertoire.js";
 import { blackBoxFor, replaySeason } from "./replay.js";
 
 /**
@@ -92,11 +99,34 @@ describe("old seasons replay byte for byte, with their black box", () => {
 describe("v5 seasons without a repertoire replay byte for byte, with their black box", () => {
   const recorded = read("v5-unmarked-seasons.jsonl");
   const content = loadSeasonContent("v5");
+  const digests = Object.fromEntries(recorded.map((s) => [s.id, s.digest]));
 
   it(`the ${recorded.length} recorded seasons`, { timeout: 30_000 }, () => {
     const ctx: SimContext = { ruleset: getRuleset("v5"), content };
     const got = Object.fromEntries(recorded.map((s) => [s.id, replayed(ctx, s)]));
-    expect(got).toEqual(Object.fromEntries(recorded.map((s) => [s.id, s.digest])));
+    expect(got).toEqual(digests);
+  });
+
+  // The calendar brings the ten repertoires: the seasons above still replay, and only the mark
+  // closes the workshop. The first skill each one buys is from outside and no box of hers brought
+  // it, so a marked season stops there: the purchases that prove the first half are real.
+  it("the same ten on content with repertoires; with the mark, none", { timeout: 30_000 }, () => {
+    const listed = withCalendar(
+      loadContent(),
+      Calendar.parse({ ...loadCalendar("v5"), repertoire }),
+      loadCatalogueCourses(),
+    );
+    const ctx: SimContext = { ruleset: getRuleset("v5"), content: listed };
+    const got = Object.fromEntries(recorded.map((s) => [s.id, replayed(ctx, s)]));
+    expect(got).toEqual(digests);
+    for (const s of recorded) {
+      const inputs = [withRepertoire(ctx, startOf(s)), ...s.inputs.slice(1)];
+      const bought = s.inputs.flatMap((i) => ("ops" in i ? i.ops : []));
+      const first = bought.flatMap((op) => (op.op === "learn-skill" ? [op.skillId] : []))[0];
+      expect(replayed(ctx, { ...s, inputs }), s.id).toBe(
+        `does not replay: ${first} is not in her repertoire`,
+      );
+    }
   });
 
   it("every Falconess, both difficulties, two parents with theirs, both ways to the workshop", () => {
