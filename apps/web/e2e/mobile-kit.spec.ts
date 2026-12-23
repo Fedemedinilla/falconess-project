@@ -35,11 +35,14 @@ const SAVE = {
 };
 
 /** The menu of that week, with any scene in the way skipped. */
-async function openWorkshop(page: import("@playwright/test").Page): Promise<void> {
+async function openWorkshop(
+  page: import("@playwright/test").Page,
+  save: { inputs: readonly unknown[] } = SAVE,
+): Promise<void> {
   await page.addInitScript((text) => {
     if (localStorage.getItem("falconess.pruebas.partida") === null)
       localStorage.setItem("falconess.pruebas.partida", text);
-  }, JSON.stringify(SAVE));
+  }, JSON.stringify(save));
   await page.goto("./");
   await continueRun(page);
   for (let i = 0; i < 4 && (await skipScene(page)); i++) await settle(page);
@@ -131,6 +134,31 @@ test("F-10.8: «Para Peregrina» folds what does not suit her, «Todas» shows i
   await mine.click();
   await expect(page.locator("#m-habilidad-pack-kick")).toHaveCount(0);
   await expect(more).toBeVisible();
+});
+
+test("the v5 workshop says what each skill does before buying it, as the purchase's notice does", async ({
+  page,
+}) => {
+  // the same run with a rest in place of its visit to the workshop: she has the points for a skill
+  await openWorkshop(page, { ...SAVE, inputs: [...SAVE.inputs.slice(0, -1), { kind: "rest" }] });
+  await page.click("#m-taller-todas");
+  // every skill on sale, the greyed golds too, has its line
+  const rows = page.locator('li:has([id^="m-habilidad-"])');
+  expect(await rows.count()).toBeGreaterThan(20);
+  const without = await rows.evaluateAll((els) =>
+    els
+      .filter((li) => !li.querySelector("[data-brief]")?.textContent?.trim())
+      .map((li) => li.querySelector("button")?.id),
+  );
+  expect(without).toEqual([]);
+  const line = page.locator("li:has(#m-habilidad-closer-kick) [data-brief]");
+  await expect(line).toHaveText(t("skill.closer-kick.brief"));
+  await expect(line).toBeVisible();
+  const before = (await line.textContent()) ?? "";
+  // bought, the notice repeats the same words
+  await page.click("#m-habilidad-closer-kick");
+  await page.click("#m-taller-confirmar");
+  await expect(page.locator('[data-skill="closer-kick"] small')).toHaveText(before);
 });
 
 test("F-10.8: the grouped workshop passes axe", async ({ page }) => {
