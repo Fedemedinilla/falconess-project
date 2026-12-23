@@ -2,6 +2,7 @@ import { Rng } from "@falconess/rng";
 import type { TrainingKind } from "@falconess/schema";
 import { type Draft, logHint, type SimContext } from "./context.js";
 import { crewSyncOf } from "./crew-sync.js";
+import { bondGoldFor, crewHintPool, crewHintsWhite } from "./repertoire.js";
 import { goldFor, goldOf, kitOf, raiseHint } from "./workshop.js";
 
 const TRAINING_KINDS: readonly TrainingKind[] = [
@@ -66,11 +67,12 @@ export function addBond(ctx: SimContext, d: Draft, mfrId: string, delta: number)
  * ADR-0028 §8 (owner 2026-12-11, a Pal's friendship): the first time her bond with a crew reaches
  * the top (the bond never drops, so once a season), the crew teaches its gold and that gold's
  * white: both get at least `bondGoldPm` ‰ off and the gold is unlocked (it has a hint). She still
- * learns them in the workshop. A white she learned gets nothing; a gold she learned, nothing.
+ * learns them in the workshop. A white she learned gets nothing; a gold she learned, nothing. With
+ * a repertoire (ADR-0042) it is always a gold of hers (`bondGoldFor`).
  */
 function teachBondGold(ctx: SimContext, d: Draft, mfrId: string): void {
   const pm = kitOf(ctx).bondGoldPm;
-  const gold = ctx.content.getManufacturer(mfrId).crew.bondGold;
+  const gold = bondGoldFor(ctx, d, ctx.content.getManufacturer(mfrId).crew.bondGold, pm);
   if (pm <= 0 || gold === undefined || d.learnedSkills.includes(gold)) return;
   const white = ctx.content.skills.get(gold)?.upgradeOf;
   const whiteRose =
@@ -86,7 +88,9 @@ function teachBondGold(ctx: SimContext, d: Draft, mfrId: string): void {
 /**
  * ADR-0028 §8 (F-8): each crew at the training she did gives, with `crewHint.chancePm` ‰, the
  * hint of one family of its list (its white and its gold, `stepPm` ‰ each). Its own stream,
- * `${seed}/crew-hint/${turn}`, in the order the crews stand: no draw of the season moves.
+ * `${seed}/crew-hint/${turn}`, in the order the crews stand: no draw of the season moves. With a
+ * repertoire (ADR-0042) the family is always one of hers (`crewHintPool`), and a white she learned
+ * gets no hint.
  */
 export function rollCrewHints(ctx: SimContext, d: Draft, crews: readonly string[]): void {
   const { chancePm, stepPm } = kitOf(ctx).crewHint;
@@ -95,15 +99,17 @@ export function rollCrewHints(ctx: SimContext, d: Draft, crews: readonly string[
   for (const mfrId of crews) {
     const families = ctx.content.getManufacturer(mfrId).crew.hints ?? [];
     if (families.length === 0 || !rng.chancePermille("training", chancePm)) continue;
+    const pool = crewHintPool(ctx, d, families);
+    if (pool.length === 0) continue;
     const white =
-      families[
+      pool[
         rng.pickWeighted(
           "training",
-          families.map(() => 1),
+          pool.map(() => 1),
         )
       ];
     if (white === undefined) continue;
-    const whiteRose = raiseHint(ctx, d, white, stepPm, "add");
+    const whiteRose = crewHintsWhite(ctx, d, white) && raiseHint(ctx, d, white, stepPm, "add");
     const gold = goldFor(ctx, white);
     const goldRose = gold !== undefined && raiseHint(ctx, d, gold, stepPm, "add");
     // F-10.7b: the log names the crew and the family, when it changed a hint

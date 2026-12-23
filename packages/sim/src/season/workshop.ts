@@ -236,6 +236,11 @@ export function goldUnlocked(
   return state.skillHints?.[skillId] !== undefined;
 }
 
+/** The most a skill's hints knock off its price, ‰: the boxes' cap (ADR-0020), shared by all. */
+export function hintCap(ctx: Pick<SimContext, "ruleset">): number {
+  return ctx.ruleset.season.inheritance?.luck?.skillDiscountMaxPm ?? 1000;
+}
+
 /**
  * ADR-0028 §8: raise the hint on `skillId` to `pm` ‰ (`atLeast`) or by `pm` ‰, up to the boxes'
  * cap (`skillDiscountMaxPm`). A skill not in this ruleset gets none. True when the hint changed.
@@ -248,7 +253,7 @@ export function raiseHint(
   how: "add" | "atLeast",
 ): boolean {
   if (pm <= 0 || !skillAvailable(ctx, skillId)) return false;
-  const cap = ctx.ruleset.season.inheritance?.luck?.skillDiscountMaxPm ?? 1000;
+  const cap = hintCap(ctx);
   const cur = d.skillHints?.[skillId];
   const next = Math.min(cap, how === "add" ? (cur ?? 0) + pm : Math.max(cur ?? 0, pm));
   if (cur === next) return false;

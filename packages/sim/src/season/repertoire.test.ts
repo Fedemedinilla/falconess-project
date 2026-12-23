@@ -23,6 +23,7 @@ import { blackBoxFor } from "./replay.js";
 import { startSeason } from "./start.js";
 import {
   goldFor,
+  goldOf,
   goldUnlocked,
   kitOf,
   skillAvailable,
@@ -57,6 +58,9 @@ const withHints = (ctx: SimContext, chancePm: number): SimContext => {
   return { ...ctx, ruleset };
 };
 const SURE = withHints(REP, 1000);
+const NEVER = withHints(REP, 0);
+const CAP = RULESET_V5.season.inheritance?.luck?.skillDiscountMaxPm ?? 0;
+const BOND_PM = kitOf(REP).bondGoldPm;
 
 type Start = Extract<RunInput, { kind: "start" }>;
 const start = (falconessId: string, over: Partial<Start> = {}): Start => ({
@@ -106,6 +110,16 @@ const rich = (s: SeasonState, over: Partial<SeasonState> = {}): SeasonState => (
   ...over,
 });
 const copy = (s: SeasonState): Draft => JSON.parse(JSON.stringify(s)) as Draft;
+const upgradeOf = (id: string) => LISTED.getSkill(id).upgradeOf;
+/** The skills whose hint rose between two states, by how much. */
+const risen = (a: SeasonState, b: SeasonState): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const [id, pm] of Object.entries(b.skillHints ?? {})) {
+    const by = pm - (a.skillHints?.[id] ?? 0);
+    if (by !== 0) out[id] = by;
+  }
+  return out;
+};
 const list = (id: string): Repertoire => {
   const r = TEN[id];
   if (r === undefined) throw new Error(`no list for ${id}`);
@@ -114,6 +128,7 @@ const list = (id: string): Repertoire => {
 const goldsOf = (whites: readonly string[]): string[] =>
   whites.flatMap((w) => goldFor(REP, w) ?? []);
 const FALCONESS = Object.keys(TEN);
+const CREWS = ["altair", "boneyard", "koryu", "lumiere", "steinhaus"];
 
 describe("the mark of the start (ADR-0042)", () => {
   it("withRepertoire marks a start only when the content brings her repertoire", () => {
@@ -401,6 +416,226 @@ describe("the box she leaves (ADR-0042)", () => {
   it("and the same skill goes in when no box opened it", () => {
     const boxes = seeds.map((seed) => leave(seed, ["pack-kick", "mile-kick"]).skills);
     expect(boxes.some((skills) => skills.includes("pack-kick"))).toBe(true);
+  });
+});
+
+describe("a crew's hint at a training (ADR-0042)", () => {
+  /** Her next training with `crew` standing there. */
+  const train = (ctx: SimContext, s: SeasonState, crew: string, seed = s.seed): SeasonState =>
+    advanceSeason(
+      ctx,
+      { ...s, seed, crewPresence: { ...s.crewPresence, "train:agility": [crew] } },
+      { kind: "train:agility" },
+    );
+  const hintOf = (s: SeasonState) => s.log.at(-1)?.hints;
+  const seeds = Array.from({ length: 24 }, (_, i) => `hint-${i}`);
+  /** The families `crew` picked over 24 seeds, sorted; each hint checked on the way. */
+  const picks = (s: SeasonState, crew = "koryu"): string[] => {
+    const out = new Set<string>();
+    for (const seed of seeds) {
+      const t = train(SURE, s, crew, seed);
+      const hints = hintOf(t);
+      if (hints === undefined) {
+        expect(risen(s, t)).toEqual({});
+        out.add("nothing");
+        continue;
+      }
+      expect(hints).toEqual([{ source: "crew", crew, skill: expect.any(String) }]);
+      const white = hints[0]?.skill ?? "";
+      const up = Object.entries(risen(s, t));
+      expect(up.length, white).toBeGreaterThan(0);
+      for (const [id, by] of up) {
+        expect([white, goldFor(SURE, white)], id).toContain(id);
+        expect(s.learnedSkills, id).not.toContain(id);
+        expect(by, id).toBeLessThanOrEqual(100);
+      }
+      out.add(white);
+    }
+    return [...out].sort();
+  };
+  /** The same state with these golds over their whites, as the workshop leaves them. */
+  const withGolds = (s: SeasonState, golds: readonly string[]): SeasonState => {
+    const whites = new Set(golds.map(upgradeOf));
+    return {
+      ...s,
+      learnedSkills: [...s.learnedSkills.filter((id) => !whites.has(id)), ...golds],
+    };
+  };
+
+  it("first its own families that are hers", () => {
+    // Koryu: closer-kick, clean-start-v5, closer-breath; only one of them is Peregrina's
+    expect(picks(marked("peregrina"))).toEqual(["clean-start-v5"]);
+    expect(picks(marked("lanaria"))).toEqual(["closer-breath", "closer-kick"]);
+  });
+
+  it("then any family of hers with a gold, then her whites with none, then nothing", () => {
+    const s = marked("peregrina");
+    const { whites } = list("peregrina");
+    const done = withGolds(s, ["clean-start-gold"]);
+    expect(picks(done)).toEqual(["curve-breath", "lead-kick"]);
+    const golds = withGolds(s, goldsOf(whites));
+    // sprint-kick is the one she knew from the start
+    expect(picks(golds)).toEqual(["gravity-friend", "lead-breath", "mile-kick", "second-wind"]);
+    const all = {
+      ...golds,
+      learnedSkills: [...golds.learnedSkills, "gravity-friend", "lead-breath", "mile-kick"],
+    };
+    expect(picks(all)).toEqual(["second-wind"]);
+    const learned = { ...all, learnedSkills: [...all.learnedSkills, "second-wind"] };
+    expect(picks(learned)).toEqual(["nothing"]);
+  });
+
+  it("a hint at the top gains nothing: the crew goes on to another family", () => {
+    const s = marked("peregrina");
+    const at = (hints: Record<string, number>) => ({ ...s, skillHints: hints });
+    expect(picks(at({ "clean-start-v5": CAP, "clean-start-gold": CAP }))).toEqual([
+      "curve-breath",
+      "lead-kick",
+    ]);
+    // one of the two below the top is enough to stay
+    expect(picks(at({ "clean-start-v5": CAP, "clean-start-gold": CAP - 50 }))).toEqual([
+      "clean-start-v5",
+    ]);
+    expect(picks(at({ "clean-start-v5": CAP - 50, "clean-start-gold": CAP }))).toEqual([
+      "clean-start-v5",
+    ]);
+    const top = Object.fromEntries(
+      list("peregrina").whites.flatMap((w) => [
+        [w, CAP],
+        [goldFor(REP, w) ?? w, CAP],
+      ]),
+    );
+    expect(picks(at(top))).toEqual(["nothing"]);
+  });
+
+  it("a white she learned gets none, its gold does; without the mark both do", () => {
+    const learned = (s: SeasonState) => ({
+      ...s,
+      learnedSkills: [...s.learnedSkills, "clean-start-v5"],
+    });
+    const s = learned(marked("peregrina"));
+    expect(risen(s, train(SURE, s, "koryu"))).toEqual({ "clean-start-gold": 100 });
+    // the white learned and the gold at the top: nothing left in that family
+    const top = { ...s, skillHints: { ...s.skillHints, "clean-start-gold": CAP } };
+    expect(picks(top)).toEqual(["curve-breath", "lead-kick"]);
+    const free = learned(startSeason(SURE, "x", start("peregrina")));
+    const both = seeds.map((seed) => risen(free, train(SURE, free, "koryu", seed)));
+    expect(both).toContainEqual({ "clean-start-v5": 100, "clean-start-gold": 100 });
+  });
+
+  it("draws from its own stream: the rest of the week is the same", () => {
+    const s = marked("peregrina");
+    const bare = (t: SeasonState) => ({
+      ...t,
+      skillHints: undefined,
+      log: t.log.map(({ hints: _, ...e }) => e),
+    });
+    expect(bare(train(SURE, s, "koryu"))).toEqual(bare(train(NEVER, s, "koryu")));
+  });
+
+  it("the fifty pairs: always something useful, never from outside, now and with its golds learned", () => {
+    for (const id of FALCONESS) {
+      const { whites } = list(id);
+      const s = marked(id);
+      for (const crew of CREWS) {
+        const families = LISTED.getManufacturer(crew).crew.hints ?? [];
+        const learned = withGolds(s, goldsOf(families.filter((w) => whites.includes(w))));
+        for (const from of [s, learned]) {
+          for (const white of picks(from, crew)) {
+            expect(whites, `${crew} and ${id}`).toContain(white);
+            // useful: the family is not finished
+            expect(goldOf(REP, from.learnedSkills, white), `${crew} and ${id}`).toBeUndefined();
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("the gold of a full bond (ADR-0042)", () => {
+  /** Wings of each crew: an outing goes with a crew of her hangar. */
+  const WINGS: Record<string, string> = {
+    altair: "nimbus",
+    boneyard: "mule",
+    koryu: "shiden",
+    lumiere: "sylphe",
+    steinhaus: "falke",
+  };
+  /** The bond with `crew` reaches the top on an outing. */
+  const reach = (s: SeasonState, crew: string): SeasonState =>
+    advanceSeason(
+      NEVER,
+      { ...s, hangar: [WINGS[crew] ?? ""], bond: { [crew]: 95 } },
+      { kind: "outing", manufacturer: crew },
+    );
+  const taught = (s: SeasonState, crew: string): string | undefined => {
+    const t = reach(s, crew);
+    const hints = t.log.at(-1)?.hints;
+    if (hints === undefined) {
+      expect(risen(s, t)).toEqual({});
+      return undefined;
+    }
+    const gold = hints[0]?.skill ?? "";
+    expect(hints).toEqual([{ source: "bond", crew, skill: gold }]);
+    expect(t.skillHints?.[gold]).toBe(BOND_PM);
+    expect(goldUnlocked(NEVER, t, gold)).toBe(true);
+    const white = upgradeOf(gold) ?? "";
+    for (const id of Object.keys(risen(s, t))) expect([gold, white]).toContain(id);
+    if (!s.learnedSkills.includes(white))
+      expect(t.skillHints?.[white]).toBeGreaterThanOrEqual(BOND_PM);
+    else expect(risen(s, t)).not.toHaveProperty(white);
+    return gold;
+  };
+
+  it("is the crew's own when it is hers and it still gains", () => {
+    expect(taught(marked("caracara"), "boneyard")).toBe("pack-breath-gold");
+    // the crew's is Peregrina's old kit, not her repertoire: another of hers
+    expect(taught(marked("peregrina"), "koryu")).not.toBe("closer-kick-gold");
+  });
+
+  it("else another gold of hers: the locked ones first, then the open ones, in her list's order", () => {
+    // Caracara's golds: pack-breath and curve-breath (her kit, open), lead-kick and clean-start
+    let s = marked("caracara");
+    const order: (string | undefined)[] = [];
+    for (let i = 0; i < 5; i++) {
+      order.push(taught(s, "boneyard"));
+      s = { ...s, skillHints: reach(s, "boneyard").skillHints ?? {} };
+    }
+    expect(order).toEqual([
+      "pack-breath-gold",
+      "lead-kick-gold",
+      "clean-start-gold",
+      "curve-breath-gold",
+      undefined,
+    ]);
+  });
+
+  it("a gold she learned gains nothing; a white she learned gets no hint", () => {
+    const s = marked("caracara");
+    const gold = {
+      ...s,
+      learnedSkills: [...s.learnedSkills, "pack-breath-gold", "lead-kick"],
+    };
+    expect(taught(gold, "boneyard")).toBe("lead-kick-gold");
+    const all = { ...s, learnedSkills: [...s.learnedSkills, ...goldsOf(list("caracara").whites)] };
+    expect(taught(all, "boneyard")).toBeUndefined();
+  });
+
+  it("the fifty pairs: always a gold of hers, now and with the crew's golds learned", () => {
+    for (const id of FALCONESS) {
+      const mine = goldsOf(list(id).whites);
+      const s = marked(id);
+      for (const crew of CREWS) {
+        const c = LISTED.getManufacturer(crew).crew;
+        expect(mine, `${crew} and ${id}`).toContain(taught(s, crew));
+        const theirs = goldsOf(c.hints ?? []).filter((g) => mine.includes(g));
+        const learned = { ...s, learnedSkills: [...s.learnedSkills, ...theirs] };
+        const left = mine.filter((g) => !theirs.includes(g));
+        const next = taught(learned, crew);
+        if (left.length === 0) expect(next, `${crew} and ${id}`).toBeUndefined();
+        else expect(left, `${crew} and ${id}`).toContain(next);
+      }
+    }
   });
 });
 

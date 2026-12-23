@@ -1,6 +1,6 @@
 import type { Repertoire, RunInput, SeasonState } from "@falconess/schema";
 import type { Draft, SimContext } from "./context.js";
-import { skillAvailable } from "./workshop.js";
+import { goldFor, goldOf, goldUnlocked, hintCap, skillAvailable } from "./workshop.js";
 
 /**
  * ADR-0042: each Falconess works with her own repertoire, five to eight generic whites and their
@@ -79,4 +79,65 @@ export function openInherited(ctx: SimContext, d: Draft): void {
     opened.add(id);
   }
   if (opened.size > 0) d.inheritedSkills = [...opened];
+}
+
+/** Whether a hint on her white still gains something: not learned, nor its gold, and under `top`. */
+function whiteGains(ctx: SimContext, d: Draft, white: string, top: number): boolean {
+  if (d.learnedSkills.includes(white)) return false;
+  if (goldOf(ctx, d.learnedSkills, white) !== undefined) return false;
+  return (d.skillHints?.[white] ?? 0) < top;
+}
+
+/** Whether a hint on her white's gold still gains something: it exists, not learned, under `top`. */
+function goldGains(ctx: SimContext, d: Draft, white: string, top: number): boolean {
+  const gold = goldFor(ctx, white);
+  if (gold === undefined || d.learnedSkills.includes(gold)) return false;
+  return (d.skillHints?.[gold] ?? 0) < top;
+}
+
+/**
+ * The families a crew draws its hint from (ADR-0028 §8), by their whites: its own list, `families`,
+ * without the mark. With it, the first of these that has any where a hint still gains something:
+ * its families that are hers, hers with a gold, her whites that she has not learned.
+ */
+export function crewHintPool(
+  ctx: SimContext,
+  d: Draft,
+  families: readonly string[],
+): readonly string[] {
+  const mine = repertoireOf(ctx, d);
+  if (mine === undefined) return families;
+  const top = hintCap(ctx);
+  const gains = (w: string) => whiteGains(ctx, d, w, top) || goldGains(ctx, d, w, top);
+  const own = families.filter((w) => mine.whites.includes(w) && gains(w));
+  if (own.length > 0) return own;
+  const withGold = mine.whites.filter((w) => goldFor(ctx, w) !== undefined && gains(w));
+  if (withGold.length > 0) return withGold;
+  return mine.whites.filter((w) => whiteGains(ctx, d, w, top));
+}
+
+/** Whether a crew's hint goes to the white too: always without the mark, else until she learns it. */
+export function crewHintsWhite(ctx: SimContext, d: Draft, white: string): boolean {
+  return repertoireOf(ctx, d) === undefined || whiteGains(ctx, d, white, hintCap(ctx));
+}
+
+/**
+ * The gold a crew teaches when her bond with it reaches the top (ADR-0028 §8): its own, `gold`,
+ * without the mark. With it, its own if it is hers and `pm` ‰ still gains her something; else
+ * another gold of hers that gains, the locked ones before the open ones, in her whites' order.
+ */
+export function bondGoldFor(
+  ctx: SimContext,
+  d: Draft,
+  gold: string | undefined,
+  pm: number,
+): string | undefined {
+  const mine = repertoireOf(ctx, d);
+  if (mine === undefined || gold === undefined) return gold;
+  const top = Math.min(hintCap(ctx), pm);
+  const golds = mine.whites
+    .filter((w) => goldGains(ctx, d, w, top))
+    .flatMap((w) => goldFor(ctx, w) ?? []);
+  if (golds.includes(gold)) return gold;
+  return golds.find((g) => !goldUnlocked(ctx, d, g)) ?? golds[0];
 }
