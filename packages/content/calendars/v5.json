@@ -289,6 +289,139 @@
       "intelligence": 0
     }
   },
+  "repertoire": {
+    "alcotana": {
+      "knows": "lead-kick",
+      "kit": ["lead-kick", "clean-start-v5"],
+      "whites": [
+        "lead-kick",
+        "clean-start-v5",
+        "lead-breath",
+        "mile-kick",
+        "stalk-breath",
+        "stalk-kick",
+        "hill-lungs",
+        "gravity-friend"
+      ]
+    },
+    "azora": {
+      "knows": "medium-kick",
+      "kit": ["closer-breath", "medium-kick"],
+      "whites": [
+        "closer-breath",
+        "medium-kick",
+        "closer-kick",
+        "mile-kick",
+        "stalk-breath",
+        "stalk-kick",
+        "second-wind",
+        "water-skimmer"
+      ]
+    },
+    "caracara": {
+      "knows": "long-reserve",
+      "kit": ["pack-breath", "curve-breath"],
+      "whites": [
+        "pack-breath",
+        "curve-breath",
+        "long-kick",
+        "long-reserve",
+        "lead-kick",
+        "lead-breath",
+        "clean-start-v5",
+        "corner-carver"
+      ]
+    },
+    "cernicala": {
+      "knows": "medium-kick",
+      "kit": ["curve-breath", "medium-kick"],
+      "whites": [
+        "curve-breath",
+        "medium-kick",
+        "stalk-breath",
+        "stalk-kick",
+        "mile-kick",
+        "lead-breath",
+        "lead-kick",
+        "second-wind"
+      ]
+    },
+    "chimanga": {
+      "knows": "long-reserve",
+      "kit": ["clean-start-v5", "curve-breath"],
+      "whites": [
+        "clean-start-v5",
+        "curve-breath",
+        "long-kick",
+        "long-reserve",
+        "corner-carver",
+        "water-skimmer",
+        "hill-lungs",
+        "gravity-friend"
+      ]
+    },
+    "eleonora": {
+      "knows": "long-kick",
+      "kit": ["lead-kick", "curve-breath"],
+      "whites": [
+        "lead-kick",
+        "curve-breath",
+        "long-reserve",
+        "lead-breath",
+        "long-kick",
+        "canyon-sense",
+        "clean-start-v5",
+        "water-skimmer"
+      ]
+    },
+    "lanaria": {
+      "knows": "sprint-kick",
+      "kit": ["closer-kick", "closer-breath"],
+      "whites": ["closer-kick", "closer-breath", "mile-kick", "sprint-kick", "second-wind"]
+    },
+    "mixta": {
+      "knows": "medium-kick",
+      "kit": ["medium-kick", "curve-breath"],
+      "whites": [
+        "medium-kick",
+        "curve-breath",
+        "pack-breath",
+        "stalk-breath",
+        "stalk-kick",
+        "gravity-friend",
+        "corner-carver",
+        "hill-lungs"
+      ]
+    },
+    "peregrina": {
+      "knows": "sprint-kick",
+      "kit": ["clean-start-v5", "curve-breath"],
+      "whites": [
+        "clean-start-v5",
+        "curve-breath",
+        "mile-kick",
+        "sprint-kick",
+        "lead-kick",
+        "lead-breath",
+        "second-wind",
+        "gravity-friend"
+      ]
+    },
+    "primilla": {
+      "knows": "medium-kick",
+      "kit": ["medium-kick", "clean-start-v5"],
+      "whites": [
+        "medium-kick",
+        "clean-start-v5",
+        "stalk-breath",
+        "stalk-kick",
+        "mile-kick",
+        "gravity-friend",
+        "second-wind",
+        "water-skimmer"
+      ]
+    }
+  },
   "goals": {
     "peregrina": [
       {

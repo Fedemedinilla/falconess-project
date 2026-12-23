@@ -54,7 +54,7 @@ export type Runner = {
   readonly second?: Position;
   /** The distances where she has an A. */
   readonly distances: readonly Distance[];
-  /** Her approved kit (`skillKit`), the whites of it the ruleset sells. */
+  /** Her approved kit (her repertoire's, else her `skillKit`), the whites of it the ruleset sells. */
   readonly kit: readonly string[];
 };
 
@@ -104,7 +104,7 @@ export function runnerOf(ctx: SimContext, id: string): Runner {
     home: f.preferredPosition,
     ...(second === undefined ? {} : { second }),
     distances: letters.filter(([, letter]) => letter === "A").map(([d]) => d),
-    kit: (f.skillKit ?? []).filter((w) => sold.has(w)),
+    kit: (f.repertoire?.kit ?? f.skillKit ?? []).filter((w) => sold.has(w)),
   };
 }
 

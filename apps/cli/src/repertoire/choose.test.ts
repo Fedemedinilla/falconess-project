@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
-import type { Distance, Position } from "@falconess/schema";
-import { getRuleset } from "@falconess/sim";
+import { loadContent, loadSeasonContent } from "@falconess/content";
+import type { Distance, Repertoire as Listed, Position } from "@falconess/schema";
+import { getRuleset, newSeason, withRepertoire } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { seasonContext } from "../args.js";
+import { REFERENCE_HANGAR } from "../policy.js";
 import { mergeSums, type UniqueSums } from "../unique/measure.js";
 import {
   chooseRepertoires,
@@ -444,6 +446,10 @@ describe("what the rule reads from the content (v5)", () => {
       distances: ["medium"],
     });
     expect(runnerOf(ctx, "lanaria").second).toBeUndefined();
+    // her repertoire's kit (ADR-0042), and her `skillKit` on a content without repertoires
+    expect(runnerOf(ctx, "cernicala").kit).toEqual(["curve-breath", "medium-kick"]);
+    const bare = { ...ctx, content: loadContent() };
+    expect(runnerOf(bare, "cernicala").kit).toEqual(["stalk-break", "curve-breath"]);
   });
 });
 
@@ -585,5 +591,71 @@ describe("the rule on the measure of 2026-12-23", () => {
       sums,
     );
     expect(back).toEqual(chosen);
+  });
+
+  // ADR-0042: the lists the game plays. The order of the whites matters (which gold a bond teaches),
+  // and the calendar puts the kit first; the rule leaves it last when it comes back by its point 5
+  const kitFirst = (r: { kit: readonly string[]; whites: readonly string[] }) => [
+    ...r.kit,
+    ...r.whites.filter((w) => !r.kit.includes(w)),
+  ];
+  const v5 = seasonContext(getRuleset("v5"));
+  const listed = (id: string): Listed | undefined => v5.content.getFalconess(id).repertoire;
+  const TEN = [...v5.content.falconess.keys()].sort();
+
+  it("is what the v5 calendar plays, every Falconess and white in its place", () => {
+    expect(TEN).toEqual(Object.keys(chosen).sort());
+    for (const id of TEN) {
+      const r = chosen[id];
+      if (!r) throw new Error(`no list for ${id}`);
+      expect(listed(id), id).toEqual({ knows: r.knows[0], kit: r.kit, whites: kitFirst(r) });
+    }
+  });
+
+  it("gives the same lists with the new kits as the approved ones", () => {
+    const now = measure.runners.map((r) => runnerOf(v5, r.id));
+    expect(now.map((r) => r.kit)).toEqual(measure.runners.map((r) => listed(r.id)?.kit));
+    // four of them had another kit when they were measured
+    expect(now.filter((r, i) => `${r.kit}` !== `${measure.runners[i]?.kit}`)).toHaveLength(4);
+    const again = chooseRepertoires(now, measure.whites, sums);
+    for (const id of TEN)
+      for (const part of ["knows", "kit", "whites"] as const)
+        expect(again[id]?.[part], `${id} ${part}`).toEqual(chosen[id]?.[part]);
+  });
+
+  it("is in the v5 only: v1 to v4 have no repertoire", () => {
+    for (const v of ["v1", "v2", "v3", "v4"])
+      for (const f of loadSeasonContent(v).falconess.values())
+        expect(f.repertoire, `${v} ${f.id}`).toBeUndefined();
+  });
+
+  it("starts a season with the mark for each of the ten", () => {
+    // `startSeason` rejects a list with a skill the ruleset retired
+    for (const falconessId of TEN) {
+      const start = withRepertoire(v5, {
+        kind: "start",
+        falconessId,
+        hangar: [...REFERENCE_HANGAR],
+        parents: [],
+      });
+      const s = newSeason(v5, `list-${falconessId}`, start);
+      expect(s.repertoire, falconessId).toBe(true);
+      expect(s.learnedSkills, falconessId).toContain(listed(falconessId)?.knows);
+    }
+  });
+
+  it("is the copy the sim's repertoire tests play", () => {
+    const copy = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../packages/sim/src/season/__fixtures__/repertoires.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as Record<string, Listed>;
+    expect(Object.keys(copy).sort()).toEqual(TEN);
+    for (const [id, r] of Object.entries(copy))
+      expect({ ...r, whites: kitFirst(r) }, id).toEqual(listed(id));
   });
 });
