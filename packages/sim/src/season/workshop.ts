@@ -175,8 +175,10 @@ export function upgradeAllows(
 
 /**
  * ADR-0028 §7: whether a skill exists in this ruleset. It does unless its `rulesets` leave this
- * ruleset out or the ruleset retired it (§4). The one gate of the workshop, the rivals, the events,
- * the lists and the reference policy: a skill that is not available is never taught nor drawn.
+ * ruleset out or the ruleset retired it (§4). The ruleset's gate, shared by the workshop, the
+ * rivals, the events, the lists and the reference policy: a skill that is not available is never
+ * taught nor drawn. A season with a repertoire has a second one, `offered` (ADR-0042): her workshop
+ * and her events ask both.
  */
 export function skillAvailable(
   ctx: Pick<SimContext, "ruleset" | "content">,
