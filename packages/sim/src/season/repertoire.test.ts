@@ -15,6 +15,8 @@ import {
   withCalendar,
 } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
+// the web and the CLI read these from the package: they are tested through its index
+import { kitWhitesOf, offered, repertoireOf, withRepertoire } from "../index.js";
 import { getRuleset, RULESET_V5, type Ruleset } from "../rulesets/index.js";
 import { WORKSHOP } from "../rulesets/v5/constants.js";
 import lists from "./__fixtures__/repertoires.json" with { type: "json" };
@@ -23,7 +25,6 @@ import type { Draft, SimContext } from "./context.js";
 import { applyEffects } from "./events.js";
 import { createBlackBox } from "./grade.js";
 import { newSeason } from "./kin.js";
-import { kitWhitesOf, offered, repertoireOf, withRepertoire } from "./repertoire.js";
 import { blackBoxFor } from "./replay.js";
 import { startSeason } from "./start.js";
 import {
@@ -449,11 +450,16 @@ describe("the box she leaves (ADR-0042)", () => {
 });
 
 describe("a crew's hint at a training (ADR-0042)", () => {
-  /** Her next training with `crew` standing there. */
-  const train = (ctx: SimContext, s: SeasonState, crew: string, seed = s.seed): SeasonState =>
+  /** Her next training with these crews standing there, in this order. */
+  const train = (
+    ctx: SimContext,
+    s: SeasonState,
+    crews: string | readonly string[],
+    seed = s.seed,
+  ): SeasonState =>
     advanceSeason(
       ctx,
-      { ...s, seed, crewPresence: { ...s.crewPresence, "train:agility": [crew] } },
+      { ...s, seed, crewPresence: { ...s.crewPresence, "train:agility": [crews].flat() } },
       { kind: "train:agility" },
     );
   const hintOf = (s: SeasonState) => s.log.at(-1)?.hints;
@@ -552,7 +558,39 @@ describe("a crew's hint at a training (ADR-0042)", () => {
     expect(both).toContainEqual({ "clean-start-v5": 100, "clean-start-gold": 100 });
   });
 
-  it("draws from its own stream: the rest of the week is the same", () => {
+  it("two crews at one training: the second looks at what the first one just raised", () => {
+    // one hint away from the top: Koryu, whose only family of Peregrina's is this one, finishes it
+    const s = {
+      ...marked("peregrina"),
+      skillHints: { "clean-start-v5": CAP - 100, "clean-start-gold": CAP - 100 },
+    };
+    expect(picks(s, "boneyard")).toEqual(["clean-start-v5", "curve-breath"]);
+    for (const seed of seeds)
+      expect(hintOf(train(SURE, s, ["koryu", "boneyard"], seed)), seed).toEqual([
+        { source: "crew", crew: "koryu", skill: "clean-start-v5" },
+        { source: "crew", crew: "boneyard", skill: "curve-breath" },
+      ]);
+  });
+
+  it("draws from the stream of a season without the mark: the same family when the pool is the same", () => {
+    // the three families of Koryu are hers here, so both seasons draw among the same three
+    const mine: Repertoire = {
+      knows: "sprint-kick",
+      kit: ["closer-kick", "clean-start-v5"],
+      whites: ["closer-breath", "clean-start-v5", "closer-kick", "sprint-kick", "mile-kick"],
+    };
+    const ctx = withHints({ ...REP, content: contentWith({ peregrina: mine }) }, 1000);
+    const first = start("peregrina");
+    const drawn = (input: Start): (string | undefined)[] => {
+      const s = startSeason(ctx, "stream", input);
+      return seeds.map((seed) => hintOf(train(ctx, s, "koryu", seed))?.[0]?.skill);
+    };
+    const withMark = drawn(withRepertoire(ctx, first));
+    expect(new Set(withMark).size).toBe(3);
+    expect(withMark).toEqual(drawn(first));
+  });
+
+  it("draws nothing from the season's own streams: the rest of the week is the same", () => {
     const s = marked("peregrina");
     const bare = (t: SeasonState) => ({
       ...t,
@@ -637,6 +675,16 @@ describe("the gold of a full bond (ADR-0042)", () => {
       "curve-breath-gold",
       undefined,
     ]);
+  });
+
+  it("with none locked, the first open one of her list", () => {
+    const s = marked("caracara");
+    const open = {
+      ...s,
+      learnedSkills: [...s.learnedSkills, "lead-kick-gold", "clean-start-gold"],
+    };
+    // Koryu's own is not hers; the two of her kit are left, both open and both under the bond's hint
+    expect(taught(open, "koryu")).toBe("pack-breath-gold");
   });
 
   it("a gold she learned gains nothing; a white she learned gets no hint", () => {

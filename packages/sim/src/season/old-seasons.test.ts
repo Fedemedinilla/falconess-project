@@ -6,7 +6,7 @@ import {
   loadContent,
   loadSeasonContent,
 } from "@falconess/content";
-import { Calendar, type RunInput, withCalendar } from "@falconess/schema";
+import { Calendar, type Repertoire, type RunInput, withCalendar } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { canonicalJson } from "../race/golden.js";
 import { getRuleset } from "../rulesets/index.js";
@@ -87,10 +87,11 @@ describe("old seasons replay byte for byte, with their black box", () => {
 
 /**
  * Ten whole v5 seasons recorded before the repertoire (ADR-0042), one per Falconess, by the
- * reference policy with a purchase plan written by hand: each buys skills her repertoire leaves out
- * (whites, golds, some she would now know from the start, a unique a box brought), in the week and
- * in a visit. A season without the repertoire's mark on its `start` keeps the v5 it was played on,
- * so none of these digests may move with a rule of the workshop, the boxes or the crews.
+ * reference policy with a purchase plan written by hand: each buys at least one generic skill her
+ * repertoire leaves out. Among the ten there are whites and golds from outside, some of them bought
+ * in a week and some in a visit, another's unique that a box brought, and the white she would now
+ * know from the start. A season without the repertoire's mark on its `start` keeps the v5 it was
+ * played on, so none of these digests may move with a rule of the workshop, the boxes or the crews.
  *
  * Unlike the v1-v4 above, the v5 is still being balanced: an approved change of its balance (a
  * goal, a stat, a price) does move them. Record them again in that PR, with its ADR, and say there
@@ -127,6 +128,40 @@ describe("v5 seasons without a repertoire replay byte for byte, with their black
         `does not replay: ${first} is not in her repertoire`,
       );
     }
+  });
+
+  // What the comment above says they buy. A new recording has to keep it: with only the first
+  // purchase from outside the digests would be green and cover one rule of the workshop.
+  it("what they buy is of every kind the repertoire looks at, and by both ways", () => {
+    const lists: Record<string, Repertoire> = repertoire;
+    const bought = recorded.flatMap((s) => {
+      const { falconessId } = startOf(s);
+      const mine = lists[falconessId];
+      if (mine === undefined) throw new Error(`no list for ${falconessId}`);
+      return s.inputs.flatMap((input) =>
+        ("ops" in input ? input.ops : []).flatMap((op) => {
+          if (op.op !== "learn-skill") return [];
+          const { id, uniqueTo, upgradeOf } = content.getSkill(op.skillId);
+          if (uniqueTo !== undefined)
+            return [uniqueTo === falconessId ? "her unique" : "another's unique"];
+          if (id === mine.knows) return ["the white she would now know"];
+          if (mine.whites.includes(upgradeOf ?? id)) return ["hers"];
+          const outside = upgradeOf === undefined ? "a white from outside" : "a gold from outside";
+          return [outside, `from outside in a ${input.kind}`];
+        }),
+      );
+    });
+    expect(new Set(bought)).toEqual(
+      new Set([
+        "a white from outside",
+        "a gold from outside",
+        "from outside in a workshop",
+        "from outside in a workshop:visit",
+        "another's unique",
+        "the white she would now know",
+        "hers",
+      ]),
+    );
   });
 
   it("every Falconess, both difficulties, two parents with theirs, both ways to the workshop", () => {
