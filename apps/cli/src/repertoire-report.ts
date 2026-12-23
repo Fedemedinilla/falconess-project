@@ -27,7 +27,7 @@ import type { RepertoireJob, RepertoireSums } from "./repertoire/measure.js";
 import {
   cellKey,
   DIFFICULTIES,
-  missingCells,
+  missingText,
   renderReport,
   repertoireJobs,
   repertoires,
@@ -193,5 +193,5 @@ if (chosen)
     console.log(
       `  ${id.padEnd(10)} sabe ${r.knows.join() || "—"} · kit ${r.kit.join(", ") || "—"} · ${r.whites.length}: ${r.whites.join(", ")}`,
     );
-else console.log(`  sin listas: falta medir ${missingCells(run).join(", ")}`);
+else console.log(`  sin listas: falta medir ${missingText(run)}`);
 console.log(`→ ${relative(ROOT, `${base}.md`)}`);

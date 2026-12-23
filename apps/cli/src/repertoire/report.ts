@@ -83,6 +83,19 @@ export function missingCells(run: SavedRun): string[] {
     .filter((k) => run.cells[k] === undefined);
 }
 
+/** The same for a reader: a name for the Falconess with nothing, the difficulty when one is there. */
+export function missingText(run: SavedRun): string {
+  const missing = new Set(missingCells(run));
+  return run.runners
+    .flatMap((r) => {
+      const out = DIFFICULTIES.filter((d) => missing.has(cellKey(r.id, d)));
+      if (out.length === 0) return [];
+      const name = falconessName(r.id);
+      return [out.length === DIFFICULTIES.length ? name : `${name} en ${out.join(", ")}`];
+    })
+    .join(", ");
+}
+
 /** Her sums by position, the difficulties measured added up. */
 const sumsOf = (run: SavedRun, id: string): UniqueSums =>
   DIFFICULTIES.reduce<UniqueSums>(
@@ -173,7 +186,7 @@ export function renderReport(run: SavedRun, label: string): string {
   const md: string[] = [
     `# Lo que rinde cada blanca en las metas de cada Falconess · ${label}`,
     "",
-    `Commit \`${run.commit}\` · ruleset ${run.ruleset} · \`apps/cli/src/repertoire-report.ts\` · bases ${run.bases.join(" y ")} · ${run.difficulties.join(" y ")} · ${run.seasons} temporadas por Falconess, dificultad y base (${dec(run.seconds / 60, 1)} min). En Exigente, cada carrera de meta corre con sus stats × ${dec(run.statScalePm / 1000, 1)}.`,
+    `Commit \`${run.commit}\` · ruleset ${run.ruleset} · \`apps/cli/src/repertoire-report.ts\` · bases ${run.bases.join(" y ")} · ${run.difficulties.join(" y ")} · temporadas por Falconess, dificultad y base: ${run.seasons} (${dec(run.seconds / 60, 1)} min). En Exigente, cada carrera de meta corre con sus stats × ${dec(run.statScalePm / 1000, 1)}.`,
     "",
     "Metros: cuánto antes llega con la habilidad que solo con su única, (t0 − t1) / t0 × largo, media por carrera de meta ± IC 95 %, con las metas donde no puede dispararse contadas como 0. Dispara: carreras de meta en que se activó.",
     "",
@@ -187,7 +200,7 @@ export function renderReport(run: SavedRun, label: string): string {
     md.push("");
   } else
     md.push(
-      `**Sin listas.** La regla necesita a las ${run.runners.length} Falconess en Normal y en Exigente: el promedio de las genéricas y su tope de repertorios salen de todas. Falta medir: ${missingCells(run).join(", ")}. Abajo va solo lo medido.`,
+      `**Sin listas.** La regla necesita a las ${run.runners.length} Falconess en Normal y en Exigente: el promedio de las genéricas y su tope de repertorios salen de todas. Falta medir: ${missingText(run)}. Abajo va solo lo medido.`,
       "",
     );
 

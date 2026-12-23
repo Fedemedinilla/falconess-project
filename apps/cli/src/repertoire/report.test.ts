@@ -120,6 +120,7 @@ describe("a run that leaves someone out", () => {
     expect(repertoires(partial)).toBeUndefined();
     const md = renderReport(partial, "prueba");
     expect(md).toContain("**Sin listas.** La regla necesita a las 2 Falconess");
+    expect(md).toContain("Falta medir: Peregrina.");
     expect(md).not.toContain("## Los repertorios");
     expect(md).not.toContain("entra:");
     expect(md).not.toContain("afuera:");
@@ -129,6 +130,8 @@ describe("a run that leaves someone out", () => {
 
   it("nor with one difficulty", () => {
     const { "eleonora/exigente": _x, ...rest } = run.cells;
-    expect(repertoires({ ...run, difficulties: ["normal"], cells: rest })).toBeUndefined();
+    const partial: SavedRun = { ...run, difficulties: ["normal"], cells: rest };
+    expect(repertoires(partial)).toBeUndefined();
+    expect(renderReport(partial, "prueba")).toContain("Falta medir: Eleonora en exigente.");
   });
 });
