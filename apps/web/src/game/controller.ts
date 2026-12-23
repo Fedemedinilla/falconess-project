@@ -24,6 +24,7 @@ import {
   replaySeason,
   type SimContext,
   WorkshopError,
+  withRepertoire,
 } from "@falconess/sim";
 import { putHistory, readHistory, type SeasonEntry } from "./history";
 import {
@@ -168,8 +169,9 @@ export class GameController {
   // --- actions ----------------------------------------------------------------------------------
 
   /**
-   * Start a season on the current ruleset (`CURRENT_RULESET`, ADR-0006). False (and `error`) when
-   * the sim rejects the start input.
+   * Start a season on the current ruleset (`CURRENT_RULESET`, ADR-0006), with her repertoire
+   * (ADR-0042): the mark stays in the saved `start`, so a season saved before it replays without.
+   * False (and `error`) when the sim rejects the start input.
    */
   start(
     falconessId: string,
@@ -178,15 +180,15 @@ export class GameController {
     difficulty?: Difficulty,
     parents: readonly BlackBox[] = [],
   ): boolean {
-    const input: RunInput = {
-      kind: "start",
-      falconessId,
-      hangar: [...hangar],
-      parents: [...parents],
-      ...(difficulty === undefined ? {} : { difficulty }),
-    };
     const ctx = this.newRunContext();
     try {
+      const input = withRepertoire(ctx, {
+        kind: "start",
+        falconessId,
+        hangar: [...hangar],
+        parents: [...parents],
+        ...(difficulty === undefined ? {} : { difficulty }),
+      });
       // a new season checks the kin rule of its parents (ADR-0022 §5); a stored one replays unchecked
       const state = checkedSeason(ctx, seed, input);
       this.#setRun({ seed, rulesetVersion: ctx.ruleset.version, inputs: [input], state });

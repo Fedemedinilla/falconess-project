@@ -1,6 +1,6 @@
-import type { ContentIndex, Falconess, RunInput } from "@falconess/schema";
+import type { ContentIndex, Falconess } from "@falconess/schema";
 import { POSITIONS } from "@falconess/schema";
-import { STAT_ORDER, startSeason, uniqueSkillsOf } from "@falconess/sim";
+import { STAT_ORDER, startSeason, uniqueSkillsOf, withRepertoire } from "@falconess/sim";
 import { type FormEvent, useMemo, useState } from "react";
 import { ScreenExplainDefault } from "../app/ExplainDefault";
 import { useDetail, useGlobalDetail } from "../app/explain";
@@ -211,14 +211,15 @@ export function NewSeason() {
   // the frame the season starts with, as the sim picks it
   const equipped = useMemo(() => {
     if (hangar.length === 0 || !content.falconess.has(falconessId)) return undefined;
-    const input: Extract<RunInput, { kind: "start" }> = {
-      kind: "start",
-      falconessId,
-      hangar: [...hangar],
-      parents: [],
-    };
+    const fresh = game.newRunContext();
     try {
-      return startSeason(game.newRunContext(), "preview", input).equippedFrame;
+      const input = withRepertoire(fresh, {
+        kind: "start",
+        falconessId,
+        hangar: [...hangar],
+        parents: [],
+      });
+      return startSeason(fresh, "preview", input).equippedFrame;
     } catch {
       return undefined;
     }
