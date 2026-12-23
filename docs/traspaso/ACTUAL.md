@@ -102,6 +102,9 @@ Decisiones que llegaron del Manager:
 - En la pregunta del margen de B3, B4 y E1 se decidió por: los tres ajustes, en un PR con reporte: Mirador en vez de Pista larga en el mes 1, metas Normal de Caracara 1,5 % más duras y final Exigente de Peregrina a 1220 (Federico, card, 22/12/2026).
 - En la pregunta de los arreglos chicos del motor y el esquema se decidió por: los siete, en dos PR. Uno sin mover resultados (M2, M3, M7, M9, M10 y M16) y otro que topa el aterrizaje en la v5 (M4), con ADR y reporte (Federico, card, 22/12/2026).
 - En la pregunta de la cuenta de `/gm/` se decidió por: su propia cuenta (Federico, card, 22/12/2026).
+- En la pregunta de la duración de las carreras se decidió por: que se vean más largas, como cambio solo visual y de tiempo, sin tocar energía, resultados ni el motor (Federico, vía el Manager, 23/12/2026).
+- En la pregunta del taller de habilidades se decidió por: que cada habilidad diga qué hace antes de comprarla, con el mismo resumen que hoy sale solo en el aviso de «se compraron estas habilidades» (Federico, vía el Manager, 23/12/2026).
+- En la pregunta del orden de los cambios de Federico se decidió por: tres tandas; esta es la 1. Después vienen el repertorio por Falconess y, al final, Coraje e INT, las metas y la duración de la temporada (Federico, vía el Manager, 23/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
