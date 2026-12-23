@@ -104,6 +104,17 @@ describe("brief texts", () => {
     }
   });
 
+  it("names the moment of the race in which the skill acts, never another", () => {
+    const wrong: string[] = [];
+    for (const skill of content.skills.values()) {
+      const phase = "trigger" in skill ? skill.trigger?.phase : undefined;
+      const brief = gameBrief(skill.textKey) ?? "";
+      if (phase === "final" && /en el medio/i.test(brief)) wrong.push(`${skill.id}: ${brief}`);
+      if (phase === "middle" && /en el final/i.test(brief)) wrong.push(`${skill.id}: ${brief}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it("gives every part and quirk with a long text a brief line, always shorter", () => {
     for (const source of [...content.parts.values(), ...content.quirks.values()]) {
       const full = describeSource(source).join(" · ");
