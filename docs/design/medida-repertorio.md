@@ -12,14 +12,15 @@ de esta página y las listas.
 ## Qué se mide
 
 `apps/cli/src/repertoire-report.ts` juega temporadas con la jugadora de referencia, sin padres
-(`apps/cli/src/repertoire/measure.ts:98`, `:103`), y en cada carrera de meta corre pares: la carrera
-solo con sus únicas (`measure.ts:136`) y la misma carrera, con la misma semilla, sumándole una sola
-habilidad (`measure.ts:163-168`). Mide las 22 blancas y las 8 doradas que la v5 vende.
+(`apps/cli/src/repertoire/measure.ts:94-95`), y en cada carrera de meta corre pares: la carrera solo
+con sus únicas (`measure.ts:185`) y la misma carrera, con la misma semilla, sumándole una sola
+habilidad (`measure.ts:213-214`). Mide las 22 blancas y las 8 doradas que la v5 vende.
 
-- **Metros** = (t0 − t1) / t0 × largo (`measure.ts:173`), media por carrera de meta. Una meta donde la
-  habilidad no puede dispararse cuenta 0.
+- **Metros** = (t0 − t1) / t0 × largo (`measure.ts:151`), media por carrera de meta. Una meta donde la
+  habilidad no puede dispararse cuenta 0. Un par donde no termina una de las dos carreras queda fuera
+  de la cuenta (`measure.ts:150`).
 - **Dispara** = parte de las carreras de meta en que se activó.
-- **Posiciones:** las que tienen letra A o B (`measure.ts:77-81`). Abajo, «su posición» es la
+- **Posiciones:** las que tienen letra A o B (`measure.ts:74-78`). Abajo, «su posición» es la
   preferida de la ficha y «la segunda» es la otra. Chimanga, Eleonora, Lanaria y Primilla tienen una
   sola.
 - **Dificultades:** Normal con sus stats y Exigente con las stats de la carrera × 1,2, el nivel del
@@ -30,8 +31,10 @@ La diferencia con `unique-report.ts`: aquel mide una corredora neutra en un camp
 metas.
 
 La corrida: 60 temporadas por Falconess, dificultad y base (v3a y v3b), 2400 en total, con el motor y
-el contenido de `fb7771f`. Son 542 370 pares y ningún abandono, en 11,8 min con 3 hilos. Cada posición
-quedó con entre 931 carreras de meta (Lanaria) y 1189 (Mixta).
+el contenido de `fb7771f`, en 11,8 min con 3 hilos. Son 542 370 combinaciones de carrera de meta,
+posición y habilidad: se corrieron 214 711 pares, sin abandonos, y las demás cuentan 0 porque ahí la
+habilidad no puede dispararse. Cada posición quedó con entre 931 carreras de meta (Lanaria) y 1189
+(Mixta).
 
 ## La regla
 
@@ -56,7 +59,7 @@ empates van por id.
 
 ## Las listas
 
-`apps/cli/src/repertoire/choose.test.ts:378` comprueba que la regla da estas diez listas desde el
+`apps/cli/src/repertoire/choose.test.ts:559` comprueba que la regla da estas diez listas desde el
 resumen de la medida (`apps/cli/src/repertoire/__fixtures__/measure-v5.json`).
 
 | Falconess | Posición (segunda) | Sabe             | Kit                              | Suyas                                      | De la segunda               | Del resto                                                              |
@@ -87,9 +90,12 @@ carreras (+0,19 ± 0,07 y +0,30 ± 0,07 m). Con las otras tres llega a 5 blancas
 ## Los límites
 
 - **La muestra alcanza justo.** Con una sola base (la mitad de las temporadas) cambian 6 de las 77
-  blancas, y las dos bases entre sí dan la misma lista en 2 de las 10 Falconess. Con 20 temporadas por
-  base en vez de 60 cambian 6 de las 77, 2 kits y 4 de las que saben al empezar. Un cambio de ese tamaño
-  en la próxima medida no dice nada sin más temporadas.
+  blancas, sea cual sea la base. Entre las dos bases, la lista es la misma en 1 de las 10 Falconess
+  (Eleonora), y cambian 2 kits (Chimanga y Peregrina) y 5 de las que saben al empezar. Con la v3a sola,
+  Lanaria queda en 4 blancas y sin ninguna para saber. Con 20 temporadas por base en vez de 60 cambian 6
+  de las 77, 2 kits y 4 de las que saben. Un cambio de ese tamaño en la próxima medida no dice nada sin
+  más temporadas; el informe avisa cuando la corrida es más chica que esta
+  (`apps/cli/src/repertoire/report.ts:34`).
 - **Chimanga cambia el kit por un valor en duda.** Rueda tranquila no sale por disparar poco, sino por
   rendir 0,19 m, y su intervalo (± 0,26) incluye el piso de 0,25. Con la base v3a sola se queda.
 - **Peregrina lleva un kit de Punta.** Sus dos blancas de kit sirven en la segunda posición y casi nada
@@ -98,10 +104,16 @@ carreras (+0,19 ± 0,07 y +0,30 ± 0,07 m). Con las otras tres llega a 5 blancas
   Curva respirada llega solo con kits: un séptimo kit la llevaría a 7.
 - **Una habilidad a la vez.** No se mide cómo se combinan dos, ni con padres, ni con las que ya
   aprendió: la carrera de control lleva solo sus únicas.
-- **Ruido del sorteo.** Cada habilidad toma su sorteo de activación por su lugar en el orden de ids
-  (`packages/sim/src/race/entry.ts:104`): una que va antes que la única le corre el sorteo a la única.
-  En 11 142 pares (el 5,2 % de los que podían dispararse) la habilidad no se activó y el tiempo cambió
-  igual. El informe lo cuenta en «Controles».
+- **El par no cambia solo la habilidad.** Cada una toma su sorteo de activación por su lugar en el
+  orden de ids (`packages/sim/src/race/entry.ts:104`): la que va antes que la única le corre el sorteo a
+  la única. Es así en 134 795 de los 214 711 pares, y en 22 117 (el 10,3 % del total) el corrimiento
+  solo ya cambia la llegada. El informe cuenta menos en «Controles», 11 142, porque ve nada más los
+  pares donde la habilidad no se activó. Se comprobó aparte, en las mismas 2400 temporadas, con un
+  control que lleva la habilidad apagada (`disableSkill`, `packages/sim/src/race/fixtures.ts:129`) y
+  conserva los sorteos. Casi todos los intervalos se achican y cambia una blanca de las 77: Mixta
+  llevaría Milla firme (en Pelotón, de +0,20 ± 0,11 a +0,26 ± 0,02 m) en lugar de Pulmones de cuesta. Los
+  kits y las que saben quedan igual. La herramienta no usa ese control: las listas de arriba son las
+  aprobadas.
 - **Las doradas no se eligen.** Se miden y pesan en el punto 2, pero la regla no las filtra.
 
 ## Cómo volver a correrlo
@@ -111,10 +123,12 @@ pnpm exec tsx apps/cli/src/repertoire-report.ts --label <nombre>
 ```
 
 Escribe `out/repertoire/repertoire-<nombre>.json` (las sumas) y `.md` (las listas y, por Falconess, cada
-blanca con sus metros y el motivo por el que entra o queda afuera). `--from <json>` rehace el informe de
-una corrida guardada sin correr carreras, con las letras, los kits y los precios de ese día.
+blanca con sus metros y el motivo por el que entra o queda afuera). Debajo de las listas avisa si la
+corrida es más chica que la aprobada, y qué Falconess quedan con menos de 5 blancas o sin una para saber
+al empezar. `--from <json>` rehace el informe de una corrida guardada sin correr carreras, al lado de ese
+archivo y con su nombre, con las letras, los kits y los precios de ese día.
 
 `--seasons` es por Falconess, dificultad y base (60), y `--ruleset` usa el actual. También
 `--falconess`, `--bases`, `--difficulties`, `--workers`, `--shard` y `--out`. Si falta una Falconess o
 una dificultad, el informe muestra lo medido y no da listas
-(`apps/cli/src/repertoire/report.ts:107-108`): el promedio y el tope del punto 4 salen de las diez.
+(`apps/cli/src/repertoire/report.ts:114`): el promedio y el tope del punto 4 salen de las diez.
