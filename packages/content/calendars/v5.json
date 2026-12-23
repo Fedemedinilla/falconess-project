@@ -266,7 +266,7 @@
   "offersPerWeek": 3,
   "monthTrackWeeks": 2,
   "monthTrack": [
-    "canyon",
+    "overlook",
     "open-sky",
     "breakaway",
     "circuit",
@@ -358,25 +358,25 @@
         "turn": 12,
         "courseId": "breakaway",
         "minPlace": 5,
-        "fieldPm": 1076
+        "fieldPm": 1092
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
-        "fieldPm": 1023
+        "fieldPm": 1038
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
-        "fieldPm": 1023
+        "fieldPm": 1038
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "fieldPm": 1023
+        "fieldPm": 1038
       }
     ],
     "lanaria": [
@@ -604,7 +604,7 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 1200
+        "fieldPm": 1220
       }
     ],
     "cernicala": [

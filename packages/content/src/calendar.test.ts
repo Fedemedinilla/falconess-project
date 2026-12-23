@@ -22,6 +22,17 @@ describe("v3 calendar (ADR-0011 §6)", () => {
   });
 });
 
+describe("v5 track of the month (ADR-0028 §14)", () => {
+  it("opens the year on the Mirador, not on the Pista larga: B3's margin for the Remate", () => {
+    const v5 = loadCalendar("v5");
+    expect(v5.monthTrack[0]).toBe("overlook");
+    const runs = calendarOptionalRuns(v5);
+    expect(runs.overlook).toBeGreaterThan(runs.canyon ?? 0);
+    // the other rulesets keep theirs
+    expect(loadCalendar("v4").monthTrack[0]).toBe("canyon");
+  });
+});
+
 describe("v3 goals (balance lever «calendario/metas», ADR-0010)", () => {
   const cal = loadCalendar("v3");
   const v3 = loadSeasonContent("v3");

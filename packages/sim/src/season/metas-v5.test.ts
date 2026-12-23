@@ -12,18 +12,21 @@ import { describe, expect, it } from "vitest";
  * lists of the two carry their own fields. Measured on 2a3e6c4, 1000 seasons per base for B4 and
  * 500 for E1: Alcotana 80,8 / 82,5 and 80,0 / 77,6; Eleonora 79,9 / 79,1 and 81,2 / 77,8.
  * With her own growth in the v5 (ADR-0041), 1000 per base: Eleonora 81,6 / 81,0 and 78,6 / 76,8.
+ * Margin for B4 and E1 (owner 2026-12-22, ADR-0028 §14), 1000 per base: Caracara's Normal goals run
+ * another ×1,015 (83,1 / 83,6) and Peregrina's T48 goes to 1220 ‰ (80,6 / 75,7).
  */
 const V5 = loadSeasonContent("v5");
 const V4 = loadSeasonContent("v4");
 const WANT: Record<string, number> = {
-  peregrina: 1200,
+  peregrina: 1220,
   cernicala: 1200,
   caracara: 1300,
   alcotana: 1310,
   eleonora: 1330,
 };
-/** The Normal goals of the two that entered B4 last, in order of week. */
+/** The Normal goals calibrated for B4 on the v5, in order of week. */
 const NORMAL: Record<string, readonly number[]> = {
+  caracara: [1092, 1038, 1038, 1038],
   alcotana: [800, 790, 950, 930, 1100],
   eleonora: [1030, 1080, 1090, 1090],
 };

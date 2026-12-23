@@ -100,8 +100,8 @@ Pasos, en orden:
    el chibi de Alcotana (PR #109) ya están. En la v5:
    - ✅ las pasivas de las dos, Quiebre de alcotán y Aliento de migrante (ADR-0037, PR #206);
    - ✅ sus metas y su entrada a B4 y E1 (PR #214);
-   - 🟣 el crecimiento de Eleonora, Resistencia 0,2 y Agilidad 0,1, solo en la v5 y con sus metas vueltas a
-     medir (§12, A1, ADR-0041);
+   - ✅ el crecimiento de Eleonora, Resistencia 0,2 y Agilidad 0,1, solo en la v5 y con sus metas vueltas a
+     medir (ADR-0041, PR #219);
    - ⬜ 👤 su historia: hay un borrador del canon de cada una para corregir.
 5. ✅ **La elección de la inicial** (PR #199): una cuenta nueva elige entre las tres principales. La
    animación y los textos definitivos quedan para corregir.
@@ -339,12 +339,12 @@ el número del hallazgo.
 **Para cerrar el proyecto.** Las decisiones de A1 a A5 ya están tomadas (Federico, cards del 2026-12-22); están
 en el traspaso.
 
-- **A1** 🟣 **El crecimiento de Eleonora, solo en la v5** (M1, ADR-0041).
+- **A1** ✅ (#219) **El crecimiento de Eleonora, solo en la v5** (M1, ADR-0041).
 - **A2** ✅ (#217) **Entradas, esquema y registro:** el estado con abuelas (M2), lo que ellas suman al empezar,
   que no se veía (M16), la Salida fuera del hangar (M3), las ramas de evento sin validar (M10), el hash
   de las entradas (M7) y `diveSkill` (M9). Un PR chico que no mueve resultados.
 - **A3** ✅ (#218) **El aterrizaje con Técnica alta** (M4): tope en la v5 y esquema con signo, con ADR y reporte.
-- **A4** ⬜ **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
+- **A4** 🟣 **Margen para B3, B4 y E1** (sección 6 del informe del motor): una pista del mes, el campo de
   Caracara y la final Exigente de Peregrina, en un PR con reporte.
 - **A5** ⬜ **`/gm/` con su propia cuenta** (W1).
 - **A6** ⬜ **El panel «Por qué» explica toda la energía** (M14).
@@ -365,9 +365,8 @@ en el traspaso.
 
 ## Próximos pasos, en orden
 
-1. A1, el crecimiento de Eleonora con sus metas (en PR).
-2. A4, el margen de B3, B4 y E1.
-3. A5 y A6, `/gm/` aparte y el panel «Por qué».
-4. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
-5. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
-6. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
+1. A4, el margen de B3, B4 y E1 (en PR).
+2. A5 y A6, `/gm/` aparte y el panel «Por qué».
+3. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
+4. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
+5. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
