@@ -6,6 +6,8 @@ import { useGame } from "../game/useGame";
 import { describeActiveSkill } from "../screens/model/describe";
 import {
   emptyPlan,
+  type InheritedSkill,
+  inheritedRows,
   type ListedSkill,
   MAX_WORKSHOP_OPS,
   planReport,
@@ -16,6 +18,7 @@ import {
   workshopSkills,
 } from "../screens/model/workshop";
 import { gameBrief } from "../text/brief";
+import { locale, perLang } from "../text/lang";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
@@ -42,6 +45,9 @@ const EFFECT_GLYPH: Record<SkillEffectKind, GlyphName> = {
   energy: "heart",
   other: "check",
 };
+
+/** «Caracara y Cernícala». */
+const nameList = perLang(() => new Intl.ListFormat(locale()));
 
 /** F-10.8: «Remate A», «Media C»: the condition and her letter for it. */
 function conditionLabel(k: ListedSkill): string {
@@ -81,9 +87,16 @@ export function WorkshopScreen({
   const skills = workshopSkills(ctx, state);
   // F-10.8 (v5, option A): by moment, with her letter for each condition; v1-v4 keep the flat list
   const groups = skillGroups(ctx, state);
-  const [showAll, setShowAll] = useState(false);
+  // ADR-0042: with her repertoire the list is hers and short, so nothing folds and there is no
+  // filter; what only her boxes opened goes last, each with who brought it
+  const hers = state.repertoire === true;
+  const first = snap.run?.inputs[0];
+  const inherited = inheritedRows(ctx, state, first?.kind === "start" ? first.parents : []);
+  const [unfolded, setShowAll] = useState(false);
+  const showAll = hers || unfolded;
   const hidden = groups?.flatMap((g) => g.skills).filter((k) => k.fit === "poor").length ?? 0;
-  const name = gameText(content.getFalconess(state.falconessId).textKey);
+  const nameOf = (id: string) => gameText(content.getFalconess(id).textKey);
+  const name = nameOf(state.falconessId);
   const neutral = flightOf(ctx.ruleset)?.neutralFrames === true;
   // ADR-0028 (v5): the workshop only teaches skills, so it has no wings tab
   const tabs = ctx.ruleset.workshop?.skillsOnly === true ? SKILLS_ONLY : TABS;
@@ -94,7 +107,7 @@ export function WorkshopScreen({
     if (snap.error) game.clearError();
     setPlan(next);
   };
-  const skillRow = (skill: WorkshopSkill, listed?: ListedSkill) => {
+  const skillRow = (skill: WorkshopSkill, listed?: ListedSkill | InheritedSkill) => {
     const on = plan.learn.includes(skill.id);
     const affordable = report.skillPointsLeft >= skill.cost;
     // ADR-0028 §7: a gold takes its white's place, it needs no room
@@ -141,6 +154,13 @@ export function WorkshopScreen({
           <span className={s.skd} data-brief>
             {gameBrief(skill.textKey) ?? describeActiveSkill(skill)}
           </span>
+          {listed && "from" in listed && listed.from.length > 0 && (
+            <span className={s.skd} data-from>
+              {ui("ui.m.skills.inherited.from", {
+                names: nameList().format(listed.from.map(nameOf)),
+              })}
+            </span>
+          )}
           {listed && (
             <span className={s.sktags}>
               {listed.condition && (
@@ -218,31 +238,43 @@ export function WorkshopScreen({
             <b>{ui("ui.workshop.skillCap.value", { n: report.learnedAfter, cap: report.cap })}</b>
           </span>
         </div>
+        {hers && (
+          // she starts with a white, and it takes one of those places: say which skills they are
+          <p className={s.note} id="m-taller-sabe">
+            {ui("ui.m.skills.known", {
+              list: state.learnedSkills
+                .map((k) => gameText(content.getSkill(k).textKey))
+                .join(", "),
+            })}
+          </p>
+        )}
 
         {shown === "skills" ? (
           groups ? (
             <>
-              <fieldset className={s.fitTabs} aria-label={ui("ui.m.skills.show")}>
-                <button
-                  type="button"
-                  id="m-taller-para-ella"
-                  aria-pressed={!showAll}
-                  className={cx(s.fitTab, !showAll && s.fitTabOn)}
-                  onClick={() => setShowAll(false)}
-                >
-                  {ui("ui.m.skills.forHer", { name })}
-                </button>
-                <button
-                  type="button"
-                  id="m-taller-todas"
-                  aria-pressed={showAll}
-                  className={cx(s.fitTab, showAll && s.fitTabOn)}
-                  onClick={() => setShowAll(true)}
-                >
-                  {ui("ui.m.skills.all")}
-                </button>
-              </fieldset>
-              {groups.length === 0 && (
+              {!hers && (
+                <fieldset className={s.fitTabs} aria-label={ui("ui.m.skills.show")}>
+                  <button
+                    type="button"
+                    id="m-taller-para-ella"
+                    aria-pressed={!showAll}
+                    className={cx(s.fitTab, !showAll && s.fitTabOn)}
+                    onClick={() => setShowAll(false)}
+                  >
+                    {ui("ui.m.skills.forHer", { name })}
+                  </button>
+                  <button
+                    type="button"
+                    id="m-taller-todas"
+                    aria-pressed={showAll}
+                    className={cx(s.fitTab, showAll && s.fitTabOn)}
+                    onClick={() => setShowAll(true)}
+                  >
+                    {ui("ui.m.skills.all")}
+                  </button>
+                </fieldset>
+              )}
+              {groups.length === 0 && inherited.length === 0 && (
                 <ul className={cx(s.panel, s.skills)} aria-label={ui("ui.m.skills")}>
                   <li className={s.sk}>{ui("ui.m.skills.none")}</li>
                 </ul>
@@ -265,6 +297,17 @@ export function WorkshopScreen({
                   </section>
                 );
               })}
+              {inherited.length > 0 && (
+                <section className={s.skgroup} id="m-taller-herencia">
+                  <h2 className={s.skgh} id="m-taller-herencia-titulo">
+                    {ui("ui.m.skills.inherited")}
+                  </h2>
+                  <p className={s.sub}>{ui("ui.m.skills.inherited.note")}</p>
+                  <ul className={cx(s.panel, s.skills)} aria-labelledby="m-taller-herencia-titulo">
+                    {inherited.map((k) => skillRow(k, k))}
+                  </ul>
+                </section>
+              )}
               {!showAll && hidden > 0 && (
                 <button
                   type="button"
