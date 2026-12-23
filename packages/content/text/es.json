@@ -2190,7 +2190,7 @@
   "skill.stalk-breath": "Paciencia",
   "skill.stalk-breath.brief": "Recupera energía en el medio si va al acecho",
   "skill.closer-breath": "Ahorro de cola",
-  "skill.closer-breath.brief": "Recupera energía en el medio si va atrás como Remate",
+  "skill.closer-breath.brief": "Recupera energía en el final si va atrás como Remate",
   "skill.curve-breath": "Curva respirada",
   "skill.curve-breath.brief": "Recupera energía en una curva",
   "skill.long-reserve": "Reserva de fondo",
