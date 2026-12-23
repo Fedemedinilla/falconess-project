@@ -4,8 +4,8 @@
   «Cambiar esos kits ahora»).
 - Fecha: 2026-12-23
 - Alcance: schema (`packages/schema/src/falconess.ts`, `calendar.ts`, `content-index.ts`, `season.ts`), temporada
-  (`packages/sim/src/season/repertoire.ts` y quienes lo llaman), docs. Ningún contenido cambia: todavía no hay
-  repertorios y nadie pone la marca.
+  (`packages/sim/src/season/repertoire.ts` y quienes lo llaman), contenido (`packages/content/calendars/v5.json:292`),
+  la CLI y su política de referencia, docs. La web todavía no pone la marca.
 - Relacionadas: ADR-0020 (la herencia y la caja), ADR-0028 §8 (el kit y las cuadrillas), ADR-0041 (un dato de
   una Falconess en el calendario de un ruleset).
 
@@ -43,7 +43,8 @@ error y la partida no abre. Ningún test repetía una partida v5 guardada: `old-
    v1 a la v4.
 4. La pone un solo lugar, `withRepertoire` (`packages/sim/src/season/repertoire.ts:20`), si el contenido trae el
    de esa Falconess. Va última en el JSON: el id y el sorteo de la caja salen de las decisiones con sus claves en
-   orden (`packages/sim/src/season/grade.ts:66`).
+   orden (`packages/sim/src/season/grade.ts:66`). La CLI pasa por ahí en todas las temporadas que juega, menos en
+   B8, que graba de la v1 a la v4 (`apps/cli/src/marked-starts.test.ts:31`).
 
 ### Las reglas con la marca
 
@@ -80,7 +81,10 @@ las reglas de antes. Un v6 también las protegería, pero pide su calendario, su
 
 ## Consecuencias
 
-- Con todo esto mergeado el juego es el mismo: ningún calendario trae repertorios.
+- **En la web el juego sigue igual** hasta que ponga la marca. Las barandas ya miden el juego con repertorio.
+- **La política de referencia** no paga por lo que `offered` rechaza y, con la marca, tampoco por una habilidad que
+  no se dispara en ninguna meta que le queda, en la posición que corre (`apps/cli/src/policy.ts:85`, `:120`,
+  `:126`). Sin la marca compra lo mismo que antes.
 - **Las partidas v5 en curso siguen abriendo.** Diez temporadas enteras grabadas antes de tocar el motor, una por
   Falconess y todas con compras de afuera, dan el mismo estado y la misma caja con este código, con y sin
   repertorios en el contenido (`packages/sim/src/season/old-seasons.test.ts:100`). Con la marca puesta no se repite
@@ -94,5 +98,68 @@ las reglas de antes. Un v6 también las protegería, pero pide su calendario, su
 - Un vínculo a 100 no enseña nada cuando ya no le quedan doradas que ganen algo. Con esas listas Alcotana,
   Chimanga, Lanaria y Primilla tienen dos: les pasa en el tercero. Las que tienen tres, en el cuarto. Solo Caracara
   tiene cuatro.
-- Falta: las listas en `calendars/v5.json` con las barandas medidas (PR 3), y que la CLI, la política de referencia y
-  la web pongan la marca y usen `offered` (PR 3 y PR 4).
+- Falta: que la web ponga la marca y muestre lo que `offered` deja comprar (PR 4).
+
+## Medición
+
+2026-12-23, antes en `519efa7` y después en `05ea602`, con las mismas semillas. No se ajustó nada.
+
+### B4 y E1
+
+Mil temporadas por celda. B4 es Normal con nota B o más; E1, Exigente con todas las metas y las carreras de
+meta × 1,20. Las dos bases son v3a / v3b.
+
+| Falconess | B4 antes    | B4 después  | E1 antes    | E1 después  |
+| --------- | ----------- | ----------- | ----------- | ----------- |
+| Peregrina | 76,9 / 77,8 | 77,2 / 78,2 | 80,6 / 75,7 | 82,6 / 78,0 |
+| Cernícala | 81,0 / 82,7 | 81,0 / 82,9 | 81,0 / 82,0 | 81,9 / 82,7 |
+| Caracara  | 83,1 / 83,6 | 83,2 / 83,9 | 77,4 / 75,6 | 78,6 / 76,5 |
+| Alcotana  | 80,8 / 82,5 | 81,3 / 83,1 | 78,7 / 78,0 | 79,1 / 78,2 |
+| Eleonora  | 81,6 / 81,0 | 82,3 / 82,0 | 78,6 / 76,8 | 79,3 / 77,2 |
+
+Las barandas dan PASA. B4 tiene cota mínima 74,5 % (Peregrina v3a) y brecha 6,0 / 5,7 puntos (antes 6,2 / 5,8). B8
+da 0 bytes en 27 chequeos. B1 (14,2 a 39,8 %) y B3 (Remate a 750, 22,4 %) quedan FRÁGIL: no juegan temporadas, así
+que el repertorio no las mueve.
+
+**E1 pasa de 82 % en dos celdas:** Cernícala v3b, 82,7, y Peregrina v3a, 82,6. La puerta es 85 y las dos cotas
+altas la rozan (84,9 y 84,8). La palanca, si se toca, son sus metas (ADR-0014).
+
+### Qué movió el filtro y qué movió «se dispara»
+
+Quinientas temporadas por celda. «Filtro» es solo `offered`; «todo» suma no comprar lo que no se dispara.
+
+| Falconess | B4 antes    | B4 filtro   | B4 todo     | E1 antes    | E1 filtro   | E1 todo     |
+| --------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| Peregrina | 78,8 / 75,8 | 78,8 / 76,8 | 78,8 / 76,6 | 80,8 / 75,2 | 81,8 / 76,2 | 82,8 / 78,0 |
+| Cernícala | 81,0 / 84,2 | 80,8 / 84,4 | 80,8 / 84,4 | 82,6 / 82,0 | 83,0 / 82,6 | 83,4 / 82,8 |
+| Caracara  | 84,2 / 84,0 | 84,2 / 84,4 | 84,0 / 84,4 | 77,0 / 73,4 | 77,4 / 74,2 | 78,4 / 74,4 |
+| Alcotana  | 80,0 / 84,4 | 80,8 / 84,8 | 81,0 / 84,8 | 80,0 / 77,6 | 80,4 / 77,8 | 80,2 / 77,8 |
+| Eleonora  | 83,0 / 82,4 | 83,8 / 83,2 | 83,8 / 83,2 | 81,8 / 77,2 | 82,4 / 77,6 | 82,4 / 77,6 |
+
+El filtro mueve hasta 1 punto en estas cinco y casi siempre para arriba.
+
+- No comprar lo que no se dispara no mueve B4 (0,2 como mucho) y en E1 le suma a Peregrina 1,0 y 1,8 puntos. En
+  las otras cuatro, entre −0,2 y +1,0. Es una mejora de la jugadora de referencia, no del juego.
+- Las otras cinco no tienen baranda. Lanaria llega a B en Normal el 49,2 / 50,0 % (antes 48,4 / 47,8).
+
+### Las cajas cargadas
+
+`pnpm sim:season-batch -- --loaded-boxes` (`apps/cli/src/season-batch.ts:365`) juega 500 temporadas con dos madres
+de 3★ que traen su única y las doradas de afuera que se disparan en la posición de la hija, y las repite con las
+mismas cajas sin habilidades. No tiene puerta: ninguna baranda juega con habilidades heredadas.
+
+- Con la política de referencia, pasar las metas da igual en las diez y la nota sube 11 puntos como mucho
+  (Peregrina, 3438 contra 3427). Es un piso: aprende entre 0 y 1,42 heredadas por temporada, casi todas blancas.
+- Con una política que compra primero lo heredado (sin versionar, `heredera.mts` en los crudos) aprende una o dos
+  doradas heredadas y las metas se mueven entre −1,0 y +0,4 puntos; la nota, entre −11 y +16.
+- O sea que abrir una dorada ajena da otra forma de armarla, no una temporada más fácil.
+
+### Lo que hay que saber de estos números
+
+- **En Peregrina, Cernícala y Caracara la dorada del vínculo suele ser para su segunda posición.** En la que
+  corre la política no se dispara el 91, el 73 y el 61 % de las veces (200 temporadas cada una); en las otras siete
+  se puede disparar siempre. Sale de la regla 11, que enseña primero las doradas cerradas.
+- **`pnpm sim:batch` da igual celda por celda.** Su métrica de temporada (S7) juega con el contenido sin calendario
+  (`apps/cli/src/batch/worker.ts:56`), donde no hay repertorios.
+- Las notas se movieron poco y `apps/cli/src/economy/grades.json` se rehízo. Los 16 tests de economía pasan sin
+  cambiar un número.

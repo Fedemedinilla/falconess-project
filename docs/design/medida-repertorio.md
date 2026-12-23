@@ -1,10 +1,14 @@
 # Medida: el repertorio de cada Falconess
 
-Fecha: 2026-12-23. Estado: **regla y listas aprobadas por el dueño; todavía no rigen**. Este cambio
-es solo la herramienta. En el juego el taller le sigue vendiendo a cada una todas las blancas del
-ruleset (`packages/sim/src/season/workshop.ts:178` no mira de quién es la temporada) y el kit sigue
-siendo el de su ficha (`packages/schema/src/falconess.ts:112`). Las listas entran con los PR
-siguientes.
+Fecha: 2026-12-23. Estado: **regla y listas aprobadas por el dueño y puestas en el calendario de la v5**
+(`packages/content/calendars/v5.json:292`). Rigen en las temporadas que llevan la marca de ADR-0042. La
+llevan todas las que juega la CLI (`apps/cli/src/marked-starts.test.ts:31`), y así miden las barandas; la
+web todavía no la pone. Sin la marca, el taller le sigue vendiendo a cada una todas las blancas del ruleset
+y el kit es el de su ficha (`packages/schema/src/falconess.ts:112`).
+
+**Los números de esta página son de `fb7771f`**, con el taller abierto y los kits viejos. La herramienta ya
+juega temporadas con la marca (`apps/cli/src/repertoire/measure.ts:91`), así que una corrida nueva no
+repite estos metros aunque no cambie el motor. No se volvió a correr.
 
 Hay que volver a medir después de la tanda 3: si cambian las metas o las stats, cambian los números
 de esta página y las listas.
@@ -12,7 +16,7 @@ de esta página y las listas.
 ## Qué se mide
 
 `apps/cli/src/repertoire-report.ts` juega temporadas con la jugadora de referencia, sin padres
-(`apps/cli/src/repertoire/measure.ts:94-95`), y en cada carrera de meta corre pares: la carrera solo
+(`apps/cli/src/repertoire/measure.ts:91-97`), y en cada carrera de meta corre pares: la carrera solo
 con sus únicas (`measure.ts:185`) y la misma carrera, con la misma semilla, sumándole una sola
 habilidad (`measure.ts:213-214`). Mide las 22 blancas y las 8 doradas que la v5 vende.
 
@@ -43,7 +47,8 @@ empates van por id.
 
 1. **Sirve** en una posición si da 0,25 m o más por carrera, el intervalo al 95 % queda arriba de 0 y se
    dispara en el 25 % de las carreras o más.
-2. **Kit:** se quedan las blancas del kit aprobado que sirven en alguna de sus posiciones. Si faltan
+2. **Kit:** se quedan las blancas del kit aprobado que sirven en alguna de sus posiciones. El aprobado es
+   el del repertorio, si lo tiene, y si no el de la ficha (`choose.ts:107`). Si faltan
    para dos, entra la familia con dorada que más rinde, sumando blanca y dorada; primero las de su
    posición o distancia que sirven en su posición. Acá y en el punto 4, un metro en la segunda
    posición cuenta 0,6.
@@ -59,8 +64,15 @@ empates van por id.
 
 ## Las listas
 
-`apps/cli/src/repertoire/choose.test.ts:559` comprueba que la regla da estas diez listas desde el
-resumen de la medida (`apps/cli/src/repertoire/__fixtures__/measure-v5.json`).
+`apps/cli/src/repertoire/choose.test.ts:565` comprueba que la regla da estas diez listas desde el
+resumen de la medida (`apps/cli/src/repertoire/__fixtures__/measure-v5.json`), y `choose.test.ts:606` que
+son las del calendario. Ahí las del kit van siempre primero, porque el orden decide qué dorada enseña un
+vínculo (ADR-0042 §11). La única que cambia de orden contra la salida de la regla es Lanaria, que recupera
+su kit al final, por el punto 5.
+
+**Con los kits nuevos de entrada la regla da las mismas diez listas**, con las mismas sumas
+(`choose.test.ts:615`). Lo único que cambia es el motivo de las cuatro blancas que entraron al kit: ahora
+figuran como kit aprobado.
 
 | Falconess | Posición (segunda) | Sabe             | Kit                              | Suyas                                      | De la segunda               | Del resto                                                              |
 | --------- | ------------------ | ---------------- | -------------------------------- | ------------------------------------------ | --------------------------- | ---------------------------------------------------------------------- |
@@ -75,7 +87,7 @@ resumen de la medida (`apps/cli/src/repertoire/__fixtures__/measure-v5.json`).
 | Peregrina | Remate (Punta)     | Pique corto      | Salida limpia, Curva respirada   | Milla firme, Pique corto                   | Escapada final, Aire limpio | Segundo aliento, Amiga de la gravedad                                  |
 | Primilla  | Acecho             | Ritmo de media   | Ritmo de media, Salida limpia    | Paciencia, Salto de acecho, Milla firme    | —                           | Amiga de la gravedad, Segundo aliento, Rasante                         |
 
-Cuatro kits cambian contra la ficha de hoy, cada uno en una blanca:
+Cuatro kits cambian contra la ficha, cada uno en una blanca:
 
 | Falconess | Sale                                     | Entra                                                            |
 | --------- | ---------------------------------------- | ---------------------------------------------------------------- |
@@ -100,6 +112,11 @@ carreras (+0,19 ± 0,07 y +0,30 ± 0,07 m). Con las otras tres llega a 5 blancas
   rendir 0,19 m, y su intervalo (± 0,26) incluye el piso de 0,25. Con la base v3a sola se queda.
 - **Peregrina lleva un kit de Punta.** Sus dos blancas de kit sirven en la segunda posición y casi nada
   en Remate (+0,01 ± 0,33 y +0,06 ± 0,06 m). Cinco de sus ocho blancas sirven solo en Punta.
+- **El vínculo de las tres iniciales enseña para su segunda posición.** A 100 da primero las doradas
+  cerradas (`packages/sim/src/season/repertoire.ts:156`), y en Peregrina, Cernícala y Caracara esa es la
+  de Escapada final, que solo se dispara en Punta. En la posición en que las corre la jugadora de
+  referencia no se dispara el 91, el 73 y el 61 % de las doradas de vínculo (200 temporadas cada una); en
+  las otras siete, ninguna.
 - **El tope de 6 no frena a un kit.** Salida limpia y Curva respirada ya están en 6 repertorios, y
   Curva respirada llega solo con kits: un séptimo kit la llevaría a 7.
 - **Una habilidad a la vez.** No se mide cómo se combinan dos, ni con padres, ni con las que ya
