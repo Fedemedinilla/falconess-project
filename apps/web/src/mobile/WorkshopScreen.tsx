@@ -137,7 +137,11 @@ export function WorkshopScreen({
               )}
             </span>
           )}
-          {listed ? (
+          {/* what it does, before buying: the same line as the notice after the purchase (WeekFx) */}
+          <span className={s.skd} data-brief>
+            {gameBrief(skill.textKey) ?? describeActiveSkill(skill)}
+          </span>
+          {listed && (
             <span className={s.sktags}>
               {listed.condition && (
                 <span className={cx(s.condTag, s[`fit_${listed.fit}`])} data-cond>
@@ -146,8 +150,6 @@ export function WorkshopScreen({
               )}
               <span className={s.fxTag}>{ui(`ui.m.skills.effect.${listed.effectKind}`)}</span>
             </span>
-          ) : (
-            <span className={s.skd}>{gameBrief(skill.textKey) ?? describeActiveSkill(skill)}</span>
           )}
         </div>
         <button
