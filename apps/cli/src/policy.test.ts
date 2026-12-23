@@ -535,7 +535,7 @@ describe("the reference policy in a season with a repertoire (ADR-0042)", () => 
   });
 
   it("asks for the position the policy runs: her best letter, or her wings'", () => {
-    // Peregrina is a closer; with gliding wings alone the careful player runs her in front
+    // Peregrina is a closer; with gliding wings alone the players that name no position run her in front
     const s = { ...begin("peregrina", true, ["falke"]), skillPoints: 80 };
     const paid = (input: RunInput) =>
       input.kind === "workshop:visit"
@@ -543,6 +543,7 @@ describe("the reference policy in a season with a repertoire (ADR-0042)", () => 
         : [];
     const hinted = { ...s, skillHints: { "lead-kick": 0 } };
     expect(paid(carefulPolicy(v5, hinted))).toEqual(["lead-kick"]);
+    expect(paid(lowestStatPolicy(v5, hinted))).toEqual(["lead-kick"]);
     expect(paid(attentivePolicy(v5, hinted))).not.toContain("lead-kick");
   });
 
