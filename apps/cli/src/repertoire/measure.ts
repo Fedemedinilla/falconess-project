@@ -54,12 +54,9 @@ export type RepertoireJob = {
 
 /**
  * Sums by key, merged by addition: `seasons`, and `<position>|T<turn>:<course>|<skill>|<stat>`.
- * Per skill: `n` goal races; `can` those the skill can fire in (her position, the distance, a
- * segment of its type on the course); `dnf` pairs left out because she did not finish one of the
- * two; `m` and `m2` the metres gained, sum and sum of squares; `act` races where it fired; `win`
- * and `pass` the change in wins and in goals passed; `stray` races where it never fired and her
- * time still moved (a skill before her unique in id order shifts the unique's activation draw).
- * Skill `_` is the race without it: `n`, `win`, `pass` and `uniq`, the races where her unique fired.
+ * Per skill: `can` the pairs raced, in the goal races it can fire in (her position, the distance, a
+ * segment of its type on the course), and what `pairStats` says of each race. Where it cannot fire
+ * the race counts in `n` as 0 metres. Skill `_` is the race without it (`soloStats`).
  */
 export type RepertoireSums = Record<string, number>;
 
@@ -114,6 +111,55 @@ export function* goalRaces(
   }
 }
 
+/** What the sums read of the player's result (`RaceResult`). */
+export type Outcome = {
+  readonly finishMilli: number | null;
+  readonly place: number;
+  readonly ledger: { readonly skillsActivated: readonly string[] };
+};
+type Stats = Readonly<Record<string, number>>;
+
+const won = (r: Outcome) => (r.place === 1 ? 1 : 0);
+const passed = (r: Outcome, minPlace: number) =>
+  r.finishMilli !== null && r.place <= minPlace ? 1 : 0;
+
+/** The race with only her uniques: won, goal passed, and `uniq` when one of them fired. */
+export function soloStats(r: Outcome, minPlace: number): Stats {
+  return {
+    n: 1,
+    win: won(r),
+    pass: passed(r, minPlace),
+    uniq: r.ledger.skillsActivated.length > 0 ? 1 : 0,
+  };
+}
+
+/**
+ * What the pair of `solo` and `paired`, the same race with skill `id`, adds to its sums: `n` the
+ * race; `m` and `m2` the metres gained and their square; `act` when it fired; `win` and `pass` the
+ * change in wins and in goals passed; `stray` when it never fired and her time still moved (a skill
+ * before her unique in id order shifts the unique's activation draw). A pair where she did not
+ * finish one of the two is `dnf` and nothing else, as in `unique/measure.ts`.
+ */
+export function pairStats(
+  id: string,
+  solo: Outcome,
+  paired: Outcome,
+  minPlace: number,
+  lengthM: number,
+): Stats {
+  if (solo.finishMilli === null || paired.finishMilli === null) return { dnf: 1 };
+  const m = ((solo.finishMilli - paired.finishMilli) / solo.finishMilli) * lengthM;
+  const fired = paired.ledger.skillsActivated.includes(id);
+  return {
+    n: 1,
+    m,
+    m2: m * m,
+    ...(fired ? { act: 1 } : m !== 0 ? { stray: 1 } : {}),
+    win: won(paired) - won(solo),
+    pass: passed(paired, minPlace) - passed(solo, minPlace),
+  };
+}
+
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 export function runRepertoireJob(job: RepertoireJob): RepertoireSums {
@@ -125,6 +171,9 @@ export function runRepertoireJob(job: RepertoireJob): RepertoireSums {
   const acc: RepertoireSums = {};
   const add = (k: string, v: number) => {
     acc[k] = (acc[k] ?? 0) + v;
+  };
+  const addAll = (key: string, stats: Stats) => {
+    for (const [stat, v] of Object.entries(stats)) add(`${key}|${stat}`, v);
   };
 
   for (let k = job.k0; k < job.k1; k++) {
@@ -147,36 +196,23 @@ export function runRepertoireJob(job: RepertoireJob): RepertoireSums {
           if (!r) throw new Error(`goal race ${raceSeed}: no result for the player`);
           return r;
         };
-        const passes = (place: number) => (place <= goal.minPlace ? 1 : 0);
-        const won = (place: number) => (place === 1 ? 1 : 0);
 
         const r0 = finish(entries);
         const race = `${position}|T${goal.turn}:${course.id}`;
-        add(`${race}|${CONTROL}|n`, 1);
-        add(`${race}|${CONTROL}|win`, won(r0.place));
-        add(`${race}|${CONTROL}|pass`, r0.dnf ? 0 : passes(r0.place));
-        add(`${race}|${CONTROL}|uniq`, r0.ledger.skillsActivated.length > 0 ? 1 : 0);
+        addAll(`${race}|${CONTROL}`, soloStats(r0, goal.minPlace));
 
         for (const sk of skills) {
           const key = `${race}|${sk.id}`;
-          add(`${key}|n`, 1);
           const [own] = skillsForRace(ctx.ruleset, ctx.content, [sk], position, L * 1000);
           // a skill that cannot fire here is the race without it: no need to run it
-          if (!own || (sk.trigger.segment !== null && !segments.has(sk.trigger.segment))) continue;
+          if (!own || (sk.trigger.segment !== null && !segments.has(sk.trigger.segment))) {
+            add(`${key}|${r0.finishMilli === null ? "dnf" : "n"}`, 1);
+            continue;
+          }
           add(`${key}|can`, 1);
           const with1 = { ...me, skills: [...me.skills, own].sort(byId) };
           const r1 = finish(entries.map((e) => (e === me ? with1 : e)));
-          if (r0.finishMilli === null || r1.finishMilli === null) {
-            add(`${key}|dnf`, 1);
-            continue;
-          }
-          const m = ((r0.finishMilli - r1.finishMilli) / r0.finishMilli) * L;
-          add(`${key}|m`, m);
-          add(`${key}|m2`, m * m);
-          if (r1.ledger.skillsActivated.includes(sk.id)) add(`${key}|act`, 1);
-          else if (r1.finishMilli !== r0.finishMilli) add(`${key}|stray`, 1);
-          add(`${key}|win`, won(r1.place) - won(r0.place));
-          add(`${key}|pass`, passes(r1.place) - passes(r0.place));
+          addAll(key, pairStats(sk.id, r0, r1, goal.minPlace, L));
         }
       }
   }
