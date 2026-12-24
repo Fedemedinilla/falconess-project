@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #222.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #228.
 
 ## Objetivo
 
@@ -37,6 +37,17 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 
 **La auditoría quedó cerrada** con #222, que trae esta línea. Los seis pasos A1 a A6 de `docs/ROADMAP.md` §12
 están hechos y lo que sigue ahí es mantenimiento.
+
+**Las tandas de Federico (23/12).** La 1 y la 2 están mergeadas; la 3 empieza por su plan.
+
+| Tanda | PR   | Qué                                                                    | Etiqueta  |
+| ----- | ---- | ---------------------------------------------------------------------- | --------- |
+| 1     | #223 | El taller dice qué hace cada habilidad antes de comprarla              |           |
+| 1     | #224 | Las carreras se ven más largas, sin tocar el motor                     |           |
+| 2     | #225 | La medida del repertorio y la regla que arma cada lista                |           |
+| 2     | #226 | El motor juega con el repertorio, detrás de una marca (ADR-0042)       | `balance` |
+| 2     | #227 | Los diez repertorios y dos finales de Exigente                         | `balance` |
+| 2     | #228 | El taller ofrece solo el repertorio, y lo heredado va en «De herencia» | `balance` |
 
 ## Decisiones
 
@@ -110,6 +121,8 @@ Decisiones que llegaron del Manager:
 - En la pregunta del plan del repertorio se decidió por: el plan entero, que toca motor y esquema en la v5, en cuatro PR: la medida, el motor apagado, los diez repertorios y el taller (Federico, card, 23/12/2026).
 - En la pregunta de qué sabe cada Falconess al empezar la temporada se decidió por: su única y una blanca propia (Federico, card, 23/12/2026).
 - En la pregunta de las habilidades de kit que casi no se disparan se decidió por: cambiar esos kits ahora, y volver a medirlos después de la tanda 3 (Federico, card, 23/12/2026).
+- En la pregunta del tamaño del PR 3 de la tanda 2 se decidió por: 21 archivos en un solo PR (Federico, card, 24/12/2026).
+- En la pregunta del PR 3 de la tanda 2 se decidió por: mergear #227 con los diez repertorios y las dos finales de Exigente (Federico, vía el Manager, 24/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
@@ -130,12 +143,16 @@ cada PR.
 
 ## Próximos pasos
 
-1. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
+1. **La tanda 3, primero el plan.** Federico lo aprueba antes del código. Cubre la temporada corta, que Coraje
+   e Inteligencia se noten, las metas fáciles y la Escapada final, que en Peregrina, Cernícala y Caracara no
+   se dispara la mayoría de las veces. Después se vuelven a medir los repertorios
+   (`docs/design/medida-repertorio.md`).
+2. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige. Con eso cierra la etapa 3.
-2. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).
-3. **Cuánto dura una temporada repetida,** medido con una persona. Decide si la energía frena también en la
+3. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).
+4. **Cuánto dura una temporada repetida,** medido con una persona. Decide si la energía frena también en la
    demo.
-4. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
+5. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
 
 ## Riesgos y dudas
 
