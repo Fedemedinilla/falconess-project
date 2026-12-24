@@ -148,6 +148,7 @@ export {
 } from "./season/grade.js";
 export { bondLevel, hangarManufacturers } from "./season/hangar.js";
 export { type KinProblem, kinProblems, newSeason } from "./season/kin.js";
+export { kitWhitesOf, offered, repertoireOf, withRepertoire } from "./season/repertoire.js";
 export { blackBoxFor, replaySeason } from "./season/replay.js";
 export {
   type ActionBlock,

@@ -192,3 +192,67 @@ describe("a ruleset's own growth (ADR-0041)", () => {
     expect(Object.keys(cal.growth ?? {})).toEqual(["eleonora"]);
   });
 });
+
+describe("a Falconess's repertoire (ADR-0042)", () => {
+  const cal = loadCalendar("v5");
+  const mine = {
+    knows: "sprint-kick",
+    kit: ["clean-start-v5", "curve-breath"],
+    whites: ["clean-start-v5", "curve-breath", "mile-kick", "sprint-kick", "second-wind"],
+  };
+  const season = (repertoire: unknown, over: object = {}, base = loadContent()) =>
+    withCalendar(base, Calendar.parse({ ...cal, ...over, repertoire }), loadCatalogueCourses());
+  /** `mine` with one white changed for `id`. */
+  const withWhite = (id: string) => ({
+    peregrina: { ...mine, whites: [...mine.whites.slice(0, 4), id] },
+  });
+
+  it("goes on the sheet of the Falconess it names, and only hers", () => {
+    const idx = season({ peregrina: mine });
+    expect(idx.getFalconess("peregrina").repertoire).toEqual(mine);
+    expect(idx.falconess.get("peregrina")?.repertoire).toEqual(mine);
+    expect(idx.getFalconess("lanaria").repertoire).toBeUndefined();
+    expect(loadContent().getFalconess("peregrina").repertoire).toBeUndefined();
+  });
+
+  it("is absent before the v5: v3 and v4 seasons have none", () => {
+    for (const rs of ["v3", "v4"]) expect(loadCalendar(rs).repertoire, rs).toBeUndefined();
+  });
+
+  it("needs a known Falconess", () => {
+    expect(() => season({ nobody: mine })).toThrow(/repertoire: unknown falconess "nobody"/);
+  });
+
+  it("lists only generic active whites that exist", () => {
+    const bad = (id: string, why: RegExp) => expect(() => season(withWhite(id)), id).toThrow(why);
+    bad("nope", /peregrina: unknown skill "nope"/);
+    bad("lead-kick-gold", /"lead-kick-gold" is not a generic active white/);
+    bad("stoop-strike", /"stoop-strike" is not a generic active white/);
+    bad("stoop-strike-inherited", /"stoop-strike-inherited" is not a generic active white/);
+    bad("pack-regen", /"pack-regen" is not a generic active white/);
+    expect(() => season(withWhite("lead-kick"))).not.toThrow();
+  });
+
+  it("lists only skills of the calendar's ruleset, and a kit of whites with a gold there", () => {
+    // `sprint-kick` is of the v5 only; `second-wind` has no `rulesets`, so every version has it
+    expect(() => season({ peregrina: mine }, { rulesetVersion: "v4" })).toThrow(
+      /"sprint-kick" is not in ruleset v4/,
+    );
+    expect(() => season({ peregrina: mine }, { rulesetVersion: "v4" })).not.toThrow(/second-wind/);
+    expect(() => season({ peregrina: { ...mine, kit: ["clean-start-v5", "mile-kick"] } })).toThrow(
+      /kit skill "mile-kick" has no gold/,
+    );
+    // a white every ruleset has, whose gold is of the v5 only: a kit skill there and not in the v4
+    const base = loadContent();
+    const skills = new Map(base.skills);
+    for (const id of mine.whites) {
+      const { rulesets: _, ...everywhere } = base.getSkill(id);
+      skills.set(id, everywhere);
+    }
+    const open = { ...base, skills };
+    expect(() => season({ peregrina: mine }, {}, open)).not.toThrow();
+    expect(() => season({ peregrina: mine }, { rulesetVersion: "v4" }, open)).toThrow(
+      /kit skill "curve-breath" has no gold/,
+    );
+  });
+});

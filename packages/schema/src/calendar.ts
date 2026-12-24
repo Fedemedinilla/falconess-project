@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ContentError, type ContentIndex } from "./content-index.js";
 import { Aptitude, RulesetVersion, Slug, StatName } from "./core.js";
 import { Course } from "./course.js";
-import { type Falconess, Growth, SeasonGoal } from "./falconess.js";
+import { type Falconess, Growth, Repertoire, SeasonGoal } from "./falconess.js";
 
 /**
  * One stat a track asks for, as a letter (owner 2026-11-10: what a track asks is shown with
@@ -60,6 +60,11 @@ export const Calendar = z
      * A Falconess absent here keeps her own.
      */
     growth: z.record(Slug, Growth).optional(),
+    /**
+     * ADR-0042: each Falconess's repertoire on this ruleset, by Falconess id. A Falconess absent
+     * here has none, and her workshop sells every generic skill.
+     */
+    repertoire: z.record(Slug, Repertoire).optional(),
   })
   .superRefine((c, ctx) => {
     for (const t of c.monthTrack)
@@ -119,11 +124,49 @@ export function calendarOptionalRuns(c: Calendar): Record<string, number> {
 }
 
 /**
+ * What is wrong with a calendar's repertoires (ADR-0042): an unknown Falconess, a skill that is not
+ * a generic active white of the calendar's ruleset, or a kit skill with no gold there. The skills a
+ * ruleset retires live in the sim, so this does not see them: `startSeason` rejects those.
+ */
+function repertoireProblems(base: ContentIndex, calendar: Calendar): string[] {
+  const problems: string[] = [];
+  const v = calendar.rulesetVersion;
+  const exists = (s: { rulesets?: readonly string[] | undefined }) =>
+    s.rulesets === undefined || s.rulesets.includes(v);
+  const golds = new Set<string>();
+  for (const s of base.skills.values())
+    if (s.upgradeOf !== undefined && exists(s)) golds.add(s.upgradeOf);
+  for (const [id, r] of Object.entries(calendar.repertoire ?? {})) {
+    if (!base.falconess.has(id)) {
+      problems.push(`calendars/${calendar.id}: repertoire: unknown falconess "${id}"`);
+      continue;
+    }
+    const w = `calendars/${calendar.id}: repertoire of ${id}`;
+    for (const white of r.whites) {
+      const s = base.skills.get(white);
+      if (s === undefined) problems.push(`${w}: unknown skill "${white}"`);
+      else if (
+        s.kind !== "active" ||
+        s.upgradeOf !== undefined ||
+        s.uniqueTo !== undefined ||
+        s.inheritOf !== undefined
+      )
+        problems.push(`${w}: "${white}" is not a generic active white`);
+      else if (!exists(s)) problems.push(`${w}: "${white}" is not in ruleset ${v}`);
+    }
+    for (const white of r.kit)
+      if (!golds.has(white)) problems.push(`${w}: kit skill "${white}" has no gold`);
+  }
+  return problems;
+}
+
+/**
  * The content index a season of the calendar's ruleset plays on: the catalogue tracks join the
  * courses, the calendar's own tracks (`courses`, ADR-0032) replace theirs, each Falconess named in
- * `calendar.goals` races those goals instead of her `seasonGoals`, and each one named in
- * `calendar.growth` trains with it (ADR-0041). Pure; the base index is not changed. Throws ContentError if a goal names an
- * unknown Falconess or track, or a catalogue track has no text.
+ * `calendar.goals` races those goals instead of her `seasonGoals`, each one named in
+ * `calendar.growth` trains with it (ADR-0041), and each one named in `calendar.repertoire` has it
+ * (ADR-0042). Pure; the base index is not changed. Throws ContentError if a goal names an unknown
+ * Falconess or track, a catalogue track has no text, or a repertoire names what it may not.
  */
 export function withCalendar(
   base: ContentIndex,
@@ -153,11 +196,13 @@ export function withCalendar(
     const goals = calendar.goals?.[id];
     const exigente = calendar.exigenteGoals?.[id];
     const growth = calendar.growth?.[id];
+    const repertoire = calendar.repertoire?.[id];
     falconess.set(id, {
       ...f,
       ...(goals === undefined ? {} : { seasonGoals: goals }),
       ...(exigente === undefined ? {} : { exigenteGoals: exigente }),
       ...(growth === undefined ? {} : { growth }),
+      ...(repertoire === undefined ? {} : { repertoire }),
     });
   }
   const allGoals = [
@@ -176,6 +221,7 @@ export function withCalendar(
   for (const id of Object.keys(calendar.growth ?? {}))
     if (!base.falconess.has(id))
       problems.push(`calendars/${calendar.id}: growth: unknown falconess "${id}"`);
+  problems.push(...repertoireProblems(base, calendar));
   if (problems.length > 0) throw new ContentError(problems);
   const getter =
     <T>(map: ReadonlyMap<string, T>, kind: string) =>

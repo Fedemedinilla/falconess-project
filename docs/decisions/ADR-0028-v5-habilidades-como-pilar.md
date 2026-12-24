@@ -91,6 +91,8 @@ habilidad: las habilidades no eran una decisión.
      (`skillDiscountMaxPm`).
    - **La dorada pide pista** (`goldNeedsHint`): una dorada se aprende solo si su blanca está en el
      kit o si una pista la trajo (caja, cuadrilla). Las blancas siguen abiertas para todas.
+     **Reemplazado (2026-12-23):** en una temporada con repertorio, el taller solo enseña las blancas de
+     esa Falconess, sus doradas y lo que abrieron sus cajas (ADR-0042).
    - **Pistas de cuadrilla:** `crew.hints` lista sus familias. Cada cuadrilla presente en el
      entrenamiento que hizo da, con `crewHint.chancePm` ‰, la pista de una familia de su lista
      (`stepPm` ‰ en la blanca y en la dorada). El sorteo usa su propio stream,

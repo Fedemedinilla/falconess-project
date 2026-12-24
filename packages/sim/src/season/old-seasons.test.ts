@@ -1,11 +1,18 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { loadSeasonContent } from "@falconess/content";
-import type { RunInput } from "@falconess/schema";
+import {
+  loadCalendar,
+  loadCatalogueCourses,
+  loadContent,
+  loadSeasonContent,
+} from "@falconess/content";
+import { Calendar, type Repertoire, type RunInput, withCalendar } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import { canonicalJson } from "../race/golden.js";
 import { getRuleset } from "../rulesets/index.js";
+import repertoire from "./__fixtures__/repertoires.json" with { type: "json" };
 import type { SimContext } from "./context.js";
+import { withRepertoire } from "./repertoire.js";
 import { blackBoxFor, replaySeason } from "./replay.js";
 
 /**
@@ -28,10 +35,19 @@ type OldSeason = {
   readonly inputs: readonly RunInput[];
 };
 
-const seasons = readFileSync(new URL("./__fixtures__/old-seasons.jsonl", import.meta.url), "utf8")
-  .trim()
-  .split("\n")
-  .map((line) => JSON.parse(line) as OldSeason);
+const read = (file: string): readonly OldSeason[] =>
+  readFileSync(new URL(`./__fixtures__/${file}`, import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as OldSeason);
+
+const seasons = read("old-seasons.jsonl");
+
+const startOf = (old: OldSeason): Extract<RunInput, { kind: "start" }> => {
+  const [first] = old.inputs;
+  if (first?.kind !== "start") throw new Error(`${old.id}: the first input must be start`);
+  return first;
+};
 
 /** The digest of the season and its box, or why it no longer replays. */
 function replayed(ctx: SimContext, old: OldSeason): string {
@@ -56,11 +72,7 @@ describe("old seasons replay byte for byte, with their black box", () => {
     });
 
     it(`${version}: every Falconess, always with two parents`, () => {
-      const starts = recorded.map((s) => {
-        const [first] = s.inputs;
-        if (first?.kind !== "start") throw new Error(`${s.id}: the first input must be start`);
-        return first;
-      });
+      const starts = recorded.map(startOf);
       expect(starts.map((s) => s.parents.length)).toEqual(recorded.map(() => 2));
       const roster = [...content.falconess.keys()].sort();
       for (const difficulty of version === "v3" || version === "v4"
@@ -71,4 +83,97 @@ describe("old seasons replay byte for byte, with their black box", () => {
       }
     });
   }
+});
+
+/**
+ * Ten whole v5 seasons recorded before the repertoire (ADR-0042), one per Falconess, by the
+ * reference policy with a purchase plan written by hand: each buys at least one generic skill her
+ * repertoire leaves out. Among the ten there are whites and golds from outside, some of them bought
+ * in a week and some in a visit, another's unique that a box brought, and the white she would now
+ * know from the start. A season without the repertoire's mark on its `start` keeps the v5 it was
+ * played on, so none of these digests may move with a rule of the workshop, the boxes or the crews.
+ *
+ * Unlike the v1-v4 above, the v5 is still being balanced: an approved change of its balance (a
+ * goal, a stat, a price) does move them. Record them again in that PR, with its ADR, and say there
+ * how many of the ten no longer replay: that is what happens to the players' own seasons.
+ */
+describe("v5 seasons without a repertoire replay byte for byte, with their black box", () => {
+  const recorded = read("v5-unmarked-seasons.jsonl");
+  const content = loadSeasonContent("v5");
+  const digests = Object.fromEntries(recorded.map((s) => [s.id, s.digest]));
+
+  it(`the ${recorded.length} recorded seasons`, { timeout: 30_000 }, () => {
+    const ctx: SimContext = { ruleset: getRuleset("v5"), content };
+    const got = Object.fromEntries(recorded.map((s) => [s.id, replayed(ctx, s)]));
+    expect(got).toEqual(digests);
+  });
+
+  // The calendar brings the ten repertoires: the seasons above still replay, and only the mark
+  // closes the workshop. The first skill each one buys is from outside and no box of hers brought
+  // it, so a marked season stops there: the purchases that prove the first half are real.
+  it("the same ten on content with repertoires; with the mark, none", { timeout: 30_000 }, () => {
+    const listed = withCalendar(
+      loadContent(),
+      Calendar.parse({ ...loadCalendar("v5"), repertoire }),
+      loadCatalogueCourses(),
+    );
+    const ctx: SimContext = { ruleset: getRuleset("v5"), content: listed };
+    const got = Object.fromEntries(recorded.map((s) => [s.id, replayed(ctx, s)]));
+    expect(got).toEqual(digests);
+    for (const s of recorded) {
+      const inputs = [withRepertoire(ctx, startOf(s)), ...s.inputs.slice(1)];
+      const bought = s.inputs.flatMap((i) => ("ops" in i ? i.ops : []));
+      const first = bought.flatMap((op) => (op.op === "learn-skill" ? [op.skillId] : []))[0];
+      expect(replayed(ctx, { ...s, inputs }), s.id).toBe(
+        `does not replay: ${first} is not in her repertoire`,
+      );
+    }
+  });
+
+  // What the comment above says they buy. A new recording has to keep it: with only the first
+  // purchase from outside the digests would be green and cover one rule of the workshop.
+  it("what they buy is of every kind the repertoire looks at, and by both ways", () => {
+    const lists: Record<string, Repertoire> = repertoire;
+    const bought = recorded.flatMap((s) => {
+      const { falconessId } = startOf(s);
+      const mine = lists[falconessId];
+      if (mine === undefined) throw new Error(`no list for ${falconessId}`);
+      return s.inputs.flatMap((input) =>
+        ("ops" in input ? input.ops : []).flatMap((op) => {
+          if (op.op !== "learn-skill") return [];
+          const { id, uniqueTo, upgradeOf } = content.getSkill(op.skillId);
+          if (uniqueTo !== undefined)
+            return [uniqueTo === falconessId ? "her unique" : "another's unique"];
+          if (id === mine.knows) return ["the white she would now know"];
+          if (mine.whites.includes(upgradeOf ?? id)) return ["hers"];
+          const outside = upgradeOf === undefined ? "a white from outside" : "a gold from outside";
+          return [outside, `from outside in a ${input.kind}`];
+        }),
+      );
+    });
+    expect(new Set(bought)).toEqual(
+      new Set([
+        "a white from outside",
+        "a gold from outside",
+        "from outside in a workshop",
+        "from outside in a workshop:visit",
+        "another's unique",
+        "the white she would now know",
+        "hers",
+      ]),
+    );
+  });
+
+  it("every Falconess, both difficulties, two parents with theirs, both ways to the workshop", () => {
+    const starts = recorded.map(startOf);
+    expect(starts.map((s) => s.falconessId).sort()).toEqual([...content.falconess.keys()].sort());
+    expect(starts.filter((s) => s.difficulty === "exigente")).toHaveLength(5);
+    for (const s of starts) {
+      expect(s.parents, s.falconessId).toHaveLength(2);
+      for (const p of s.parents) expect(p.ancestors?.length, p.id).toBeGreaterThan(0);
+    }
+    const kinds = new Set(recorded.flatMap((s) => s.inputs.map((i) => i.kind)));
+    expect(kinds).toContain("workshop");
+    expect(kinds).toContain("workshop:visit");
+  });
 });

@@ -3,7 +3,7 @@ import { buildContentIndex, ContentError, type RawContent } from "./content-inde
 import { DEFAULT_POSITION, FrameMods, POSITIONS, Position, STYLES } from "./core.js";
 import { Course, courseLength } from "./course.js";
 import { GameEvent } from "./event.js";
-import { Falconess, SeasonGoal } from "./falconess.js";
+import { Falconess, Repertoire, SeasonGoal } from "./falconess.js";
 import { Part } from "./frame.js";
 import { GachaPool } from "./gacha.js";
 import { RaceModifier } from "./modifiers.js";
@@ -263,6 +263,39 @@ describe("RunInput", () => {
   });
 });
 
+describe("repertoire (ADR-0042)", () => {
+  const whites = ["w-a", "w-b", "w-c", "w-d", "w-e"];
+  const rep = { knows: "w-c", kit: ["w-a", "w-b"], whites };
+  const ok = (over: object) => Repertoire.safeParse({ ...rep, ...over }).success;
+
+  it("is one white she knows, a kit of two and five to eight whites in all", () => {
+    expect(ok({})).toBe(true);
+    expect(ok({ knows: "w-a" })).toBe(true); // the one she knows may be of her kit
+    expect(ok({ whites: [...whites, "w-f", "w-g", "w-h"] })).toBe(true);
+    expect(ok({ whites: [...whites, "w-f", "w-g", "w-h", "w-i"] })).toBe(false);
+    expect(ok({ whites: whites.slice(0, 4) })).toBe(false);
+    expect(ok({ kit: ["w-a"] })).toBe(false);
+    expect(ok({ kit: ["w-a", "w-b", "w-c"] })).toBe(false);
+    expect(ok({ golds: ["w-a-gold"] })).toBe(false);
+  });
+
+  it("takes what she knows and her kit from her whites, with no repeats", () => {
+    expect(ok({ knows: "w-z" })).toBe(false);
+    expect(ok({ kit: ["w-a", "w-z"] })).toBe(false);
+    expect(ok({ kit: ["w-a", "w-a"] })).toBe(false);
+    expect(ok({ whites: ["w-a", "w-b", "w-c", "w-d", "w-d"] })).toBe(false);
+  });
+
+  it("the start's mark is true or absent, and goes last: the box hashes the keys' order", () => {
+    const start = { kind: "start", falconessId: "peregrina", hangar: ["shiden"], parents: [] };
+    const bare = RunInput.parse({ ...start, difficulty: "exigente" });
+    expect(JSON.stringify(bare)).not.toContain("repertoire");
+    const marked = RunInput.parse({ repertoire: true, ...start, difficulty: "exigente" });
+    expect(Object.keys(marked)).toEqual([...Object.keys(bare), "repertoire"]);
+    expect(RunInput.safeParse({ ...start, repertoire: false }).success).toBe(false);
+  });
+});
+
 describe("race positions (ADR-0008)", () => {
   it("are four, front to back, and each wing style defaults to a different one", () => {
     expect(POSITIONS).toEqual(["lead", "pack", "stalk", "closer"]);
@@ -470,6 +503,17 @@ describe("buildContentIndex", () => {
     // a unique without one breaks the entry of whoever inherits it from a box (the owner's
     // Cernícala, PR #83): the content has to bring it with the unique
     expect(build([og])).toThrow(/"dive" has no inherited version/);
+  });
+
+  it("a sheet brings no repertoire: only a ruleset's calendar gives one (ADR-0042)", () => {
+    const raw = minimal();
+    const whites = ["w-a", "w-b", "w-c", "w-d", "w-e"];
+    Object.assign(raw.falconess[0] as object, {
+      repertoire: { knows: "w-c", kit: ["w-a", "w-b"], whites },
+    });
+    expect(() => buildContentIndex(raw)).toThrow(
+      /falconess\/peregrina: a repertoire goes in a ruleset's calendar/,
+    );
   });
 
   it("requires sponsor lists to agree in both directions", () => {

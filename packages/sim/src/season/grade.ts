@@ -141,8 +141,8 @@ type Stars = 1 | 2 | 3;
  * `Rng(`${seed}/box-luck/${inputsHash}`)`, so the same season always leaves the same box:
  * - position: one of her best letters, drawn; its stars by the grade;
  * - distance: one of her birth A distances, drawn (her best one when she has no A);
- * - skills: each learned skill (not her unique one) stays by chance by its rarity, with stars by
- *   the grade, at most three;
+ * - skills: each learned skill (not a unique one, nor one her boxes opened, ADR-0042) stays by
+ *   chance by its rarity, with stars by the grade, at most three;
  * - unique: her unique skill stays by chance from grade A;
  * - ancestors: the start's parents with their own factors (a child's grandparents);
  * - charges: `luck.charges`.
@@ -193,7 +193,8 @@ function luckyBox(
   const skillStars: Stars[] = [];
   for (const id of d.learnedSkills) {
     const sk = ctx.content.getSkill(id);
-    if (sk.uniqueTo !== undefined) continue;
+    // ADR-0042: a skill a box opened was hers for this season only, like another's unique
+    if (sk.uniqueTo !== undefined || d.inheritedSkills?.includes(id) === true) continue;
     const keep = rng.chancePermille("training", luck.skillKeepPm[sk.rarity]);
     const st = drawStars();
     if (keep && skills.length < 3) {

@@ -18,6 +18,7 @@ import { aptitudeRank, upgradeAptitude } from "../stats.js";
 import { type Draft, logInspiration, note, rngForInput, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollCrewPresence } from "./hangar.js";
+import { kitWhitesOf, openInherited, startingRepertoire } from "./repertoire.js";
 import { goldFor, kitOf, raiseHint, rollQuirks, uniqueSkillsOf } from "./workshop.js";
 
 type StartInput = Extract<RunInput, { kind: "start" }>;
@@ -124,10 +125,10 @@ function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[])
  * ADR-0028 §8 (F-8): her kit's whites and their golds start with `kitHintPm` ‰ on top of the
  * boxes' hints, up to their cap. No draw; off (0) the state is the one of before.
  */
-function applyKitHints(ctx: SimContext, d: Draft, falconess: Falconess): void {
+function applyKitHints(ctx: SimContext, d: Draft): void {
   const pm = kitOf(ctx).kitHintPm;
   if (pm <= 0) return;
-  for (const white of falconess.skillKit ?? []) {
+  for (const white of kitWhitesOf(ctx, d)) {
     raiseHint(ctx, d, white, pm, "add");
     const gold = goldFor(ctx, white);
     if (gold !== undefined) raiseHint(ctx, d, gold, pm, "add");
@@ -191,6 +192,8 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
 
   if (input.difficulty === "exigente" && ctx.ruleset.season.statCapByDifficulty === undefined)
     throw new Error(`ruleset ${ctx.ruleset.version} has no Exigente difficulty`);
+  // ADR-0042: throws on a mark with none to read, or with a skill the ruleset retired
+  const repertoire = startingRepertoire(ctx, input);
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
     (f) => DEFAULT_POSITION[ctx.content.getFrame(f).style] === falconess.preferredPosition,
@@ -222,13 +225,17 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     turn: 1,
     falconessId: falconess.id,
     ...(input.difficulty === undefined ? {} : { difficulty: input.difficulty }),
+    ...(repertoire === undefined ? {} : { repertoire: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,
     fatigue: 0,
     injuryTurns: 0,
     skillPoints: 0,
-    learnedSkills: uniqueSkillsOf(ctx, falconess),
+    learnedSkills: [
+      ...uniqueSkillsOf(ctx, falconess),
+      ...(repertoire === undefined ? [] : [repertoire.knows]),
+    ],
     bond: {},
     hangar: [...input.hangar],
     equippedFrame: equipped,
@@ -256,7 +263,8 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
           )),
     ];
   applyAncestors(ctx, d, input.parents);
-  applyKitHints(ctx, d, falconess);
+  openInherited(ctx, d);
+  applyKitHints(ctx, d);
   // v3: the distance letters (no draw: the training stream above is untouched)
   const dist = seasonDistanceAptitudes(ctx.ruleset, falconess, input.parents);
   if (dist !== undefined) {

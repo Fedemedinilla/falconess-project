@@ -5,6 +5,7 @@ import { raceSkillId } from "../race/entry.js";
 import { flightOf } from "../race/flight.js";
 import type { KitKnobs } from "../rulesets/v5/constants.js";
 import { changeFatigue, type Draft, note, type SimContext } from "./context.js";
+import { kitWhitesOf, offered } from "./repertoire.js";
 
 export function rerollCost(ctx: SimContext, d: Draft): number {
   const base = ctx.content.economy?.rerollBaseScrap ?? ctx.ruleset.season.rerollBaseScrap;
@@ -111,6 +112,8 @@ function learnSkill(ctx: SimContext, d: Draft, skillId: string): void {
     !canLearnForeignUnique(d, skillId)
   )
     throw new WorkshopError(`${skillId} is unique to ${skill.uniqueTo}`);
+  // ADR-0042: with a repertoire, only hers and what her boxes opened
+  if (!offered(ctx, d, skillId)) throw new WorkshopError(`${skillId} is not in her repertoire`);
   const stored = raceSkillId(ctx.content, d.falconessId, skillId);
   if (d.learnedSkills.includes(skillId) || d.learnedSkills.includes(stored))
     throw new WorkshopError(`${skillId} already learned`);
@@ -172,8 +175,10 @@ export function upgradeAllows(
 
 /**
  * ADR-0028 §7: whether a skill exists in this ruleset. It does unless its `rulesets` leave this
- * ruleset out or the ruleset retired it (§4). The one gate of the workshop, the rivals, the events,
- * the lists and the reference policy: a skill that is not available is never taught nor drawn.
+ * ruleset out or the ruleset retired it (§4). The ruleset's gate, shared by the workshop, the
+ * rivals, the events, the lists and the reference policy: a skill that is not available is never
+ * taught nor drawn. A season with a repertoire has a second one, `offered` (ADR-0042): her workshop
+ * and her events ask both.
  */
 export function skillAvailable(
   ctx: Pick<SimContext, "ruleset" | "content">,
@@ -223,14 +228,19 @@ export function goldFor(
  */
 export function goldUnlocked(
   ctx: Pick<SimContext, "ruleset" | "content">,
-  state: Pick<SeasonState, "falconessId" | "skillHints">,
+  state: Pick<SeasonState, "falconessId" | "skillHints" | "repertoire">,
   skillId: string,
 ): boolean {
   if (!kitOf(ctx).goldNeedsHint) return true;
   const white = ctx.content.skills.get(skillId)?.upgradeOf;
   if (white === undefined) return true;
-  if (ctx.content.getFalconess(state.falconessId).skillKit?.includes(white) === true) return true;
+  if (kitWhitesOf(ctx, state).includes(white)) return true;
   return state.skillHints?.[skillId] !== undefined;
+}
+
+/** The most a skill's hints knock off its price, ‰: the boxes' cap (ADR-0020), shared by all. */
+export function hintCap(ctx: Pick<SimContext, "ruleset">): number {
+  return ctx.ruleset.season.inheritance?.luck?.skillDiscountMaxPm ?? 1000;
 }
 
 /**
@@ -245,7 +255,7 @@ export function raiseHint(
   how: "add" | "atLeast",
 ): boolean {
   if (pm <= 0 || !skillAvailable(ctx, skillId)) return false;
-  const cap = ctx.ruleset.season.inheritance?.luck?.skillDiscountMaxPm ?? 1000;
+  const cap = hintCap(ctx);
   const cur = d.skillHints?.[skillId];
   const next = Math.min(cap, how === "add" ? (cur ?? 0) + pm : Math.max(cur ?? 0, pm));
   if (cur === next) return false;
