@@ -17,10 +17,12 @@ import {
   facilityLevel,
   goalForTurn,
   nextTrainingDriftPm,
+  offered,
   type Ruleset,
   resolveFrameBuild,
   type SimContext,
   STAT_ORDER,
+  skillAvailable,
   skillCost,
   trainingGains,
   trainingMoodMultiplier,
@@ -29,14 +31,20 @@ import {
 } from "@falconess/sim";
 
 /**
- * The skills `pnpm play` offers in the workshop, each at what learning it costs her this season
- * (`skillCost`: the ruleset's price table, v5 F-9b, less her hints), not the JSON's `cost` (F-10.4).
+ * The skills `pnpm play` offers in the workshop, those of her ruleset that her season teaches her
+ * (`offered`, ADR-0042), each at what learning it costs her this season (`skillCost`: the ruleset's
+ * price table, v5 F-9b, less her hints), not the JSON's `cost` (F-10.4).
  */
 export function skillPriceList(ctx: SimContext, s: SeasonState): string {
-  const offered = [...ctx.content.skills.values()].filter(
-    (k) => k.kind === "active" && k.uniqueTo === undefined && !s.learnedSkills.includes(k.id),
+  const sold = [...ctx.content.skills.values()].filter(
+    (k) =>
+      k.kind === "active" &&
+      k.uniqueTo === undefined &&
+      !s.learnedSkills.includes(k.id) &&
+      skillAvailable(ctx, k.id) &&
+      offered(ctx, s, k.id),
   );
-  return `  habilidades (coste): ${offered.map((k) => `${k.id}(${skillCost(ctx, s, k.id)})`).join(", ")}`;
+  return `  habilidades (coste): ${sold.map((k) => `${k.id}(${skillCost(ctx, s, k.id)})`).join(", ")}`;
 }
 
 /**

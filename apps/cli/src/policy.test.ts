@@ -1,7 +1,16 @@
 import { loadContent, loadSeasonContent } from "@falconess/content";
-import type { SeasonState, StatName } from "@falconess/schema";
+import {
+  courseLength,
+  type Position,
+  type RunInput,
+  type SeasonState,
+  type StatName,
+} from "@falconess/schema";
 import {
   advanceSeason,
+  distanceOfLength,
+  firesIn,
+  flightOf,
   learnCap,
   RULESET_V1,
   RULESET_V2,
@@ -10,9 +19,11 @@ import {
   RULESET_V5,
   type SimContext,
   STAT_ORDER,
+  seasonGoalsOf,
   skillCost,
   startSeason,
   trainingRisk,
+  withRepertoire,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import {
@@ -469,5 +480,94 @@ describe("the reference policy and the v5 kits (F-8c, ADR-0028 §8)", () => {
     expect(usefulGenericActives(v4, s).map((k) => k.cost)).toEqual(
       usefulGenericActives(v4, s).map((k) => skillCost(v4, s, k.id)),
     );
+  });
+});
+
+describe("the reference policy in a season with a repertoire (ADR-0042)", () => {
+  const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+  const F = flightOf(RULESET_V5);
+  if (F === null) throw new Error("the v5 flies");
+  const begin = (falconessId: string, mark: boolean, hangar = REFERENCE_HANGAR): SeasonState => {
+    const start = { kind: "start" as const, falconessId, hangar: [...hangar], parents: [] };
+    return startSeason(v5, "policy-rep", mark ? withRepertoire(v5, start) : start);
+  };
+  const ids = (s: SeasonState) => usefulGenericActives(v5, s).map((k) => k.id);
+  /** Whether the race lets it in at one of her goals from `turn` on, in `position`. */
+  const fires = (s: SeasonState, id: string, position: Position) => {
+    const skill = v5.content.getSkill(id);
+    return (
+      skill.kind === "active" &&
+      seasonGoalsOf(v5, s)
+        .filter((g) => g.turn >= s.turn)
+        .some((g) => {
+          const course = v5.content.getCourse(g.courseId);
+          const { segment } = skill.trigger;
+          return (
+            firesIn(skill.trigger, position, distanceOfLength(F, courseLength(course) * 1000)) &&
+            (segment === undefined || course.segments.some((x) => x.type === segment))
+          );
+        })
+    );
+  };
+
+  it("lists what her workshop teaches her that can still fire, and all of it", () => {
+    for (const id of v5.content.falconess.keys()) {
+      const s = begin(id, true);
+      const whites = v5.content.getFalconess(id).repertoire?.whites ?? [];
+      const position = bestLetterPosition(v5, s);
+      const expected = whites.filter((w) => !s.learnedSkills.includes(w) && fires(s, w, position));
+      expect(expected.length, id).toBeGreaterThan(0);
+      // the golds of the whites she has not learned stay out, as before
+      const listed = ids(s).filter((k) => v5.content.getSkill(k).upgradeOf === undefined);
+      expect(listed.sort(), id).toEqual([...expected].sort());
+    }
+  });
+
+  it("without the mark she lists what she always did, a skill of another position too", () => {
+    const s = begin("peregrina", false);
+    const listed = ids(s);
+    // a stalk's, a lead's and a long distance's: none fires for a closer on her goals
+    for (const id of ["stalk-breath", "lead-kick", "long-kick"]) {
+      expect(fires(s, id, bestLetterPosition(v5, s)), id).toBe(false);
+      expect(listed).toContain(id);
+    }
+    expect(ids(begin("peregrina", true))).not.toContain("lead-kick");
+  });
+
+  it("asks for the position the policy runs: her best letter, or her wings'", () => {
+    // Peregrina is a closer; with gliding wings alone the players that name no position run her in front
+    const s = { ...begin("peregrina", true, ["falke"]), skillPoints: 80 };
+    const paid = (input: RunInput) =>
+      input.kind === "workshop:visit"
+        ? input.ops.flatMap((o) => (o.op === "learn-skill" ? [o.skillId] : []))
+        : [];
+    const hinted = { ...s, skillHints: { "lead-kick": 0 } };
+    expect(paid(carefulPolicy(v5, hinted))).toEqual(["lead-kick"]);
+    expect(paid(lowestStatPolicy(v5, hinted))).toEqual(["lead-kick"]);
+    expect(paid(attentivePolicy(v5, hinted))).not.toContain("lead-kick");
+  });
+
+  it("plays whole seasons of the ten: every skill it pays for is hers and can still fire", () => {
+    let paid = 0;
+    for (const id of v5.content.falconess.keys()) {
+      let s = begin(id, true);
+      const whites = v5.content.getFalconess(id).repertoire?.whites ?? [];
+      for (let n = 0; s.status === "active"; n++) {
+        expect(n, id).toBeLessThan(500);
+        const input = referencePolicy(v5, s);
+        if (input.kind === "workshop:visit")
+          for (const op of input.ops) {
+            if (op.op !== "learn-skill") throw new Error("the policy only learns");
+            paid++;
+            const white = v5.content.getSkill(op.skillId).upgradeOf ?? op.skillId;
+            expect(whites, `${id} ${op.skillId}`).toContain(white);
+            expect(fires(s, op.skillId, bestLetterPosition(v5, s)), `${id} ${op.skillId}`).toBe(
+              true,
+            );
+          }
+        s = advanceSeason(v5, s, input);
+      }
+    }
+    expect(paid).toBeGreaterThan(0);
   });
 });

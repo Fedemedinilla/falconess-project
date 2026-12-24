@@ -21,6 +21,7 @@ import {
   newSeason,
   type Ruleset,
   type SimContext,
+  withRepertoire,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
 import { balanceRuleset, courseFor, draftContent } from "./drafts.js";
@@ -110,7 +111,7 @@ const STATS = ["agility", "stamina", "technique", "courage", "intelligence"] as 
  * What a finished season leaves, for a season report (it served `balance:sr`, ADR-0026 removed it):
  * final stats, grade and its black box's stars. Extra sums; the guardrails read none of them.
  */
-function addOutcome(
+export function addOutcome(
   ctx: SimContext,
   add: (k: string, v: number) => void,
   s: SeasonState,
@@ -230,12 +231,12 @@ export function runBalanceJob(job: BalanceJob): JobResult {
         content: draftContent(job.rs, loadSeasonContent(R.version)),
       };
       for (let i = job.k0; i < job.k1; i++) {
-        const start: RunInput = {
+        const start = withRepertoire(ctx, {
           kind: "start",
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents: [],
-        };
+        });
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {
@@ -258,13 +259,13 @@ export function runBalanceJob(job: BalanceJob): JobResult {
       };
       const parents = job.parents.map((f, i) => e1Box(ctx, job.falconess, f, i));
       for (let i = job.k0; i < job.k1; i++) {
-        const start: RunInput = {
+        const start = withRepertoire(ctx, {
           kind: "start",
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents,
           difficulty: job.difficulty,
-        };
+        });
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {
@@ -315,9 +316,10 @@ export function runBalanceJob(job: BalanceJob): JobResult {
  * One of E1's boxes: a v3 box with the chosen stat factor. Its position factor is her worst letter
  * at 1 star, so a lifted letter never changes where she runs; no distance, no skills. The box is of
  * another Falconess, a different one for each parent (ADR-0022 §5, kin rule): whose box it is
- * moves nothing in the season, only who may carry it.
+ * moves nothing in the season, only who may carry it. `season-batch -- --loaded-boxes` adds skills to
+ * the same boxes.
  */
-function e1Box(
+export function e1Box(
   ctx: SimContext,
   falconessId: string,
   factor: { stat: StatName; stars: 1 | 2 | 3 },

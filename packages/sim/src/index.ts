@@ -19,6 +19,8 @@ export {
   sparkExchange,
   topRarity,
 } from "./gacha/roll.js";
+// ADR-0042: the reference policy asks it before she pays for a skill
+export { firesIn } from "./race/entry.js";
 export {
   canonicalJson,
   DETERMINISM_EXTRAS,

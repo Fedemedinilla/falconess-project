@@ -14,12 +14,14 @@ import { describe, expect, it } from "vitest";
  * With her own growth in the v5 (ADR-0041), 1000 per base: Eleonora 81,6 / 81,0 and 78,6 / 76,8.
  * Margin for B4 and E1 (owner 2026-12-22, ADR-0028 §14), 1000 per base: Caracara's Normal goals run
  * another ×1,015 (83,1 / 83,6) and Peregrina's T48 goes to 1220 ‰ (80,6 / 75,7).
+ * With the repertoires (owner 2026-12-23, ADR-0042) both of them went over the 82 % of the plan, so
+ * Peregrina's T48 goes to 1230 ‰ (81,8 / 76,9) and Cernícala's to 1210 ‰ (80,9 / 81,7).
  */
 const V5 = loadSeasonContent("v5");
 const V4 = loadSeasonContent("v4");
 const WANT: Record<string, number> = {
-  peregrina: 1220,
-  cernicala: 1200,
+  peregrina: 1230,
+  cernicala: 1210,
   caracara: 1300,
   alcotana: 1310,
   eleonora: 1330,

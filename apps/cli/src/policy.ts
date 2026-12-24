@@ -1,17 +1,22 @@
-import type {
-  ActiveSkill,
-  Distance,
-  FalconessStats,
-  Position,
-  RunInput,
-  SeasonState,
-  TrainingKind,
-  WorkshopOp,
+import {
+  type ActiveSkill,
+  type Course,
+  courseLength,
+  DEFAULT_POSITION,
+  type Distance,
+  type FalconessStats,
+  type Position,
+  type RunInput,
+  type SeasonState,
+  type TrainingKind,
+  type WorkshopOp,
 } from "@falconess/schema";
 import {
   actionBlock,
   crewSyncOf,
   distanceOfLength,
+  type FlightConstants,
+  firesIn,
   flightOf,
   goldUnlocked,
   hangarManufacturers,
@@ -19,6 +24,7 @@ import {
   kitOf,
   learnCap,
   lowestStat,
+  offered,
   RULESET_V1,
   RULESET_V2,
   type Ruleset,
@@ -62,15 +68,47 @@ export function needsRepair(ctx: SimContext, state: SeasonState): boolean {
   return current * 1000 < REPAIR_BELOW_PM * max;
 }
 
+/** The distance a course is raced at. */
+const distanceOf = (F: FlightConstants, course: Course): Distance =>
+  distanceOfLength(F, courseLength(course) * 1000);
+
+/** The position a goal race runs in when the week's input names none (ADR-0008): her wings'. */
+const wingsPosition = (ctx: SimContext, state: SeasonState): Position =>
+  DEFAULT_POSITION[ctx.content.getFrame(state.equippedFrame).style];
+
+/**
+ * Whether `skill` can fire in a goal race on `course`: one with a `segment` needs a segment of its
+ * type there. In a season with a repertoire (ADR-0042) its position and distance count too
+ * (`firesIn`, the race's own rule), so she never pays for one the race would leave out; without the
+ * mark she still buys those, as v1-v4 and the v5 seasons before it did.
+ */
+export function canFire(
+  ctx: SimContext,
+  state: SeasonState,
+  skill: ActiveSkill,
+  course: Course,
+  position: Position,
+): boolean {
+  const { segment } = skill.trigger;
+  if (segment !== undefined && !course.segments.some((s) => s.type === segment)) return false;
+  const F = flightOf(ctx.ruleset);
+  if (state.repertoire !== true || F === null) return true;
+  return firesIn(skill.trigger, position, distanceOf(F, course));
+}
+
 /**
  * The generic actives worth learning now (ADR-0005 «Pasada 2», decision 2): actives no Falconess
  * owns (`uniqueTo` unset) that are not learned yet and whose trigger can fire on a goal course
- * still ahead (goal turn ≥ the state's turn). A `segment` trigger needs that segment type on one of
- * those courses; phase, position, heat and energy triggers can fire on any course. Cheapest first,
- * ties by id; with the kit rules on (v5, ADR-0028 §8) the hinted ones (her kit, a crew, a box)
- * come first and a gold she has no hint for is left out. Empty after the last goal race.
+ * still ahead (goal turn ≥ the state's turn), run in `position` (`canFire`). Cheapest first, ties by
+ * id; with the kit rules on (v5, ADR-0028 §8) the hinted ones (her kit, a crew, a box) come first
+ * and a gold she has no hint for is left out. In a season with a repertoire (ADR-0042) only what
+ * her workshop teaches her (`offered`). Empty after the last goal race.
  */
-export function usefulGenericActives(ctx: SimContext, state: SeasonState): ActiveSkill[] {
+export function usefulGenericActives(
+  ctx: SimContext,
+  state: SeasonState,
+  position: Position = bestLetterPosition(ctx, state),
+): ActiveSkill[] {
   const courses = seasonGoalsOf(ctx, state)
     .filter((g) => g.turn >= state.turn)
     .map((g) => ctx.content.getCourse(g.courseId));
@@ -78,16 +116,14 @@ export function usefulGenericActives(ctx: SimContext, state: SeasonState): Activ
   const out: ActiveSkill[] = [];
   for (const skill of ctx.content.skills.values()) {
     if (skill.kind !== "active" || skill.uniqueTo !== undefined) continue;
-    // ADR-0028 §7: only the skills of her ruleset
-    if (!skillAvailable(ctx, skill.id)) continue;
+    // ADR-0028 §7: only the skills of her ruleset; ADR-0042: hers and what her boxes opened
+    if (!skillAvailable(ctx, skill.id) || !offered(ctx, state, skill.id)) continue;
     if (state.learnedSkills.includes(skill.id)) continue;
     // §7: a gold over a white she has, never a white already upgraded
     if (!upgradeAllows(ctx, state.learnedSkills, skill.id)) continue;
     // §8 (F-8c): a gold she has no hint for is locked
     if (!goldUnlocked(ctx, state, skill.id)) continue;
-    const segment = skill.trigger.segment;
-    if (segment !== undefined && !courses.some((c) => c.segments.some((s) => s.type === segment)))
-      continue;
+    if (!courses.some((c) => canFire(ctx, state, skill, c, position))) continue;
     // at the price she pays: a box's discount comes off (ADR-0020)
     out.push({ ...skill, cost: skillCost(ctx, state, skill.id) });
   }
@@ -120,12 +156,12 @@ function spendsAllNow(ctx: SimContext, state: SeasonState): boolean {
  * the lowest-stat training ends a season with 25-50 points, so the rule never fires in the
  * reference seasons (ADR-0005 «Pasada 2»).
  */
-export function skillsToLearn(ctx: SimContext, state: SeasonState): string[] {
+export function skillsToLearn(ctx: SimContext, state: SeasonState, position?: Position): string[] {
   let points = state.skillPoints;
   let room = learnCap(ctx, state) - state.learnedSkills.length;
   const out: string[] = [];
   const spendAll = spendsAllNow(ctx, state);
-  for (const skill of usefulGenericActives(ctx, state)) {
+  for (const skill of usefulGenericActives(ctx, state, position)) {
     // ADR-0028 §7: a gold takes its white's place and needs no room
     const gold = skill.upgradeOf !== undefined;
     if (skill.cost > points) {
@@ -172,10 +208,15 @@ function visitsThisTurn(state: SeasonState): number {
  * The workshop visit every policy makes: repair a worn frame, learn the useful generic actives.
  * On a ruleset with `workshopVisit` (v3, ADR-0018) it is a visit that does not spend the week, with
  * only the skills (no wear to repair, and no policy swaps wings), made when there is something to
- * learn and at most `MAX_VISITS_PER_TURN` times a week.
+ * learn and at most `MAX_VISITS_PER_TURN` times a week. `position` is where the policy runs her
+ * goal races.
  */
-function workshopVisit(ctx: SimContext, state: SeasonState): RunInput | undefined {
-  const skills = skillsToLearn(ctx, state);
+function workshopVisit(
+  ctx: SimContext,
+  state: SeasonState,
+  position: Position,
+): RunInput | undefined {
+  const skills = skillsToLearn(ctx, state, position);
   if (ctx.ruleset.season.workshopVisit) {
     if (skills.length === 0 || visitsThisTurn(state) >= MAX_VISITS_PER_TURN) return undefined;
     return {
@@ -198,7 +239,7 @@ function workshopVisit(ctx: SimContext, state: SeasonState): RunInput | undefine
  */
 export function lowestStatPolicy(ctx: SimContext, state: SeasonState): RunInput {
   if (state.pendingEvent) return { kind: "event:choose", option: 0 };
-  const visit = workshopVisit(ctx, state);
+  const visit = workshopVisit(ctx, state, wingsPosition(ctx, state));
   if (visit) return visit;
   if (state.fatigue >= REST_AT_FATIGUE) return { kind: "rest" };
   return { kind: lowestStatTraining(state.stats) };
@@ -236,7 +277,7 @@ export function carefulPolicy(
   opts: CarefulOptions = CAREFUL,
 ): RunInput {
   if (state.pendingEvent) return { kind: "event:choose", option: 0 };
-  const visit = workshopVisit(ctx, state);
+  const visit = workshopVisit(ctx, state, wingsPosition(ctx, state));
   if (visit) return visit;
   const target = lowestStatTraining(state.stats);
   const R = ctx.ruleset;
@@ -294,9 +335,7 @@ export function longestGoalDistance(ctx: SimContext, state: SeasonState): Distan
   const ahead = goals.filter((g) => g.turn >= state.turn);
   let best = -1;
   for (const g of ahead.length > 0 ? ahead : goals) {
-    const course = ctx.content.getCourse(g.courseId);
-    const lengthMm = course.segments.reduce((n, seg) => n + seg.length, 0) * 1000;
-    best = Math.max(best, DISTANCE_ORDER.indexOf(distanceOfLength(F, lengthMm)));
+    best = Math.max(best, DISTANCE_ORDER.indexOf(distanceOf(F, ctx.content.getCourse(g.courseId))));
   }
   return DISTANCE_ORDER[best];
 }
@@ -414,9 +453,10 @@ export function attentivePolicy(
 ): RunInput {
   if (state.pendingEvent) return { kind: "event:choose", option: 0 };
   const R = ctx.ruleset;
+  const position = bestLetterPosition(ctx, state);
   // ADR-0018: with a free visit she learns as soon as she can pay, and keeps her week
   if (R.season.workshopVisit || needsRepair(ctx, state)) {
-    const visit = workshopVisit(ctx, state);
+    const visit = workshopVisit(ctx, state, position);
     if (visit) return visit;
   }
   const raceWeek = seasonGoalsOf(ctx, state).some((g) => g.turn === state.turn);
@@ -426,7 +466,7 @@ export function attentivePolicy(
     input.kind !== "event:choose" &&
     input.kind !== "start" &&
     input.kind !== "workshop:visit"
-      ? { ...input, position: bestLetterPosition(ctx, state) }
+      ? { ...input, position }
       : input;
   const target = buildTraining(state.stats, build);
   // what vigor adds to the chance: a risk flight's fixed chance never sends her to rest
@@ -441,7 +481,7 @@ export function attentivePolicy(
     // skills (v3 has visited above already)
     const visit =
       !R.season.workshopVisit && skillsToLearn(ctx, state).length >= opts.learnAtOnce
-        ? workshopVisit(ctx, state)
+        ? workshopVisit(ctx, state, position)
         : undefined;
     return withPosition(visit ?? { kind: "train:simulator" });
   }

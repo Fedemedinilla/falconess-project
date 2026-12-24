@@ -10,7 +10,6 @@ import type {
   Falconess,
   Position,
   RaceEntry,
-  RunInput,
   SeasonGoal,
   SeasonState,
 } from "@falconess/schema";
@@ -28,6 +27,7 @@ import {
   simulateRace,
   skillsForRace,
   uniqueSkillsOf,
+  withRepertoire,
 } from "@falconess/sim";
 import { seasonContext } from "../args.js";
 import { courseLengthM, POS } from "../balance/field.js";
@@ -78,9 +78,9 @@ export function measuredPositions(falconess: Pick<Falconess, "positionAptitude">
 }
 
 /**
- * Season `k` of the job with the reference player (no parents, the reference hangar): each goal
- * race with the state it runs on, her stats already scaled when the job says so. The season goes on
- * as it would without the measure.
+ * Season `k` of the job with the reference player (no parents, the reference hangar, her repertoire
+ * if the ruleset has one, ADR-0042): each goal race with the state it runs on, her stats already
+ * scaled when the job says so. The season goes on as it would without the measure.
  */
 export function* goalRaces(
   ctx: SimContext,
@@ -88,13 +88,13 @@ export function* goalRaces(
   k: number,
 ): Generator<{ goal: SeasonGoal; state: SeasonState }> {
   const scale = job.statScalePm;
-  const start: RunInput = {
+  const start = withRepertoire(ctx, {
     kind: "start",
     falconessId: job.falconess,
     hangar: [...REFERENCE_HANGAR],
     parents: [],
     ...(job.difficulty === "normal" ? {} : { difficulty: job.difficulty }),
-  };
+  });
   let s = newSeason(ctx, `${job.base}-${k}`, start);
   while (s.status === "active") {
     const input = referencePolicy(ctx, s);
