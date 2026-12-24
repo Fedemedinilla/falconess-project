@@ -293,6 +293,9 @@ describe("repertoire (ADR-0042)", () => {
     const marked = RunInput.parse({ repertoire: true, ...start, difficulty: "exigente" });
     expect(Object.keys(marked)).toEqual([...Object.keys(bare), "repertoire"]);
     expect(RunInput.safeParse({ ...start, repertoire: false }).success).toBe(false);
+    const byPosition = RunInput.parse({ bondByPosition: true, ...marked });
+    expect(Object.keys(byPosition)).toEqual([...Object.keys(marked), "bondByPosition"]);
+    expect(RunInput.safeParse({ ...marked, bondByPosition: false }).success).toBe(false);
   });
 });
 

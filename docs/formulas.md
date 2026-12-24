@@ -373,6 +373,7 @@ Intención: que cada Falconess compre distinto, como una trainee de Umamusume co
 propias, y que la cuadrilla elegida pese en lo que aprende. Cada pista es un descuento en ‰ sobre el
 precio y todas suman con las de las cajas hasta `skillDiscountMaxPm` (500):
 `pista′ = min(500, pista + paso)`; la dorada del vínculo usa `pista′ = min(500, max(pista, bondGoldPm))`.
+Cuál es: primero una que se dispare en la posición de su mejor letra (ADR-0043).
 El precio sigue siendo `fl(costo × (1000 − pista), 1000)`. Números de F-9c.1 (plan F-9c, dueño
 2026-12-13): kit 200 ‰ en sus dos blancas y sus dos doradas; pista de cuadrilla con 75 ‰ de chance
 por cuadrilla presente (era 150) y 100 ‰ por pista; dorada del vínculo 300 ‰ (era 500), así que una

@@ -110,6 +110,17 @@ Decisiones que llegaron del Manager:
 - En la pregunta del plan del repertorio se decidió por: el plan entero, que toca motor y esquema en la v5, en cuatro PR: la medida, el motor apagado, los diez repertorios y el taller (Federico, card, 23/12/2026).
 - En la pregunta de qué sabe cada Falconess al empezar la temporada se decidió por: su única y una blanca propia (Federico, card, 23/12/2026).
 - En la pregunta de las habilidades de kit que casi no se disparan se decidió por: cambiar esos kits ahora, y volver a medirlos después de la tanda 3 (Federico, card, 23/12/2026).
+- En la pregunta del PR 3 de la tanda 2 se decidió por: mergear #227 con los diez repertorios y las dos finales de Exigente (Federico, vía el Manager, 24/12/2026).
+- En la pregunta del tamaño del PR 3 de la tanda 2 se decidió por: 21 archivos en un solo PR (Federico, 24/12/2026).
+
+Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv49N1zWgvTJ):
+
+- En la pregunta de la dorada del vínculo se decidió por: la cuadrilla enseña primero una que se dispare en su posición (Federico, card, 24/12/2026).
+- En la pregunta de Coraje e Inteligencia se decidió por: Coraje empuja en el final e Inteligencia en el medio, sin castigar a quien las tiene bajas (Federico, card, 24/12/2026).
+- En la pregunta de las carreras opcionales se decidió por: entran, con los números de octubre (Federico, card, 24/12/2026).
+- En la pregunta de los eventos se decidió por: vuelven unos diez, cortos y con dos opciones, empezando por las cuadrillas (Federico, card, 24/12/2026).
+- En la pregunta de las metas se decidió por: Exigente más duro antes de la final, y en Normal podio en las dos últimas metas (Federico, card, 24/12/2026).
+- En la pregunta de dónde va la tanda 3 se decidió por: todo en la v5, con aviso a Federico antes de cada PR que corte una temporada a medio jugar (Federico, card, 24/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).

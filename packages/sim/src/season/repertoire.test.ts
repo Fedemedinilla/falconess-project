@@ -16,7 +16,13 @@ import {
 } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 // the web and the CLI read these from the package: they are tested through its index
-import { kitWhitesOf, offered, repertoireOf, withRepertoire } from "../index.js";
+import {
+  bestLetterPosition,
+  kitWhitesOf,
+  offered,
+  repertoireOf,
+  withRepertoire,
+} from "../index.js";
 import { getRuleset, RULESET_V5, type Ruleset } from "../rulesets/index.js";
 import { WORKSHOP } from "../rulesets/v5/constants.js";
 import lists from "./__fixtures__/repertoires.json" with { type: "json" };
@@ -140,19 +146,23 @@ describe("the mark of the start (ADR-0042)", () => {
   it("withRepertoire marks a start only when the content brings her repertoire", () => {
     const plain = start("peregrina", { difficulty: "exigente" });
     expect(withRepertoire(BARE, plain)).toBe(plain);
-    expect(withRepertoire(REP, plain)).toEqual({ ...plain, repertoire: true });
+    expect(withRepertoire(REP, plain)).toEqual({
+      ...plain,
+      repertoire: true,
+      bondByPosition: true,
+    });
     expect(plain.repertoire).toBeUndefined();
     const one: SimContext = { ...REP, content: contentWith({ lanaria: list("lanaria") }) };
     expect(withRepertoire(one, plain)).toBe(plain);
     expect(withRepertoire(one, start("lanaria")).repertoire).toBe(true);
   });
 
-  it("the mark goes last in the JSON, where the schema puts it: the box's hash is the same", () => {
+  it("the marks go last in the JSON, where the schema puts it: the box's hash is the same", () => {
     const plain = start("peregrina", { difficulty: "exigente" });
     const again: Start = { repertoire: true, ...plain };
     for (const s of [plain, again]) {
       const m = withRepertoire(REP, s);
-      expect(Object.keys(m).at(-1)).toBe("repertoire");
+      expect(Object.keys(m).slice(-2)).toEqual(["repertoire", "bondByPosition"]);
       expect(JSON.stringify(RunInput.parse(m))).toBe(JSON.stringify(m));
     }
   });
@@ -170,6 +180,11 @@ describe("the mark of the start (ADR-0042)", () => {
         );
       }
     }
+  });
+
+  it("rejects bondByPosition without a repertoire: it would only change her box (ADR-0043)", () => {
+    const alone = start("peregrina", { bondByPosition: true });
+    expect(() => startSeason(REP, "x", alone)).toThrow(/bondByPosition needs/);
   });
 
   it("rejects a repertoire with a white the ruleset retired, which the calendar cannot see", () => {
@@ -654,6 +669,57 @@ describe("the gold of a full bond (ADR-0042)", () => {
     return gold;
   };
 
+  /** A season started before ADR-0043: her repertoire, and no `bondByPosition`. */
+  const before = (id: string): SeasonState => {
+    const { bondByPosition: _, ...first } = withRepertoire(REP, start(id));
+    const s = startSeason(REP, `rep-${id}`, first);
+    expect(s.bondByPosition).toBeUndefined();
+    return s;
+  };
+  /** Every gold the crew teaches from here on, one full bond after another. */
+  const all = (from: SeasonState, crew: string): (string | undefined)[] => {
+    let s = from;
+    const order: (string | undefined)[] = [];
+    for (let i = 0; i < 5; i++) {
+      order.push(taught(s, crew));
+      s = { ...s, skillHints: reach(s, crew).skillHints ?? {} };
+    }
+    return order;
+  };
+
+  it("is first one that fires in her best position, the crew's own among those (ADR-0043)", () => {
+    // Peregrina runs as a closer: Steinhaus's own, lead-kick, needs the lead
+    const s = marked("peregrina");
+    expect(s.bondByPosition).toBe(true);
+    expect(bestLetterPosition(REP, s)).toBe("closer");
+    expect(taught(before("peregrina"), "steinhaus")).toBe("lead-kick-gold");
+    expect(taught(s, "steinhaus")).toBe("clean-start-gold");
+    expect(taught(s, "lumiere")).toBe("curve-breath-gold");
+    // the one that does not fire comes last, never nothing
+    expect(all(s, "steinhaus")).toEqual([
+      "clean-start-gold",
+      "curve-breath-gold",
+      "lead-kick-gold",
+      undefined,
+      undefined,
+    ]);
+    // Caracara runs in the pack: the locked one that fires, then the open ones
+    expect(all(marked("caracara"), "koryu")).toEqual([
+      "clean-start-gold",
+      "pack-breath-gold",
+      "curve-breath-gold",
+      "lead-kick-gold",
+      undefined,
+    ]);
+  });
+
+  it("follows the letters of this season, not the ones she was born with", () => {
+    const s = marked("peregrina");
+    const lead = { ...s, positionAptitude: { ...s.positionAptitude, lead: "S" as const } };
+    expect(bestLetterPosition(REP, lead)).toBe("lead");
+    expect(taught(lead, "steinhaus")).toBe("lead-kick-gold");
+  });
+
   it("is the crew's own when it is hers and it still gains", () => {
     expect(taught(marked("caracara"), "boneyard")).toBe("pack-breath-gold");
     // the crew's is Peregrina's old kit, not her repertoire: another of hers
@@ -661,14 +727,9 @@ describe("the gold of a full bond (ADR-0042)", () => {
   });
 
   it("else another gold of hers: the locked ones first, then the open ones, in her list's order", () => {
-    // Caracara's golds: pack-breath and curve-breath (her kit, open), lead-kick and clean-start
-    let s = marked("caracara");
-    const order: (string | undefined)[] = [];
-    for (let i = 0; i < 5; i++) {
-      order.push(taught(s, "boneyard"));
-      s = { ...s, skillHints: reach(s, "boneyard").skillHints ?? {} };
-    }
-    expect(order).toEqual([
+    // Caracara's golds: pack-breath and curve-breath (her kit, open), lead-kick and clean-start.
+    // A season started before ADR-0043 keeps this order whatever her position
+    expect(all(before("caracara"), "boneyard")).toEqual([
       "pack-breath-gold",
       "lead-kick-gold",
       "clean-start-gold",
@@ -693,9 +754,12 @@ describe("the gold of a full bond (ADR-0042)", () => {
       ...s,
       learnedSkills: [...s.learnedSkills, "pack-breath-gold", "lead-kick"],
     };
-    expect(taught(gold, "boneyard")).toBe("lead-kick-gold");
-    const all = { ...s, learnedSkills: [...s.learnedSkills, ...goldsOf(list("caracara").whites)] };
-    expect(taught(all, "boneyard")).toBeUndefined();
+    expect(taught(gold, "boneyard")).toBe("clean-start-gold");
+    const every = {
+      ...s,
+      learnedSkills: [...s.learnedSkills, ...goldsOf(list("caracara").whites)],
+    };
+    expect(taught(every, "boneyard")).toBeUndefined();
   });
 
   it("a crew that teaches no gold teaches none of hers either", () => {

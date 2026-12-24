@@ -177,3 +177,29 @@ describe("v5 seasons without a repertoire replay byte for byte, with their black
     expect(kinds).toContain("workshop:visit");
   });
 });
+
+/**
+ * Three whole v5 seasons recorded on `318b2f1`, before ADR-0043, with the repertoire's mark alone:
+ * in each a full bond taught «lead-kick-gold» to one who does not run in the lead, and she bought
+ * it. Without `bondByPosition` they keep the order they were played with. Recording them again
+ * follows the rule of the ten above.
+ */
+describe("v5 seasons with a repertoire and without bondByPosition replay byte for byte", () => {
+  const recorded = read("v5-repertoire-seasons.jsonl");
+  const ctx: SimContext = { ruleset: getRuleset("v5"), content: loadSeasonContent("v5") };
+
+  it("the three recorded seasons; with the mark, none is the same", { timeout: 30_000 }, () => {
+    expect(recorded.map((s) => startOf(s).falconessId)).toEqual([
+      "peregrina",
+      "cernicala",
+      "caracara",
+    ]);
+    for (const s of recorded) {
+      expect(startOf(s)).toMatchObject({ repertoire: true });
+      expect(startOf(s)).not.toHaveProperty("bondByPosition");
+      expect(replayed(ctx, s), s.id).toBe(s.digest);
+      const inputs = [withRepertoire(ctx, startOf(s)), ...s.inputs.slice(1)];
+      expect(replayed(ctx, { ...s, inputs }), s.id).not.toBe(s.digest);
+    }
+  });
+});

@@ -72,28 +72,33 @@ describe("crewGold with her repertoire (ADR-0042): the gold she really gets", ()
   const bondHints = (s: SeasonState) =>
     s.log.flatMap((e) => e.hints ?? []).filter((h) => h.source === "bond");
 
-  it("on the way: the crew's own gold when it is hers, else one of hers with no promise", () => {
+  it("on the way: the crew's own gold when it is the one she gets, else no promise", () => {
     const s = start({ bond: { steinhaus: 60, lumiere: 60, koryu: 60, altair: 60 } });
-    const own = { gold: "lead-kick-gold", status: "bond", toGo: 40 };
-    expect(crewGold(v5, s, "steinhaus")).toEqual(own);
-    expect(crewGold(v5, s, "lumiere")).toMatchObject({ gold: "curve-breath-gold", status: "bond" });
+    const own = { gold: "curve-breath-gold", status: "bond", toGo: 40 };
+    expect(crewGold(v5, s, "lumiere")).toEqual(own);
+    // hers, but she runs as a closer and it needs the lead: it will be another (ADR-0043)
+    expect(crewGold(v5, s, "steinhaus")).toMatchObject({ gold: "lead-kick-gold", ...nameless });
     expect(crewGold(v5, s, "koryu")).toMatchObject(nameless);
     expect(crewGold(v5, s, "altair")).toMatchObject(nameless);
     // hers but already learned: it will be another
-    const got = { ...s, learnedSkills: [...s.learnedSkills, "lead-kick-gold"] };
-    expect(crewGold(v5, got, "steinhaus")).toMatchObject(nameless);
+    const got = { ...s, learnedSkills: [...s.learnedSkills, "curve-breath-gold"] };
+    expect(crewGold(v5, got, "lumiere")).toMatchObject(nameless);
   });
 
   it("another too when her hint on the crew's own is already what the bond gives", () => {
     const pm = kitOf(v5).bondGoldPm;
     const hinted = (hint: number, bond: number) =>
-      start({ skillHints: { "lead-kick-gold": hint }, bond: { steinhaus: bond } });
-    expect(crewGold(v5, hinted(pm - 1, 60), "steinhaus")).toMatchObject({ status: "bond" });
-    expect(crewGold(v5, hinted(pm, 60), "steinhaus")).toMatchObject(nameless);
+      start({
+        skillHints: { "curve-breath-gold": hint },
+        bond: { lumiere: bond },
+        hangar: ["sylphe"],
+      });
+    expect(crewGold(v5, hinted(pm - 1, 60), "lumiere")).toMatchObject({ status: "bond" });
+    expect(crewGold(v5, hinted(pm, 60), "lumiere")).toMatchObject(nameless);
     // and at 100 it does teach another
-    const after = advanceSeason(v5, hinted(pm, 99), outing("steinhaus"));
+    const after = advanceSeason(v5, hinted(pm, 99), outing("lumiere"));
     expect(bondHints(after)).toHaveLength(1);
-    expect(bondHints(after)[0]?.skill).not.toBe("lead-kick-gold");
+    expect(bondHints(after)[0]?.skill).not.toBe("curve-breath-gold");
   });
 
   it("at 100 it is the one the log names, not the crew's own, and the notice says the same", () => {

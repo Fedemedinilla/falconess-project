@@ -56,9 +56,15 @@ export const RunInput = z.discriminatedUnion("kind", [
     difficulty: Difficulty.optional(),
     /**
      * ADR-0042: the season is played with her repertoire; absent = without it, as every save made
-     * before it. Last on purpose: the box hashes the inputs with their keys in this order.
+     * before it. The marks go last on purpose: the box hashes the inputs with their keys in this
+     * order.
      */
     repertoire: z.literal(true).optional(),
+    /**
+     * ADR-0043: a full bond teaches first a gold that fires in her best position; absent = the
+     * order of ADR-0042, as every save made before it. Only with `repertoire`.
+     */
+    bondByPosition: z.literal(true).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -191,6 +197,8 @@ export const SeasonState = z.strictObject({
   difficulty: Difficulty.optional(),
   /** ADR-0042: the season is played with her repertoire (the mark of its `start`). */
   repertoire: z.literal(true).optional(),
+  /** ADR-0043: a full bond looks at her best position (the mark of its `start`). */
+  bondByPosition: z.literal(true).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).

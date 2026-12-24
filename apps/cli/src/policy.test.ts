@@ -8,6 +8,7 @@ import {
 } from "@falconess/schema";
 import {
   advanceSeason,
+  bestLetterPosition,
   distanceOfLength,
   firesIn,
   flightOf,
@@ -29,7 +30,6 @@ import { describe, expect, it } from "vitest";
 import {
   agilityOnlyBuild,
   attentivePolicy,
-  bestLetterPosition,
   buildTraining,
   carefulPolicy,
   intendedBuild,
