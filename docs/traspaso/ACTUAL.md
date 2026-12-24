@@ -133,6 +133,8 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de los eventos se decidió por: vuelven unos diez, cortos y con dos opciones, empezando por las cuadrillas (Federico, card, 24/12/2026).
 - En la pregunta de las metas se decidió por: Exigente más duro antes de la final, y en Normal podio en las dos últimas metas (Federico, card, 24/12/2026).
 - En la pregunta de dónde va la tanda 3 se decidió por: todo en la v5, con aviso a Federico antes de cada PR que corte una temporada a medio jugar (Federico, card, 24/12/2026).
+- En la pregunta de #229 se decidió por: mergeado con Squash (Federico, vía el Manager, 24/12/2026).
+- En la pregunta de roadmap-2026#131 se decidió por: mergeado con Squash (Federico, vía el Manager, 24/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
