@@ -411,9 +411,9 @@ describe("the mark of her repertoire", () => {
     const game = new GameController(seasonContent, store);
     expect(game.start("peregrina", HANGAR, "mark", "exigente")).toBe(true);
     const [start] = game.getSnapshot().run?.inputs ?? [];
-    expect(start).toMatchObject({ kind: "start", repertoire: true });
+    expect(start).toMatchObject({ kind: "start", repertoire: true, bondByPosition: true });
     // last in the JSON: a box's id reads the inputs in this order (ADR-0042)
-    expect(Object.keys(start ?? {}).at(-1)).toBe("repertoire");
+    expect(Object.keys(start ?? {}).slice(-2)).toEqual(["repertoire", "bondByPosition"]);
     for (let i = 0; i < 4; i++) {
       const s = game.getSnapshot().run?.state;
       if (!s) throw new Error("no run");

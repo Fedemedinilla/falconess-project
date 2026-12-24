@@ -19,6 +19,7 @@
 import type { BlackBox, Grade, RunInput, SeasonGoal, SeasonState } from "@falconess/schema";
 import {
   advanceSeason,
+  bestLetterPosition,
   kitWhitesOf,
   newSeason,
   offered,
@@ -35,14 +36,7 @@ import {
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
 import { e1Box } from "./balance/jobs.js";
 import { goalFlagged, placeCounts } from "./goal-rate.js";
-import {
-  bestLetterPosition,
-  canFire,
-  POLICIES,
-  type PolicyName,
-  REFERENCE_HANGAR,
-  referencePolicy,
-} from "./policy.js";
+import { canFire, POLICIES, type PolicyName, REFERENCE_HANGAR, referencePolicy } from "./policy.js";
 
 /** A season policy: the week's input from the state. */
 export type SeasonPolicy = (ctx: SimContext, state: SeasonState) => RunInput;

@@ -13,6 +13,7 @@ import {
 } from "@falconess/schema";
 import {
   actionBlock,
+  bestLetterPosition,
   crewSyncOf,
   distanceOfLength,
   type FlightConstants,
@@ -389,16 +390,6 @@ export function buildTraining(stats: FalconessStats, build: BuildTargets): Train
     }
   }
   return pick;
-}
-
-/** Her best position letter (ties: her preferred position, then lead, pack, stalk, closer). */
-export function bestLetterPosition(ctx: SimContext, state: SeasonState): Position {
-  const f = ctx.content.getFalconess(state.falconessId);
-  const order: Position[] = [f.preferredPosition, "lead", "pack", "stalk", "closer"];
-  const rank = (p: Position) => "SABCDEFG".indexOf(state.positionAptitude[p]);
-  let best = order[0] ?? "lead";
-  for (const p of order) if (rank(p) < rank(best)) best = p;
-  return best;
 }
 
 /** The action of the last week played (event choices and workshop visits skipped), if any. */

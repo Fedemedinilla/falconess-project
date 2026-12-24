@@ -119,7 +119,7 @@ carreras (+0,19 ± 0,07 y +0,30 ± 0,07 m). Con las otras tres llega a 5 blancas
   cerradas (`packages/sim/src/season/repertoire.ts:156`), y en Peregrina, Cernícala y Caracara esa es la
   de Escapada final, que solo se dispara en Punta. En la posición en que las corre la jugadora de
   referencia no se dispara el 91, el 73 y el 61 % de las doradas de vínculo (200 temporadas cada una); en
-  las otras siete, ninguna.
+  las otras siete, ninguna. Se arregló en las temporadas nuevas con ADR-0043.
 - **El tope de 6 no frena a un kit.** Salida limpia y Curva respirada ya están en 6 repertorios, y
   Curva respirada llega solo con kits: un séptimo kit la llevaría a 7.
 - **Una habilidad a la vez.** No se mide cómo se combinan dos, ni con padres, ni con las que ya

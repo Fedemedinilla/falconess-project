@@ -1,4 +1,4 @@
-import type { Repertoire, RunInput, SeasonState } from "@falconess/schema";
+import type { Position, Repertoire, RunInput, SeasonState } from "@falconess/schema";
 import type { Draft, SimContext } from "./context.js";
 import { goldFor, goldOf, goldUnlocked, hintCap, skillAvailable } from "./workshop.js";
 
@@ -13,14 +13,15 @@ type StartInput = Extract<RunInput, { kind: "start" }>;
 type Marked = Pick<SeasonState, "falconessId" | "repertoire">;
 
 /**
- * The start of a new season, with the mark when the content brings her repertoire; the same start
- * when it does not. The one place that sets it. The mark goes last: the box hashes the inputs with
+ * The start of a new season, with its marks (`repertoire`, and ADR-0043's `bondByPosition`) when
+ * the content brings her repertoire; the same start when it does not. The one place that sets them.
+ * They go last: the box hashes the inputs with
  * their keys in the schema's order (`stableInputsHash`).
  */
 export function withRepertoire(ctx: Pick<SimContext, "content">, start: StartInput): StartInput {
   if (ctx.content.getFalconess(start.falconessId).repertoire === undefined) return start;
-  const { repertoire: _, ...rest } = start;
-  return { ...rest, repertoire: true };
+  const { repertoire: _, bondByPosition: __, ...rest } = start;
+  return { ...rest, repertoire: true, bondByPosition: true };
 }
 
 /**
@@ -136,9 +137,35 @@ export function crewHintsWhite(ctx: SimContext, d: Draft, white: string): boolea
 }
 
 /**
+ * Her best position letter (ties: her preferred position, then lead, pack, stalk, closer). A rule
+ * of the season since ADR-0043, not only the reference player's: changing it moves saved seasons.
+ */
+export function bestLetterPosition(
+  ctx: SimContext,
+  state: Pick<SeasonState, "falconessId" | "positionAptitude">,
+): Position {
+  const f = ctx.content.getFalconess(state.falconessId);
+  const order: Position[] = [f.preferredPosition, "lead", "pack", "stalk", "closer"];
+  const rank = (p: Position) => "SABCDEFG".indexOf(state.positionAptitude[p]);
+  let best = f.preferredPosition;
+  for (const p of order) if (rank(p) < rank(best)) best = p;
+  return best;
+}
+
+/** Whether a gold can fire in `position`: its trigger names that one or none. */
+function firesInPosition(ctx: SimContext, gold: string, position: Position): boolean {
+  const skill = ctx.content.getSkill(gold);
+  if (skill.kind !== "active") return false;
+  const { runningPosition } = skill.trigger;
+  return runningPosition === undefined || runningPosition === position;
+}
+
+/**
  * The gold a crew teaches when her bond with it reaches the top (ADR-0028 §8): its own, `gold`,
  * without the mark. With it, its own if it is hers and `pm` ‰ still gains her something; else
  * another gold of hers that gains, the locked ones before the open ones, in her whites' order.
+ * With `bondByPosition` (ADR-0043) that whole order runs first over the golds that fire in her best
+ * position; the rest only when none of those gains.
  */
 export function bondGoldFor(
   ctx: SimContext,
@@ -149,9 +176,13 @@ export function bondGoldFor(
   const mine = repertoireOf(ctx, d);
   if (mine === undefined || gold === undefined) return gold;
   const top = Math.min(hintCap(ctx), pm);
-  const golds = mine.whites
+  const gaining = mine.whites
     .filter((w) => goldGains(ctx, d, w, top))
     .flatMap((w) => goldFor(ctx, w) ?? []);
+  const position = d.bondByPosition === true ? bestLetterPosition(ctx, d) : undefined;
+  const firing =
+    position === undefined ? [] : gaining.filter((g) => firesInPosition(ctx, g, position));
+  const golds = firing.length > 0 ? firing : gaining;
   if (golds.includes(gold)) return gold;
   return golds.find((g) => !goldUnlocked(ctx, d, g)) ?? golds[0];
 }

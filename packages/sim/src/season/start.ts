@@ -194,6 +194,8 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     throw new Error(`ruleset ${ctx.ruleset.version} has no Exigente difficulty`);
   // ADR-0042: throws on a mark with none to read, or with a skill the ruleset retired
   const repertoire = startingRepertoire(ctx, input);
+  if (repertoire === undefined && input.bondByPosition === true)
+    throw new Error("bondByPosition needs the season's repertoire (ADR-0043)");
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
     (f) => DEFAULT_POSITION[ctx.content.getFrame(f).style] === falconess.preferredPosition,
@@ -226,6 +228,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     falconessId: falconess.id,
     ...(input.difficulty === undefined ? {} : { difficulty: input.difficulty }),
     ...(repertoire === undefined ? {} : { repertoire: true as const }),
+    ...(input.bondByPosition === undefined ? {} : { bondByPosition: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,
