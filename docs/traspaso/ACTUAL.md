@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #222.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #229.
 
 ## Objetivo
 
@@ -37,6 +37,18 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 
 **La auditoría quedó cerrada** con #222, que trae esta línea. Los seis pasos A1 a A6 de `docs/ROADMAP.md` §12
 están hechos y lo que sigue ahí es mantenimiento.
+
+**Las tandas de Federico (23/12).** La 1 y la 2 están mergeadas; la 3 son nueve PR, de a uno.
+
+| Tanda | PR   | Qué                                                                    | Etiqueta  |
+| ----- | ---- | ---------------------------------------------------------------------- | --------- |
+| 1     | #223 | El taller dice qué hace cada habilidad antes de comprarla              |           |
+| 1     | #224 | Las carreras se ven más largas, sin tocar el motor                     |           |
+| 2     | #225 | La medida del repertorio y la regla que arma cada lista                |           |
+| 2     | #226 | El motor juega con el repertorio, detrás de una marca (ADR-0042)       | `balance` |
+| 2     | #227 | Los diez repertorios y dos finales de Exigente                         | `balance` |
+| 2     | #228 | El taller ofrece solo el repertorio, y lo heredado va en «De herencia» | `balance` |
+| 3     | #229 | La dorada del vínculo se dispara en su posición (ADR-0043)             | `balance` |
 
 ## Decisiones
 
@@ -121,6 +133,8 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de los eventos se decidió por: vuelven unos diez, cortos y con dos opciones, empezando por las cuadrillas (Federico, card, 24/12/2026).
 - En la pregunta de las metas se decidió por: Exigente más duro antes de la final, y en Normal podio en las dos últimas metas (Federico, card, 24/12/2026).
 - En la pregunta de dónde va la tanda 3 se decidió por: todo en la v5, con aviso a Federico antes de cada PR que corte una temporada a medio jugar (Federico, card, 24/12/2026).
+- En la pregunta de #229 se decidió por: mergeado con Squash (Federico, vía el Manager, 24/12/2026).
+- En la pregunta de roadmap-2026#131 se decidió por: mergeado con Squash (Federico, vía el Manager, 24/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).

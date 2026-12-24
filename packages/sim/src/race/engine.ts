@@ -135,6 +135,8 @@ type Ctx = {
   readonly dashExact: boolean;
   /** ADR-0029 §P2 (v5): holding back ahead of the window before the final; null = never. */
   readonly hold: HoldKnobs | null;
+  /** ADR-0044: courage or intelligence can push (the `statPush` log); false = never. */
+  readonly pushes: boolean;
   /**
    * PERF-3: flight knobs that `runnerTick` reads on every runner and tick, read once per race
    * (false without flight, as `F?.knob` was).
@@ -149,6 +151,8 @@ type Ctx = {
   readonly fHpHitFloor: boolean;
   /** Per lane: 1 until her start dash ends (the `cleanStart` log, only with `dashExact`). */
   startDash: Uint8Array;
+  /** Per lane: the last phase whose stat push was logged (only with `pushes`). */
+  pushPhase: Uint8Array;
   readonly posPerMm: number;
   readonly velPerMms: number;
   readonly pulseCostMe: number;
@@ -308,6 +312,8 @@ function runRace(
     vBase: units.vBase,
     dashExact: techniqueOf(ruleset).dashTechPm > 0,
     hold: ruleset.positions?.hold ?? null,
+    pushes:
+      ruleset.positions?.courageFinal !== undefined || ruleset.positions?.intelMiddle !== undefined,
     fLines: F1?.lines === true,
     fAirDraftBand: F1?.airDraftBand === true,
     fNeutral: F1?.neutralStyles === true,
@@ -364,6 +370,7 @@ function runRace(
     passEvent: new Int32Array(MAX_LANES * MAX_LANES).fill(-1),
     dirtyEvent: new Int32Array(MAX_LANES).fill(-1),
     startDash: new Uint8Array(MAX_LANES).fill(1),
+    pushPhase: new Uint8Array(MAX_LANES),
     passSideEvent: new Int32Array(MAX_LANES * MAX_LANES).fill(-1),
     swLast: false,
     passPending: 0,
@@ -497,6 +504,12 @@ function runnerTick(c: Ctx, i: number): boolean {
   if (ph === PH_FINAL && ((S.flags[i] ?? 0) & F_FINAL_ENTERED) === 0) {
     setFlag(S, i, F_FINAL_ENTERED);
     heatToEnergy(c, i);
+  }
+  if (c.pushes && ph !== c.pushPhase[i]) {
+    c.pushPhase[i] = ph;
+    const pushPm = T.statPush[i * 3 + ph] ?? 0;
+    if (pushPm > 0)
+      c.rec.statPush(t, i, posMm(c, i), ph === PH_FINAL ? "courage" : "intelligence", pushPm);
   }
   if (((S.flags[i] ?? 0) & F_PLAN_ACTIVE) === 0 && pos >= (T.planPoint[i] ?? 0)) {
     setFlag(S, i, F_PLAN_ACTIVE);

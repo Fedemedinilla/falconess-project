@@ -176,6 +176,20 @@ export type PositionKnobs = {
   readonly pacePm?: readonly (readonly [number, number, number])[];
   /** ADR-0029 §P4: technique over her mean pushes the final cruise; absent = never. */
   readonly techFinal?: TechFinalKnobs;
+  /** ADR-0044: courage over her mean pushes the final cruise; absent = never. */
+  readonly courageFinal?: StatPushKnobs;
+  /** ADR-0044: intelligence over her mean pushes the middle cruise; absent = never. */
+  readonly intelMiddle?: StatPushKnobs;
+};
+
+/**
+ * ADR-0044: the cruise pace of her position gains `fl(pm[position] × clamp(stat − mean, 0,
+ * overMax), 1000)` ‰ in the stat's phase, where `mean` is the mean of her five stats. A stat under
+ * her mean takes nothing away. `pm` per position code (lead, pack, stalk, closer).
+ */
+export type StatPushKnobs = {
+  readonly pm: readonly [number, number, number, number];
+  readonly overMax: number;
 };
 
 /**

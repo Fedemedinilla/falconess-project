@@ -570,6 +570,14 @@ a ningún nivel. Rango: a la Remate, la máxima es +4 % del ritmo de la final; +
 un reparto parejo da +8 ‰ y, en un campo parejo, 2,7-7,4 m más que sin la perilla (sprint,
 crossing y ridge a 300, 450 y 750, sobre P3).
 
+Coraje e Inteligencia que empujan (ADR-0044, `positions.courageFinal` y `positions.intelMiddle`; hoy
+apagadas en todos los rulesets). Intención: que entrenarlas pague en carrera sin castigar a quien las
+tiene bajas. El ritmo de su posición gana `fl(pm[posición] × clamp(stat − media, 0, overMax), 1000)` ‰:
+en el medio con la Inteligencia y en la final con el Coraje, sumado ahí al ‰ de la Técnica. `media` es la
+media entera de sus cinco stats, así que un campo parejo no gana nada. Vale en tierra y en el aire, no
+para una agotada, y se registra como `statPush` al empezar la fase. Rango esperado con 300 ‰ de Coraje y
+150 ‰ de Inteligencia: +100 sobre un reparto parejo da 13 y 9 m a 450 (la Agilidad, 30).
+
 ### Métricas del lote (D14)
 
 Intención: que `pnpm sim:batch` juzgue cada métrica de BRIEF §12 con un tamaño de muestra que quepa

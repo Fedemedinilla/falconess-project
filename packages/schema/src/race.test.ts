@@ -472,6 +472,21 @@ describe("race schema (docs/race-engine.md 3, 16, 20)", () => {
     expect(RaceEvent.safeParse(noEnd).success).toBe(false);
   });
 
+  it("a statPush event names courage or intelligence and a push over zero", () => {
+    const ok = {
+      kind: "statPush",
+      tick: 900,
+      lane: 1,
+      posMm: 800_100,
+      stat: "courage",
+      pushPm: 48,
+    };
+    expect(RaceEvent.safeParse(ok).success).toBe(true);
+    expect(RaceEvent.safeParse({ ...ok, stat: "agility" }).success).toBe(false);
+    expect(RaceEvent.safeParse({ ...ok, pushPm: 0 }).success).toBe(false);
+    expect(RaceEvent.safeParse({ ...ok, extra: true }).success).toBe(false);
+  });
+
   it("a DNF result carries nulls", () => {
     const dnf = {
       ...result,

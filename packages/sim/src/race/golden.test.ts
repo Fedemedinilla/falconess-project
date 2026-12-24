@@ -181,8 +181,8 @@ describe("golden scenarios (docs/race-engine.md 24.3)", () => {
       "passSide",
       "hpHit",
     ]);
-    // the draft technique knobs (stats-con-verbo.md §4.2) are off in every ruleset of the game
-    const draftOnly = new Set(["cleanStart"]);
+    // knobs these rulesets do not have: the clean start (stats-con-verbo.md §4.2), the push (ADR-0044)
+    const draftOnly = new Set(["cleanStart", "statPush"]);
     const kinds = RaceEvent.options
       .map((o) => o.shape.kind.value)
       .filter((k) => !v3Only.has(k) && !draftOnly.has(k));

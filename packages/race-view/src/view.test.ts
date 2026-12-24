@@ -119,6 +119,20 @@ describe("runnerEventLines", () => {
     expect(runnerEventLines(log, 0)).toEqual(runnerEventLines(ridge, 0));
   });
 
+  it("leaves the stat push out of the list until it has its banner", () => {
+    const events = ridge.events ?? [];
+    const push = {
+      kind: "statPush" as const,
+      tick: events.find((e) => e.lane === 0)?.tick ?? 0,
+      lane: 0,
+      posMm: 0,
+      stat: "courage" as const,
+      pushPm: 48,
+    };
+    const log: RaceLog = { ...ridge, events: [push, ...events] };
+    expect(runnerEventLines(log, 0)).toEqual(runnerEventLines(ridge, 0));
+  });
+
   it("pairs each overheat with its end", () => {
     for (const log of [ridge, canyon]) {
       for (const entry of log.entries) {
