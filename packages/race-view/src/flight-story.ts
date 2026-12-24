@@ -1,4 +1,5 @@
 import type { RaceEvent, RaceLog } from "@falconess/schema";
+import { isSpent } from "./events.js";
 import type { SkillMoment } from "./flight-skill.js";
 import { FLIGHT_PHASE, type FlightModel, positionAt } from "./flight-view.js";
 
@@ -201,7 +202,9 @@ export type OverlayId =
   | "passedBy"
   | "doorOnHer"
   | "boxing"
-  | "hit";
+  | "hit"
+  | "pushCourage"
+  | "pushIntelligence";
 
 export type FlightOverlay = {
   t0: number;
@@ -336,6 +339,10 @@ export function flightOverlays(
         break;
       case "hpHit":
         if (e.cause !== "takeoff" && e.cause !== "dive") add(e, e.tick, 20, "chip", "hit", 3);
+        break;
+      case "statPush":
+        if (!isSpent(ev, e))
+          add(e, e.tick, 30, "chip", e.stat === "courage" ? "pushCourage" : "pushIntelligence", 4);
         break;
       case "finish":
         add(e, e.tick, 60, "banner", "finish", 2);

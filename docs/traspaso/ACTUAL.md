@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #229.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #231.
 
 ## Objetivo
 
@@ -38,7 +38,7 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 **La auditoría quedó cerrada** con #222, que trae esta línea. Los seis pasos A1 a A6 de `docs/ROADMAP.md` §12
 están hechos y lo que sigue ahí es mantenimiento.
 
-**Las tandas de Federico (23/12).** La 1 y la 2 están mergeadas; la 3 son nueve PR, de a uno.
+**Las tandas de Federico (23/12).** La 1 y la 2 están mergeadas; la 3 son diez PR, de a uno.
 
 | Tanda | PR   | Qué                                                                    | Etiqueta  |
 | ----- | ---- | ---------------------------------------------------------------------- | --------- |
@@ -49,6 +49,7 @@ están hechos y lo que sigue ahí es mantenimiento.
 | 2     | #227 | Los diez repertorios y dos finales de Exigente                         | `balance` |
 | 2     | #228 | El taller ofrece solo el repertorio, y lo heredado va en «De herencia» | `balance` |
 | 3     | #229 | La dorada del vínculo se dispara en su posición (ADR-0043)             | `balance` |
+| 3     | #231 | Coraje empuja el final e Inteligencia el medio, apagado (ADR-0044)     | `balance` |
 
 ## Decisiones
 

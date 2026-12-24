@@ -107,6 +107,8 @@ export function overlayText(o: FlightOverlay): string {
         hp: Math.max(1, me(e.hp)),
         cause: upper(ui(`ui.flight.hit.${e.cause}`)),
       });
+    case "statPush":
+      return ui(`ui.flight.ov.${id}`, { pct: pct1(e.pushPm) });
     case "finish":
       return e.place === 1
         ? ui("ui.flight.ov.finish.win")
@@ -215,6 +217,9 @@ export function overlayCaption(o: FlightOverlay): string {
         : "";
     case "finish":
       return e.kind === "finish" ? ui("ui.flight.cap.finish", { place: e.place }) : "";
+    case "pushCourage":
+    case "pushIntelligence":
+      return e.kind === "statPush" ? ui(`ui.flight.cap.${o.id}`, { pct: pct1(e.pushPm) }) : "";
     case "hit":
       return e.kind === "hpHit"
         ? ui("ui.flight.cap.hit", {

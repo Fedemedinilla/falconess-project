@@ -248,6 +248,8 @@ export function eventText(item: EventItem, tick: number, log: RaceLog, labels: R
             : ui("ui.race.event.touchdown");
     case "noLift":
       return ui("ui.race.event.noLift");
+    case "statPush":
+      return ui(`ui.race.event.statPush.${item.stat}`, { pct: formatFixed(item.pushPm, 10, 1) });
     case "hpHit":
       return ui(`ui.race.event.hpHit.${item.cause}`, { hp: Math.floor(item.hp / 1000) });
     case "bandReached":
@@ -342,6 +344,8 @@ export function eventIcon(item: EventItem): IconName {
       return "trouble";
     case "passSide":
       return "landing";
+    case "statPush":
+      return `stat.${item.stat}`;
   }
 }
 

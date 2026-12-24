@@ -106,6 +106,8 @@ export const OVERLAY_COLOR: Partial<Record<FlightOverlay["id"], [string, string]
   doorOnHer: ["#ff5468", "#fff"],
   boxing: ["#ffb340", "#0a0e16"],
   hit: ["#ff5468", "#fff"],
+  pushCourage: ["#ffc83d", "#0a0e16"],
+  pushIntelligence: ["#78e6ff", "#0a0e16"],
 };
 export function overlayColor(o: FlightOverlay): [string, string] {
   if (o.skill !== undefined) return [o.skill.color, "#0a0e16"];
