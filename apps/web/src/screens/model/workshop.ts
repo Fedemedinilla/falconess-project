@@ -11,6 +11,7 @@
 import type {
   ActiveSkill,
   Aptitude,
+  BlackBox,
   Distance,
   PartType,
   Position,
@@ -24,11 +25,14 @@ import type {
 import {
   canLearnForeignUnique,
   type FrameBuild,
+  goldFor,
   goldUnlocked,
   installPart,
   kitOf,
+  kitWhitesOf,
   learnCap,
   maxDurability,
+  offered,
   type Ruleset,
   raceSkillId,
   rerollCost,
@@ -223,15 +227,12 @@ function isActive(skill: Skill): skill is ActiveSkill {
 }
 
 /**
- * Skills this Falconess can still learn in the workshop: actives, not unique to someone else,
- * not learned yet; cheapest first.
- */
-/**
  * The skills she can learn now, each at the price she pays (`skillCost`: a box's discount comes
  * off, ADR-0020), cheapest first. Another Falconess's unique skill is listed only when a box
  * brought it, and goes once she learned its inherited version; an inherited version is never
  * listed itself (ADR-0020 §4: it is learned through its original). A gold that needs a hint she
- * does not have is left out (ADR-0028 §8, `goldUnlocked`): the sim would refuse it.
+ * does not have is left out (ADR-0028 §8, `goldUnlocked`): the sim would refuse it. A season with
+ * her repertoire lists only that and what her boxes opened (ADR-0042, `offered`).
  */
 export function learnableSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return listedSkills(ctx, state)
@@ -266,7 +267,7 @@ function kitShown(ctx: SimContext): boolean {
  */
 export function workshopSkills(ctx: SimContext, state: SeasonState): WorkshopSkill[] {
   const shown = kitShown(ctx);
-  const kit = new Set(shown ? (ctx.content.getFalconess(state.falconessId).skillKit ?? []) : []);
+  const kit = new Set(shown ? kitWhitesOf(ctx, state) : []);
   const plain = { ...state, skillHints: undefined };
   return listedSkills(ctx, state)
     .map((s): WorkshopSkill => {
@@ -329,14 +330,11 @@ function effectKindOf(skill: ActiveSkill): SkillEffectKind {
 }
 
 /**
- * The v5 workshop's list by moment (F-10.8, option A of the design, owner 2026-12-11): the skills
- * of `workshopSkills` grouped by `trigger.phase` in race order, each with its condition and her
- * letter for it (her season's, so a lifted letter counts), how well it fits and its effect. In a
- * moment: what fits first, then her kit, then the price; the locked golds last. Off (undefined)
- * where the ruleset has no kit (v1-v4): there the workshop keeps its flat list (owner 2026-12-20).
+ * `workshopSkills` as rows: each with its condition and her letter for it (her season's, so a
+ * lifted letter counts), how well it fits and its effect. In order: what fits first, then her kit,
+ * then the price; the locked golds last.
  */
-export function skillGroups(ctx: SimContext, state: SeasonState): SkillGroup[] | undefined {
-  if (!kitShown(ctx)) return undefined;
+function listedRows(ctx: SimContext, state: SeasonState): ListedSkill[] {
   const rows = workshopSkills(ctx, state).map((s): ListedSkill => {
     const t = s.trigger;
     const condition: SkillCondition | undefined =
@@ -351,19 +349,73 @@ export function skillGroups(ctx: SimContext, state: SeasonState): SkillGroup[] |
           : undefined;
     return { ...s, condition, fit: fitOf(condition?.letter), effectKind: effectKindOf(s) };
   });
+  return rows.sort(
+    (a, b) =>
+      Number(a.locked) - Number(b.locked) ||
+      FIT_ORDER[a.fit] - FIT_ORDER[b.fit] ||
+      Number(b.kit) - Number(a.kit) ||
+      a.cost - b.cost ||
+      (a.id < b.id ? -1 : 1),
+  );
+}
+
+/**
+ * The v5 workshop's list by moment (F-10.8, option A of the design, owner 2026-12-11): its rows
+ * grouped by `trigger.phase` in race order. With her repertoire (ADR-0042) only what is hers:
+ * what the boxes opened goes apart (`inheritedRows`). Off (undefined) where the ruleset has no
+ * kit (v1-v4): there the workshop keeps its flat list (owner 2026-12-20).
+ */
+export function skillGroups(ctx: SimContext, state: SeasonState): SkillGroup[] | undefined {
+  if (!kitShown(ctx)) return undefined;
+  const rows = listedRows(ctx, state).filter((s) => !isInherited(state, s));
   return PHASES.map((phase) => ({
     phase,
-    skills: rows
-      .filter((s) => s.trigger.phase === phase)
-      .sort(
-        (a, b) =>
-          Number(a.locked) - Number(b.locked) ||
-          FIT_ORDER[a.fit] - FIT_ORDER[b.fit] ||
-          Number(b.kit) - Number(a.kit) ||
-          a.cost - b.cost ||
-          (a.id < b.id ? -1 : 1),
-      ),
+    skills: rows.filter((s) => s.trigger.phase === phase),
   })).filter((g) => g.skills.length > 0);
+}
+
+/** A row of «De herencia»: `from`, the Falconess whose boxes brought it (empty if unknown). */
+export type InheritedSkill = ListedSkill & { readonly from: readonly string[] };
+
+/**
+ * What only this season's boxes let her learn (ADR-0042), in the rows' order: the generic skills
+ * they opened (`state.inheritedSkills`) and other Falconess's uniques. `parents` are those of the
+ * run's `start`, for the names. Empty without her repertoire: there the list has no such section.
+ */
+export function inheritedRows(
+  ctx: SimContext,
+  state: SeasonState,
+  parents: readonly BlackBox[],
+): InheritedSkill[] {
+  return listedRows(ctx, state)
+    .filter((s) => isInherited(state, s))
+    .map((s) => ({ ...s, from: broughtBy(ctx, parents, s.id) }));
+}
+
+function isInherited(state: SeasonState, skill: ActiveSkill): boolean {
+  if (state.repertoire !== true) return false;
+  if (skill.uniqueTo !== undefined) return skill.uniqueTo !== state.falconessId;
+  return state.inheritedSkills?.includes(skill.id) === true;
+}
+
+/**
+ * The Falconess whose boxes brought `skillId`, the parents before the grandparents, each once. A
+ * white no box brought was opened by its gold: then it is whoever brought the gold.
+ */
+function broughtBy(ctx: SimContext, parents: readonly BlackBox[], skillId: string): string[] {
+  const boxes = [...parents, ...parents.flatMap((p) => p.ancestors ?? [])];
+  const bringers = (id: string) => [
+    ...new Set(
+      boxes
+        .filter((b) => b.factors.skills.includes(id) || b.factors.unique?.skill === id)
+        .map((b) => b.falconessId)
+        // a box of one this content does not have has no name to say
+        .filter((f) => ctx.content.falconess.has(f)),
+    ),
+  ];
+  const own = bringers(skillId);
+  const gold = goldFor(ctx, skillId);
+  return own.length > 0 || gold === undefined ? own : bringers(gold);
 }
 
 /** Every skill the workshop could list now, locked golds included (no price yet). */
@@ -371,7 +423,7 @@ function listedSkills(ctx: SimContext, state: SeasonState): ActiveSkill[] {
   return (
     [...ctx.content.skills.values()]
       .filter(isActive)
-      .filter((s) => skillAvailable(ctx, s.id))
+      .filter((s) => skillAvailable(ctx, s.id) && offered(ctx, state, s.id))
       .filter(
         (s) =>
           s.uniqueTo === undefined ||

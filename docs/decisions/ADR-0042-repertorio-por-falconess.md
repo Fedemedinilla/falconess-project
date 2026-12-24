@@ -5,7 +5,8 @@
 - Fecha: 2026-12-23
 - Alcance: schema (`packages/schema/src/falconess.ts`, `calendar.ts`, `content-index.ts`, `season.ts`), temporada
   (`packages/sim/src/season/repertoire.ts` y quienes lo llaman), contenido (`packages/content/calendars/v5.json:292`),
-  la CLI y su política de referencia, docs. La web todavía no pone la marca.
+  la CLI y su política de referencia, la web (`apps/web/src/game/controller.ts:185`, el taller y
+  Cuadrillas), docs.
 - Relacionadas: ADR-0020 (la herencia y la caja), ADR-0028 §8 (el kit y las cuadrillas), ADR-0041 (un dato de
   una Falconess en el calendario de un ruleset).
 
@@ -44,7 +45,10 @@ error y la partida no abre. Ningún test repetía una partida v5 guardada: `old-
 4. La pone un solo lugar, `withRepertoire` (`packages/sim/src/season/repertoire.ts:20`), si el contenido trae el
    de esa Falconess. Va última en el JSON: el id y el sorteo de la caja salen de las decisiones con sus claves en
    orden (`packages/sim/src/season/grade.ts:66`). La CLI pasa por ahí en todas las temporadas que juega, menos en
-   B8, que graba de la v1 a la v4 (`apps/cli/src/marked-starts.test.ts:51`).
+   B8, que graba de la v1 a la v4 (`apps/cli/src/marked-starts.test.ts:51`). La web, en las dos partes donde arma
+   un `start`: `GameController.start` y la vista previa de `NewSeason` (`apps/web/src/game/controller.ts:185`,
+   `apps/web/src/screens/NewSeason.tsx:216`). Un test falla si aparece otro sin marca
+   (`apps/web/src/game/controller.test.ts:488`).
 
 ### Las reglas con la marca
 
@@ -73,6 +77,25 @@ error y la partida no abre. Ningún test repetía una partida v5 guardada: `old-
 
 Reemplaza la frase «Las blancas siguen abiertas para todas» de ADR-0028 §8 para las temporadas con marca.
 
+### Lo que se ve en la web
+
+- **El taller lista solo lo de ella**, por momento de la carrera y con la letra de cada condición. No lleva el
+  filtro «Para ella / Todas»: la lista ya es la suya y al empezar tiene siete filas o menos
+  (`apps/web/src/screens/model/workshop.ts:368`).
+- **«De herencia»** va al final, con lo que abrieron sus cajas y las únicas de otras
+  (`apps/web/src/screens/model/workshop.ts:385`). Cada fila dice de quién vino, leído de los padres y abuelas del
+  `start`. Una blanca que abrió su dorada lleva el nombre de quien trajo la dorada. Si las cajas no lo dicen, va
+  sin nombre. Sin nada heredado, la sección no aparece.
+- **«Ya sabe»** nombra las que tiene, porque la blanca del inicio ocupa un lugar
+  (`apps/web/src/mobile/WorkshopScreen.tsx:248`).
+- **Cuadrillas** nombra la dorada que el vínculo enseñó de verdad, según el registro. Dice que ya está en el taller
+  solo si tiene su blanca; si no, que aparece cuando la aprenda. Antes de 100 nombra la de la cuadrilla solo si es
+  la que le daría hoy; si no, dice que le va a enseñar una de su repertorio. Si no le queda ninguna, lo dice, y al
+  llegar a 100 no hay aviso (`apps/web/src/mobile/crewGold.ts:28`).
+- **El resultado del entrenamiento** nombra la dorada, y no su blanca, cuando la pista de una cuadrilla llega con la
+  blanca ya aprendida: la rebaja es de la dorada (`apps/web/src/mobile/flow/trainResult.ts:123`). Es la única
+  corrección que también ve una temporada en curso.
+
 ### Por qué una marca y no un ruleset nuevo
 
 La marca es opcional, como la dificultad (ADR-0012): una partida sin ella es una partida de antes y se repite con
@@ -81,8 +104,11 @@ las reglas de antes. Un v6 también las protegería, pero pide su calendario, su
 
 ## Consecuencias
 
-- **En la web el juego sigue igual** hasta que ponga la marca, salvo dos finales de Exigente un poco más duras (ver
-  «El ajuste de Exigente»). Las barandas ya miden el juego con repertorio.
+- **En la web, toda temporada nueva se juega con repertorio.** Es lo que miden las barandas.
+- **Una temporada en curso no cambia:** su `start` no tiene la marca, así que se repite con el taller abierto, su
+  filtro y las doradas de las cuadrillas de antes. Lo único que se mueve son dos finales de Exigente (ver «El
+  ajuste de Exigente»). La web carga las diez grabadas y lista lo mismo que antes
+  (`apps/web/src/game/controller.test.ts:437`). La que empiece después ya lleva la marca.
 - **La política de referencia** no paga por lo que `offered` rechaza y, con la marca, tampoco por una habilidad que
   no se dispara en ninguna meta que le queda, en la posición que corre (`apps/cli/src/policy.ts:85`, `:120`,
   `:126`). Sin la marca compra lo mismo que antes.
@@ -99,7 +125,7 @@ las reglas de antes. Un v6 también las protegería, pero pide su calendario, su
 - Un vínculo a 100 no enseña nada cuando ya no le quedan doradas que ganen algo. Con esas listas Alcotana,
   Chimanga, Lanaria y Primilla tienen dos: les pasa en el tercero. Las que tienen tres, en el cuarto. Solo Caracara
   tiene cuatro.
-- Falta: que la web ponga la marca y muestre lo que `offered` deja comprar (PR 4).
+- Una dorada heredada no se ve en el taller hasta que aprende su blanca, como cualquier dorada (ADR-0028 §7).
 
 ## Medición
 

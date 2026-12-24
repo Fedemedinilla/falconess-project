@@ -294,6 +294,17 @@ Se trabaja en paralelo, sin cambiar el foco:
       barandas de la CI la miden y B8 vigila la v1 a la v4 (ADR-0033, #193);
     - ✅ B7 contra la v4, tope 1,10: la v5 da 1,05 (ADR-0035, #196). Partir `runnerTick` no
       bajaba la razón contra la v2 (la v5 −1 %, la v2 −11 %).
+- ✅ **Un repertorio por Falconess** (tanda 2; dueño, 2026-12-23; ADR-0042): cada una entrena y compra lo
+  suyo, y lo de afuera llega por las cajas, solo por esa temporada. Son cuatro PR:
+  - ✅ la medida y la regla que arma cada lista (`docs/design/medida-repertorio.md`, #225);
+  - ✅ el motor, detrás de una marca en el `start` (#226);
+  - ✅ los diez repertorios en el calendario de la v5, con las barandas y dos finales de Exigente ajustadas
+    (#227);
+  - ✅ la web: las temporadas nuevas llevan la marca, el taller muestra lo de ella y «De herencia», y
+    Cuadrillas dice qué dorada enseñó cada vínculo (#228). Las partidas en curso siguen con el taller de
+    antes.
+
+  Los kits se vuelven a medir después de la tanda 3 (`docs/design/medida-repertorio.md`).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):

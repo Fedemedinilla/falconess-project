@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import type { RunInput, SeasonState } from "@falconess/schema";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { type RunInput, type SeasonState, withCalendar } from "@falconess/schema";
 import {
   advanceSeason,
   CURRENT_RULESET,
@@ -9,8 +10,9 @@ import {
   replaySeason,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { getContent } from "../content/load";
+import { catalogueCourses, getContent, seasonCalendar, seasonContent } from "../content/load";
 import { testBoxes } from "../gm/testBoxes";
+import { inheritedRows, skillGroups, workshopSkills } from "../screens/model/workshop";
 import { GameController } from "./controller";
 import { parseSavedRun, runFingerprint } from "./run";
 import { type KeyValueStore, RUN_KEY, SEEN_KEY } from "./storage";
@@ -395,5 +397,117 @@ describe("GameController", () => {
     stop();
     game.start("cernicala", HANGAR, "2");
     expect(calls).toBe(1);
+  });
+});
+
+/** ADR-0042: a new season plays with her repertoire; a saved one, with the `start` it was saved with. */
+describe("the mark of her repertoire", () => {
+  const read = (file: string) => readFileSync(new URL(file, FIXTURES), "utf8");
+  const calendar = seasonCalendar("v5");
+  const repertoire = calendar?.repertoire?.peregrina;
+
+  it("a new season carries it, and comes back the same from storage", () => {
+    const store = memoryStore();
+    const game = new GameController(seasonContent, store);
+    expect(game.start("peregrina", HANGAR, "mark", "exigente")).toBe(true);
+    const [start] = game.getSnapshot().run?.inputs ?? [];
+    expect(start).toMatchObject({ kind: "start", repertoire: true });
+    // last in the JSON: a box's id reads the inputs in this order (ADR-0042)
+    expect(Object.keys(start ?? {}).at(-1)).toBe("repertoire");
+    for (let i = 0; i < 4; i++) {
+      const s = game.getSnapshot().run?.state;
+      if (!s) throw new Error("no run");
+      expect(game.act(policy(s))).toBe(true);
+    }
+    const played = game.getSnapshot().run;
+    expect(played?.state.repertoire).toBe(true);
+    expect(played?.state.learnedSkills).toContain(repertoire?.knows);
+
+    const later = new GameController(seasonContent, store);
+    expect(later.continueSaved()).toBe(true);
+    expect(later.getSnapshot().run).toEqual(played);
+  });
+
+  it("content without her repertoire starts a season without it", () => {
+    const run = started().getSnapshot().run;
+    expect(run?.inputs[0]).not.toHaveProperty("repertoire");
+    expect(run?.state).not.toHaveProperty("repertoire");
+  });
+
+  it("a v5 season saved before it loads with the workshop it had", { timeout: 60_000 }, () => {
+    // what these seasons bought is not in their repertoires (old-seasons.test.ts): with the mark
+    // none of them replays
+    const old: { id: string; seed: string; inputs: RunInput[] }[] = read(
+      "v5-unmarked-seasons.jsonl",
+    )
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(old).toHaveLength(10);
+    if (calendar === undefined) throw new Error("no v5 calendar");
+    const { repertoire: _, ...before } = calendar;
+    const open = {
+      ruleset: CURRENT_RULESET,
+      content: withCalendar(getContent(), before, catalogueCourses()),
+    };
+    for (const { id, seed, inputs } of old) {
+      const game = new GameController(seasonContent, memoryStore());
+      // up to her first purchase, with the season under way, and the whole season
+      const bought = inputs.findIndex((i) => "ops" in i);
+      for (const cut of [bought + 1, inputs.length]) {
+        const text = { schemaVersion: 1, rulesetVersion: "v5", seed, inputs: inputs.slice(0, cut) };
+        expect(game.loadText(JSON.stringify(text)), id).toBe(true);
+        const run = game.getSnapshot().run;
+        const [start] = run?.inputs ?? [];
+        if (!run || start?.kind !== "start") throw new Error(`${id}: no run`);
+        expect(start, id).not.toHaveProperty("repertoire");
+        const listed = workshopSkills(game.context(), run.state);
+        expect(listed.length, id).toBeGreaterThan(8);
+        expect(listed, id).toEqual(workshopSkills(open, run.state));
+        expect(skillGroups(game.context(), run.state), id).toEqual(skillGroups(open, run.state));
+        expect(inheritedRows(game.context(), run.state, start.parents), id).toEqual([]);
+      }
+    }
+  });
+});
+
+/**
+ * ADR-0042: every season the web starts goes through `withRepertoire`. Without it nothing fails: the
+ * season plays with the whole workshop, as before. The same check as the CLI's (marked-starts.test.ts).
+ */
+describe("the seasons the web starts", () => {
+  /** Each `start` a source builds: whether it is written inside `withRepertoire(ctx, { … })`. */
+  const starts = (source: string): boolean[] =>
+    // `{ kind: "start" }` alone and `kind: "start" | …` are types, not a start
+    [...source.matchAll(/(?<!\{ )\bkind: "start"(?! \|)|\bkind: "start"(?! [}|])/g)].map((m) =>
+      /\bwithRepertoire\(\s*\w+,\s*\{[^{}]*$/.test(source.slice(0, m.index)),
+    );
+  /** The inheritance card's own kind (`InspirationScene`), which is not an input. */
+  const CARDS = "mobile/inspirationScene.ts";
+
+  it("all carry the mark", () => {
+    const src = fileURLToPath(new URL("../", import.meta.url));
+    const found = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .map((f) => f.replaceAll("\\", "/"))
+      // the walks' world loads seasons of older rulesets, which have no repertoires
+      .filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.") && !f.includes("flow/testing/"))
+      .sort()
+      .flatMap((file) => starts(readFileSync(`${src}${file}`, "utf8")).map((ok) => ({ file, ok })));
+    // a file that no longer shows up here moved its start where this test does not see it
+    expect(found).toEqual([
+      { file: "game/controller.ts", ok: true },
+      { file: CARDS, ok: false },
+      { file: "screens/NewSeason.tsx", ok: true },
+    ]);
+  });
+
+  it("tells a start without the mark from one with it, and from a type", () => {
+    expect(starts('game({ kind: "start", falconessId, hangar })')).toEqual([false]);
+    expect(starts('withRepertoire(ctx, {\n  kind: "start",\n  falconessId,\n})')).toEqual([true]);
+    expect(starts('type S = Extract<RunInput, { kind: "start" }>;')).toEqual([]);
+    expect(starts('readonly kind: "start" | "inspiration";')).toEqual([]);
+    expect(starts('withRepertoire(ctx, { ...a }); f({ falconessId, kind: "start" })')).toEqual([
+      false,
+    ]);
   });
 });

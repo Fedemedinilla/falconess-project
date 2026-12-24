@@ -4,8 +4,9 @@ Fecha: 2026-12-23. Estado: **regla y listas aprobadas por el dueño y puestas en
 (`packages/content/calendars/v5.json:292`). Rigen en las temporadas que llevan la marca de ADR-0042. La
 llevan las que juega la CLI (`apps/cli/src/marked-starts.test.ts:51`), y así miden las barandas; menos la
 métrica de temporada de `pnpm sim:batch` (S7), que carga el contenido sin calendario
-(`apps/cli/src/batch/worker.ts:56`) y sigue con el taller abierto. La web todavía no la pone. Sin la marca,
-el taller le sigue vendiendo a cada una todas las blancas del ruleset y el kit es el de su ficha
+(`apps/cli/src/batch/worker.ts:56`) y sigue con el taller abierto. La web la pone en toda temporada nueva
+(`apps/web/src/game/controller.ts:185`). Sin la marca, como en una partida guardada de antes, el taller le
+sigue vendiendo a cada una todas las blancas del ruleset y el kit es el de su ficha
 (`packages/schema/src/falconess.ts:133`).
 
 **Los números de esta página son de `fb7771f`**, con el taller abierto y los kits viejos. La herramienta ya

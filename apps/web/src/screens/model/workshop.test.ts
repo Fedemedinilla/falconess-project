@@ -1,4 +1,4 @@
-import type { SeasonState } from "@falconess/schema";
+import type { BlackBox, BoxAncestor, SeasonState } from "@falconess/schema";
 import {
   advanceSeason,
   learnCap,
@@ -11,12 +11,14 @@ import {
   skillCost,
   startSeason,
   WorkshopError,
+  withRepertoire,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { getContent } from "../../content/load";
+import { getContent, simContext } from "../../content/load";
 import {
   durabilityOf,
   emptyPlan,
+  inheritedRows,
   learnableSkills,
   MAX_WORKSHOP_OPS,
   nextRerollCost,
@@ -421,5 +423,154 @@ describe("the v5 workshop's list by moment and fit (F-10.8, option A)", () => {
 
   it("is off on v4: the workshop keeps its flat list", () => {
     expect(skillGroups(v4, start(v4))).toBeUndefined();
+  });
+});
+
+describe("the v5 workshop of a season with her repertoire (ADR-0042)", () => {
+  const v5 = simContext("v5");
+  const mine = v5.content.getFalconess("peregrina").repertoire;
+  if (mine === undefined) throw new Error("no repertoire");
+
+  const factors = (skills: string[], unique?: string): BlackBox["factors"] => ({
+    stat: { stat: "agility", stars: 3 },
+    aptitude: { kind: "position", key: "stalk", letter: "A", stars: 1 },
+    skills,
+    skillStars: skills.map(() => 1),
+    ...(unique === undefined ? {} : { unique: { skill: unique, stars: 1 } }),
+    frameAffinity: "koryu",
+  });
+  const box = (
+    falconessId: string,
+    f: BlackBox["factors"],
+    ancestors: BoxAncestor[] = [],
+  ): BlackBox => ({
+    id: `box-${falconessId}`,
+    rulesetVersion: "v5",
+    falconessId,
+    grade: "A",
+    factors: f,
+    ancestors,
+    seed: "x",
+    inputsHash: "00",
+  });
+  const start = (parents: BlackBox[] = []): SeasonState => ({
+    ...startSeason(
+      v5,
+      "repertorio",
+      withRepertoire(v5, {
+        kind: "start",
+        falconessId: "peregrina",
+        hangar: ["shiden", "mule", "nimbus", "falke"],
+        parents,
+      }),
+    ),
+    skillPoints: 1000,
+  });
+  const hers = (s: SeasonState) => (skillGroups(v5, s) ?? []).flatMap((g) => g.skills);
+  const ids = (rows: readonly { id: string }[]) => rows.map((k) => k.id).sort();
+  /** She learns `skillId` in the sim, as the screen's order does. */
+  const learn = (s: SeasonState, skillId: string) =>
+    advanceSeason(v5, s, { kind: "workshop:visit", ops: [{ op: "learn-skill", skillId }] });
+
+  it("sells only her whites, less the one she knows, and the golds of the ones she has", () => {
+    const s = start();
+    const whites = mine.whites.filter((id) => id !== mine.knows).sort();
+    expect(ids(hers(s))).toEqual(whites);
+    expect(ids(workshopSkills(v5, s))).toEqual(whites);
+    expect(ids(learnableSkills(v5, s))).toEqual(whites);
+    const next = learn(s, "clean-start-v5");
+    expect(ids(hers(next))).toContain("clean-start-gold");
+    // nothing on the list is refused for not being hers
+    for (const k of learnableSkills(v5, s)) expect(() => learn(s, k.id), k.id).not.toThrow();
+  });
+
+  it("marks the kit of her repertoire, not her sheet's", () => {
+    const sheet = v5.content.getFalconess("peregrina").skillKit;
+    expect(sheet).not.toEqual(mine.kit);
+    const marked = workshopSkills(v5, start()).filter((k) => k.kit);
+    expect(ids(marked)).toEqual([...mine.kit].sort());
+    expect(marked.every((k) => k.hintPm > 0)).toBe(true);
+  });
+
+  it("has no inheritance without boxes, nor with boxes that brought only what is hers", () => {
+    expect(inheritedRows(v5, start(), [])).toEqual([]);
+    const parents = [box("caracara", factors(["lead-kick"]))];
+    const s = start(parents);
+    expect(inheritedRows(v5, s, parents)).toEqual([]);
+    expect(hers(s).find((k) => k.id === "lead-kick")?.hintPm).toBeGreaterThan(0);
+  });
+
+  it("puts apart what the boxes opened, each with who brought it", () => {
+    const parents = [
+      box("caracara", factors(["pack-breath-gold"], "scavenger-stride-v5"), [
+        { falconessId: "mixta", factors: factors(["stalk-kick"]) },
+      ]),
+      // her grandmother is the other box's Falconess, with the same gold: she is named once
+      box("cernicala", factors(["stalk-kick"]), [
+        { falconessId: "azora", factors: factors(["pack-breath-gold"]) },
+        { falconessId: "caracara", factors: factors(["pack-breath-gold"]) },
+      ]),
+    ];
+    const s = start(parents);
+    const from = (st: SeasonState) =>
+      Object.fromEntries(inheritedRows(v5, st, parents).map((k) => [k.id, k.from]));
+    expect(from(s)).toEqual({
+      // no box brought the white: its gold opened it, so it is from who brought the gold
+      "pack-breath": ["caracara", "azora"],
+      "scavenger-stride-v5": ["caracara"],
+      // the mothers before the grandmothers
+      "stalk-kick": ["cernicala", "mixta"],
+    });
+    // not among hers, and the sim sells every one
+    for (const id of Object.keys(from(s))) {
+      expect(ids(hers(s)), id).not.toContain(id);
+      expect(() => learn(s, id), id).not.toThrow();
+    }
+    // the gold comes once she has its white, from the same boxes
+    expect(from(learn(s, "pack-breath"))).toMatchObject({
+      "pack-breath-gold": ["caracara", "azora"],
+    });
+    // another's unique is done once she learned its inherited version
+    expect(from(learn(s, "scavenger-stride-v5"))).not.toHaveProperty("scavenger-stride-v5");
+  });
+
+  it("names a white's own bringer over its gold's, and nobody when the boxes do not say", () => {
+    const parents = [
+      box("caracara", factors(["pack-breath-gold"])),
+      box("mixta", factors(["pack-breath"])),
+    ];
+    const s = start(parents);
+    expect(inheritedRows(v5, s, parents).map((k) => k.from)).toEqual([["mixta"]]);
+    expect(inheritedRows(v5, s, []).map((k) => k.from)).toEqual([[]]);
+    // a box of a Falconess this content does not have
+    const unknown = [box("nadie", factors(["pack-breath"]))];
+    expect(inheritedRows(v5, s, unknown).map((k) => k.from)).toEqual([[]]);
+  });
+
+  it("without the mark, content with repertoires lists what content without them does", () => {
+    const plain = { ruleset: RULESET_V5, content: getContent() };
+    const parents = [
+      box("caracara", factors(["pack-breath-gold", "stalk-kick"], "scavenger-stride-v5")),
+    ];
+    for (const falconessId of v5.content.falconess.keys()) {
+      const s: SeasonState = {
+        ...startSeason(v5, "sin-marca", {
+          kind: "start",
+          falconessId,
+          hangar: ["shiden", "mule", "nimbus", "falke"],
+          parents: falconessId === "caracara" ? [] : parents,
+        }),
+        skillPoints: 1000,
+      };
+      expect(workshopSkills(v5, s).length, falconessId).toBeGreaterThanOrEqual(22);
+      expect(workshopSkills(v5, s), falconessId).toEqual(workshopSkills(plain, s));
+      expect(learnableSkills(v5, s), falconessId).toEqual(learnableSkills(plain, s));
+      expect(skillGroups(v5, s), falconessId).toEqual(skillGroups(plain, s));
+      // another's unique stays in its moment, as before
+      expect(ids(hers(s)).includes("scavenger-stride-v5"), falconessId).toBe(
+        falconessId !== "caracara",
+      );
+      expect(inheritedRows(v5, s, parents), falconessId).toEqual([]);
+    }
   });
 });

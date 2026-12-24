@@ -5,7 +5,7 @@
  */
 import { resolveLoggedEvent, stepLog } from "@falconess/race-view";
 import type { SeasonState, StatName, TrainingKind } from "@falconess/schema";
-import { inSync, type SimContext, STAT_ORDER, vigor } from "@falconess/sim";
+import { goldFor, inSync, type SimContext, STAT_ORDER, vigor } from "@falconess/sim";
 import type { Step } from "../../game/controller";
 import type { WeekActionInput } from "../../screens/model/position";
 import type { TrainingCard } from "../model";
@@ -36,7 +36,7 @@ export type TrainResult = {
   readonly crews: readonly string[];
   /**
    * F-10.7b (ADR-0028 §8, v5): the hints its crews gave, as the log names them (`hints`, source
-   * `crew`): the crew and the family's white. None on v1-v4.
+   * `crew`): the crew and the family's white, or its gold once she knows the white. None on v1-v4.
    */
   readonly hints: readonly { readonly crew: string; readonly skill: string }[];
 };
@@ -116,13 +116,18 @@ export function statGains(
   })).filter((s) => s.delta !== 0);
 }
 
-/** The crews' hints the step added to the log (each entry's new `hints`, source `crew`). */
-function crewHints(before: SeasonState, after: SeasonState): TrainResult["hints"] {
+/**
+ * The crews' hints the step added to the log (each entry's new `hints`, source `crew`). The log
+ * names the family by its white; when she already knew it, the hint was for its gold.
+ */
+function crewHints(ctx: SimContext, before: SeasonState, after: SeasonState): TrainResult["hints"] {
+  const named = (white: string) =>
+    before.learnedSkills.includes(white) ? (goldFor(ctx, white) ?? white) : white;
   return after.log.flatMap((entry, i) =>
     (entry.hints ?? [])
       .slice(before.log[i]?.hints?.length ?? 0)
       .filter((h) => h.source === "crew")
-      .map(({ crew, skill }) => ({ crew, skill })),
+      .map(({ crew, skill }) => ({ crew, skill: named(skill) })),
   );
 }
 
@@ -164,7 +169,7 @@ export function trainResultOf(
       .filter((b) => b.delta > 0),
     crews,
     sync: crews.filter((m) => inSync(ctx, before.bond[m] ?? 0)),
-    hints: crewHints(before, after),
+    hints: crewHints(ctx, before, after),
   };
   byKey.set(key, result);
   return result;
