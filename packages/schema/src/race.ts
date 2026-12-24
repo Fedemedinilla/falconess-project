@@ -573,6 +573,12 @@ export const RaceEvent = z.discriminatedUnion("kind", [
    * or in the air to the line).
    */
   raceEvent("cleanStart", { endPm: Pm, speedMms: Nat }),
+  /**
+   * ADR-0044, logged only with its knobs on (`courageFinal`, `intelMiddle`; no ruleset has them yet): her
+   * phase starts (the middle for intelligence, the final for courage) and that stat, over the mean
+   * of her five, adds `pushPm` ‰ to her cruise until the phase ends, unless she is out of hp (`hpEmpty`). At most once per stat.
+   */
+  raceEvent("statPush", { stat: z.enum(["courage", "intelligence"]), pushPm: Int.min(1) }),
   /** A planned takeoff the tank (or an exhausted body) could not afford: she stays on the ground. */
   raceEvent("noLift", { need: Nat, have: Nat }),
   /**

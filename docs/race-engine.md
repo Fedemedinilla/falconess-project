@@ -375,7 +375,7 @@ values are copied to `log.derived` (20.3). Two PW variants `b ∈ {0 intact, 1 b
 | `pwb[b]` | `fl((1000 + fl(R.pwBoostWeight × (PW_b − 1000), 1000)) × kb[b], 1000)` | 1000 |
 | `vA` | `fl(VBASE × (1 200 000 + R.kA × A), 1 200 000)` | 352 500 vu (23.5 m/s) |
 | `f[s]` | section 7 (per runner: curves use A; Boneyard curves term of 13.1) | 1000 |
-| `vC[b][ph][s]` | `fl(fl(vA × pwc[b] × f[s] × stylePace[style][ph], 10^9) × (1000 + pace[ph]), 1000)` | 352 500 |
+| `vC[b][ph][s]` | `fl(fl(vA × pwc[b] × f[s] × stylePace[style][ph], 10^9) × (1000 + pace[ph]), 1000)`; in v5 `stylePace` also carries her position and stats (ADR-0029 §P3-P4, ADR-0044) | 352 500 |
 | `acc[b][s]` | `fl(fl(R.kAcc × (600 + T) × pwc[b] × f[s], 1 200 000 000) × accRule, 1000)` (brief `k_acc·(0.5 + T/1200)·PW·f`); `accRule = rule == telemetry ? R.telemetryAccelPm : 1000` (13.1) | 400 vu/tick (0.4 m/s²) |
 | `accStart[b][s]` | glide only: `fl(acc[b][s] × R.style.glideStartAccelPm, 1000)`, used in the start phase (9.8) | 440 |
 | `vMin[b][ph][s]` | `fl(fl(VBASE × R.exhaustSpeedPm × pwc[b] × f[s], 10^9) × (1000 + pace[ph]), 1000)` | 255 000 (17 m/s) |
@@ -1816,6 +1816,7 @@ RaceEvent = discriminated union on `kind`; every member has { tick: Int, lane: I
   finish       { finishMilli: Int, place: Int }
   dnf          { }
   cleanStart   { endPm: Int, speedMms: Int }                          // draft clean-start knob only (stats-con-verbo.md §4.2)
+  statPush     { stat: "courage"|"intelligence", pushPm: Int }        // only with courageFinal or intelMiddle (ADR-0044)
 BoostMode = "off" | "kick" | "plan" | "hold" | "preheat" | "surplus" | "regen-overflow"
           | "dive-descent" | "hover-catchup" | "glide-chase" | "ground-constant"
 ```

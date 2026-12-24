@@ -3,6 +3,7 @@ import type { Course, RaceEntry, RacePhase, SegmentType } from "@falconess/schem
 import { POSITIONS, RACE_RULES, SEGMENT_TYPES, STYLES } from "@falconess/schema";
 import { compileRule, createPulseState, initPulseLane, type PulseState } from "../rules/index.js";
 import type { RaceConstants, Ruleset } from "../rulesets/index.js";
+import type { StatPushKnobs } from "../rulesets/v5/constants.js";
 import {
   DIST_MILE,
   distanceCode,
@@ -278,6 +279,8 @@ export type RaceTables = {
   readonly distPm: Int32Array;
   /** ‰ taken off her air cruise by her distance letter (`distanceAirPm` of `distPm`). */
   readonly distAirPm: Int32Array;
+  /** ADR-0044: ‰ her intelligence (middle) or courage (final) adds to her cruise, (lane, phase). */
+  readonly statPush: Int32Array;
   readonly u31: Float64Array;
   readonly pulseFrame: Uint8Array;
   readonly airPm: Int32Array;
@@ -647,6 +650,7 @@ function createTables(): RaceTables {
     lnDoorP: i32(N),
     distPm: i32(N),
     distAirPm: i32(N),
+    statPush: i32(N * 3),
     u31: f64(N),
     pulseFrame: u8(N),
     airPm: i32(NS),
@@ -980,6 +984,11 @@ function segCode(type: SegmentType): number {
   return SEGMENT_TYPES.indexOf(type);
 }
 
+/** ADR-0044: ‰ a stat adds to the cruise by how far it sits over her mean; under it, 0. */
+function statPushPm(K: StatPushKnobs | undefined, position: number, over: number): number {
+  return K === undefined ? 0 : floorDiv((K.pm[position] ?? 0) * clamp(over, 0, K.overMax), 1000);
+}
+
 /**
  * Every table of docs/race-engine.md 3.3 for every runner, from its entry, the geometry, the ruleset
  * and the pre-drawn block. Style terms (9.8) and rule terms (13.1) are folded in here, so the loop
@@ -1054,20 +1063,19 @@ export function buildTables(
     const spPos = pp === undefined ? sp0 : sp0.map((v, ph) => floorDiv(v * (pp[ph] ?? 1000), 1000));
     // F-10.P4 (ADR-0029 §P4): the final pace of her position gains her technique over her mean
     const tf = ruleset.positions?.techFinal;
+    const mean = floorDiv(agility + stamina + technique + courage + intelligence, 5);
     const tfPm =
       tf === undefined
         ? 0
-        : floorDiv(
-            (tf.pm[pc] ?? 0) *
-              clamp(
-                technique - floorDiv(agility + stamina + technique + courage + intelligence, 5),
-                -tf.relMax,
-                tf.relMax,
-              ),
-            1000,
-          );
-    const sp =
-      tfPm === 0 ? spPos : spPos.map((v, ph) => (ph === 2 ? floorDiv(v * (1000 + tfPm), 1000) : v));
+        : floorDiv((tf.pm[pc] ?? 0) * clamp(technique - mean, -tf.relMax, tf.relMax), 1000);
+    // ADR-0044: intelligence over her mean pushes the middle, courage the final (never a penalty)
+    const middlePm = statPushPm(ruleset.positions?.intelMiddle, pc, intelligence - mean);
+    const couragePm = statPushPm(ruleset.positions?.courageFinal, pc, courage - mean);
+    T.statPush[i * 3] = 0;
+    T.statPush[i * 3 + 1] = middlePm;
+    T.statPush[i * 3 + 2] = couragePm;
+    const phasePm = [0, middlePm, tfPm + couragePm];
+    const sp = spPos.map((v, ph) => floorDiv(v * (1000 + (phasePm[ph] ?? 0)), 1000));
     for (let b = 0; b < 2; b++) {
       const pw = powerVariant(R, e.powerToWeight, b);
       const pwc = variantPower(R, R.pwCruiseWeight, pw, b);

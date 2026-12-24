@@ -388,6 +388,16 @@ export class RaceRecorder {
     if (this.full) this.list.push({ kind: "cleanStart", tick, lane, posMm, endPm, speedMms });
   }
 
+  statPush(
+    tick: number,
+    lane: number,
+    posMm: number,
+    stat: "courage" | "intelligence",
+    pushPm: number,
+  ): void {
+    if (this.full) this.list.push({ kind: "statPush", tick, lane, posMm, stat, pushPm });
+  }
+
   noLift(tick: number, lane: number, posMm: number, need: number, have: number): void {
     if (this.full) this.list.push({ kind: "noLift", tick, lane, posMm, need, have });
   }
