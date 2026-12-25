@@ -3,8 +3,8 @@
  * beat of the queue decides the mode, the screen, the layer in front, the HUD, the wide screen's
  * panel and the music. Pure and text-free (flow/imports.test.ts).
  */
-import type { SeasonState } from "@falconess/schema";
-import type { SimContext } from "@falconess/sim";
+import type { OptionalOffer, SeasonState } from "@falconess/schema";
+import { optionalOffers, type SimContext } from "@falconess/sim";
 import type { ActionKind } from "../../screens/model/actions";
 import { isRaceWeek } from "../../screens/model/position";
 import { paceScale } from "../pace";
@@ -26,6 +26,17 @@ import type {
 } from "./types";
 import type { UiState } from "./ui";
 import { raceWings, trainBeat } from "./week";
+
+const weekOffers = new WeakMap<SeasonState, readonly OptionalOffer[]>();
+
+/** The week's optional races (ADR-0045), the same objects on every derive over the same state. */
+function offersNow(ctx: SimContext, state: SeasonState): readonly OptionalOffer[] {
+  const hit = weekOffers.get(state);
+  if (hit) return hit;
+  const offers = optionalOffers(ctx, state);
+  weekOffers.set(state, offers);
+  return offers;
+}
 
 type Watch = Extract<Nav, { at: "watch" }>;
 
@@ -203,7 +214,10 @@ export function deriveFlow(ctx: SimContext, f: FlowFacts, ui: UiState, prev?: Fl
       isRaceWeek(ctx, state),
     canAct:
       top.kind === "idle" &&
-      (ui.nav.at === "menu" || ui.nav.at === "train" || ui.nav.at === "workshop") &&
+      (ui.nav.at === "menu" ||
+        ui.nav.at === "train" ||
+        ui.nav.at === "workshop" ||
+        ui.nav.at === "offers") &&
       state.pendingEvent === undefined &&
       !ended,
   };
@@ -394,6 +408,14 @@ function idleOf(ctx: SimContext, f: FlowFacts, ui: UiState, watch: Watch | undef
         return { ...base, screen: { kind: "plan", position }, mode: "menu", hud };
       }
       break;
+    case "offers": {
+      // a week with none (or one an old nav still names) shows the menu
+      const offers = offersNow(ctx, state);
+      if (offers.length === 0) break;
+      const { courseId, position } = nav;
+      const offer = offers.find((o) => o.courseId === courseId);
+      return { ...base, screen: { kind: "offers", offer, position }, mode: "menu", hud };
+    }
     case "menu":
     case "watch":
       break;

@@ -1,4 +1,4 @@
-import type { CupRound, Position, SeasonState } from "@falconess/schema";
+import { type CupRound, type Position, type SeasonState, STAT_NAMES } from "@falconess/schema";
 import type { SimContext } from "@falconess/sim";
 import {
   type ReactNode,
@@ -228,7 +228,7 @@ export function RaceScreen({
     <div className={cx(s.screen, s.raceScreen)}>
       <div className={s.raceHead}>
         <div className={s.raceHeadT}>
-          <small>{ui("ui.m.race.eyebrow", { turn })}</small>
+          <small>{ui(result?.optional ? "ui.m.offers.race" : "ui.m.race.eyebrow", { turn })}</small>
           <b>{ctxCourse}</b>
         </div>
         {racing && (
@@ -248,6 +248,7 @@ export function RaceScreen({
                 field={result.fieldSize}
                 time={result.timeTicks}
                 position={result.position}
+                prize={result.optional && prizeOf(state, turn, result.optional.points)}
                 advice={
                   <PlayerAdviceNote
                     log={log}
@@ -417,12 +418,25 @@ function RaceResult({
   );
 }
 
+/** What an optional race paid, read from the log: «+40 puntos, +60 Agilidad, +60 Coraje». */
+function prizeOf(state: SeasonState, turn: number, points: number): string {
+  const entry = state.log.find((e) => e.turn === turn && e.input?.kind === "race:optional");
+  return [
+    ...(points > 0 ? [ui("ui.m.offers.paid", { n: points })] : []),
+    ...STAT_NAMES.flatMap((stat) => {
+      const n = entry?.deltas[stat] ?? 0;
+      return n > 0 ? [`+${n} ${gameText(`stat.${stat}`)}`] : [];
+    }),
+  ].join(", ");
+}
+
 function ResultCard({
   met,
   place,
   field,
   time,
   position,
+  prize,
   advice,
 }: {
   met: boolean;
@@ -431,24 +445,43 @@ function ResultCard({
   time: number;
   /** owner 2026-11-13: the position she ran, here instead of a dialog back on the menu */
   position: Position | undefined;
+  /** ADR-0045: what an optional race paid; it has no goal, so its title is the prize's. */
+  prize: string | undefined;
   advice: ReactNode;
 }) {
   const failed = !met;
+  // an optional race has no goal to miss: only its win is good news
+  const plain = prize !== undefined && place > 1;
   return (
     <>
       <div
-        className={cx(s.panel, s.result, failed ? s.resultBad : s.resultGood)}
+        className={cx(s.panel, s.result, failed ? s.resultBad : !plain && s.resultGood)}
         id="m-resultado"
         data-place={place}
         data-met={!failed}
       >
         <div className={s.resultPlace}>{ui("ui.m.race.place", { place })}</div>
         <div className={s.resultT}>
-          <b>{ui(failed ? "ui.m.race.failed" : "ui.m.race.met")}</b>
+          <b>
+            {ui(
+              prize !== undefined
+                ? place === 1
+                  ? "ui.m.offers.won"
+                  : "ui.m.offers.done"
+                : failed
+                  ? "ui.m.race.failed"
+                  : "ui.m.race.met",
+            )}
+          </b>
           <span>{ui("ui.m.race.of", { n: field, time: formatSeconds(time) })}</span>
           {position && (
             <span className={s.resultPos} id="m-resultado-posicion" data-position={position}>
               {ui("ui.m.race.ranAs", { position: gameText(`position.${position}`) })}
+            </span>
+          )}
+          {prize && (
+            <span className={s.resultPrize} id="m-resultado-premio">
+              {prize}
             </span>
           )}
         </div>

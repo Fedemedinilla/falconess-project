@@ -105,10 +105,12 @@ function weekFxAll(step: WeekStep, ruleset?: Ruleset, content?: ContentIndex): W
         skills: taught.map((t) => t.gold),
       });
   }
-  // a goal race pays points by place (the Simulator's show on the training screen already)
+  // a goal race pays points by place (the Simulator's show on the training screen already); an
+  // optional one says its prize on the race's result, points and stats together (ADR-0045)
   const race =
     after.raceResults.length > before.raceResults.length ? after.raceResults.at(-1) : undefined;
-  const paid = race ? (ruleset?.season.skillPointsByPlace?.[race.place - 1] ?? 0) : 0;
+  const paid =
+    race && !race.optional ? (ruleset?.season.skillPointsByPlace?.[race.place - 1] ?? 0) : 0;
   if (paid > 0) out.push({ kind: "points", good: true, amount: paid });
   const learned = after.learnedSkills.filter((id) => !before.learnedSkills.includes(id));
   if (learned.length > 0) out.push({ kind: "skills", good: true, skills: learned });

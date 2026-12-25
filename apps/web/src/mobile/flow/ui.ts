@@ -4,7 +4,7 @@
  * total and text-free: an event that changes nothing returns the same state, so a stale or
  * repeated tap renders nothing new.
  */
-import type { StoryScene, TrainingKind } from "@falconess/schema";
+import type { Position, StoryScene, TrainingKind } from "@falconess/schema";
 import type { GameErrorKind } from "../../game/controller";
 import type { Nav, WorkshopTab } from "./types";
 
@@ -39,10 +39,19 @@ export type UiState = {
   readonly trackWeek: number | undefined;
 };
 
+/** Where a tap on the week's menu goes. */
+export type OpenTo = "menu" | "train" | "workshop" | "skills" | "plan" | "offers";
+
 export type UiEvent =
-  | { readonly type: "open"; readonly to: "menu" | "train" | "workshop" | "skills" | "plan" }
+  | { readonly type: "open"; readonly to: OpenTo }
   | { readonly type: "select"; readonly kind: TrainingKind }
   | { readonly type: "tab"; readonly tab: WorkshopTab }
+  /** An optional race picked from the week's (none: back to the list), or a position for it. */
+  | {
+      readonly type: "offer";
+      readonly courseId: string | undefined;
+      readonly position: Position | undefined;
+    }
   /** A normal week committed: back to the menu. */
   | { readonly type: "acted" }
   /** A race week's action decided (its preview played). */
@@ -94,6 +103,8 @@ function navOf(to: Extract<UiEvent, { type: "open" }>["to"]): Nav {
       return { at: "workshop", tab: "skills" };
     case "plan":
       return { at: "plan" };
+    case "offers":
+      return { at: "offers", courseId: undefined, position: undefined };
   }
 }
 
@@ -109,7 +120,8 @@ export function reduceUi(ui: UiState, e: UiEvent): UiState {
       const same =
         nav.at === ui.nav.at &&
         (nav.at !== "workshop" || (ui.nav.at === "workshop" && ui.nav.tab === nav.tab)) &&
-        (nav.at !== "train" || (ui.nav.at === "train" && ui.nav.selected === undefined));
+        (nav.at !== "train" || (ui.nav.at === "train" && ui.nav.selected === undefined)) &&
+        (nav.at !== "offers" || (ui.nav.at === "offers" && ui.nav.courseId === undefined));
       return same ? ui : { ...ui, nav };
     }
     case "select":
@@ -118,6 +130,13 @@ export function reduceUi(ui: UiState, e: UiEvent): UiState {
     case "tab":
       if (ui.nav.at !== "workshop" || ui.nav.tab === e.tab) return ui;
       return { ...ui, nav: { at: "workshop", tab: e.tab } };
+    case "offer":
+      if (
+        ui.nav.at !== "offers" ||
+        (ui.nav.courseId === e.courseId && ui.nav.position === e.position)
+      )
+        return ui;
+      return { ...ui, nav: { at: "offers", courseId: e.courseId, position: e.position } };
     case "acted":
     case "raced":
       return ui.nav.at === "menu" ? ui : { ...ui, nav: MENU };

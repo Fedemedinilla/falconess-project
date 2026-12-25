@@ -10,7 +10,7 @@ import type { Flow } from "./flow/types";
  * What the back gesture (Android's back, iOS's edge swipe, the browser's Back) does where the
  * player is in #juego (owner O10, plan-final 5.6b):
  * - `rest`: the menu (and the selection), free: it leaves #juego, as it always did;
- * - `back`: a screen with «Volver» (training, the workshop, the planning card) or a sheet open:
+ * - `back`: a screen with «Volver» (training, the workshop, the planning card, the optional races) or a sheet open:
  *   it does what «Volver», or the sheet's own «Cerrar», does;
  * - `hold`: anything of the week in front (its training's result, its effects, a card, a scene,
  *   the event), the emblem, the decided card (no «Volver» there, owner 2026-11-12), the race mode,
@@ -30,6 +30,7 @@ export function gestureAt(flow: Pick<Flow, "top" | "screen" | "layer">): Gesture
     case "train":
     case "workshop":
     case "plan":
+    case "offers":
       return "back";
     case "menu":
       return "rest";

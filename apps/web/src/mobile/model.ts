@@ -13,7 +13,14 @@ import type {
   StatName,
   TrainingKind,
 } from "@falconess/schema";
-import { bondLevel, mirrorOf, type SimContext, STAT_ORDER, statCap } from "@falconess/sim";
+import {
+  bondLevel,
+  mirrorOf,
+  optionalOffers,
+  type SimContext,
+  STAT_ORDER,
+  statCap,
+} from "@falconess/sim";
 import {
   type ActionKind,
   actionBlock,
@@ -201,6 +208,8 @@ export type WeekMenu = {
   readonly skillPoints: number;
   /** This week's action runs a goal race afterwards. */
   readonly raceWeek: boolean;
+  /** ADR-0045: this week she may race one of its optional races instead (never injured). */
+  readonly offers: boolean;
   /** Injured: whatever she is told, she rests (the sim's `actionBlock`). */
   readonly injured: boolean;
   readonly injuryTurns: number;
@@ -242,6 +251,7 @@ export function weekMenu(ctx: SimContext, state: SeasonState): WeekMenu {
     stats: statCells(state, statCap(ctx.ruleset, state)),
     skillPoints: state.skillPoints,
     raceWeek: isRaceWeek(ctx, state),
+    offers: state.injuryTurns === 0 && optionalOffers(ctx, state).length > 0,
     injured: actionBlock(ctx, state, "rest") === "injured",
     injuryTurns: state.injuryTurns,
     boosted: boostedTrainings(trainingCards(ctx, state)).map((c) => c.kind),

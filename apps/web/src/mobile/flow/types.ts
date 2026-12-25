@@ -3,7 +3,13 @@
  * the native `web-flow` project runs these modules without Vite (flow/imports.test.ts). Types from
  * modules that reach the text tables come in with `import type` only.
  */
-import type { Position, SeasonState, StoryScene, TrainingKind } from "@falconess/schema";
+import type {
+  OptionalOffer,
+  Position,
+  SeasonState,
+  StoryScene,
+  TrainingKind,
+} from "@falconess/schema";
 import type { ActiveRun, Step } from "../../game/controller";
 import type { ActionKind } from "../../screens/model/actions";
 import type { WeekActionInput } from "../../screens/model/position";
@@ -142,6 +148,12 @@ export type Screen =
   | { readonly kind: "workshop"; readonly tab: WorkshopTab }
   /** D3: the planning card, in the menu mode. */
   | { readonly kind: "plan"; readonly position: Position | undefined }
+  /** ADR-0045: the week's optional races, or the card of the one she picked. */
+  | {
+      readonly kind: "offers";
+      readonly offer: OptionalOffer | undefined;
+      readonly position: Position | undefined;
+    }
   | {
       readonly kind: "position";
       readonly week: DecidedWeek;
@@ -205,6 +217,11 @@ export type Nav =
   | { readonly at: "workshop"; readonly tab: WorkshopTab }
   | { readonly at: "plan" }
   | {
+      readonly at: "offers";
+      readonly courseId: string | undefined;
+      readonly position: Position | undefined;
+    }
+  | {
       readonly at: "watch";
       readonly turn: number;
       readonly from: "result" | "end";
@@ -250,7 +267,7 @@ export type Flow = {
   readonly mode: Mode;
   readonly top: Beat;
   readonly screen: Screen;
-  /** menu | train | workshop | plan | position | black | race:<turn> | end */
+  /** menu | train | workshop | plan | offers | position | black | race:<turn> | end */
   readonly screenKey: string;
   readonly layer: Layer | undefined;
   /** Undefined only on race screens and the end (kept under black: the cover is fixed). */

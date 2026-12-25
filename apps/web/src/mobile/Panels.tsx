@@ -50,7 +50,8 @@ type LogWeek = {
     readonly courseId: string;
     readonly place: number;
     readonly field: number;
-    readonly met: boolean;
+    /** Undefined: an optional race, which has no goal to meet. */
+    readonly met: boolean | undefined;
   };
   readonly skills: readonly string[];
   readonly notes: readonly string[];
@@ -77,7 +78,10 @@ function logWeeks(ctx: SimContext, seed: string, inputs: readonly RunInput[]): L
       .map((id) => ({ id, delta: (s.bond[id] ?? 0) - (before.bond[id] ?? 0) }))
       .filter((x) => x.delta > 0);
     const r = s.raceResults.length > before.raceResults.length ? s.raceResults.at(-1) : undefined;
-    const met = r ? goalStatuses(ctx, s).find((g) => g.goal.turn === r.turn)?.met !== false : false;
+    const met =
+      r && !r.optional
+        ? goalStatuses(ctx, s).find((g) => g.goal.turn === r.turn)?.met !== false
+        : undefined;
     const notes = s.log.filter((e) => e.turn === before.turn).flatMap((e) => e.notes);
     out.push({
       turn: before.turn,
@@ -101,7 +105,8 @@ function actionName(input: RunInput): string {
   const k = input.kind;
   if (k === "train:simulator" || k === "train:risk-flight") return ui(`ui.m.train.name.${k}`);
   if (k.startsWith("train:")) return ui("ui.m.log.train", { name: ui(`ui.m.train.name.${k}`) });
-  if (k === "rest" || k === "outing" || k === "workshop") return ui(`ui.m.log.act.${k}`);
+  if (k === "rest" || k === "outing" || k === "workshop" || k === "race:optional")
+    return ui(`ui.m.log.act.${k}`);
   return k;
 }
 
@@ -193,13 +198,19 @@ export function LogPanel({
                   </span>
                 )}
                 {w.race && (
-                  <span className={cx(p.chip, w.race.met ? p.win : p.down)}>
+                  <span
+                    className={cx(
+                      p.chip,
+                      w.race.met === false ? p.down : (w.race.met || w.race.place === 1) && p.win,
+                    )}
+                  >
                     {ui("ui.m.log.race", {
                       course: gameText(`course.${w.race.courseId}`),
                       place: w.race.place,
                       field: w.race.field,
                     })}{" "}
-                    · {ui(w.race.met ? "ui.m.log.race.met" : "ui.m.log.race.missed")}
+                    {w.race.met !== undefined &&
+                      ` · ${ui(w.race.met ? "ui.m.log.race.met" : "ui.m.log.race.missed")}`}
                   </span>
                 )}
               </div>

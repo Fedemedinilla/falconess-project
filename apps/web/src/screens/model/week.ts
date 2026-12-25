@@ -58,6 +58,7 @@ export type WeekOutcomeKind =
   | "rest"
   | "outing"
   | "workshop"
+  | "race"
   | "event";
 
 export type WeekLine = {
@@ -325,6 +326,8 @@ function outcomeOf(input: RunInput, notes: readonly string[]): WeekOutcomeKind {
       return "outing";
     case "workshop":
       return "workshop";
+    case "race:optional":
+      return "race";
     default:
       if (notes.includes("log.rest.forced")) return "forced-rest";
       if (notes.includes("log.train.injury")) return "injury";
@@ -342,6 +345,7 @@ const OUTCOME_LINE: Readonly<Record<WeekOutcomeKind, { icon: IconName; tone: Wee
   rest: { icon: "action.rest", tone: "neutral" },
   outing: { icon: "action.outing", tone: "neutral" },
   workshop: { icon: "action.workshop", tone: "neutral" },
+  race: { icon: "goalRace", tone: "neutral" },
   event: { icon: "event", tone: "neutral" },
 };
 
@@ -367,6 +371,13 @@ function outcomeText(ctx: SimContext, step: WeekStep, kind: WeekOutcomeKind): st
         ? ui("ui.week.title.event", { option: gameText(option.textKey) })
         : ui("ui.log.event");
     }
+    case "race": {
+      const ran = step.after.raceResults.at(-1);
+      return ui("ui.week.title.race.optional", {
+        place: ran?.place ?? 0,
+        field: ran?.fieldSize ?? 0,
+      });
+    }
     default:
       return ui(`ui.week.title.${kind}`);
   }
@@ -388,6 +399,8 @@ function actionCause(kind: WeekOutcomeKind): string {
       return ui("ui.week.cause.outing");
     case "workshop":
       return ui("ui.week.cause.workshop");
+    case "race":
+      return ui("ui.week.cause.race");
     case "event":
       return ui("ui.week.cause.event");
   }
@@ -610,6 +623,7 @@ export function weekSummary(ctx: SimContext, step: WeekStep): WeekSummary {
   counter("skillPoints", ui("ui.turn.skillPoints"), after.skillPoints - before.skillPoints, [
     "train-ok",
     "workshop",
+    ...(outcome === "race" ? (["race"] as const) : []),
     ...ev("skillPoints"),
   ]);
 
