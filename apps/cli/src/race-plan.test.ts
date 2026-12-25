@@ -15,6 +15,7 @@ import { attentivePolicy, REFERENCE_HANGAR } from "./policy.js";
 import {
   advanceRacingAtOwnerLevel,
   levelPm,
+  planRace,
   RACE_PLANS,
   type RacePlan,
   racingPolicy,
@@ -97,8 +98,13 @@ describe("race plans (ADR-0045)", { timeout: 30_000 }, () => {
   it("a plan never races hurt or with an event open", () => {
     const [week] = racedWeeks("always");
     if (!week) throw new Error("no race");
-    for (const plan of RACE_PLANS)
-      expect(racingPolicy(ctx, { ...week, injuryTurns: 2 }, plan).kind).not.toBe("race:optional");
+    expect(planRace(ctx, week, "always")).toBeDefined();
+    for (const plan of RACE_PLANS) {
+      expect(planRace(ctx, { ...week, injuryTurns: 2 }, plan)).toBeUndefined();
+      expect(
+        planRace(ctx, { ...week, pendingEvent: { eventId: "any", turn: week.turn } }, plan),
+      ).toBeUndefined();
+    }
   });
 
   it("the report counts every plan over the same seeds", () => {
