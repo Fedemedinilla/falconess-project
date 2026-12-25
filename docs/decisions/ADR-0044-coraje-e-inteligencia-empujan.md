@@ -83,5 +83,9 @@ se vea en la carrera.
   entradas.
 - Los doce golden de la v5 y el digest de `v5-digest.test.ts` se regrabaron: el ritmo del medio y de la final
   cambia en toda corredora con Inteligencia o Coraje sobre su media, y con él su reserva para la final.
+- Cinco puntos más de Agilidad suben 1 la media propia y le sacan 1 al exceso de Coraje y de Inteligencia: en un
+  par medido, +2 de Agilidad cuesta una milésima de segundo. Es el caso de ADR-0038 con la picada, el aire y la
+  Técnica del final, y se trata igual: P3 (a) corre estricta con los dos empujes apagados (33 000 pares), y con la
+  regla prendida ni más Agilidad ni más Resistencia cuestan más del 1 % (98 000 pares).
 - **Nota de cambio para el jugador:** «El Coraje empuja en el final y la Inteligencia en el medio. El vuelo de
   riesgo enseña más. En Exigente, las rivales de las metas anteriores a la final son más fuertes.»

@@ -24,6 +24,23 @@ const START: Extract<RunInput, { kind: "start" }> = {
   parents: [],
 };
 
+/**
+ * The one field of all of her Exigente goals before T48: 14 % stronger with courage and intelligence
+ * pushing, or E1 goes over 85 % (ADR-0044 §7).
+ */
+const BEFORE_FINAL: Record<string, number> = {
+  peregrina: 969,
+  cernicala: 1254,
+  caracara: 1197,
+  lanaria: 969,
+  primilla: 1140,
+  chimanga: 1140,
+  alcotana: 969,
+  azora: 1140,
+  eleonora: 1140,
+  mixta: 1140,
+};
+
 /** A fresh season with `points` skill points set by hand. */
 function withPoints(ctx: SimContext, points: number): SeasonState {
   return { ...startSeason(ctx, "v5-points", START), skillPoints: points };
@@ -49,6 +66,15 @@ describe("ruleset v5 (ADR-0028)", () => {
       riskFlightAgility: 450,
     });
     expect(RULESET_V4.workshop).toBeUndefined();
+  });
+
+  it("every Exigente goal before T48 runs the field of ADR-0044 §7", () => {
+    for (const [id, fieldPm] of Object.entries(BEFORE_FINAL)) {
+      const before = V5.content.getFalconess(id).exigenteGoals?.filter((g) => g.turn !== 48) ?? [];
+      expect(before.length, id).toBeGreaterThan(3);
+      expect(new Set(before.map((g) => g.fieldPm)), id).toEqual(new Set([fieldPm]));
+    }
+    expect(Object.keys(BEFORE_FINAL)).toHaveLength(10);
   });
 
   it("rolls no quirks at the start; v4 still does", () => {
