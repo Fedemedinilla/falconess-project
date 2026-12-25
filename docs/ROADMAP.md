@@ -306,10 +306,10 @@ Se trabaja en paralelo, sin cambiar el foco:
 
   Los kits se vuelven a medir después de la tanda 3 (`docs/design/medida-repertorio.md`).
 - 🟡 **Tanda 3: que Coraje e Inteligencia se noten, temporadas más largas y metas mejor repartidas** (dueño,
-  2026-12-24). Son nueve PR, de a uno:
+  2026-12-24). Son diez PR, de a uno:
   - ✅ la dorada del vínculo se dispara en su posición (ADR-0043, #229);
-  - 🟡 Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada y después sus números (dos
-    PR);
+  - 🟡 Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada (✅ #231), cómo se ve en la
+    carrera y sus números (tres PR);
   - ⬜ las carreras opcionales: el motor, la política de referencia y la pantalla (tres PR);
   - ⬜ unos diez eventos cortos con dos opciones: el contenido y su encendido (dos PR);
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.

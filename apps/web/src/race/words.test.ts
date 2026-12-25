@@ -52,6 +52,16 @@ describe("race words", () => {
     expect(keys.filter((k) => !content.text.has(k))).toEqual([]);
   });
 
+  it("words the stat that pushes her, with its %", () => {
+    const push = { kind: "statPush", tick: 9, lane: 0, posMm: 0, pushPm: 36 } as const;
+    expect(eventText({ ...push, stat: "courage" }, push.tick, canyon, labels)).toBe(
+      "su Coraje la empuja en el final (+3,6 %)",
+    );
+    expect(eventText({ ...push, stat: "intelligence" }, push.tick, canyon, labels)).toBe(
+      "su Inteligencia la empuja en el medio (+3,6 %)",
+    );
+  });
+
   it("writes numbers in Spanish style", () => {
     expect(metres(1_234_567)).toBe("1235");
     expect(metres(12_345_678)).toBe("12.346");

@@ -312,6 +312,8 @@ function describeEvent(item: EventItem, tick: number, labels: RaceLabels, log: R
       return `SIN ENERGÍA: no despega (${milliUnits(item.have)} < ${milliUnits(item.need)})`;
     case "hpHit":
       return `físico −${milliUnits(item.hp)} (${{ takeoff: "despegue", dive: "picada", switch: "cambio de línea", fight: "lucha por la línea", door: "le cerraron la puerta" }[item.cause]}), quedan ${milliUnits(item.hpLeft)}`;
+    case "statPush":
+      return `${item.stat === "courage" ? "Coraje: empuja el final" : "Inteligencia: empuja el medio"} +${item.pushPm} ‰`;
     case "bandReached":
       return `alcanza la banda ${item.band}`;
     case "diveStart":

@@ -119,18 +119,22 @@ describe("runnerEventLines", () => {
     expect(runnerEventLines(log, 0)).toEqual(runnerEventLines(ridge, 0));
   });
 
-  it("leaves the stat push out of the list until it has its banner", () => {
-    const events = ridge.events ?? [];
+  it("lists a stat push, but not the one of a runner already out of hp", () => {
     const push = {
       kind: "statPush" as const,
-      tick: events.find((e) => e.lane === 0)?.tick ?? 0,
+      tick: 5,
       lane: 0,
-      posMm: 0,
+      posMm: 9_000,
       stat: "courage" as const,
       pushPm: 48,
     };
-    const log: RaceLog = { ...ridge, events: [push, ...events] };
-    expect(runnerEventLines(log, 0)).toEqual(runnerEventLines(ridge, 0));
+    const empty = { kind: "hpEmpty" as const, tick: 4, lane: 0, posMm: 8_000 };
+    const kinds = (events: RaceLog["events"]) =>
+      runnerEventLines({ ...ridge, events }, 0).map((l) => l.item.kind);
+    expect(kinds([push])).toEqual(["statPush"]);
+    expect(kinds([empty, push])).toEqual(["hpEmpty"]);
+    // another runner's empty tank says nothing of hers
+    expect(kinds([{ ...empty, lane: 1 }, push])).toEqual(["statPush"]);
   });
 
   it("pairs each overheat with its end", () => {

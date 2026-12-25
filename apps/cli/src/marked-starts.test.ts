@@ -154,16 +154,20 @@ describe("the seasons the measures play carry the mark (ADR-0042)", () => {
   });
 
   it("S7, where its content brings the repertoires", () => {
-    // a seed whose score changes with the mark: Cernícala's kit is another one
-    const seed = "mark-1";
     const start: Start = { ...plain, falconessId: "cernicala" };
     const score = ({ s }: { s: SeasonState }) => ({
       stats: statTotal(s.stats),
       skills: skillScore(v5, s.learnedSkills),
       total: seasonScore(v5, s),
     });
-    const expected = score(play(seed, withRepertoire(v5, start)));
-    expect(score(play(seed, start))).not.toEqual(expected);
+    const marked = withRepertoire(v5, start);
+    // the first seed whose score changes with the mark (Cernícala's kit is another one): which one it
+    // is moves with the numbers of the v5
+    const seed = Array.from({ length: 12 }, (_, i) => `mark-${i + 1}`).find(
+      (x) => score(play(x, start)).total !== score(play(x, marked)).total,
+    );
+    if (seed === undefined) throw new Error("no seed tells the mark");
+    const expected = score(play(seed, marked));
     const ctx = createExecContext(
       createEngineAdapter(),
       v5.ruleset,

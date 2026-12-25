@@ -574,7 +574,7 @@ export const RaceEvent = z.discriminatedUnion("kind", [
    */
   raceEvent("cleanStart", { endPm: Pm, speedMms: Nat }),
   /**
-   * ADR-0044, logged only with its knobs on (`courageFinal`, `intelMiddle`; no ruleset has them yet): her
+   * ADR-0044, logged only with its knobs on (`courageFinal`, `intelMiddle`; never in v1-v4): her
    * phase starts (the middle for intelligence, the final for courage) and that stat, over the mean
    * of her five, adds `pushPm` ‰ to her cruise until the phase ends, unless she is out of hp (`hpEmpty`). At most once per stat.
    */

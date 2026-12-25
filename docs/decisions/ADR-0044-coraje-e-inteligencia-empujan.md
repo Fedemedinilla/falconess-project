@@ -25,8 +25,8 @@ se vea en la carrera.
    su `overMax`. Ningún ruleset las trae todavía, así que ninguna carrera cambia.
 6. El registro lleva un evento nuevo, `statPush`, cuando empieza la fase de la corredora: qué stat empuja y
    cuántos ‰. Sale una vez por stat y solo si su ‰ es mayor que cero. No mira el físico: una que ya está agotada
-   también lo registra, y la vista que lo muestre tiene que mirar `hpEmpty`. La web lo muestra en el PR de los
-   números.
+   también lo registra, y la vista que lo muestre tiene que mirar `hpEmpty`. La web lo
+   muestra como un cartel corto al empezar la fase, y ahí la agotada no lo lleva.
 
 ## Lo que se descartó
 

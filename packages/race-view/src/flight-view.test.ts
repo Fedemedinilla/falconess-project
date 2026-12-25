@@ -162,6 +162,32 @@ describe("flight moments and overlays (text-free, one per event)", () => {
     expect(slowWindows(m, win).length).toBeGreaterThan(0);
   });
 
+  it("tells the stat that pushes her, unless she is already out of hp (ADR-0044)", () => {
+    const log = goldens[0]?.[1];
+    if (log === undefined) throw new Error("no golden log");
+    const at = (stat: "courage" | "intelligence", tick: number) => ({
+      kind: "statPush" as const,
+      tick,
+      lane: 0,
+      posMm: 0,
+      stat,
+      pushPm: 36,
+    });
+    const empty = { kind: "hpEmpty" as const, tick: 20, lane: 0, posMm: 0 };
+    const told = (events: RaceLog["events"]) => {
+      const l: RaceLog = { ...log, events };
+      const m = flightModel(l);
+      return m === null ? [] : flightOverlays(l, m, 0).map((o) => [o.id, o.t0]);
+    };
+    expect(told([at("intelligence", 10), at("courage", 30)])).toEqual([
+      ["pushIntelligence", 10],
+      ["pushCourage", 30],
+    ]);
+    expect(told([at("intelligence", 10), empty, at("courage", 30)])).toEqual([
+      ["pushIntelligence", 10],
+    ]);
+  });
+
   it("names Garra fija when Peregrina's dive carries her passive", () => {
     let seen = 0;
     for (const [, log] of goldens) {

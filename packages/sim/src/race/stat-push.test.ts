@@ -2,7 +2,7 @@ import { loadSeasonContent } from "@falconess/content";
 import { Rng } from "@falconess/rng";
 import type { Position, RaceEntry, RaceEvent, RaceStats } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
-import { type PositionKnobs, RULESET_V5, type Ruleset } from "../rulesets/index.js";
+import { getRuleset, type PositionKnobs, RULESET_V5, type Ruleset } from "../rulesets/index.js";
 import { simulateRace } from "./engine.js";
 import { neutralFixtureEntry } from "./fixtures.js";
 import { buildCourseGeometry } from "./geometry.js";
@@ -10,12 +10,15 @@ import { buildTables, createRaceArena, drawRaceBlock, ibps } from "./state.js";
 
 /**
  * ADR-0044: courage over her mean pushes the final cruise and intelligence over her mean the
- * middle one; under her mean neither takes anything away. The knobs are absent from every ruleset.
+ * middle one; under her mean neither takes anything away. v1-v4 do not have the knobs.
  */
 const content = loadSeasonContent("v5");
 const COURSE = content.getCourse("sprint");
-const P = RULESET_V5.positions;
-if (P === undefined) throw new Error("v5 has position knobs");
+const V5 = RULESET_V5.positions;
+if (V5 === undefined) throw new Error("v5 has position knobs");
+/** The v5 without either push, whatever numbers it has. */
+const { courageFinal: _c, intelMiddle: _i, ...P } = V5;
+const OFF: Ruleset = { ...RULESET_V5, positions: P };
 const withPush = (knobs: Partial<PositionKnobs>): Ruleset => ({
   ...RULESET_V5,
   positions: { ...P, ...knobs },
@@ -59,7 +62,7 @@ const field = (level: number, own: Partial<RaceStats> = {}) =>
 describe("courage and intelligence push over her mean (ADR-0044)", () => {
   it("courage speeds up every position in the final only, on the ground and in the air", () => {
     const on = cruise(withPush(COURAGE), field(450, { courage: 650 }));
-    const off = cruise(RULESET_V5, field(450, { courage: 650 }));
+    const off = cruise(OFF, field(450, { courage: 650 }));
     for (let i = 0; i < 4; i++) {
       for (const ph of [0, 1]) {
         expect(on.ground(i, ph)).toBe(off.ground(i, ph));
@@ -74,7 +77,7 @@ describe("courage and intelligence push over her mean (ADR-0044)", () => {
 
   it("intelligence speeds up every position in the middle only", () => {
     const on = cruise(withPush(INTEL), field(450, { intelligence: 650 }));
-    const off = cruise(RULESET_V5, field(450, { intelligence: 650 }));
+    const off = cruise(OFF, field(450, { intelligence: 650 }));
     for (let i = 0; i < 4; i++) {
       for (const ph of [0, 2]) expect(on.ground(i, ph)).toBe(off.ground(i, ph));
       expect(on.ground(i, 1)).toBeGreaterThan(off.ground(i, 1));
@@ -85,7 +88,7 @@ describe("courage and intelligence push over her mean (ADR-0044)", () => {
   it("a low or an even stat takes nothing away", () => {
     for (const own of [{}, { courage: 250 }, { intelligence: 250 }]) {
       const on = cruise(BOTH, field(450, own));
-      const off = cruise(RULESET_V5, field(450, own));
+      const off = cruise(OFF, field(450, own));
       const low = own as Partial<RaceStats>;
       for (let i = 0; i < 4; i++)
         for (const ph of [0, 1, 2]) {
@@ -103,7 +106,7 @@ describe("courage and intelligence push over her mean (ADR-0044)", () => {
   it("stops growing at overMax", () => {
     const gain = (courage: number) => {
       const e = [entry(0, "pack", 300, { courage })];
-      return cruise(withPush(COURAGE), e).ground(0, 2) - cruise(RULESET_V5, e).ground(0, 2);
+      return cruise(withPush(COURAGE), e).ground(0, 2) - cruise(OFF, e).ground(0, 2);
     };
     // over her mean by 400 (the cap), 600 and 200
     expect(gain(1050)).toBe(gain(800));
@@ -149,9 +152,9 @@ describe("statPush: the log of the push", () => {
     }
   });
 
-  it("knobs at zero run the v5 race byte for byte", () => {
+  it("knobs at zero run the race without them byte for byte", () => {
     const zero = { pm: [0, 0, 0, 0], overMax: 400 } as const;
-    const off = simulateRace(RULESET_V5, entries, COURSE, "push/1");
+    const off = simulateRace(OFF, entries, COURSE, "push/1");
     const on = simulateRace(
       withPush({ courageFinal: zero, intelMiddle: zero }),
       entries,
@@ -161,9 +164,8 @@ describe("statPush: the log of the push", () => {
     expect(JSON.stringify(on)).toBe(JSON.stringify(off));
   });
 
-  it("no ruleset of the game has the knobs, so none logs it", () => {
-    expect(P.courageFinal).toBeUndefined();
-    expect(P.intelMiddle).toBeUndefined();
-    expect(pushes(simulateRace(RULESET_V5, entries, COURSE, "push/1").events)).toEqual([]);
+  it("v1-v4 have no knobs, and without them no race logs it", () => {
+    for (const v of ["v1", "v2", "v3", "v4"]) expect(getRuleset(v).positions, v).toBeUndefined();
+    expect(pushes(simulateRace(OFF, entries, COURSE, "push/1").events)).toEqual([]);
   });
 });
