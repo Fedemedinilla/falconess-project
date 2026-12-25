@@ -14,7 +14,7 @@
  */
 import type { SegmentType, StatName, Style, TrainingKind } from "@falconess/schema";
 
-type ActionKey = TrainingKind | "workshop" | "rest" | "outing";
+type ActionKey = TrainingKind | "workshop" | "rest" | "outing" | "race:optional";
 type Family<P extends string, K extends string> = Record<`${P}.${K}`, string>;
 /** Every family is complete: a new stat, action, segment type or style fails the build. */
 type Families = Family<"stat", StatName> &
@@ -32,7 +32,7 @@ export const ICONS = {
   "stat.courage": "🦁",
   "stat.intelligence": "🧠",
 
-  // the eight actions of a week
+  // the actions of a week
   "action.train:agility": "⚡",
   "action.train:stamina": "❤️",
   "action.train:technique": "🎯",
@@ -41,6 +41,7 @@ export const ICONS = {
   "action.workshop": "🔧",
   "action.rest": "💤",
   "action.outing": "☕",
+  "action.race:optional": "🎽",
 
   // Ánimo as a concept (a gain, an event's effect); the status panel shows the level's face
   mood: "😐",

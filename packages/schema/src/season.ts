@@ -38,7 +38,7 @@ export type WorkshopVisitOp = z.infer<typeof WorkshopVisitOp>;
 
 /**
  * The race position of a goal race week (ADR-0008), on the week's action input: absent, she runs in
- * the position of the wings she races with. Only a week with a goal race accepts it.
+ * the position of the wings she races with. Only a week with a race accepts it.
  */
 const RaceWeek = { position: Position.optional() };
 
@@ -65,6 +65,10 @@ export const RunInput = z.discriminatedUnion("kind", [
      * order of ADR-0042, as every save made before it. Only with `repertoire`.
      */
     bondByPosition: z.literal(true).optional(),
+    /**
+     * ADR-0045: the season offers optional races; absent = none, as every save made before them.
+     */
+    optionalRaces: z.literal(true).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -86,6 +90,11 @@ export const RunInput = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("rest"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("outing"), manufacturer: Slug.optional(), ...RaceWeek }),
+  /**
+   * ADR-0045: the week spent on one of the optional races it offers (`optionalOffers`), in
+   * `position` (absent, as in a goal race).
+   */
+  z.strictObject({ kind: z.literal("race:optional"), courseId: Slug, ...RaceWeek }),
   z.strictObject({ kind: z.literal("event:choose"), option: z.number().int().min(0).max(2) }),
 ]);
 export type RunInput = z.infer<typeof RunInput>;
@@ -103,6 +112,13 @@ export type TrainingKind = z.infer<typeof TrainingKind>;
 /** Which crews showed up this turn and for which training. Rolled at the start of each turn. */
 export const CrewPresence = z.record(z.string(), z.array(Slug));
 
+/** How strong the rivals of an optional race are and how much it pays (ADR-0045). */
+export const RaceStars = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+
+/** One of the races a week offers (ADR-0045). */
+export const OptionalOffer = z.strictObject({ courseId: Slug, stars: RaceStars });
+export type OptionalOffer = z.infer<typeof OptionalOffer>;
+
 export const RaceResultEntry = z.strictObject({
   courseId: Slug,
   turn: z.number().int(),
@@ -115,6 +131,8 @@ export const RaceResultEntry = z.strictObject({
   position: Position,
   /** `stub` while the race engine is not wired in (phase 1); `v1` once it is. */
   engine: z.enum(["stub", "v1"]),
+  /** ADR-0045: an optional race, with the skill points it paid; absent in a goal race. */
+  optional: z.strictObject({ stars: RaceStars, points: z.number().int().min(0) }).optional(),
 });
 export type RaceResultEntry = z.infer<typeof RaceResultEntry>;
 
@@ -199,6 +217,8 @@ export const SeasonState = z.strictObject({
   repertoire: z.literal(true).optional(),
   /** ADR-0043: a full bond looks at her best position (the mark of its `start`). */
   bondByPosition: z.literal(true).optional(),
+  /** ADR-0045: the season offers optional races (the mark of its `start`). */
+  optionalRaces: z.literal(true).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).

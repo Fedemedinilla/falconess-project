@@ -154,11 +154,30 @@ export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 
  * ADR-0020 (2026-12-22): the inheritance card shows what the grandparents gave at the start.
  * ADR-0044 §7 (2026-12-25): a risk flight gives more courage (1400 before) and agility (300), so a
  * season that builds courage passes about as often as the reference one.
+ * ADR-0045: the optional races of docs/design/temporada-v3.md T3, with the prize and the rivals measured on v5;
+ * only a season whose `start` carries the mark has them.
  */
 export const SEASON: Pick<
   SeasonConstants,
-  "logAncestors" | "riskFlightCourage" | "riskFlightAgility"
-> = { logAncestors: true, riskFlightCourage: 1800, riskFlightAgility: 450 };
+  "logAncestors" | "optionalRaces" | "riskFlightCourage" | "riskFlightAgility"
+> = {
+  logAncestors: true,
+  riskFlightCourage: 1800,
+  riskFlightAgility: 450,
+  optionalRaces: {
+    fatigue: 15,
+    streakFatigue: 25,
+    streakMoodPm: [0, 0, 500, 1000],
+    winMood: 1,
+    placePm: [1000, 900, 800, 700, 600, 500, 450, 400],
+    pointsByStars: [25, 30, 40],
+    rivalPmByStars: [1100, 1150, 1200],
+    exigenteRivalPm: 1235,
+    statGain: 66, // two stats: ≈ two base weeks (44 and its secondary, 22)
+    fullRuns: 8,
+    afterPm: 600,
+  },
+};
 
 /**
  * ADR-0028 §7 (owner 2026-12-09): 2000 m, so today's durations keep their scale (the Travesía,

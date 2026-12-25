@@ -149,6 +149,7 @@ type WeekKind = Exclude<RunInput["kind"], "start" | "event:choose">;
 function inputOf(kind: WeekKind): RunInput {
   if (kind === "workshop") return { kind, ops: [{ op: "repair" }] };
   if (kind === "workshop:visit") return { kind, ops: [{ op: "learn-skill", skillId: "x" }] };
+  if (kind === "race:optional") return { kind, courseId: "sprint" };
   return { kind };
 }
 

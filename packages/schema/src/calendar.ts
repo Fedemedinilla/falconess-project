@@ -16,9 +16,9 @@ export type TrackDemand = z.infer<typeof TrackDemand>;
  * ADR-0011 §6: a ruleset's season calendar. The goal races come from each Falconess's
  * `seasonGoals`; the optional races (T3) are offered on `offerWeeks` weeks, `offersPerWeek` tracks
  * a week, and every month has a «track of the month» (`monthTrack`, one per month) that fills
- * `monthTrackWeeks` of its offers; the other offers rotate evenly over the `catalogue`. The
- * season does not offer optional races yet (T3): today the calendar weighs the tracks of B3
- * (ADR-0010) as `optionalRunsPerSeason` runs spread like the offers.
+ * `monthTrackWeeks` of its offers; the other offers rotate evenly over the `catalogue`. A season
+ * with the mark `optionalRaces` reads them (ADR-0045); B3 (ADR-0010) weighs the tracks as
+ * `optionalRunsPerSeason` runs spread like the offers.
  */
 export const Calendar = z
   .strictObject({
@@ -234,6 +234,13 @@ export function withCalendar(
     ...base,
     falconess,
     courses,
+    raceOffers: {
+      catalogue: calendar.catalogue,
+      offerWeeks: calendar.offerWeeks,
+      offersPerWeek: calendar.offersPerWeek,
+      monthTrackWeeks: calendar.monthTrackWeeks,
+      monthTrack: calendar.monthTrack,
+    },
     getFalconess: getter(falconess, "falconess"),
     getCourse: getter(courses, "course"),
   };

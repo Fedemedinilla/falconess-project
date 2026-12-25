@@ -7,6 +7,7 @@ import { goalForTurn, inputPosition, runGoalRace } from "./goals.js";
 import { gradeFor } from "./grade.js";
 import { hangarManufacturers, rollCrewPresence } from "./hangar.js";
 import { inspire } from "./inheritance.js";
+import { offerOf, runOptionalRace } from "./optional.js";
 import { actionBlock } from "./rules.js";
 import { applyOuting, applyRest, applyTraining } from "./training.js";
 import { applyWorkshop, applyWorkshopVisit } from "./workshop.js";
@@ -16,10 +17,10 @@ export class InvalidInputError extends Error {}
 /** What a caller can ask of `advanceSeason` besides the next state. */
 export type AdvanceOptions = {
   /**
-   * Receives the log of the input's goal race, if it runs one, run with detail "full" (P7: the
-   * same state as without it): a viewer keeps it instead of running the race again (ADR-0017,
-   * open decision 6). Called once in a goal-race week, after the season has read the log (even
-   * when the week then waits on an event); never in a week without a goal race. It must not throw.
+   * Receives the log of the input's race, goal or optional, if it runs one, run with detail "full"
+   * (P7: the same state as without it): a viewer keeps it instead of running the race again
+   * (ADR-0017, open decision 6). Called once in a race week, after the season has read the log
+   * (even when the week then waits on an event); never in a week without a race. It must not throw.
    */
   readonly onGoalRace?: (log: RaceLog) => void;
 };
@@ -44,7 +45,10 @@ function closeTurn(
   input: RunInput,
   options: AdvanceOptions,
 ): void {
-  const outcome = runGoalRace(ctx, d, inputPosition(input), options.onGoalRace);
+  const outcome =
+    input.kind === "race:optional"
+      ? runOptionalRace(ctx, d, input, rng, options.onGoalRace)
+      : runGoalRace(ctx, d, inputPosition(input), options.onGoalRace);
   rollEvent(ctx, d, rng);
   if (d.pendingEvent) return; // the next input must be event:choose; the turn advances after it
   finishTurn(ctx, d, rng, outcome === "goal-failed");
@@ -107,6 +111,7 @@ export function advanceSeason(
   if (input.kind === "event:choose") throw new InvalidInputError("no event is pending");
   checkPosition(ctx, d, input);
   checkCrew(ctx, d, input);
+  checkOffer(ctx, d, input);
 
   applyAction(ctx, d, input, rng);
   closeTurn(ctx, d, rng, input, options);
@@ -138,10 +143,22 @@ type ActionInput = Exclude<
 
 /** A race position belongs to a goal race week (ADR-0008): any other week rejects it. */
 function checkPosition(ctx: SimContext, s: SeasonState, input: RunInput): void {
+  if (input.kind === "race:optional") return;
   if (inputPosition(input) !== undefined && !goalForTurn(ctx, s))
     throw new InvalidInputError(
       `turn ${s.turn} has no goal race: a position is only for a race week`,
     );
+}
+
+/** ADR-0045: an optional race is one the week offers, and an injured week cannot race it. */
+function checkOffer(ctx: SimContext, s: SeasonState, input: RunInput): void {
+  if (input.kind !== "race:optional") return;
+  if (offerOf(ctx, s, input) === undefined)
+    throw new InvalidInputError(
+      `turn ${s.turn} does not offer an optional race on ${input.courseId}`,
+    );
+  if (actionBlock(ctx.ruleset, s, input.kind) === "injured")
+    throw new InvalidInputError("she is injured: no optional race this week");
 }
 
 /** An outing goes with a crew of her hangar; any other name would earn a bond from nowhere. */
@@ -186,14 +203,16 @@ function applyAction(ctx: SimContext, d: Draft, input: ActionInput, rng: Rng): v
     case "workshop":
       applyWorkshop(ctx, d, input.ops, rng);
       break;
+    case "race:optional":
+      break; // the race is the week: `closeTurn` runs it where a goal race runs
   }
 }
 
 /**
- * The state the goal race of `advanceSeason(ctx, state, input)` runs on: `input` applied by the
- * same code with the same per-input Rng, stopped before the race. With `goalRaceSetup` it lets a
+ * The state the race (goal or optional) of `advanceSeason(ctx, state, input)` runs on: `input` applied by the
+ * same code with the same per-input Rng, stopped before the race. With `goalRaceSetup` or `optionalRaceSetup` it lets a
  * viewer rebuild that race exactly (docs/race-engine.md 21.2: the race takes no season draw).
- * Undefined when the input runs no goal race (an event choice, an ended season, no goal this turn).
+ * Undefined when the input runs no race (an event choice, an ended season, no goal this turn).
  */
 export function goalRaceState(
   ctx: SimContext,
@@ -207,7 +226,8 @@ export function goalRaceState(
   const d = draft(state);
   checkPosition(ctx, d, input); // the season rejects it, so the rebuild does too
   checkCrew(ctx, d, input);
-  if (!goalForTurn(ctx, d)) return undefined;
+  checkOffer(ctx, d, input);
+  if (input.kind !== "race:optional" && !goalForTurn(ctx, d)) return undefined;
   const rng = rngForInput(d.seed, d.inputsApplied);
   d.inputsApplied += 1;
   applyAction(ctx, d, input, rng);
