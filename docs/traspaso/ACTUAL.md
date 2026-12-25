@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #231.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #235.
 
 ## Objetivo
 
@@ -38,7 +38,7 @@ web y la cuenta, arreglar lo que no necesita decisión y dejar en tarjetas lo qu
 **La auditoría quedó cerrada** con #222, que trae esta línea. Los seis pasos A1 a A6 de `docs/ROADMAP.md` §12
 están hechos y lo que sigue ahí es mantenimiento.
 
-**Las tandas de Federico (23/12).** La 1 y la 2 están mergeadas; la 3 son diez PR, de a uno.
+**Las tandas de Federico (23/12).** La 1 y la 2 están mergeadas; la 3 son once PR, de a uno.
 
 | Tanda | PR   | Qué                                                                    | Etiqueta  |
 | ----- | ---- | ---------------------------------------------------------------------- | --------- |
@@ -50,6 +50,10 @@ están hechos y lo que sigue ahí es mantenimiento.
 | 2     | #228 | El taller ofrece solo el repertorio, y lo heredado va en «De herencia» | `balance` |
 | 3     | #229 | La dorada del vínculo se dispara en su posición (ADR-0043)             | `balance` |
 | 3     | #231 | Coraje empuja el final e Inteligencia el medio, apagado (ADR-0044)     | `balance` |
+| 3     | #232 | Coraje e Inteligencia se ven en la carrera                             |           |
+| 3     | #233 | Los números de Coraje e Inteligencia, y Exigente 14 % más fuerte       | `balance` |
+| 3     | #234 | El motor de las carreras opcionales, detrás de una marca (ADR-0045)    | `balance` |
+| 3     | #235 | Cinco formas de jugar las opcionales y su reporte                      | `balance` |
 
 ## Decisiones
 
@@ -136,6 +140,13 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de dónde va la tanda 3 se decidió por: todo en la v5, con aviso a Federico antes de cada PR que corte una temporada a medio jugar (Federico, card, 24/12/2026).
 - En la pregunta de #229 se decidió por: mergeado con Squash (Federico, vía el Manager, 24/12/2026).
 - En la pregunta de roadmap-2026#131 se decidió por: mergeado con Squash (Federico, vía el Manager, 24/12/2026).
+- En la pregunta de #231 se decidió por: mergeado con Squash y verificado en playtest-ui, ci, balance y demo en verde (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de cómo trabajar el 25/12 se decidió por: MODO DORMIR 4, sin esperar a Federico entre pasos; él solo aprueba los merges en el chat del Manager (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de #232 se decidió por: mergeado con Squash, b4e8f5e (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de subir 14 % el nivel de las rivales en las metas de Exigente anteriores a la final, para que E1 quede en 75-84 % se decidió por: sí (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de los números de las carreras opcionales se decidió por: los medidos en la v5, en vez de los de octubre (Federico, card, 25/12/2026).
+- En la pregunta de #234 se decidió por: mergeado con Squash, 787828f (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de roadmap-2026#136 se decidió por: mergeado con Squash, 2b1466e (Federico, vía el Manager, 25/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
