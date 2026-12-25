@@ -310,6 +310,7 @@ export function createWorld(o: WorldOptions = {}): World {
     open: (to) => using("complete", () => commands.open(to)),
     selectTraining: (kind) => using("complete", () => commands.selectTraining(kind)),
     workshopTab: (tab) => using("complete", () => commands.workshopTab(tab)),
+    pickOffer: (courseId) => using("complete", () => commands.pickOffer(courseId)),
     choose: (input) => {
       via = { kind: "choose" };
       using("complete", () => commands.choose(input));

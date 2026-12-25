@@ -13,6 +13,8 @@ import {
   goalRaceSetup,
   goalRaceState,
   inputPosition,
+  offerOf,
+  optionalRaceSetup,
   PLAYER_RUNNER_ID,
   replaySeason,
   type SimContext,
@@ -20,16 +22,24 @@ import {
 } from "@falconess/sim";
 import type { Step } from "./controller";
 
-/** The full log of the goal race `advanceSeason(ctx, before, input)` runs, if it runs one. */
+/**
+ * The full log of the race `advanceSeason(ctx, before, input)` runs, if it runs one: the week's goal
+ * race, or the optional one the input chose (ADR-0045).
+ */
 export function goalRaceLog(
   ctx: SimContext,
   before: SeasonState,
   input: RunInput,
 ): RaceLog | undefined {
   const at = goalRaceState(ctx, before, input);
-  const goal = at && goalForTurn(ctx, at);
-  if (!at || !goal) return undefined;
-  const { course, raceSeed, entries } = goalRaceSetup(ctx, at, goal, inputPosition(input));
+  if (!at) return undefined;
+  const offer = input.kind === "race:optional" ? offerOf(ctx, at, input) : undefined;
+  const goal = goalForTurn(ctx, at);
+  const setup = offer
+    ? optionalRaceSetup(ctx, at, offer, inputPosition(input))
+    : goal && goalRaceSetup(ctx, at, goal, inputPosition(input));
+  if (!setup) return undefined;
+  const { course, raceSeed, entries } = setup;
   return simulateRace(ctx.ruleset, entries, course, raceSeed, { detail: "full" });
 }
 

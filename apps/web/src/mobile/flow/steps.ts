@@ -7,14 +7,18 @@ import type { WeekFxPart } from "../weekFx";
 
 type StepStates = { readonly before: SeasonState; readonly after: SeasonState };
 
-/** The goal race the step ran, if it ran one: the newest result. */
+/** The race the step ran, goal or optional, if it ran one: the newest result. */
 export function addedRace(step: StepStates): RaceResultEntry | undefined {
   return step.after.raceResults.length > step.before.raceResults.length
     ? step.after.raceResults.at(-1)
     : undefined;
 }
 
-/** A race week's step played its action's effects before the race: the menu shows the race's. */
+/**
+ * A goal week's step played its action's effects before the race: the menu shows the race's. An
+ * optional race is the whole week (ADR-0045): everything it did shows after it.
+ */
 export function fxPart(step: StepStates): WeekFxPart {
-  return addedRace(step) ? "race" : "all";
+  const race = addedRace(step);
+  return race && !race.optional ? "race" : "all";
 }

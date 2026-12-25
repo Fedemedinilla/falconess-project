@@ -1,3 +1,4 @@
+import { optionalOffers } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import type { Pace } from "../pace";
 import { isInstant } from "./beats";
@@ -501,5 +502,59 @@ describe("the v3 workshop visit (ADR-0018): the workshop's «Confirmar» spends 
     expect(h.inputs()).toBe(before);
     expect(h.ui().notice?.kind).toBe("workshop");
     expect(t.weeks.getSnapshot()).toBeUndefined();
+  });
+});
+
+describe("the optional races (ADR-0045)", () => {
+  /** A new season resting until a week that offers races. */
+  function atOffer() {
+    const t = testGame();
+    expect(t.game.start("peregrina", HANGAR, "offers")).toBe(true);
+    // the same season with the mark of ADR-0045, whether or not the web sets it yet
+    const saved = JSON.parse(t.game.exportText() ?? "");
+    saved.inputs[0].optionalRaces = true;
+    expect(t.game.loadText(JSON.stringify(saved))).toBe(true);
+    const h = harness(t);
+    for (let i = 0; i < 12; i++) {
+      h.until("idle");
+      h.cmd.open("offers");
+      if (h.now().flow.screen.kind === "offers") return { t, h };
+      h.cmd.open("menu");
+      h.cmd.choose({ kind: "rest" });
+    }
+    throw new Error("no week offers a race");
+  }
+
+  it("the list, the race's card and «Correr»: the week is spent, and its race plays", () => {
+    const { t, h } = atOffer();
+    const list = h.now().flow.screen;
+    expect(list).toMatchObject({ kind: "offers", offer: undefined });
+    h.cmd.run(); // nothing picked: nothing runs
+    const before = runOf(t).inputs.length;
+    const state = runOf(t).state;
+    const courseId = optionalOffers(t.game.context(), state)[1]?.courseId ?? "";
+    h.cmd.pickOffer(courseId);
+    h.cmd.position("closer");
+    expect(h.now().flow.screen).toMatchObject({ offer: { courseId }, position: "closer" });
+    expect(runOf(t).inputs.length).toBe(before);
+    h.cmd.run();
+    h.cmd.run(); // a double tap races once
+    expect(runOf(t).inputs.slice(before)).toEqual([
+      { kind: "race:optional", courseId, position: "closer" },
+    ]);
+    expect(h.now().flow.top.kind).toBe("replay");
+    expect(h.until("race-result").screen).toMatchObject({ kind: "race", turn: state.turn });
+    h.cmd.raceContinue();
+    expect(h.until("idle").screen.kind).toBe("menu");
+  });
+
+  it("«Volver» on the card goes back to the list, and a track the week does not offer is none", () => {
+    const { h } = atOffer();
+    h.cmd.pickOffer("no-such-track");
+    expect(h.now().flow.screen).toMatchObject({ kind: "offers", offer: undefined });
+    h.cmd.pickOffer(undefined);
+    expect(h.now().flow.screen).toMatchObject({ kind: "offers", offer: undefined });
+    h.cmd.open("menu");
+    expect(h.now().flow.screen.kind).toBe("menu");
   });
 });

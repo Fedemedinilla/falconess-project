@@ -1,7 +1,16 @@
-import type { RunInput, SeasonState } from "@falconess/schema";
-import { advanceSeason, RULESET_V1, startSeason } from "@falconess/sim";
+import { loadSeasonContent } from "@falconess/content";
+import type { RaceLog, RunInput, SeasonState } from "@falconess/schema";
+import {
+  advanceSeason,
+  optionalOffers,
+  RULESET_V1,
+  RULESET_V5,
+  type SimContext,
+  startSeason,
+} from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent } from "../content/load";
+import { weekSummary } from "../screens/model/week";
 import { goalRaceLog, recordedOf, replayMatches, replayStep } from "./goal-race";
 
 const ctx = { ruleset: RULESET_V1, content: getContent() };
@@ -59,6 +68,29 @@ describe("goal race replay", () => {
       if (next.status === "ended") throw new Error("no goal race");
       s = next;
     }
+  });
+
+  it("rebuilds an optional race as it was run, and the week says it was one (ADR-0045)", () => {
+    const v5: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
+    let s = startSeason(v5, "web-offer", { ...START, optionalRaces: true });
+    while (optionalOffers(v5, s).length === 0) s = advanceSeason(v5, s, { kind: "rest" });
+    const courseId = optionalOffers(v5, s)[1]?.courseId ?? "";
+    const input: RunInput = { kind: "race:optional", courseId, position: "closer" };
+    let kept: RaceLog | undefined;
+    const after = advanceSeason(v5, s, input, {
+      onGoalRace: (log) => {
+        kept = log;
+      },
+    });
+    const log = goalRaceLog(v5, s, input);
+    expect(log?.courseId).toBe(courseId);
+    expect(log).toEqual(kept);
+    const result = after.raceResults.at(-1);
+    if (!log || !result) throw new Error("no log or result");
+    expect(replayMatches(log, result)).toBe(true);
+    const week = weekSummary(v5, { before: s, input, after });
+    expect(week.headline.text).toContain(`${result.place}.º de ${result.fieldSize}`);
+    expect(week.headline.icon).toBe("goalRace");
   });
 
   it("returns nothing for a step without a goal race", () => {

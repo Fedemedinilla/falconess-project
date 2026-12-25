@@ -1,5 +1,11 @@
 import type { RunInput, SeasonState } from "@falconess/schema";
-import { advanceSeason, CURRENT_RULESET, type SimContext, startSeason } from "@falconess/sim";
+import {
+  advanceSeason,
+  CURRENT_RULESET,
+  optionalOffers,
+  type SimContext,
+  startSeason,
+} from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent, simContext } from "../content/load";
 import { trainingPreview, vigorOf } from "../screens/model/actions";
@@ -185,5 +191,18 @@ describe("difficulties (ADR-0012)", () => {
     expect(menu.goal?.mirror).toBe(true);
     expect(menu.goal?.minPlace).toBe(1);
     expect(weekMenu(v3, begin()).goal?.cup).toBeUndefined();
+  });
+});
+
+describe("the week's optional races (ADR-0045)", () => {
+  it("are on the menu only with the mark, on a week that offers them, and never injured", () => {
+    const v5 = simContext("v5");
+    let s: SeasonState = { ...start("peregrina", "offers"), optionalRaces: true };
+    expect(weekMenu(v5, s).offers).toBe(false);
+    while (optionalOffers(v5, s).length === 0) s = advanceSeason(v5, s, { kind: "rest" });
+    expect(weekMenu(v5, s).offers).toBe(true);
+    expect(weekMenu(v5, { ...s, injuryTurns: 2 }).offers).toBe(false);
+    const { optionalRaces: _, ...plain } = s;
+    expect(weekMenu(v5, plain).offers).toBe(false);
   });
 });

@@ -147,8 +147,8 @@ export function beatsOf(ctx: SimContext, f: FlowFacts, ui: UiState): readonly Be
   if (unread) {
     const k = (b: string) => `${fp}/${b}`;
     const race = addedRace(unread);
-    // the race part's vigor already showed before «Correr»
-    let landed = race !== undefined;
+    // a goal race's action already moved the vigor before «Correr»; an optional race spends it itself
+    let landed = race !== undefined && race.optional === undefined;
     if (!race) {
       const tb = trainBeat(ctx, unread, "step", k("result"));
       landed = tb !== undefined;

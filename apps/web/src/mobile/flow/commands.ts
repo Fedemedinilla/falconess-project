@@ -27,7 +27,7 @@ import { watchKey } from "./derive";
 import type { InspirationStore } from "./inspirations";
 import { trainingCue } from "./trainResult";
 import type { Flow, FlowFacts, InstantBeat, WorkshopTab } from "./types";
-import type { UiEvent, UiState } from "./ui";
+import type { OpenTo, UiEvent, UiState } from "./ui";
 import { screenFrom, tryPreview } from "./week";
 
 /** What the commands reach: the game, the stores, the sounds, the UI state and the flow now. */
@@ -52,7 +52,9 @@ export type Commands = {
    * «Entrenar», «Taller», «Habilidades», the race bar's card, «Volver» and the planning card's
    * «Elegir la acción»: only at idle.
    */
-  open(to: "menu" | "train" | "workshop" | "skills" | "plan"): void;
+  open(to: OpenTo): void;
+  /** ADR-0045: one of the week's optional races, to choose her position; undefined: the list. */
+  pickOffer(courseId: string | undefined): void;
   selectTraining(kind: TrainingKind): void;
   workshopTab(tab: WorkshopTab): void;
   /** The week's action: a normal week commits it, a race week decides it (its preview plays first). */
@@ -66,7 +68,7 @@ export type Commands = {
   visit(ops: WorkshopOp[]): void;
   /** A position on the planning card or the decided one; undefined: her wings' own. */
   position(position: Position | undefined): void;
-  /** «Correr». */
+  /** «Correr»: the decided week's race, or the optional one on its card. */
   run(): void;
   /** A beat's timer or tap ended it (a result, the effects, a card, the emblem, a race's result). */
   complete(key: string): void;
@@ -160,6 +162,13 @@ export function flowCommands(p: FlowPorts): Commands {
       p.dispatch({ type: "select", kind });
     },
 
+    pickOffer(courseId) {
+      const { flow } = p.now();
+      if (flow.top.kind !== "idle" || flow.layer || flow.screen.kind !== "offers") return;
+      p.sound.nav();
+      p.dispatch({ type: "offer", courseId, position: undefined });
+    },
+
     workshopTab(tab) {
       const { flow } = p.now();
       if (flow.top.kind !== "idle" || flow.layer) return;
@@ -231,6 +240,11 @@ export function flowCommands(p: FlowPorts): Commands {
         p.weeks.setPosition(t.week.fp, position);
         return;
       }
+      if (t.kind === "idle" && flow.screen.kind === "offers") {
+        const { offer } = flow.screen;
+        if (offer) p.dispatch({ type: "offer", courseId: offer.courseId, position });
+        return;
+      }
       if (t.kind !== "idle" || flow.screen.kind !== "plan") return;
       const { run, fp } = facts.run;
       if (facts.record?.phase === "planned") p.weeks.setPosition(fp, position);
@@ -238,11 +252,24 @@ export function flowCommands(p: FlowPorts): Commands {
     },
 
     run() {
-      const { flow } = p.now();
+      const { flow, facts } = p.now();
       const t = flow.top;
-      if (t.kind !== "position" || flow.layer) return; // a second «Correr» finds the race
-      const w = t.week;
-      if (!p.game.act(withPosition(w.input, w.position), w.inputs)) {
+      if (flow.layer) return;
+      const card = flow.canAct && flow.screen.kind === "offers" ? flow.screen : undefined;
+      let input: WeekActionInput;
+      let inputs: number;
+      if (card?.offer) {
+        // ADR-0045: the race is the week's whole action, so nothing plays before it
+        input = withPosition(
+          { kind: "race:optional", courseId: card.offer.courseId },
+          card.position,
+        );
+        inputs = facts.run.run.inputs.length;
+      } else if (t.kind === "position") {
+        input = withPosition(t.week.input, t.week.position);
+        inputs = t.week.inputs;
+      } else return; // a second «Correr» finds the race
+      if (!p.game.act(input, inputs)) {
         p.dispatch({ type: "notice", notice: errorKindOf(p.game) });
         return;
       }
