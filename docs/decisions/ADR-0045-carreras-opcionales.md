@@ -79,6 +79,7 @@ nota: 11 a 13 puntos más de temporadas con A, por los puntos de habilidad y las
 ## Lo que queda abierto
 
 - El premio está en un filo: con 72 en vez de 66 por stat, correr siempre alcanza a no correr.
+- Se vuelve a medir con `pnpm exec tsx apps/cli/src/race-plan-report.ts` (ayuda en su encabezado).
 - La media esconde a cada Falconess: a Peregrina correr le suma 13 a 17 puntos en Exigente y Normal, y a Cernícala y
   Eleonora correr dos o más por mes les resta hasta 16. Si hace falta emparejarlas, es con sus propias metas
   (ADR-0014).
