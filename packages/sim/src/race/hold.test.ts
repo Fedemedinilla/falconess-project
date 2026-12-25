@@ -10,13 +10,8 @@ import { PLAYER_RUNNER_ID } from "./field.js";
 const content = loadSeasonContent("v5");
 const P = RULESET_V5.positions;
 /** v5 with every position knob but the hold. */
-const NO_HOLD: Ruleset = {
-  ...RULESET_V5,
-  positions: {
-    mixedField: true,
-    ...(P?.pacePm === undefined ? {} : { pacePm: P.pacePm }),
-  },
-};
+const { hold: _hold, ...NOT_HOLD } = P ?? {};
+const NO_HOLD: Ruleset = { ...RULESET_V5, positions: { ...NOT_HOLD, mixedField: true } };
 const SEEDS = Array.from({ length: 24 }, (_, i) => `hold-${i}`);
 const COURSE = content.getCourse("sprint");
 const STATS = { agility: 500, stamina: 500, technique: 500, courage: 500, intelligence: 500 };
