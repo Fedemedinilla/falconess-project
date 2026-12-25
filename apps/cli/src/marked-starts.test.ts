@@ -55,6 +55,7 @@ describe("the seasons the CLI starts (ADR-0042)", () => {
       "balance/jobs.ts",
       "batch/execute.ts",
       "play.ts",
+      "race-plan-report.ts",
       "repertoire/measure.ts",
       "season-batch.ts",
       "sim.ts",

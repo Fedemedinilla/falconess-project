@@ -586,13 +586,13 @@ a ningún nivel. Rango: a la Remate, la máxima es +4 % del ritmo de la final; +
 un reparto parejo da +8 ‰ y, en un campo parejo, 2,7-7,4 m más que sin la perilla (sprint,
 crossing y ridge a 300, 450 y 750, sobre P3).
 
-Coraje e Inteligencia que empujan (ADR-0044, `positions.courageFinal` y `positions.intelMiddle`; hoy
-apagadas en todos los rulesets). Intención: que entrenarlas pague en carrera sin castigar a quien las
+Coraje e Inteligencia que empujan (ADR-0044, `positions.courageFinal` y `positions.intelMiddle`;
+encendidas desde la v5). Intención: que entrenarlas pague en carrera sin castigar a quien las
 tiene bajas. El ritmo de su posición gana `fl(pm[posición] × clamp(stat − media, 0, overMax), 1000)` ‰:
 en el medio con la Inteligencia y en la final con el Coraje, sumado ahí al ‰ de la Técnica. `media` es la
 media entera de sus cinco stats, así que un campo parejo no gana nada. Vale en tierra y en el aire, no
-para una agotada, y se registra como `statPush` al empezar la fase. Rango esperado con 300 ‰ de Coraje y
-150 ‰ de Inteligencia: +100 sobre un reparto parejo da 13 y 9 m a 450 (la Agilidad, 30).
+para una agotada, y se registra como `statPush` al empezar la fase. La v5 usa 300 ‰ de Coraje y 150 ‰ de
+Inteligencia, con `overMax` 400: +100 sobre un reparto parejo da 13 y 9 m a 450 (la Agilidad, 30).
 
 ### Métricas del lote (D14)
 
@@ -681,7 +681,7 @@ valores apagados). Constantes en `packages/sim/src/rulesets/v4/constants.ts`.
 - **Entrenamiento:** las secundarias son las de Umamusume (Agilidad → Técnica, Resistencia → Coraje,
   Técnica → Resistencia, Simulador → Agilidad). El vuelo de riesgo falla 60 ‰ (v3 120), cuesta 25 de
   vigor (v3 30) y paga Coraje 1400 ‰, Agilidad 300 ‰ y Técnica 300 ‰ como terciaria (v3: Coraje 1200,
-  Agilidad 500). Sin garra (`gritPm` 0).
+  Agilidad 500; v5: 1800 y 450, ADR-0044 §7). Sin garra (`gritPm` 0).
 
 Rango: a nivel 450, +100 de Técnica vale 20,7 m y +100 de Agilidad 41,3 m (razón 0,50), y la
 Agilidad sigue primera en todas las pistas con 3,2 m de margen (B5, `stats-con-verbo.md` §4.4).

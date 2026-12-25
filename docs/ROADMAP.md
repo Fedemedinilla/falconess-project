@@ -308,9 +308,10 @@ Se trabaja en paralelo, sin cambiar el foco:
 - 🟡 **Tanda 3: que Coraje e Inteligencia se noten, temporadas más largas y metas mejor repartidas** (dueño,
   2026-12-24). Son diez PR, de a uno:
   - ✅ la dorada del vínculo se dispara en su posición (ADR-0043, #229);
-  - 🟡 Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada (✅ #231), cómo se ve en la
-    carrera y sus números (tres PR);
-  - ⬜ las carreras opcionales: el motor, la política de referencia y la pantalla (tres PR);
+  - ✅ Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada (✅ #231), cómo se ve en la
+    carrera (✅ #232) y sus números (✅ #233);
+  - 🟡 las carreras opcionales (ADR-0045): el motor (✅ #234), cinco formas de jugarlas y su reporte (🟡 #235) y la
+    pantalla, en dos PR (⬜);
   - ⬜ unos diez eventos cortos con dos opciones: el contenido y su encendido (dos PR);
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
