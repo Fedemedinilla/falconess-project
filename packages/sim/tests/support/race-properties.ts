@@ -71,10 +71,11 @@ export function still(R: Ruleset): Ruleset {
 }
 
 /**
- * The three terms that read a stat against the mean of her five off: the dive (`diveCourRel`), her
- * air (`airTechRel`) and the final's technique (`techFinal`, ADR-0029). With them +5 Agility is −1
- * relative Courage and −1 relative Technique by design, so P3 (a) is strict only without them; P3
- * (b)(c) covers them with its cap. Without flight nor positions it is `R`.
+ * The terms that read a stat against the mean of her five off: the dive (`diveCourRel`), her air
+ * (`airTechRel`), the final's technique (`techFinal`, ADR-0029) and the pushes of courage and
+ * intelligence (`courageFinal`, `intelMiddle`, ADR-0044). With them +5 Agility is −1 relative point
+ * of each of the others by design, so P3 (a) is strict only without them; P3 (b)(c) covers them with
+ * its cap. Without flight nor positions it is `R`.
  */
 export function absoluteBuild(R: Ruleset): Ruleset {
   const A: Ruleset =
@@ -82,7 +83,7 @@ export function absoluteBuild(R: Ruleset): Ruleset {
       ? R
       : { ...R, flight: { ...R.flight, diveCourRel: false, airTechRel: false } };
   if (A.positions === undefined) return A;
-  const { techFinal: _off, ...positions } = A.positions;
+  const { techFinal: _t, courageFinal: _c, intelMiddle: _i, ...positions } = A.positions;
   return { ...A, positions };
 }
 

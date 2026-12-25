@@ -6,14 +6,14 @@ import { holdClock } from "./motion";
  * ≈ 0,6 s for a white or gold, ≈ 1 s for her unique; the rivals glow without stopping it; with
  * «reducir movimiento» nothing freezes, the name still shows. Free race, sprint, seed `f7d-1`,
  * Peregrina with every stat at 900 in week 44 and three skills: she is in lane 8, «Salida limpia»
- * fires at the start (row 0) and her unique «Golpe en picada» at row 590; «Escapada final» does
+ * fires at the start (row 0) and her unique «Golpe en picada» at row 588; «Escapada final» does
  * not fire (she is not in its places), and the rivals' skills after the start fall between rows
- * 293 and 297. Measured with `skillMoments` on the v5 (the current ruleset since ADR-0033, on its
+ * 293 and 307. Measured with `skillMoments` on the v5 (the current ruleset since ADR-0033, on its
  * own sprint), with `pnpm sim:race -- --seed f7d-1 --course sprint --falconess peregrina
  * --skills clean-start,lead-kick,stoop-strike --stats 900 --turn 44 --json`.
  */
 
-const UNIQUE_ROW = 590;
+const UNIQUE_ROW = 588;
 
 async function skillRace(page: import("@playwright/test").Page): Promise<void> {
   await page.clock.install();
@@ -108,7 +108,7 @@ test("the rivals' skills glow without stopping the replay", async ({ page }) => 
   await skillRace(page);
   const flight = page.locator("#libre-vuelo");
   await playFrom(page, 280);
-  // 3 s at ×1 is 30 rows: through every rival skill of rows 293-297, none stops it
+  // 3 s at ×1 is 30 rows: through every rival skill of rows 293-307, none stops it
   for (let k = 0; k < 15; k++) {
     await page.clock.runFor(200);
     await expect(flight).toHaveAttribute("data-skill-stop", "");
