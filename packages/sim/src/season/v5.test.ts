@@ -41,8 +41,13 @@ describe("ruleset v5 (ADR-0028)", () => {
     expect(CURRENT_RULESET).toBe(RULESET_V5);
     // ADR-0040: a landing never speeds her up
     expect(RULESET_V5.race).toEqual({ ...RULESET_V4.race, landKeepMaxPm: 1000 });
-    // the v4's season to the last constant; all it adds is what the start writes in the log
-    expect(RULESET_V5.season).toEqual({ ...RULESET_V4.season, logAncestors: true });
+    // the v4's season, what the start writes in the log and the risk flight of ADR-0044 §7
+    expect(RULESET_V5.season).toEqual({
+      ...RULESET_V4.season,
+      logAncestors: true,
+      riskFlightCourage: 1800,
+      riskFlightAgility: 450,
+    });
     expect(RULESET_V4.workshop).toBeUndefined();
   });
 

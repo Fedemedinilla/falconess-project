@@ -150,8 +150,15 @@ export const FIELD: Pick<FieldConstants, "rivalKit"> = { rivalKit: true };
 /** ADR-0040 (owner 2026-12-22): a landing keeps at most the speed she brought. */
 export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 };
 
-/** ADR-0020 (2026-12-22): the inheritance card shows what the grandparents gave at the start. */
-export const SEASON: Pick<SeasonConstants, "logAncestors"> = { logAncestors: true };
+/**
+ * ADR-0020 (2026-12-22): the inheritance card shows what the grandparents gave at the start.
+ * ADR-0044 §7 (2026-12-25): a risk flight gives more courage (1400 before) and agility (300), so a
+ * season that builds courage passes about as often as the reference one.
+ */
+export const SEASON: Pick<
+  SeasonConstants,
+  "logAncestors" | "riskFlightCourage" | "riskFlightAgility"
+> = { logAncestors: true, riskFlightCourage: 1800, riskFlightAgility: 450 };
 
 /**
  * ADR-0028 §7 (owner 2026-12-09): 2000 m, so today's durations keep their scale (the Travesía,
@@ -246,4 +253,7 @@ export const POSITIONS: PositionKnobs = {
   ],
   // F-10.P4 (owner 2026-12-17, «Técnica sobre su media»): for the stalk and the closer
   techFinal: { pm: [0, 0, 60, 100], relMax: 400 },
+  // ADR-0044 §7 (2026-12-25): +100 is worth 13 m of courage and 9 of intelligence at 450 (agility 30)
+  courageFinal: { pm: [300, 300, 300, 300], overMax: 400 },
+  intelMiddle: { pm: [150, 150, 150, 150], overMax: 400 },
 };

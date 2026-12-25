@@ -16,7 +16,8 @@ import { GOLDEN_V4_SCENARIOS } from "./golden-v4.js";
 // F-10 step 3a (ADR-0029 §P6): the stalk pace and the hold's hpPm moved it on purpose.
 // F-10 paso 3b.2 (ADR-0032 §5): the lead and pack pace moved it on purpose (it runs the shared
 // tracks, not the v5's own).
-const V5_DIGEST = "d4a1bad4a27b8b91";
+// ADR-0044 §7: courage and intelligence push over her mean.
+const V5_DIGEST = "275457c6d9b4be7f";
 
 const content = loadContent();
 const catalogue = new Map(loadCatalogueCourses().map((c) => [c.id, c]));
