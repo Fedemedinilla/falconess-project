@@ -39,6 +39,7 @@ import s from "./Mobile.module.css";
 import { trainingCards, vigorView, weekMenu } from "./model";
 import type { Track } from "./music";
 import { NoticeHost } from "./NoticeHost";
+import { OffersScreen } from "./OffersScreen";
 import { OutingSheet } from "./OutingSheet";
 import {
   CrewsPanel,
@@ -150,7 +151,12 @@ export function RunView({
   const endScroll = useRef(0);
   // the back gesture (O10): what «Volver» does where there is one, a sheet's «Cerrar» while one
   // is open, nothing while the week plays or on the season's end; from the menu it leaves #juego
-  useBackGesture(gestureAt(flow), () => cmd.open("menu"));
+  // (from an optional race's card, «Volver» is the list)
+  useBackGesture(gestureAt(flow), () =>
+    flow.screen.kind === "offers" && flow.screen.offer
+      ? cmd.pickOffer(undefined)
+      : cmd.open("menu"),
+  );
 
   // the music follows the mode (owner 2026-11-12): the race's own in race mode, the menu theme
   // everywhere else (the shell plays the title theme over the title and the selection)
@@ -409,6 +415,9 @@ export function RunView({
       case "race":
         cmd.open("plan");
         return;
+      case "offers":
+        cmd.open("offers");
+        return;
       case "menu":
         setMenuOpen(true);
         return;
@@ -505,6 +514,23 @@ export function RunView({
           // owner rule)
           onRun={decided ? cmd.run : back}
           onBack={decided ? undefined : back}
+        />
+      );
+      break;
+    }
+    case "offers": {
+      const wings = raceWings(ctx, state);
+      body = (
+        <OffersScreen
+          ctx={ctx}
+          state={state}
+          offer={screen.offer}
+          wings={wings}
+          position={screen.position}
+          onPick={cmd.pickOffer}
+          onPosition={pickFor(wings)}
+          onRun={cmd.run}
+          onBack={back}
         />
       );
       break;

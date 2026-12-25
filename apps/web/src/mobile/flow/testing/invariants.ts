@@ -850,6 +850,7 @@ export function coverage(w: Walk): Readonly<Record<string, number>> {
       const r = e.before.record;
       add(r?.phase === "decided" && r.fp === e.before.fp ? "reload:decided" : "reload");
       if (e.before.flow.mode === "race" && e.before.flow.screen.kind === "race") add("reload:race");
+      if (e.before.step?.input.kind === "race:optional" && !e.before.stepSeen) add("reload:offer");
     } else if (e.type === "box") add("box");
   }
   const watches = new Map<string, string>();

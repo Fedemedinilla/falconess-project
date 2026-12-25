@@ -73,7 +73,7 @@ describe("this browser's seasons (export, owner 2026-11-11)", () => {
  */
 describe("two seasons of the same seed are both kept", () => {
   const hangar = ["shiden", "mule", "nimbus", "falke"];
-  // what `game.start` saves on the v5: with her repertoire's marks (ADR-0042, ADR-0043)
+  // what `game.start` saves on the v5: with her repertoire's marks (ADR-0042, ADR-0043, ADR-0045)
   const start: RunInput = {
     kind: "start",
     falconessId: "peregrina",
@@ -81,6 +81,7 @@ describe("two seasons of the same seed are both kept", () => {
     parents: [],
     repertoire: true,
     bondByPosition: true,
+    optionalRaces: true,
   };
   const own: readonly RunInput[] = [
     start,

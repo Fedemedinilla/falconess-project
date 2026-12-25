@@ -27,15 +27,16 @@ const K = RULESET_V5.season.optionalRaces;
 if (K === undefined) throw new Error("v5 has optional races");
 type Start = Extract<RunInput, { kind: "start" }>;
 
-const startOf = (falconessId: string, extra: Partial<Start> = {}): Start => ({
-  ...withRepertoire(ctx, {
+/** A new season's start without its mark: each test says whether it carries it. */
+const startOf = (falconessId: string, extra: Partial<Start> = {}): Start => {
+  const { optionalRaces: _, ...start } = withRepertoire(ctx, {
     kind: "start",
     falconessId,
     hangar: ["kite", "mule"],
     parents: [] as BlackBox[],
-  }),
-  ...extra,
-});
+  });
+  return { ...start, ...extra };
+};
 const begin = (seed: string, falconessId = "peregrina", extra: Partial<Start> = {}) =>
   startSeason(ctx, seed, startOf(falconessId, { optionalRaces: true, ...extra }));
 

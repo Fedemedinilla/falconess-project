@@ -3231,6 +3231,98 @@
   gap: 4px;
   text-shadow: none;
 }
+/* ADR-0045: a week with optional races has «Carreras» beside «Entrenar» */
+.actsTop {
+  display: flex;
+  gap: 10px;
+}
+.actsTop > .tbar {
+  flex: 1;
+  min-width: 0;
+}
+.app .offOpen {
+  flex: none;
+  width: 104px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #fff;
+  background: linear-gradient(180deg, #8f70d8 0%, #6a49b8 100%);
+  box-shadow:
+    0 4px 0 #46307d,
+    0 8px 14px rgb(20 32 43 / 0.16);
+}
+.app .offOpen .rbLb {
+  font-size: 17px;
+  line-height: 1;
+}
+.app .offOpen:disabled {
+  opacity: 0.5;
+}
+.app .offOpen:focus-visible,
+.app .offer:focus-visible {
+  outline: 3px solid var(--yel);
+  outline-offset: 3px;
+}
+.app .offer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  color: var(--tx);
+  font: inherit;
+  text-align: left;
+}
+.app .offerOn {
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.offHead,
+.offRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.offName {
+  font-family: var(--cn);
+  font-size: 20px;
+  line-height: 24px;
+}
+.offStars {
+  flex: none;
+  color: #a86400;
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+.offStarOff {
+  opacity: 0.25;
+}
+.offDist {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.offPrize {
+  font-size: 14px;
+  line-height: 18px;
+  text-align: right;
+}
+.resultPrize {
+  font-weight: 700;
+}
 .pills {
   display: grid;
   grid-template-columns: 1fr 1fr;
