@@ -32,6 +32,15 @@ export class ContentError extends Error {
   }
 }
 
+/** The offer of optional races of a season's calendar (`Calendar`, ADR-0011 §6). */
+export type RaceOffers = {
+  readonly catalogue: readonly string[];
+  readonly offerWeeks: number;
+  readonly offersPerWeek: number;
+  readonly monthTrackWeeks: number;
+  readonly monthTrack: readonly string[];
+};
+
 export type ContentIndex = {
   readonly falconess: ReadonlyMap<string, Falconess>;
   readonly manufacturers: ReadonlyMap<string, Manufacturer>;
@@ -42,6 +51,8 @@ export type ContentIndex = {
   readonly events: ReadonlyMap<string, GameEvent>;
   readonly courses: ReadonlyMap<string, Course>;
   readonly economy: Economy | undefined;
+  /** ADR-0045: how the calendar offers the optional races; absent without a calendar. */
+  readonly raceOffers?: RaceOffers;
   readonly text: ReadonlyMap<string, string>;
   /** Throwing getters: an unknown id is a programming error, never a runtime branch. */
   getFalconess(id: string): Falconess;

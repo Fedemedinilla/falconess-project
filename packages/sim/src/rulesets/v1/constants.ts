@@ -181,6 +181,8 @@ export type SeasonConstants = Omit<
    * and no stat. Absent = only the parents, so v3's and v4's states stay as they were.
    */
   readonly logAncestors?: true;
+  /** ADR-0045: the optional races of a season that carries their mark. Absent = no such season. */
+  readonly optionalRaces?: OptionalRaceConstants;
   /**
    * ADR-0016 (owner 2026-11-13, «3 + 1»): crews like Umamusume's support cards. A crew that shows
    * up stands at ONE of its trainings (drawn from its own Rng), adds `basePm` ‰ there below
@@ -188,6 +190,28 @@ export type SeasonConstants = Omit<
    * v1/v2: every matching training, the maker's flat `trainingBonus`.
    */
   readonly crewSync?: CrewSyncConstants;
+};
+
+/** ADR-0045 (docs/design/temporada-v3.md T3): what an optional race costs and pays. */
+export type OptionalRaceConstants = {
+  /** Fatigue of the week, and from the third race in a row on (goal races count). */
+  readonly fatigue: number;
+  readonly streakFatigue: number;
+  /** Chance (‰) of −1 mood by races in a row, this one included; the last holds from there on. */
+  readonly streakMoodPm: readonly number[];
+  readonly winMood: number;
+  /** Share of the best prize by place (‰, index 0 = 1st). */
+  readonly placePm: readonly number[];
+  /** By stars, ★ first: the best prize in skill points, and the rivals' mean, ‰ of the curve. */
+  readonly pointsByStars: readonly [number, number, number];
+  readonly rivalPmByStars: readonly [number, number, number];
+  /** Exigente: that mean × this ‰ more, as its goals have stronger fields than Normal's. */
+  readonly exigenteRivalPm: number;
+  /** Points a win adds to each of its two stats, before the diminishing returns. */
+  readonly statGain: number;
+  /** The season's first races pay their stats whole; the later ones, `afterPm` ‰. */
+  readonly fullRuns: number;
+  readonly afterPm: number;
 };
 
 /** ADR-0016: a crew's bonus by its bond. */

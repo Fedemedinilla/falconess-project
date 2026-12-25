@@ -125,7 +125,7 @@ export function trainingGains(ctx: SimContext, state: GainState, kind: TrainingK
   return out;
 }
 
-function applyStat(ctx: SimContext, d: Draft, stat: StatName, delta: number): void {
+export function applyStat(ctx: SimContext, d: Draft, stat: StatName, delta: number): void {
   const before = d.stats[stat];
   const after = Math.max(
     ctx.ruleset.season.statMin,

@@ -367,6 +367,22 @@ con `durationRefM` 2000, al menos 1 tick si la ficha dura algo; más de 600 es u
 en orden de id (determinista). Rango: `clean-start` (30 ticks) da 24 en 1600 m, 30 en 2000 m, 54 en
 3600 m; `long-tide` (300) llega a 540 en la Travesía (tope 600). Solo con `ruleset.skills` (v5).
 
+### Carreras opcionales (ADR-0045, `season.optionalRaces`; solo con la marca `optionalRaces`)
+
+Intención: que una semana sin meta tenga algo para elegir además de entrenar, sin que correr siempre ni no
+correr nunca sea lo mejor. Con `p` = `placePm[puesto]` (1000, 900, 800, 700, 600, 500, 450, 400) y `e` las
+estrellas:
+
+- puntos de habilidad = `fl(pointsByStars[e] × p, 1000)`, con 25, 30 y 40;
+- `raw = fl(statGain × tope, 1000)`, con `statGain` 66 y `tope` 1000 en las ocho primeras (`fullRuns`) y 600
+  después; cada uno de los dos stats sorteados gana `fl(raw × p, 1000)`, después del rendimiento decreciente
+  (`growthBands`);
+- rivales: la media de una meta de esa semana × `rivalPmByStars[e]` (1100, 1150, 1200 ‰), y en Exigente
+  × `exigenteRivalPm` (1235 ‰, medido con las stats × 1,2 del nivel del dueño, ADR-0012 §4);
+- vigor: 15, o 25 desde la tercera semana seguida con carrera; ánimo −1 con 0, 0, 500 y 1000 ‰.
+
+Rango: ganar una ★★★ da 40 puntos (una meta, 100) y 132 de stats; quedar última, 16 y 52.
+
 ### Kit y pistas de la v5 (ADR-0028 §8)
 
 Intención: que cada Falconess compre distinto, como una trainee de Umamusume con sus habilidades

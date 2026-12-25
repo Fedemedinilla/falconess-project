@@ -3,12 +3,13 @@ import type {
   RaceLog,
   RaceOutcome,
   RaceResult,
+  RaceResultEntry,
   RunInput,
   SeasonGoal,
   SeasonState,
 } from "@falconess/schema";
 import { simulateRace } from "../race/engine.js";
-import { goalRaceSetup, PLAYER_RUNNER_ID } from "../race/field.js";
+import { type GoalRaceSetup, goalRaceSetup, PLAYER_RUNNER_ID } from "../race/field.js";
 import { flightOf } from "../race/flight.js";
 import { changeMood, type Draft, note, type SimContext } from "./context.js";
 import { seasonGoalsOf } from "./difficulty.js";
@@ -31,6 +32,42 @@ export function inputPosition(input: RunInput): Position | undefined {
 }
 
 /**
+ * Run a week's race and write its result down: the place (a DNF is last with `maxTicks`), the
+ * position she ran and the wear of the wings (ADR-0003 D35). `full` keeps the whole log (P7: the
+ * same places, times and durability as "results"). What a race pays is its caller's.
+ */
+export function recordRace(
+  ctx: SimContext,
+  d: Draft,
+  setup: GoalRaceSetup,
+  full: boolean,
+): { log: RaceLog; entry: RaceResultEntry } {
+  const { course, raceSeed, entries } = setup;
+  const log = simulateRace(ctx.ruleset, entries, course, raceSeed, {
+    detail: full ? "full" : "results",
+  });
+  const me: RaceResult | undefined = log.results.find((r) => r.runnerId === PLAYER_RUNNER_ID);
+  const player = entries.find((e) => e.runnerId === PLAYER_RUNNER_ID);
+  if (!me || !player) throw new Error(`race ${raceSeed}: no result for the player`);
+  const entry: RaceResultEntry = {
+    courseId: course.id,
+    turn: d.turn,
+    place: me.dnf ? entries.length : me.place,
+    fieldSize: entries.length,
+    timeTicks: me.dnf || me.timeTicks === null ? log.maxTicks : me.timeTicks,
+    frameId: d.equippedFrame,
+    position: player.position,
+    engine: "v1",
+  };
+  d.raceResults.push(entry);
+  // ADR-0011: wings never wear in v3; the race runs on the neutral profile, so its durability is
+  // not the frame's and the season keeps the frame's own
+  if (flightOf(ctx.ruleset)?.noWear !== true)
+    d.frameDurability[d.equippedFrame] = Math.floor(me.durabilityEnd / 1000);
+  return { log, entry };
+}
+
+/**
  * Run this turn's goal race (if any) on the race engine (docs/race-engine.md 21.2): the field of
  * `goalRaceSetup` with the player in `position` (absent = her wings' default, ADR-0008), seed
  * `${seed}/race/${turn}`, `detail: "results"` (or "full" with `onLog`). Takes no draw from the season's per-input Rng.
@@ -49,29 +86,8 @@ export function runGoalRace(
   const goal = goalForTurn(ctx, d);
   if (!goal) return undefined;
   const { course, raceSeed, entries } = goalRaceSetup(ctx, d, goal, position);
-  const detail = onLog ? "full" : "results";
-  const log = simulateRace(ctx.ruleset, entries, course, raceSeed, { detail });
-  const me: RaceResult | undefined = log.results.find((r) => r.runnerId === PLAYER_RUNNER_ID);
-  const entry = entries.find((e) => e.runnerId === PLAYER_RUNNER_ID);
-  if (!me || !entry) throw new Error(`goal race ${raceSeed}: no result for the player`);
-  const fieldSize = entries.length;
-  const place = me.dnf ? fieldSize : me.place;
-  const timeTicks = me.dnf || me.timeTicks === null ? log.maxTicks : me.timeTicks;
-
-  d.raceResults.push({
-    courseId: course.id,
-    turn: d.turn,
-    place,
-    fieldSize,
-    timeTicks,
-    frameId: d.equippedFrame,
-    position: entry.position,
-    engine: "v1",
-  });
-  // ADR-0011: wings never wear in v3; the race runs on the neutral profile, so its durability is
-  // not the frame's and the season keeps the frame's own
-  if (flightOf(ctx.ruleset)?.noWear !== true)
-    d.frameDurability[d.equippedFrame] = Math.floor(me.durabilityEnd / 1000);
+  const { log, entry } = recordRace(ctx, d, { course, raceSeed, entries }, onLog !== undefined);
+  const { place } = entry;
   // owner 2026-11-13: v3 has no scrap (nothing in its season spends it)
   if (flightOf(ctx.ruleset) === null)
     d.wallet.scrap += ctx.ruleset.season.scrapByPlace[place - 1] ?? 10;

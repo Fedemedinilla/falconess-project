@@ -151,6 +151,17 @@ export {
 export { bondLevel, hangarManufacturers } from "./season/hangar.js";
 export { type KinProblem, kinProblems, newSeason } from "./season/kin.js";
 export {
+  offerOf,
+  optionalOffers,
+  optionalRaceCost,
+  optionalRaceSetup,
+  optionalRacesOf,
+  optionalRivalPm,
+  optionalStatGain,
+  raceStreak,
+  seasonOffers,
+} from "./season/optional.js";
+export {
   bestLetterPosition,
   bondGoldFor,
   kitWhitesOf,

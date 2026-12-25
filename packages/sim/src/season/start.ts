@@ -18,6 +18,7 @@ import { aptitudeRank, upgradeAptitude } from "../stats.js";
 import { type Draft, logInspiration, note, rngForInput, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollCrewPresence } from "./hangar.js";
+import { optionalRacesOf } from "./optional.js";
 import { kitWhitesOf, openInherited, startingRepertoire } from "./repertoire.js";
 import { goldFor, kitOf, raiseHint, rollQuirks, uniqueSkillsOf } from "./workshop.js";
 
@@ -196,6 +197,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
   const repertoire = startingRepertoire(ctx, input);
   if (repertoire === undefined && input.bondByPosition === true)
     throw new Error("bondByPosition needs the season's repertoire (ADR-0043)");
+  optionalRacesOf(ctx, input); // ADR-0045: throws on a mark with no races to offer
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
     (f) => DEFAULT_POSITION[ctx.content.getFrame(f).style] === falconess.preferredPosition,
@@ -229,6 +231,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     ...(input.difficulty === undefined ? {} : { difficulty: input.difficulty }),
     ...(repertoire === undefined ? {} : { repertoire: true as const }),
     ...(input.bondByPosition === undefined ? {} : { bondByPosition: true as const }),
+    ...(input.optionalRaces === undefined ? {} : { optionalRaces: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,

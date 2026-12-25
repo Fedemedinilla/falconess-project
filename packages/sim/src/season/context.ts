@@ -68,7 +68,15 @@ export function addDelta(d: Draft, stat: keyof SeasonState["stats"], delta: numb
 }
 
 /** Why the mood moved (ADR-0006 D7); the note is `log.mood.<cause>`. */
-export type MoodCause = "failure" | "drift" | "race-loss" | "rest" | "outing" | "event";
+export type MoodCause =
+  | "failure"
+  | "drift"
+  | "race-loss"
+  | "race-win"
+  | "race-streak"
+  | "rest"
+  | "outing"
+  | "event";
 
 /**
  * Move the mood by `delta` within −2 … +2 and log what actually changed: `moodDelta` on the turn's

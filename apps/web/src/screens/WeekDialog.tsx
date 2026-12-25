@@ -70,7 +70,10 @@ export function WeekDialog({ onViewRace }: WeekDialogProps) {
   const returnTo = useRef<HTMLElement | null>(null);
   const wasOpen = useRef(false);
   const pressedOutside = useRef(false);
-  const fallbackId = summary?.weekAction ? actionButtonId(summary.weekAction) : undefined;
+  const fallbackId =
+    summary?.weekAction && summary.weekAction !== "race:optional"
+      ? actionButtonId(summary.weekAction)
+      : undefined;
 
   // open as a modal (the page behind goes inert), focus «Continuar», and on close put the focus
   // back where it was (or on the week's action when that element is gone)
