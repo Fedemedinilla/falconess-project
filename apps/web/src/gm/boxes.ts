@@ -10,8 +10,9 @@ export type GmBoxOrder = {
   readonly stars: 1 | 2 | 3;
   /** Up to three skills with their stars (ADR-0020). */
   readonly skills: readonly { readonly id: string; readonly stars: 1 | 2 | 3 }[];
-  /** Her unique skill, at the stat's stars. */
+  /** Her unique skill, at `uniqueStars` (the stat's stars unless given). */
   readonly unique: boolean;
+  readonly uniqueStars?: 1 | 2 | 3;
   /** How many parents the box keeps (0-2): copies of itself without them, for the grandparents. */
   readonly grandparents: 0 | 1 | 2;
   readonly charges: 0 | 1 | 2;
@@ -47,7 +48,9 @@ export function gmBox(ctx: SimContext, o: GmBoxOrder): BlackBox {
     ...(d !== undefined && best !== undefined ? { distance: { key: best, letter: d[best] } } : {}),
     skills: o.skills.slice(0, 3).map((s) => s.id),
     skillStars: o.skills.slice(0, 3).map((s) => s.stars),
-    ...(o.unique && own !== undefined ? { unique: { skill: own, stars: o.stars } } : {}),
+    ...(o.unique && own !== undefined
+      ? { unique: { skill: own, stars: o.uniqueStars ?? o.stars } }
+      : {}),
     // her sponsor: the crew a box of hers favours
     frameAffinity: f.sponsor,
   };

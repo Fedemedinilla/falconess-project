@@ -9,7 +9,7 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src"],
+  "include": ["src", "src/**/*.json"],
   "exclude": ["src/**/*.test.ts", "src/**/testing/**"],
   "references": [
     { "path": "../../packages/race-view" },

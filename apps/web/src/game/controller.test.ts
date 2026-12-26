@@ -496,6 +496,7 @@ describe("the seasons the web starts", () => {
     // a file that no longer shows up here moved its start where this test does not see it
     expect(found).toEqual([
       { file: "game/controller.ts", ok: true },
+      { file: "gm/pvp/creation.ts", ok: true },
       { file: CARDS, ok: false },
       { file: "screens/NewSeason.tsx", ok: true },
     ]);
