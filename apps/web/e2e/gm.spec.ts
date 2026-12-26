@@ -337,3 +337,46 @@ test("the PvP creator: two boxes, stats by hand, saved, and carried as a code (o
   await page.click('a[href="#juego"]');
   await expect(page.locator("#m-titulo")).toBeVisible();
 });
+
+test("the PvP table: eight race the course many times, and one race is watched (owner 2026-12-26)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#creador");
+  for (const [name, agility] of [
+    ["Lenta", "300"],
+    ["Rápida", "900"],
+  ] as const) {
+    await page.selectOption("#pvp-padre-1-caja", "gm-cernicala-prueba-3");
+    await page.selectOption("#pvp-padre-2-caja", "gm-caracara-prueba-5");
+    await page.fill("#pvp-nombre", name);
+    await page.fill("#pvp-stat-agility", agility);
+    await page.click("#pvp-guardar");
+    await expect(page.locator("#pvp-lista")).toContainText(name);
+  }
+  await page.click("#pvp-ir-mesa");
+  // two are not a table: the empty seats have to be filled
+  const run = page.locator("#pvp-correr");
+  await expect(run).toBeDisabled();
+  await expect(page.locator("#pvp-semillas")).toHaveValue("200");
+  await page.selectOption("#pvp-lugar-1", { label: "Lenta · Peregrina · Remate" });
+  await page.click("#pvp-iguales");
+  await page.selectOption("#pvp-lugar-6", { label: "Rápida · Peregrina · Remate" });
+  await page.fill("#pvp-semillas", "0");
+  await expect(run).toBeDisabled();
+  await page.fill("#pvp-semillas", "24");
+  await run.click();
+  await expect(page.locator('#pvp-avance[data-listo="true"]')).toBeVisible();
+  const rows = page.locator("#pvp-resultado tbody tr");
+  await expect(rows).toHaveCount(8);
+  await expect(rows.first()).toContainText("Rápida");
+  await expect(rows.nth(1)).toContainText("Lenta (");
+  // one race, in the race view the game already has, following whoever is asked
+  await page.fill("#pvp-carrera", "3");
+  await page.selectOption("#pvp-seguir", { label: "Rápida" });
+  await page.click("#pvp-mirar");
+  await expect(page.locator("#pvp-corre-en")).toBeVisible();
+  // seat 6 runs on lane 4 in race 3: everyone has moved two lanes over
+  await expect(page.locator("#pvp-carriles li").nth(3)).toHaveText("C4 Rápida");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
