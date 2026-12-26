@@ -1,0 +1,251 @@
+.page {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: var(--space-4) max(16px, env(safe-area-inset-right, 0px)) var(--space-7)
+    max(16px, env(safe-area-inset-left, 0px));
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.head h1 {
+  font-size: var(--fs-3xl);
+}
+
+.back {
+  color: var(--accent-text);
+}
+
+.notice:not(:empty) {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--good);
+  background: var(--good-soft);
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* on a phone the form comes first: the list is below it */
+.side {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  order: 1;
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .columns {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+
+  .side {
+    order: 0;
+  }
+}
+
+.form,
+.stack,
+.list {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.form {
+  gap: var(--space-5);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.page h3 {
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-lg);
+}
+
+.stack > label {
+  font-weight: 600;
+}
+
+.page select,
+.page textarea,
+.page input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.page textarea {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.page [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.hint {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+
+.numbers {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.bad {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.box {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+}
+
+.box legend {
+  font-weight: 600;
+}
+
+/* label, choice, its stars */
+.hand {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 5rem;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+
+.hand > label:not(:first-child),
+.hand > p {
+  grid-column-start: 1;
+}
+
+.hand > p {
+  grid-column-end: -1;
+}
+
+.row {
+  display: contents;
+}
+
+.wide {
+  grid-column: 2 / -1;
+}
+
+.luck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin-top: var(--space-3);
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 6.5rem 5.5rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin-top: var(--space-2);
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.letters label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.skill {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  min-height: 2.75rem;
+}
+
+.skill input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2em;
+  accent-color: var(--accent);
+}
+
+.skill i {
+  font-size: var(--fs-xs);
+  color: var(--accent-text);
+}
+
+.skill small {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.kept {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.save {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.problems {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.2em;
+  font-size: var(--fs-sm);
+  color: var(--bad);
+}

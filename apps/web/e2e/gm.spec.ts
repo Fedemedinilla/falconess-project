@@ -277,3 +277,63 @@ test("a slice in the middle of the row goes straight to the sheet's left, and co
       .toBeLessThanOrEqual(2);
   }
 });
+
+test("the PvP creator: two boxes, stats by hand, saved, and carried as a code (owner 2026-12-26)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#creador");
+  const save = page.locator("#pvp-guardar");
+  await expect(save).toBeDisabled();
+  // a kept or test box, and one made by hand with its stars
+  await page.selectOption("#pvp-padre-1-caja", "gm-cernicala-prueba-3");
+  await page.selectOption("#pvp-padre-2-caja", "mano");
+  await page.selectOption("#pvp-padre-2-falconess", "caracara");
+  await page.selectOption("#pvp-padre-2-stat", "stamina");
+  await page.selectOption("#pvp-padre-2-habilidad-1", "pack-breath");
+  await page.selectOption("#pvp-padre-2-unica", "si");
+  await expect(save).toBeEnabled();
+  // a stat the engine does not take stays as typed, is said, and nothing is saved
+  await page.fill("#pvp-stat-agility", "1300");
+  await expect(page.locator("#pvp-stat-agility-da")).toContainText("1300");
+  await expect(save).toBeDisabled();
+  await expect(page.locator("#pvp-stat-agility")).toHaveValue("1300");
+  // 1200 does, and what the boxes give over the top is said to be lost
+  await page.fill("#pvp-stat-agility", "1200");
+  await expect(save).toBeEnabled();
+  await expect(page.locator("#pvp-stat-agility-da b")).toBeVisible();
+  // what the box opened can be carried
+  await page.check("#pvp-habilidad-pack-breath");
+  await page.fill("#pvp-nombre", "Falconess 07");
+  await save.click();
+  const row = page.locator("#pvp-lista li");
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("Falconess 07");
+  // her code brings her back whole after she is gone
+  await row.locator('[data-accion="codigo"]').click();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toMatch(/^FALCONESS1\.[0-9a-f]{8}\./);
+  const kept = () =>
+    page.evaluate(
+      (gm) => JSON.parse(localStorage.getItem(`${gm}falconess.juego.creadas`) ?? "[]"),
+      GM_PREFIX,
+    );
+  const before = (await kept())[0].made;
+  expect(before.stats.agility).toBe(1200);
+  await row.locator('[data-accion="borrar"]').click();
+  await expect(row).toHaveCount(0);
+  await page.fill("#pvp-codigo", code.slice(0, -5));
+  await page.click("#pvp-importar");
+  await expect(row).toHaveCount(0);
+  await page.fill("#pvp-codigo", code);
+  await page.click("#pvp-importar");
+  await expect(row).toHaveCount(1);
+  expect((await kept())[0].made).toEqual(before);
+  // no sideways scroll on a phone, and she is still there after a reload
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.reload();
+  await expect(row).toContainText("Falconess 07");
+  // and back to the game
+  await page.click('a[href="#juego"]');
+  await expect(page.locator("#m-titulo")).toBeVisible();
+});
