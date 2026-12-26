@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #235.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #237.
 
 ## Objetivo
 
@@ -54,6 +54,8 @@ están hechos y lo que sigue ahí es mantenimiento.
 | 3     | #233 | Los números de Coraje e Inteligencia, y Exigente 14 % más fuerte       | `balance` |
 | 3     | #234 | El motor de las carreras opcionales, detrás de una marca (ADR-0045)    | `balance` |
 | 3     | #235 | Cinco formas de jugar las opcionales y su reporte                      | `balance` |
+| 3     | #236 | El flujo y los textos de las carreras opcionales, sin encender         | `balance` |
+| 3     | #237 | La pantalla de las carreras opcionales, que las enciende               | `balance` |
 
 ## Decisiones
 
@@ -147,6 +149,8 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de los números de las carreras opcionales se decidió por: los medidos en la v5, en vez de los de octubre (Federico, card, 25/12/2026).
 - En la pregunta de #234 se decidió por: mergeado con Squash, 787828f (Federico, vía el Manager, 25/12/2026).
 - En la pregunta de roadmap-2026#136 se decidió por: mergeado con Squash, 2b1466e (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de #236 se decidió por: mergeado con Squash, 53dc81c (Federico, vía el Manager, 25/12/2026).
+- En la pregunta de roadmap-2026#139 se decidió por: mergeado con Squash, b06ab5b (Federico, vía el Manager, 25/12/2026).
 
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).

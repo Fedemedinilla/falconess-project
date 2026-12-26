@@ -13,15 +13,22 @@ type StartInput = Extract<RunInput, { kind: "start" }>;
 type Marked = Pick<SeasonState, "falconessId" | "repertoire">;
 
 /**
- * The start of a new season, with its marks (`repertoire`, and ADR-0043's `bondByPosition`) when
+ * The start of a new season, with its marks (`repertoire`, ADR-0043's `bondByPosition` and ADR-0045's `optionalRaces`) when
  * the content brings her repertoire; the same start when it does not. The one place that sets them.
  * They go last: the box hashes the inputs with
  * their keys in the schema's order (`stableInputsHash`).
  */
-export function withRepertoire(ctx: Pick<SimContext, "content">, start: StartInput): StartInput {
+export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
   if (ctx.content.getFalconess(start.falconessId).repertoire === undefined) return start;
-  const { repertoire: _, bondByPosition: __, ...rest } = start;
-  return { ...rest, repertoire: true, bondByPosition: true };
+  const { repertoire: _, bondByPosition: __, optionalRaces: ___, ...rest } = start;
+  const races =
+    ctx.content.raceOffers !== undefined && ctx.ruleset.season.optionalRaces !== undefined;
+  return {
+    ...rest,
+    repertoire: true,
+    bondByPosition: true,
+    ...(races ? { optionalRaces: true as const } : {}),
+  };
 }
 
 /**

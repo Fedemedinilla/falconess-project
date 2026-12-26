@@ -150,6 +150,7 @@ describe("the mark of the start (ADR-0042)", () => {
       ...plain,
       repertoire: true,
       bondByPosition: true,
+      optionalRaces: true,
     });
     expect(plain.repertoire).toBeUndefined();
     const one: SimContext = { ...REP, content: contentWith({ lanaria: list("lanaria") }) };
@@ -162,7 +163,7 @@ describe("the mark of the start (ADR-0042)", () => {
     const again: Start = { repertoire: true, ...plain };
     for (const s of [plain, again]) {
       const m = withRepertoire(REP, s);
-      expect(Object.keys(m).slice(-2)).toEqual(["repertoire", "bondByPosition"]);
+      expect(Object.keys(m).slice(-3)).toEqual(["repertoire", "bondByPosition", "optionalRaces"]);
       expect(JSON.stringify(RunInput.parse(m))).toBe(JSON.stringify(m));
     }
   });

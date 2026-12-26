@@ -30,6 +30,7 @@ describe("Peregrina's season walks", () => {
     "watch:again",
     "reload:decided",
     "reload:race",
+    "reload:offer",
     "box",
     "end",
     "end:race",

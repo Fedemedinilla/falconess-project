@@ -412,8 +412,13 @@ describe("the mark of her repertoire", () => {
     expect(game.start("peregrina", HANGAR, "mark", "exigente")).toBe(true);
     const [start] = game.getSnapshot().run?.inputs ?? [];
     expect(start).toMatchObject({ kind: "start", repertoire: true, bondByPosition: true });
+    expect(start).toHaveProperty("optionalRaces", true); // ADR-0045
     // last in the JSON: a box's id reads the inputs in this order (ADR-0042)
-    expect(Object.keys(start ?? {}).slice(-2)).toEqual(["repertoire", "bondByPosition"]);
+    expect(Object.keys(start ?? {}).slice(-3)).toEqual([
+      "repertoire",
+      "bondByPosition",
+      "optionalRaces",
+    ]);
     for (let i = 0; i < 4; i++) {
       const s = game.getSnapshot().run?.state;
       if (!s) throw new Error("no run");

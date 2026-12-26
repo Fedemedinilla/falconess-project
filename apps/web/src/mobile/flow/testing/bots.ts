@@ -14,7 +14,7 @@ import {
   type SeasonState,
   type TrainingKind,
 } from "@falconess/schema";
-import { CURRENT_RULESET, type SimContext, skillCost } from "@falconess/sim";
+import { CURRENT_RULESET, optionalOffers, type SimContext, skillCost } from "@falconess/sim";
 import { testParents } from "../../../gm/testBoxes";
 import { vigorOf } from "../../../screens/model/actions";
 import { isRaceWeek, type WeekActionInput } from "../../../screens/model/position";
@@ -44,6 +44,8 @@ export type Intent =
   | { readonly kind: "train"; readonly training: TrainingKind }
   | { readonly kind: "rest" }
   | { readonly kind: "outing" }
+  /** ADR-0045: an optional race of the week, in the position her wings give. */
+  | { readonly kind: "race"; readonly courseId: string }
   | {
       readonly kind: "workshop";
       readonly tab: "wings" | "skills";
@@ -134,7 +136,10 @@ export const trainer: IdlePolicy = (ctx, s, raceWeeks) => {
         input: { kind: "workshop", ops: [{ op: "learn-skill", skillId: skill }] },
       };
   }
-  return vigorOf(ctx, s) < 45 ? { kind: "rest" } : train;
+  if (vigorOf(ctx, s) < 45) return { kind: "rest" };
+  // ADR-0045: every fourth week that offers races and finds her fit, she runs one
+  const offer = s.injuryTurns === 0 && s.turn % 4 === 2 ? optionalOffers(ctx, s)[0] : undefined;
+  return offer ? { kind: "race", courseId: offer.courseId } : train;
 };
 
 export type BotOptions = {
@@ -344,7 +349,7 @@ export function playSeason(w: World, o: BotOptions): WalkEnd {
             if (race && !visit) {
               raceWeeks += 1;
               aim(`week:${fp}`, w.beats());
-            }
+            } else if (intent.kind === "race") aim("offer", w.beats()); // once a walk: each reload replays the season
           } else if (w.ui().notice) {
             // refused (the workshop, a preview): rest instead
             refused.add(fp);
@@ -380,6 +385,14 @@ function playIntent(w: World, intent: Intent): boolean {
       else if (nav.tab !== intent.tab) w.cmd.workshopTab(intent.tab);
       else {
         w.cmd.visit(intent.input.ops);
+        return true;
+      }
+      return false;
+    case "race":
+      if (nav.at !== "offers") w.cmd.open("offers");
+      else if (nav.courseId !== intent.courseId) w.cmd.pickOffer(intent.courseId);
+      else {
+        w.cmd.run();
         return true;
       }
       return false;

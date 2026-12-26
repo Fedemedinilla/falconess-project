@@ -78,7 +78,7 @@ function Piece({ p }: { p: StripPiece }) {
 }
 
 /** The track drawn along its length: Saltos, Colinas, Bajadas, Terreno líquido, Curvas, Pasillo. */
-function TrackStrip({
+export function TrackStrip({
   view,
   large = false,
   id,

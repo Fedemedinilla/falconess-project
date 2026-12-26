@@ -15,7 +15,15 @@ import { TrackCardButton, TrackSheet } from "./TrackCard";
 import { TrainBar } from "./TrainBar";
 import { trackCard } from "./track";
 
-export type MenuAction = "train" | "rest" | "outing" | "workshop" | "skills" | "race" | "menu";
+export type MenuAction =
+  | "train"
+  | "rest"
+  | "outing"
+  | "workshop"
+  | "skills"
+  | "race"
+  | "offers"
+  | "menu";
 
 /** The reading panels, in the order the rail lists them. */
 const PANELS: readonly PanelTab[] = ["guide", "goals", "crews", "log"];
@@ -242,21 +250,35 @@ export function MenuScreen({
         <StatStrip stats={menu.stats} skillPoints={menu.skillPoints} />
         {/* owner 2026-11-14: «Entrenar» as a wide bar, the four actions as pills under it */}
         <div className={s.acts}>
-          <TrainBar
-            id="m-entrenar"
-            label={ui("ui.m.train")}
-            ariaLabel={
-              chips.length > 0
-                ? ui("ui.m.train.boosted", {
-                    list: menu.boosted.map((k) => ui(`ui.m.train.name.${k}`)).join(", "),
-                  })
-                : ui("ui.m.train")
-            }
-            school={sponsor.id}
-            chips={chips}
-            disabled={off}
-            onClick={() => onAction("train")}
-          />
+          <div className={s.actsTop}>
+            <TrainBar
+              id="m-entrenar"
+              label={ui("ui.m.train")}
+              ariaLabel={
+                chips.length > 0
+                  ? ui("ui.m.train.boosted", {
+                      list: menu.boosted.map((k) => ui(`ui.m.train.name.${k}`)).join(", "),
+                    })
+                  : ui("ui.m.train")
+              }
+              school={sponsor.id}
+              chips={chips}
+              disabled={off}
+              onClick={() => onAction("train")}
+            />
+            {/* ADR-0045: a week with optional races has them beside «Entrenar», the same height */}
+            {menu.offers && (
+              <RoundButton
+                id="m-carreras-abrir"
+                glyph="trophy"
+                label={ui("ui.m.offers.open")}
+                base={s.offOpen}
+                disabled={off}
+                size={26}
+                onClick={() => onAction("offers")}
+              />
+            )}
+          </div>
           <div className={s.pills}>
             <RoundButton
               id="m-descansar"

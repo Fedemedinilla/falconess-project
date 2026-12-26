@@ -1,8 +1,8 @@
 # ADR-0045: Carreras opcionales
 
 - Estado: aceptado (dueño, 2026-12-24, card «Sí a las seis» sobre el
-  [plan de la tanda 3](https://claude.ai/artifact/K8dS8qGwWnvv49N1zWgvTJ)). El motor entra detrás de una marca
-  que todavía nadie pone; la política de referencia y la pantalla van en otros dos PR.
+  [plan de la tanda 3](https://claude.ai/artifact/K8dS8qGwWnvv49N1zWgvTJ)). El motor entró detrás de una marca
+  (#234); con la pantalla, la ponen todas las temporadas nuevas de la web y del arnés (`withRepertoire`).
 - Fecha: 2026-12-25
 - Alcance: schema (una entrada, una marca y un campo del resultado), motor de temporada y constantes de la v5.
 - Relacionadas: ADR-0011 §6 (el calendario que ya repartía la oferta), ADR-0042 (la marca del `start`), ADR-0010.
@@ -90,5 +90,6 @@ nota: 11 a 13 puntos más de temporadas con A, por los puntos de habilidad y las
 
 ## Consecuencias
 
-- Ninguna partida guardada cambia y ninguna baranda se mueve: ninguna temporada del juego ni del arnés lleva la
-  marca.
+- Ninguna partida guardada cambia: una temporada a medio jugar no lleva la marca y se repite igual, sin carreras
+  opcionales. Las nuevas la llevan en su `start`, y con eso cambia la suerte de sus cajas negras. Las barandas
+  completas dan los mismos números con la marca puesta: su jugadora no corre opcionales.

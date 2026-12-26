@@ -310,8 +310,8 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ la dorada del vínculo se dispara en su posición (ADR-0043, #229);
   - ✅ Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada (✅ #231), cómo se ve en la
     carrera (✅ #232) y sus números (✅ #233);
-  - 🟡 las carreras opcionales (ADR-0045): el motor (✅ #234), cinco formas de jugarlas y su reporte (🟡 #235) y la
-    pantalla, en dos PR (⬜);
+  - 🟡 las carreras opcionales (ADR-0045): el motor (✅ #234), cinco formas de jugarlas y su reporte (✅ #235) y la
+    pantalla, en dos partes (✅ #236, 🟡 #237);
   - ⬜ unos diez eventos cortos con dos opciones: el contenido y su encendido (dos PR);
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
