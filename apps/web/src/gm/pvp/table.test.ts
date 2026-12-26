@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import { simContext } from "../../content/load";
+import { testParents } from "../testBoxes";
+import { type Creation, finish, newDraft } from "./creation";
+import {
+  raceRunner,
+  raceSetup,
+  runRace,
+  SEATS,
+  seatNames,
+  seatOn,
+  type TableSetup,
+  totals,
+  wilson,
+} from "./table";
+
+const ctx = simContext("v5");
+
+function made(name: string, agility = 600): Creation {
+  const d = newDraft(ctx, "peregrina", name, "s1");
+  const [a, b] = testParents(ctx, "peregrina");
+  if (a === undefined || b === undefined) throw new Error("two test boxes");
+  const r = finish(ctx, { ...d, parents: [a, b], stats: { ...d.stats, agility } });
+  if (!r.ok) throw new Error(JSON.stringify(r.problems));
+  return r.made;
+}
+
+const table = (seats: readonly Creation[]): TableSetup => ({
+  seats,
+  courseId: "sprint",
+  seed: "t",
+});
+const run = (t: TableSetup, n: number) => {
+  const race = raceRunner(ctx, t);
+  return totals(Array.from({ length: n }, (_, i) => race(i)));
+};
+
+describe("the race table", () => {
+  it("over eight races every seat has started from every lane", () => {
+    for (let seat = 0; seat < SEATS; seat++) {
+      const lanes = Array.from({ length: SEATS }, (_, n) =>
+        Array.from({ length: SEATS }, (_, lane) => lane).find((lane) => seatOn(n, lane) === seat),
+      );
+      expect(new Set(lanes).size).toBe(SEATS);
+    }
+  });
+
+  it("shares out one win and every place in each race", () => {
+    const rows = run(table(Array.from({ length: SEATS }, () => made("A"))), 24);
+    expect(rows.reduce((a, r) => a + r.wins, 0)).toBeCloseTo(24, 9);
+    expect(rows.reduce((a, r) => a + r.place, 0)).toBeCloseTo(36, 9);
+    // the metres are against the mean of the race, so they cancel out
+    expect(rows.reduce((a, r) => a + (r.metres ?? 0), 0)).toBeCloseTo(0, 6);
+  });
+
+  it("gives the better one her own row, whatever her seat", () => {
+    for (const at of [0, 5]) {
+      const seats = Array.from({ length: SEATS }, (_, i) => made(`F${i}`, i === at ? 1000 : 500));
+      const rows = run(table(seats), 24);
+      const best = [...rows].sort((a, b) => b.wins - a.wins)[0];
+      expect(best?.seat).toBe(at);
+      expect(best?.metres ?? 0).toBeGreaterThan(5);
+    }
+  });
+
+  it("the race to watch is the one the table counted, runner by runner", () => {
+    const seats = Array.from({ length: SEATS }, (_, i) => made(`F${i}`, 500 + i * 20));
+    const t = table(seats);
+    const race = raceRunner(ctx, t);
+    for (const n of [0, 3, 11]) {
+      const log = runRace(ctx, raceSetup(t, n));
+      expect(log.frames).toBeDefined();
+      const counted = race(n);
+      for (const r of log.results) expect(counted[seatOn(n, r.lane)]?.place).toBe(r.place);
+    }
+  });
+
+  it("in every race, whoever is ahead has more metres", () => {
+    const seats = Array.from({ length: SEATS }, (_, i) => made(`F${i}`, 400 + i * 80));
+    const race = raceRunner(ctx, table(seats));
+    for (let n = 0; n < 16; n++) {
+      const metres = [...race(n)].sort((a, b) => a.place - b.place).map((r) => r.metres ?? 0);
+      expect(metres).toEqual([...metres].sort((a, b) => b - a));
+    }
+  });
+
+  it("has the balance batch's Wilson interval", () => {
+    const w = wilson(25, 200);
+    expect(w.lo).toBeCloseTo(0.0861, 3);
+    expect(w.hi).toBeCloseTo(0.178, 3);
+    expect(wilson(0, 200).lo).toBe(0);
+  });
+
+  it("tells apart two of the same name", () => {
+    expect(seatNames([{ name: "A" }, { name: "B" }, { name: "A" }])).toEqual([
+      "A (1)",
+      "B",
+      "A (2)",
+    ]);
+  });
+});

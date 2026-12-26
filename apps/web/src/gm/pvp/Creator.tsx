@@ -75,6 +75,9 @@ export function Creator() {
         <a className={s.back} href="#juego">
           {tx("back")}
         </a>
+        <a className={s.back} href="#mesa" id="pvp-ir-mesa">
+          {tx("table.title")}
+        </a>
         <h1 id="pvp-titulo">{tx("title")}</h1>
         <p>{tx("lead", { ruleset: ctx.ruleset.version })}</p>
       </header>

@@ -1,6 +1,6 @@
 /**
  * The entry of the game-master build (`vite.config.ts` puts it in place of `src/main.tsx`): the
- * creator of Falconess at `#creador`, the game anywhere else. The players' build never reads this
+ * creator of Falconess at `#creador`, their race table at `#mesa`, the game anywhere else. The players' build never reads this
  * folder, so nothing here can change a byte of it (`scripts/player-build.test.ts`).
  */
 import "../../styles/tokens.css";
@@ -11,17 +11,21 @@ import { CrashBoundary } from "../../app/CrashBoundary";
 import { restoreTheme } from "../../app/theme";
 import { lang } from "../../text/lang";
 import { Creator } from "./Creator";
+import { RaceTable } from "./Table";
 
-const CREATOR_HASH = "#creador";
-const atCreator = () => window.location.hash === CREATOR_HASH;
-const started = atCreator();
+const PAGES = new Map([
+  ["#creador", Creator],
+  ["#mesa", RaceTable],
+]);
+const pageAt = () => PAGES.get(window.location.hash);
+const Page = pageAt();
 
-// the game and the tool are two pages: going from one to the other starts it afresh
+// each one is a page of its own, and so is the game: going from one to another starts it afresh
 window.addEventListener("hashchange", () => {
-  if (atCreator() !== started) window.location.reload();
+  if (pageAt() !== Page) window.location.reload();
 });
 
-if (started) {
+if (Page !== undefined) {
   document.documentElement.lang = lang();
   restoreTheme();
   const root = document.getElementById("root");
@@ -29,7 +33,7 @@ if (started) {
     createRoot(root).render(
       <StrictMode>
         <CrashBoundary>
-          <Creator />
+          <Page />
         </CrashBoundary>
       </StrictMode>,
     );
