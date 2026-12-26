@@ -5,7 +5,7 @@ manera, una Peregrina gana todas las carreras de una pista y ninguna de otra. La
 pesa, sobre todo en la media y la larga.
 
 Medido el 26/12/2026 con la v5, 1000 carreras por mesa y pista. Se repite con
-`pnpm exec tsx apps/web/scripts/pvp-tables.ts` (`a`, `b`, `c` o `e` para una sola). Las crianzas están
+`pnpm exec tsx apps/web/scripts/pvp-tables.ts` (`a`, `b`, `c`, `e` o `suerte` para una sola). Las crianzas están
 en `apps/web/src/gm/pvp/examples.ts`.
 
 ## Cómo leer las tablas
@@ -28,10 +28,13 @@ en `apps/web/src/gm/pvp/examples.ts`.
 | Cabeza         | 0,0 % (0,0 a 0,4) · -37,6 ± 1,2 m      | 0,0 % (0,0 a 0,4) · -70,6 ± 1,5 m    | 0,0 % (0,0 a 0,4) · -93,0 ± 2,4 m     |
 | Punta veloz    | 100,0 % (99,6 a 100,0) · +68,0 ± 0,7 m | 0,2 % (0,1 a 0,7) · -3,8 ± 0,9 m     | 0,0 % (0,0 a 0,4) · -2,7 ± 1,8 m      |
 | Punta de fondo | 0,0 % (0,0 a 0,4) · +19,8 ± 0,8 m      | 10,2 % (8,5 a 12,2) · +23,3 ± 1,2 m  | 52,0 % (48,9 a 55,1) · +127,0 ± 1,9 m |
+
+Lo que se ve:
+
 - **No gana siempre la misma.** Punta veloz gana todas las del Sprint y ninguna de la Travesía.
 - **La Resistencia hace lo que se buscaba, entre las Puntas.** Punta de fondo pierde en la corta y es
-  la que más gana en la larga. Se diferencia de Punta veloz en 210 puntos más de Resistencia,
-  repartidos entre las otras stats, y en una caja de Resistencia en vez de Agilidad.
+  la que más gana en la larga. Tiene 210 puntos más de Resistencia que Punta veloz, sacados
+  de las otras stats, y una caja de Resistencia en vez de Agilidad.
 - **En Remate no alcanza.** Fondista (800 de Resistencia) mejora con la distancia, pero en la larga
   sale segunda o tercera y gana el 3 %.
 - **Coraje, Inteligencia y Técnica como plan principal no ganan en ninguna pista.** Son tres crianzas
@@ -73,7 +76,8 @@ Cernícala ganan parecido.
 | De manual | 14,0 % (12,0 a 16,3) · +1,3 ± 2,9 m | 11,6 % (9,8 a 13,7) · -1,1 ± 2,0 m  | 10,6 % (8,8 a 12,7) · -1,7 ± 3,1 m  |
 | De manual | 12,9 % (11,0 a 15,1) · -0,1 ± 3,0 m | 11,4 % (9,6 a 13,5) · -1,7 ± 2,1 m  | 10,7 % (8,9 a 12,8) · -2,3 ± 3,1 m  |
 
-Nadie se separa del 12,5 % más de lo que explica el azar. Las diferencias de (a) no son ruido.
+Van todas del 10,6 al 14,7 %. De los 24 intervalos, uno deja afuera el 12,5 % por una décima, lo
+esperable por azar. Las diferencias de (a) no son ruido.
 
 ## (e) El peso de la herencia sola
 

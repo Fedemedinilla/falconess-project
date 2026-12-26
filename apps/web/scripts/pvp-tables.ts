@@ -1,7 +1,8 @@
 /**
  * The five example tables of the PvP report (`docs/design/pvp-mesas.md`), printed as Markdown:
- * `pnpm exec tsx apps/web/scripts/pvp-tables.ts [a|b|c|e] [races]`. Table (d) is (a) on its three
- * courses. The same call prints the same numbers.
+ * `pnpm exec tsx apps/web/scripts/pvp-tables.ts [a|b|c|e|suerte] [races]`. Table (d) is (a) on its
+ * three courses, and `suerte` is (a) again with other luck in every inheritance. The same call prints
+ * the same numbers.
  */
 import { loadSeasonContent } from "@falconess/content";
 import { STAT_NAMES } from "@falconess/schema";
@@ -96,6 +97,25 @@ function heritage() {
   }
 }
 
+/** (a) again, with twenty lucks in the inheritance: how often each breed is the one that wins most. */
+function lucks() {
+  const tables = 20;
+  const races = SEATS * 5;
+  console.log(`\n(suerte) ${tables} lucks × ${races} races\n`);
+  head(["Pista", ...PEREGRINAS.map((b) => b.name)]);
+  for (const courseId of COURSES) {
+    const first = PEREGRINAS.map(() => 0);
+    for (let luck = 0; luck < tables; luck++) {
+      const seats = PEREGRINAS.map((b, i) => breed(ctx, b, `suerte-${luck}-${i}`));
+      const race = raceRunner(ctx, { seats, courseId, seed: `v${luck}` });
+      const rows = totals(Array.from({ length: races }, (_, n) => race(n)));
+      const best = rows.reduce((a, r) => (r.wins > a.wins ? r : a));
+      first[best.seat] = (first[best.seat] ?? 0) + 1;
+    }
+    line([courseId, ...first.map((n) => `${n} de ${tables}`)]);
+  }
+}
+
 if (only === undefined || only === "a") table("a", made(PEREGRINAS));
 if (only === undefined || only === "b") {
   const three = made(THREE);
@@ -109,3 +129,4 @@ if (only === undefined || only === "c") {
   if (first !== undefined) table("c", Array<Creation>(SEATS).fill(first));
 }
 if (only === undefined || only === "e") heritage();
+if (only === undefined || only === "suerte") lucks();
