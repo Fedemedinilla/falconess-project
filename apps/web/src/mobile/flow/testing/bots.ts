@@ -349,7 +349,7 @@ export function playSeason(w: World, o: BotOptions): WalkEnd {
             if (race && !visit) {
               raceWeeks += 1;
               aim(`week:${fp}`, w.beats());
-            } else if (intent.kind === "race") aim(`offer:${fp}`, w.beats());
+            } else if (intent.kind === "race") aim("offer", w.beats()); // once a walk: each reload replays the season
           } else if (w.ui().notice) {
             // refused (the workshop, a preview): rest instead
             refused.add(fp);

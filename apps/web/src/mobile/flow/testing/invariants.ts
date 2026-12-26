@@ -889,12 +889,19 @@ export function walkOf(spec: WalkSpec): Walk {
   return walk;
 }
 
+/** The first test of a walk plays its season, races and reloads: up to ×1.8 slower on the CI. */
+const WALK_MS = 20_000;
+
 /** One test per invariant and walk. */
 export function itHolds(spec: WalkSpec): void {
   for (const inv of INVARIANTS)
-    it(`${inv.id}: ${inv.name}`, () => {
-      expect(inv.check(walkOf(spec))).toEqual([]);
-    });
+    it(
+      `${inv.id}: ${inv.name}`,
+      () => {
+        expect(inv.check(walkOf(spec))).toEqual([]);
+      },
+      WALK_MS,
+    );
 }
 
 /** The kinds of beat (and moments) the walks must reach between them, so none is vacuous. */
