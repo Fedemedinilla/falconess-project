@@ -152,6 +152,13 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de #236 se decidió por: mergeado con Squash, 53dc81c (Federico, vía el Manager, 25/12/2026).
 - En la pregunta de roadmap-2026#139 se decidió por: mergeado con Squash, b06ab5b (Federico, vía el Manager, 25/12/2026).
 
+Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
+
+- En la pregunta de qué falta para el PvP se decidió por: un creador de Falconess que simule las de los jugadores, para correrlas entre ellas (Federico, vía el Manager, 26/12/2026).
+- En la pregunta de cómo se arma cada una se decidió por: dos cajas negras padre elegidas a mano, stats cargadas a mano y un nombre libre (Federico, vía el Manager, 26/12/2026).
+- En la pregunta de qué más medir se decidió por: sumar las pruebas por distancia, el peso de la herencia y la carrera exportada como código (Federico, vía el Manager, 26/12/2026).
+- En la pregunta del merge de #238 se decidió por: Squash and merge, b961a45 (Federico, vía el Manager, 26/12/2026).
+
 La decisión de P3 que llegó del Manager el 17/12 («Agilidad 600 hasta la final») no es la que entró. Con
 los números de la rama, Federico eligió «solo ritmo» (decisión 17).
 
