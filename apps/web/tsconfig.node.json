@@ -9,6 +9,13 @@
     "lib": ["ES2022"],
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "scripts/**/*.ts"],
+  "include": [
+    "vite.config.ts",
+    "scripts/**/*.ts",
+    "src/gm/boxes.ts",
+    "src/gm/pvp/creation.ts",
+    "src/gm/pvp/examples.ts",
+    "src/gm/pvp/table.ts"
+  ],
   "exclude": ["scripts/**/*.test.ts"]
 }

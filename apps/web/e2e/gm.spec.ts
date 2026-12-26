@@ -378,5 +378,15 @@ test("the PvP table: eight race the course many times, and one race is watched (
   await expect(page.locator("#pvp-corre-en")).toBeVisible();
   // seat 6 runs on lane 4 in race 3: everyone has moved two lanes over
   await expect(page.locator("#pvp-carriles li").nth(3)).toHaveText("C4 Rápida");
+  // the race as a code: read back, it says it is the same one and shows it
+  await page.click("#pvp-copiar");
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  await page.reload();
+  await page.fill("#pvp-carrera-codigo", code.slice(0, -5));
+  await page.click("#pvp-carrera-leer");
+  await expect(page.locator("#pvp-codigo-carriles")).toHaveCount(0);
+  await page.fill("#pvp-carrera-codigo", code);
+  await page.click("#pvp-carrera-leer");
+  await expect(page.locator("#pvp-codigo-carriles li").nth(3)).toHaveText("C4 Rápida");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

@@ -114,7 +114,15 @@
     "one.which": "Carrera, de 1 a {n}",
     "one.follow": "Seguir a",
     "one.watch": "Mirar",
-    "one.lanes": "Quién corre en cada carril"
+    "one.lanes": "Quién corre en cada carril",
+    "one.code": "Copiar la carrera como código",
+    "race.code": "Mirar una carrera de otro lado",
+    "race.same": "Es la misma carrera, byte a byte.",
+    "race.not-a-code": "Ese texto no es el código de una carrera.",
+    "race.damaged": "El código está cortado o cambiado. Hay que copiarlo entero.",
+    "race.version": "La carrera es de otra versión de las reglas; acá se corre con la {ruleset}.",
+    "race.rules": "El código está entero, pero alguna de las ocho o la pista no existe con estas reglas.",
+    "race.other-race": "Acá da otra carrera: cambió algo del juego desde que se copió."
   },
   "en": {
     "back": "Back to the game",
@@ -231,6 +239,14 @@
     "one.which": "Race, from 1 to {n}",
     "one.follow": "Follow",
     "one.watch": "Watch",
-    "one.lanes": "Who runs in each lane"
+    "one.lanes": "Who runs in each lane",
+    "one.code": "Copy the race as a code",
+    "race.code": "Watch a race from elsewhere",
+    "race.same": "It is the same race, byte by byte.",
+    "race.not-a-code": "That text is not the code of a race.",
+    "race.damaged": "The code is cut or changed. Copy it whole.",
+    "race.version": "The race is from another version of the rules; here they are {ruleset}.",
+    "race.rules": "The code is whole, but one of the eight or the course does not exist under these rules.",
+    "race.other-race": "It gives another race here: something in the game changed since it was copied."
   }
 }

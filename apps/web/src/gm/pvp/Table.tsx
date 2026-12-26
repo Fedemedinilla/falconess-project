@@ -2,6 +2,7 @@ import type { RaceLabels } from "@falconess/race-view";
 import type { RaceLog } from "@falconess/schema";
 import { CURRENT_RULESET } from "@falconess/sim";
 import { useEffect, useMemo, useState } from "react";
+import { copyOrSelect } from "../../app/copy";
 import { simContext } from "../../content/load";
 import { pageLabels, Replay } from "../../race/RaceReplay";
 import { metres } from "../../race/words";
@@ -11,10 +12,12 @@ import { Button } from "../../ui/Button";
 import { Panel } from "../../ui/Panel";
 import { Table as DataTable } from "../../ui/Table";
 import page from "./Creator.module.css";
+import { type ReadRace, raceCode, readRaceCode } from "./code";
 import { type Creation, problemsOf } from "./creation";
 import { type Kept, readCreations } from "./store";
 import s from "./Table.module.css";
 import {
+  type RaceSetup,
   raceRunner,
   raceSetup,
   runnerOf,
@@ -188,11 +191,14 @@ export function RaceTable() {
             </Button>
           </form>
         </Panel>
-        {shown === undefined ? (
-          <p className={page.hint}>{tx("table.wait")}</p>
-        ) : (
-          <Outcome key={JSON.stringify(shown)} shown={shown} />
-        )}
+        <div className={s.results}>
+          {shown === undefined ? (
+            <p className={page.hint}>{tx("table.wait")}</p>
+          ) : (
+            <Outcome key={JSON.stringify(shown)} shown={shown} />
+          )}
+          <RaceByCode />
+        </div>
       </div>
     </main>
   );
@@ -272,7 +278,69 @@ function Outcome({ shown }: { shown: Shown }) {
   );
 }
 
-/** One race of the table in the game's own race view, following whoever is chosen. */
+/** A race in the game's own race view, following whoever is chosen, and its code to take away. */
+function Watched({
+  log,
+  setup,
+  lane,
+  idPrefix,
+}: {
+  log: RaceLog;
+  setup: RaceSetup;
+  lane: number;
+  idPrefix: string;
+}) {
+  const ctx = useMemo(() => simContext(CURRENT_RULESET.version), []);
+  const [code, setCode] = useState<{ readonly text: string; readonly copied: boolean }>();
+  const lanes = useMemo(() => seatNames(setup.field), [setup]);
+  // the view follows «the player»: the engine never reads who that is
+  const followed = useMemo(
+    (): RaceLog => ({
+      ...log,
+      entries: log.entries.map((e) => ({
+        ...e,
+        kind: e.laneIndex === lane ? "player" : "rival",
+      })),
+    }),
+    [log, lane],
+  );
+  const labels = useMemo((): RaceLabels => {
+    const byRunner = new Map(lanes.map((name, i) => [runnerOf(i), name]));
+    const base = pageLabels();
+    return { ...base, runnerName: (e) => byRunner.get(e.runnerId) ?? base.runnerName(e) };
+  }, [lanes]);
+  return (
+    <div className={s.replay}>
+      {/* the view calls each one by her lane */}
+      <ul className={s.lanes} aria-label={tx("one.lanes")} id={`${idPrefix}-carriles`}>
+        {lanes.map((name, i) => (
+          <li key={name}>
+            <b>C{i + 1}</b> {name}
+          </li>
+        ))}
+      </ul>
+      <Button
+        id={`${idPrefix}-copiar`}
+        size="sm"
+        onClick={async () => {
+          const text = raceCode(ctx, setup);
+          setCode({ text, copied: (await copyOrSelect(text, null)) === "copied" });
+        }}
+      >
+        {tx(code?.copied ? "list.code.done" : "one.code")}
+      </Button>
+      {code?.copied === false && (
+        <>
+          <p className={page.hint}>{tx("list.code.shown")}</p>
+          <textarea readOnly rows={4} aria-label={tx("code.label")} value={code.text} />
+        </>
+      )}
+      <Replay log={followed} labels={labels} idPrefix={idPrefix} />
+    </div>
+  );
+}
+
+/** One race of the table. */
 function OneRace({ shown }: { shown: Shown }) {
   const { table, names, n } = shown;
   const ctx = useMemo(() => simContext(CURRENT_RULESET.version), []);
@@ -280,26 +348,11 @@ function OneRace({ shown }: { shown: Shown }) {
   const [seat, setSeat] = useState(0);
   const [open, setOpen] = useState<number>();
   const chosen = whole(which, 1, n);
-  const watched = useMemo(() => {
+  const race = useMemo(() => {
     if (open === undefined) return undefined;
-    const log = runRace(ctx, raceSetup(table, open));
-    // the view follows «the player»: the engine never reads who that is
-    const followed: RaceLog = {
-      ...log,
-      entries: log.entries.map((e) => ({
-        ...e,
-        kind: seatOn(open, e.laneIndex) === seat ? "player" : "rival",
-      })),
-    };
-    const lanes = names.map((_, lane) => names[seatOn(open, lane)] ?? "");
-    const byRunner = new Map(lanes.map((name, lane) => [runnerOf(lane), name]));
-    const base = pageLabels();
-    const labels: RaceLabels = {
-      ...base,
-      runnerName: (e) => byRunner.get(e.runnerId) ?? base.runnerName(e),
-    };
-    return { log: followed, labels, lanes };
-  }, [ctx, table, names, open, seat]);
+    const setup = raceSetup(table, open);
+    return { setup, log: runRace(ctx, setup), n: open };
+  }, [ctx, table, open]);
   return (
     <Panel title={tx("one")} id="pvp-una">
       <form
@@ -341,19 +394,55 @@ function OneRace({ shown }: { shown: Shown }) {
           </Button>
         </div>
       </form>
-      {watched && (
-        <div className={s.replay}>
-          {/* the view calls each one by her lane */}
-          <ul className={s.lanes} aria-label={tx("one.lanes")} id="pvp-carriles">
-            {watched.lanes.map((name, lane) => (
-              <li key={name}>
-                <b>C{lane + 1}</b> {name}
-              </li>
-            ))}
-          </ul>
-          <Replay log={watched.log} labels={watched.labels} idPrefix="pvp" />
-        </div>
+      {race && (
+        <Watched
+          key={race.n}
+          log={race.log}
+          setup={race.setup}
+          lane={names.findIndex((_, i) => seatOn(race.n, i) === seat)}
+          idPrefix="pvp"
+        />
       )}
+    </Panel>
+  );
+}
+
+/** A race that came as a code from another place. */
+function RaceByCode() {
+  const ctx = useMemo(() => simContext(CURRENT_RULESET.version), []);
+  const [text, setText] = useState("");
+  const [read, setRead] = useState<ReadRace>();
+  return (
+    <Panel title={tx("race.code")} id="pvp-de-codigo">
+      <form
+        className={page.stack}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setRead(readRaceCode(ctx, text));
+        }}
+      >
+        <label htmlFor="pvp-carrera-codigo">{tx("code.label")}</label>
+        <textarea
+          id="pvp-carrera-codigo"
+          rows={3}
+          spellCheck={false}
+          value={text}
+          onChange={(e) => {
+            setText(e.currentTarget.value);
+            setRead(undefined);
+          }}
+        />
+        <Button id="pvp-carrera-leer" submit disabled={text.trim() === ""}>
+          {tx("one.watch")}
+        </Button>
+        <div role="status" id="pvp-carrera-aviso">
+          {read?.ok === true && <p>{tx("race.same")}</p>}
+          {read?.ok === false && (
+            <p className={page.bad}>{tx(`race.${read.why}`, { ruleset: ctx.ruleset.version })}</p>
+          )}
+        </div>
+      </form>
+      {read?.ok && <Watched log={read.log} setup={read.setup} lane={0} idPrefix="pvp-codigo" />}
     </Panel>
   );
 }
