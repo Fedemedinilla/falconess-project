@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { simContext } from "../../content/load";
 import { testParents } from "../testBoxes";
+import { creationCode, raceCode, readRaceCode } from "./code";
 import { type Creation, finish, newDraft } from "./creation";
 import {
   raceRunner,
@@ -82,6 +83,40 @@ describe("the race table", () => {
       const metres = [...race(n)].sort((a, b) => a.place - b.place).map((r) => r.metres ?? 0);
       expect(metres).toEqual([...metres].sort((a, b) => b - a));
     }
+  });
+
+  it("a race carried as a code is the same race on another machine, byte by byte", async () => {
+    const seats = Array.from({ length: SEATS }, (_, i) => made(`Fá ${i}`, 450 + i * 60));
+    const setup = raceSetup(table(seats), 5);
+    const here = JSON.stringify(runRace(ctx, setup));
+    const code = raceCode(ctx, setup);
+    // nothing of this page is left there: every module and its content are loaded again
+    vi.resetModules();
+    const [there, load] = [await import("./code"), await import("../../content/load")];
+    const other = load.simContext("v5");
+    expect(other.content).not.toBe(ctx.content);
+    const read = there.readRaceCode(other, code);
+    if (!read.ok) throw new Error(read.why);
+    expect(JSON.stringify(read.log)).toBe(here);
+    expect(read.setup).toEqual(setup);
+    expect(here).toContain('"frames"');
+  });
+
+  it("says why a race code is not run", () => {
+    const setup = raceSetup(table(Array.from({ length: SEATS }, () => made("A"))), 0);
+    const code = raceCode(ctx, setup);
+    expect(readRaceCode(ctx, creationCode(made("A")))).toEqual({ ok: false, why: "not-a-code" });
+    expect(readRaceCode(ctx, code.slice(0, -4))).toEqual({ ok: false, why: "damaged" });
+    // the same code where the course is another length: never passed off as the same race
+    const longer = (id: string) => {
+      const c = ctx.content.getCourse(id);
+      return {
+        ...c,
+        segments: c.segments.map((g, i) => (i === 0 ? { ...g, length: g.length + 50 } : g)),
+      };
+    };
+    const changed = { ...ctx, content: { ...ctx.content, getCourse: longer } };
+    expect(readRaceCode(changed, code)).toEqual({ ok: false, why: "other-race" });
   });
 
   it("has the balance batch's Wilson interval", () => {
