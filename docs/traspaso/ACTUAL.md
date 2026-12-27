@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #240.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #241.
 
 ## Objetivo
 
@@ -159,6 +159,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de los stats altos se decidió por: bajarlos parejo y con freno arriba (Federico, card, 27/12/2026).
 - En la pregunta de la amistad de las cuadrillas se decidió por: elegir dos compañeras al empezar la temporada (Federico, card, 27/12/2026).
 - En la pregunta del [plan de stats y compañeras](https://claude.ai/artifact/GdK8PiwydyH9LSe7wUBrUH) se decidió por: los cinco PR, de a uno, sin cortar las temporadas a medio jugar (Federico, card, 27/12/2026).
+- En la pregunta del merge de #241 se decidió por: mergeado con Squash, 80bf4e2 (Federico, 27/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 
@@ -186,8 +187,8 @@ cada PR.
 
 ## Próximos pasos
 
-1. **Stats y compañeras:** los cinco PR del plan. El 1 (ADR-0046) deja los stats nuevos apagados; siguen las dos
-   compañeras, la medida, la calibración y la pantalla que enciende todo. Los eventos y las metas van después.
+1. **Stats y compañeras:** los cinco PR del plan. El 1 (ADR-0046, #241) está mergeado y el 2 es ADR-0047, los dos
+   apagados. Siguen la medida, la calibración y la pantalla que enciende todo. Los eventos y las metas van después.
 2. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige. Con eso cierra la etapa 3.
 3. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).

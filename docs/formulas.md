@@ -67,6 +67,14 @@ entrenamiento de amistad de Umamusume), en vez de que el bono de la cuadrilla es
 - Rango esperado (jugadora que sigue a sus cuadrillas, Normal): primera sintonía en la semana 25-28,
   11-17 % de sus entrenamientos en sintonía (`.work/bond`).
 
+**Dos compañeras (ADR-0047, `season.companions`; solo si el `start` trae `companions`).** Intención: que importe a qué
+cuadrillas se elige. El vínculo crece solo con las dos elegidas; las otras quedan en 0.
+
+- Bono en `Σ crewBonus`: `companions.syncPm` 400 con vínculo `crewSync.minBond` (80) o más, `companions.basePm` 50 en
+  cualquier otro caso. La presencia y lo que sube el vínculo no cambian.
+- Rango esperado (jugadora que sigue a su par, Normal): la primera en sintonía entre las semanas 11 y 14, la segunda
+  entre la 16 y la 20.
+
 ### Temporada v2 (ADR-0006)
 
 Decisión del dueño tras el playtest 1: el vigor se vacía al entrenar y se llena al descansar, no hay
