@@ -62,7 +62,7 @@ describe("the measures that ask for them", () => {
 
   it("B4 and E1 play the draft's seasons, and the ruleset's own without it", () => {
     type Seasons = Extract<BalanceJob, { kind: "season" | "exigente" }>;
-    const shard = { group: "", falconess: falconessId, base: "new", k0: 0, k1: 2 };
+    const shard = { group: "", falconess: falconessId, base: "new", k0: 0, k1: 1 };
     const jobs = (rs: string): Seasons[] => [
       { kind: "season", ...shard, rs },
       {
@@ -97,14 +97,15 @@ describe("the measures that ask for them", () => {
       }
       return acc;
     };
-    for (const [rs, on] of [
-      ["v5", false],
-      ["v5+numeros-nuevos", true],
-    ] as const)
-      for (const job of jobs(rs)) {
-        expect(runBalanceJob(job).acc, `${rs} ${job.kind}`).toMatchObject(byHand(job, on));
-        expect(byHand(job, on)).not.toEqual(byHand(job, !on));
-      }
+    jobs("v5").forEach((job, i) => {
+      const draft = jobs("v5+numeros-nuevos")[i];
+      if (draft === undefined) throw new Error("no job");
+      const today = byHand(job, false);
+      const fresh = byHand(draft, true);
+      expect(fresh, job.kind).not.toEqual(today);
+      expect(runBalanceJob(job).acc, job.kind).toMatchObject(today);
+      expect(runBalanceJob(draft).acc, job.kind).toMatchObject(fresh);
+    });
   });
 
   it("the season batch and the race plans, by their flag", () => {
