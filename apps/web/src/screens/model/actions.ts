@@ -103,7 +103,7 @@ export function crewsAt(ctx: SimContext, state: SeasonState, kind: TrainingKind)
     const bond = state.bond[manufacturer] ?? 0;
     return {
       manufacturer,
-      bonusPm: crewBonusPm(ctx, manufacturer, bond),
+      bonusPm: crewBonusPm(ctx, manufacturer, bond, state),
       sync: inSync(ctx, bond),
     };
   });

@@ -20,7 +20,14 @@ type Marked = Pick<SeasonState, "falconessId" | "repertoire">;
  */
 export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
   if (ctx.content.getFalconess(start.falconessId).repertoire === undefined) return start;
-  const { repertoire: _, bondByPosition: __, optionalRaces: ___, leanStats, ...rest } = start;
+  const {
+    repertoire: _,
+    bondByPosition: __,
+    optionalRaces: ___,
+    leanStats,
+    companions,
+    ...rest
+  } = start;
   const races =
     ctx.content.raceOffers !== undefined && ctx.ruleset.season.optionalRaces !== undefined;
   return {
@@ -28,8 +35,9 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     repertoire: true,
     bondByPosition: true,
     ...(races ? { optionalRaces: true as const } : {}),
-    // ADR-0046: nobody sets it yet; one that already carries it keeps it in the schema's place
+    // ADR-0046 and ADR-0047: not set here yet; a start that carries them keeps the schema's order
     ...(leanStats === undefined ? {} : { leanStats }),
+    ...(companions === undefined ? {} : { companions }),
   };
 }
 

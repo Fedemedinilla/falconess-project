@@ -130,7 +130,7 @@ export {
   InvalidInputError,
 } from "./season/advance.js";
 export { type MoodCause, rngForInput, type SimContext, seasonContext } from "./season/context.js";
-export { crewBonusPm, crewSyncOf, inSync } from "./season/crew-sync.js";
+export { canBond, crewBonusPm, crewSyncOf, inSync } from "./season/crew-sync.js";
 export { difficultyOf, seasonGoalsOf, statCap } from "./season/difficulty.js";
 export {
   SEASON_KNOBS_OFF,
