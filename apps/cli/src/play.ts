@@ -185,7 +185,7 @@ async function chooseCompanions(
     console.log(`  ${i + 1}. ${c.t(c.getManufacturer(m).crew.textKey)}`);
   });
   for (;;) {
-    const a = await ask("compañeras (por ejemplo 1 3; Enter: las de siempre)> ");
+    const a = await ask("compañeras (por ejemplo 1 3; Enter: las de referencia)> ");
     if (a === "") return undefined;
     const picked = new Set(a.split(/[\s,]+/).map((n) => makers[Number.parseInt(n, 10) - 1]));
     // in the hangar's order, as the start asks for them
