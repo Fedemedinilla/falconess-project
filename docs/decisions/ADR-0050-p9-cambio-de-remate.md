@@ -1,7 +1,7 @@
 # ADR-0050 · P9: más Resistencia también puede cambiar el remate, con tope de 0,5 %
 
-- **Estado:** propuesta. La eligió el coordinador del proyecto (2026-12-27), no el dueño: queda aceptada si el dueño
-  mergea su PR.
+- **Estado:** aceptada. La propuso el coordinador del proyecto (2026-12-27) y el dueño la aceptó al mergear su PR (#249,
+  2026-12-27).
 - **Alcance:** el nivel (b) de P9 (`docs/race-engine.md` §24.2) en `packages/sim/tests/support/race-properties.ts`
   (`monotone`). No cambian el motor, los rulesets, los golden ni ninguna carrera.
 - **Relacionadas:** ADR-0036, que hizo lo mismo para Agilidad y dejó a P9 como estaba.
