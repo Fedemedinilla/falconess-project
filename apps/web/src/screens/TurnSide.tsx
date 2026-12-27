@@ -198,7 +198,7 @@ export function HangarPanel({ ctx, state, className }: HangarPanelProps) {
                   </>
                 ) : (
                   // ADR-0047: not a companion, its bond never grows
-                  <span className={s.bondHelp}>
+                  <span style={{ gridColumn: "3 / -1", textAlign: "right" }}>
                     {ui("ui.m.crews.helps", { n: (S.companions?.basePm ?? 0) / 10 })}
                   </span>
                 )}
