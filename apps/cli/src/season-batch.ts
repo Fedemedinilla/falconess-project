@@ -35,6 +35,7 @@ import {
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
 import { e1Box } from "./balance/jobs.js";
+import { newNumbers } from "./balance/new-numbers.js";
 import { goalFlagged, placeCounts } from "./goal-rate.js";
 import { canFire, POLICIES, type PolicyName, REFERENCE_HANGAR, referencePolicy } from "./policy.js";
 
@@ -200,7 +201,8 @@ export function addSpecialization(spec: Specialization, stats: Record<string, nu
 
 /**
  * Plays `runs` seasons of one Falconess with `policy` (the ruleset's reference policy by default)
- * on seeds `<seedPrefix>-<i>`, with `parents` as her boxes (none by default).
+ * on seeds `<seedPrefix>-<i>`, with `parents` as her boxes (none by default) and, when `fresh`, the
+ * new numbers (`balance/new-numbers.ts`).
  */
 export function runSeasonBatch(
   ctx: SimContext,
@@ -210,6 +212,7 @@ export function runSeasonBatch(
   policy: SeasonPolicy = referencePolicy,
   seedPrefix = "batch",
   parents: readonly BlackBox[] = [],
+  fresh = false,
 ): SeasonBatchSummary {
   const goals = ctx.content.getFalconess(falconessId).seasonGoals;
   const out: SeasonBatchSummary = {
@@ -241,12 +244,13 @@ export function runSeasonBatch(
   const lastGoal = Math.max(0, ...goals.map((g) => g.turn));
   const places: number[] = [];
   for (let i = 0; i < runs; i++) {
-    const start = withRepertoire(ctx, {
+    const marked = withRepertoire(ctx, {
       kind: "start",
       falconessId,
       hangar: [...hangar],
       parents: [...parents],
     });
+    const start = newNumbers(ctx, marked, fresh);
     let s = newSeason(ctx, `${seedPrefix}-${i}`, start);
     let seen = 0;
     if (economy) economy.hints.start += Object.keys(s.skillHints ?? {}).length;
@@ -416,10 +420,11 @@ export function runLoadedBoxes(
   runs: number,
   hangar: readonly string[] = REFERENCE_HANGAR,
   seedPrefix = "batch",
+  fresh = false,
 ): LoadedBoxesReport {
   const { loaded, bare } = loadedBoxes(ctx, falconessId);
   const run = (parents: readonly BlackBox[]) =>
-    runSeasonBatch(ctx, falconessId, runs, hangar, referencePolicy, seedPrefix, parents);
+    runSeasonBatch(ctx, falconessId, runs, hangar, referencePolicy, seedPrefix, parents, fresh);
   return { boxes: loaded, loaded: run(loaded), bare: run(bare) };
 }
 
@@ -477,6 +482,9 @@ if (isMain) {
   const seedPrefix = argString(args, "seeds", "batch");
   console.log(`policy ${policyName}  seeds ${seedPrefix}-<i>`);
   const ids = who === "all" ? [...ctx.content.falconess.keys()] : [who];
+  const fresh = args["new-numbers"] !== undefined;
+  if (fresh)
+    console.log("new numbers: leaner stats, two companions (the game does not start so yet)");
   const withBoxes = args["loaded-boxes"] !== undefined;
   if (withBoxes && policy !== POLICIES.referencia)
     throw new Error("--loaded-boxes plays the reference policy only: drop --policy");
@@ -485,8 +493,10 @@ if (isMain) {
   for (const falconessId of ids)
     console.log(
       (withBoxes
-        ? renderLoadedBoxes(runLoadedBoxes(ctx, falconessId, runs, hangar, seedPrefix))
-        : renderSeasonBatch(runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix))
+        ? renderLoadedBoxes(runLoadedBoxes(ctx, falconessId, runs, hangar, seedPrefix, fresh))
+        : renderSeasonBatch(
+            runSeasonBatch(ctx, falconessId, runs, hangar, policy, seedPrefix, [], fresh),
+          )
       ).join("\n"),
     );
 }
