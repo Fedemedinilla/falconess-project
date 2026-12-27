@@ -50,7 +50,7 @@ compañeras elige también sus historias. Las semanas están repartidas para que
 **Por qué son chicos y ninguno mueve el ánimo.** Con los efectos propuestos junto a los textos, llevados a los stats de
 ADR-0046 (+7 y +10, y ánimo +1 en dos opciones), Exigente pasaba de 75-83 % a 82-90 %, y el tope de E1 es 85. Medido por
 partes, con 600 temporadas por Falconess: sin el ánimo baja de 2 a 6 puntos; el vigor y el vínculo no mueven nada que se
-note. Con los números de la tabla, los más parecidos que se midieron dan entre 79 y 84 %.
+note. Con los números de la tabla y todo encendido, las barandas completas pasan y E1 da de 77,0 a 84,6 %: entra, pero Alcotana queda cerca del tope.
 
 ## Lo que queda para el PR del encendido
 
