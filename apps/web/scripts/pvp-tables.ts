@@ -1,19 +1,20 @@
 /**
  * The five example tables of the PvP report (`docs/design/pvp-mesas.md`), printed as Markdown:
- * `pnpm exec tsx apps/web/scripts/pvp-tables.ts [a|b|c|e|suerte] [races]`. Table (d) is (a) on its
+ * `pnpm exec tsx apps/web/scripts/pvp-tables.ts [a|b|c|e|suerte] [races] [--new-numbers]`. Table (d) is (a) on its
  * three courses, and `suerte` is (a) again with other luck in every inheritance. The same call prints
- * the same numbers.
+ * the same numbers. `--new-numbers`: the leaner stats of ADR-0046.
  */
 import { loadSeasonContent } from "@falconess/content";
 import { STAT_NAMES } from "@falconess/schema";
 import { RULESET_V5, type SimContext } from "@falconess/sim";
 import { type Creation, inheritanceOf } from "../src/gm/pvp/creation";
-import { type Breed, breed, heiress, PEREGRINAS, THREE } from "../src/gm/pvp/examples";
+import { type Breed, breed, heiress, lean, PEREGRINAS, THREE } from "../src/gm/pvp/examples";
 import { raceRunner, SEATS, totals } from "../src/gm/pvp/table";
 
 const ctx: SimContext = { ruleset: RULESET_V5, content: loadSeasonContent("v5") };
 const COURSES = ["sprint", "ridge", "crossing"] as const;
-const [only, count] = process.argv.slice(2);
+const FRESH = process.argv.includes("--new-numbers");
+const [only, count] = process.argv.slice(2).filter((a) => a !== "--new-numbers");
 const RACES = count === undefined ? 1000 : Number(count);
 
 const fixed = (v: number, digits = 1) => v.toFixed(digits).replace(".", ",");
@@ -41,7 +42,9 @@ function table(id: string, seats: readonly Creation[]) {
   }
 }
 
-const made = (all: readonly Breed[]) => all.map((b) => breed(ctx, b));
+/** The breed on the season asked for. */
+const raised = (b: Breed) => (FRESH ? lean(b) : b);
+const made = (all: readonly Breed[]) => all.map((b) => breed(ctx, raised(b)));
 
 /** Mean of `values` and half its 95 % interval. */
 function mean(values: readonly number[]) {
@@ -58,9 +61,9 @@ function mean(values: readonly number[]) {
 function heritage() {
   const perLuck = SEATS * 3;
   const lucks = Math.max(2, Math.round(RACES / perLuck));
-  const rival = breed(ctx, heiress(2));
+  const rival = breed(ctx, raised(heiress(2)));
   const run = (stars: 1 | 3, courseId: string, luck: number) => {
-    const her = breed(ctx, heiress(stars), `herencia-${luck}`);
+    const her = breed(ctx, raised(heiress(stars)), `herencia-${luck}`);
     const seats = [her, ...Array.from({ length: SEATS - 1 }, () => rival)];
     const race = raceRunner(ctx, { seats, courseId, seed: `informe-e-${luck}` });
     const [mine] = totals(Array.from({ length: perLuck }, (_, n) => race(n)));
@@ -84,9 +87,9 @@ function heritage() {
   }
   for (const stars of [3, 1] as const) {
     const gifts = Array.from({ length: lucks }, (_, i) =>
-      inheritanceOf(ctx, breed(ctx, heiress(stars), `herencia-${i}`)),
+      inheritanceOf(ctx, breed(ctx, raised(heiress(stars)), `herencia-${i}`)),
     );
-    const base = breed(ctx, heiress(stars)).stats;
+    const base = breed(ctx, raised(heiress(stars))).stats;
     const given = mean(
       gifts.map((g) => STAT_NAMES.reduce((a, k) => a + g.final[k] - base[k], 0)),
     ).m;
@@ -106,7 +109,7 @@ function lucks() {
   for (const courseId of COURSES) {
     const first = PEREGRINAS.map(() => 0);
     for (let luck = 0; luck < tables; luck++) {
-      const seats = PEREGRINAS.map((b, i) => breed(ctx, b, `suerte-${luck}-${i}`));
+      const seats = PEREGRINAS.map((b, i) => breed(ctx, raised(b), `suerte-${luck}-${i}`));
       const race = raceRunner(ctx, { seats, courseId, seed: `v${luck}` });
       const rows = totals(Array.from({ length: races }, (_, n) => race(n)));
       const best = rows.reduce((a, r) => (r.wins > a.wins ? r : a));

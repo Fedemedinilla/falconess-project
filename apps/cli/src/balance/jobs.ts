@@ -24,7 +24,7 @@ import {
   withRepertoire,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
-import { balanceRuleset, courseFor, draftContent } from "./drafts.js";
+import { balanceRuleset, courseFor, draftContent, draftNewNumbers } from "./drafts.js";
 import {
   courseLengthM,
   courseOf,
@@ -36,6 +36,7 @@ import {
   roleIdx,
   winShares,
 } from "./field.js";
+import { newNumbers } from "./new-numbers.js";
 import { advanceAtOwnerLevel } from "./owner-level.js";
 
 export type BalanceJob =
@@ -231,12 +232,13 @@ export function runBalanceJob(job: BalanceJob): JobResult {
         content: draftContent(job.rs, loadSeasonContent(R.version)),
       };
       for (let i = job.k0; i < job.k1; i++) {
-        const start = withRepertoire(ctx, {
+        const marked = withRepertoire(ctx, {
           kind: "start",
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents: [],
         });
+        const start = newNumbers(ctx, marked, draftNewNumbers(job.rs));
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {
@@ -259,13 +261,14 @@ export function runBalanceJob(job: BalanceJob): JobResult {
       };
       const parents = job.parents.map((f, i) => e1Box(ctx, job.falconess, f, i));
       for (let i = job.k0; i < job.k1; i++) {
-        const start = withRepertoire(ctx, {
+        const marked = withRepertoire(ctx, {
           kind: "start",
           falconessId: job.falconess,
           hangar: [...REFERENCE_HANGAR],
           parents,
           difficulty: job.difficulty,
         });
+        const start = newNumbers(ctx, marked, draftNewNumbers(job.rs));
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {

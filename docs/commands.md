@@ -61,6 +61,9 @@ this list and the scripts in sync). Arguments after `--` go to the script.
   golds her repertoire leaves out, and with the same boxes without skills
   (`apps/cli/src/season-batch.ts:366`). Report only: no guardrail plays inherited skills. Reference
   policy only: with another `--policy` it stops.
+  `--new-numbers` starts them with the leaner stats and two companions (ADR-0046, ADR-0047), which no season of the game
+  has yet; `race-plan-report.ts` takes it too, and for the guardrails it is `--draft numeros-nuevos`
+  (`docs/design/medida-companeras.md`).
 - `pnpm balance:barandas`: the eight balance guardrails B1-B8 of race v3 (ADR-0010) and
   Exigente's E1 (ADR-0012; `apps/cli/src/balance-barandas.ts:2`; docs/design/barandas-balance.md),
   measured as `apps/cli/src/balance/barandas.json` says (two seed bases, 1600 races per cell,

@@ -46,6 +46,8 @@ export type Draft = {
   readonly courses?: Readonly<Record<string, Course>>;
   /** v5 position knobs the draft overrides (ADR-0029; a ruleset without positions keeps none). */
   readonly positions?: Partial<NonNullable<Ruleset["positions"]>>;
+  /** Its seasons (B4, E1) start with the new numbers (`new-numbers.ts`); its races are the same. */
+  readonly newNumbers?: true;
 };
 
 export type GoalPatches = {
@@ -241,6 +243,8 @@ export const DRAFTS: Readonly<Record<string, Draft>> = {
       eleonora: { normalFieldScalePm: 940, exigente: { 48: { mirrorRival: true } } },
     },
   },
+  // the leaner stats and the two companions (ADR-0046, ADR-0047), as the game will start with them
+  "numeros-nuevos": { newNumbers: true },
 };
 
 /** The ruleset of a job: "v1", "v2", "v3" or a draft "v3+<name>". */
@@ -311,6 +315,11 @@ function draftGoals(
   for (const d of draftChain(rs, drafts))
     for (const [f, p] of Object.entries(d.goals ?? {})) out[f] = [...(out[f] ?? []), p];
   return out;
+}
+
+/** Whether the seasons of a job start with the new numbers: a draft of its chain says so. */
+export function draftNewNumbers(rs: string): boolean {
+  return draftChain(rs, DRAFTS).some((d) => d.newNumbers === true);
 }
 
 /** The own tracks of a job's draft (ADR-0032), a later draft winning; each must be a known track. */
