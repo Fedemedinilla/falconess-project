@@ -414,7 +414,7 @@ export function spurtOf(
 
 /**
  * The three tiers of ADR-0003 D41 for one stat raised by d (solo, flat, noise off, no actives),
- * tier (a) as ADR-0003 D52 narrows it and tier (b) as ADR-0036 does: more agility that turns a
+ * tier (a) as ADR-0003 D52 narrows it and tier (b) as ADR-0036 does: more of the stat that turns a
  * spurt that starts at once into one that waits gets the 0.5 % of tier (c). The plans are read only
  * for a pair past the one-tick bound, so every other pair keeps it. With `capPm` (ADR-0038, the
  * flight engine) tiers (b) and (c) are one bound: `capPm` ‰ of the slower stat's time.
@@ -444,7 +444,6 @@ export function monotone(
       expect(hi.milli * 1000).toBeLessThanOrEqual(lo.milli * (1000 + capPm)); // ADR-0038
     } else if (!lo.exhausted && !hi.exhausted) {
       const switched =
-        statName === "agility" &&
         hi.milli > lo.milli + 1000 * lo.q &&
         spurtOf(ruleset, frameEntry(R, frameId, base, course), course) === "atOnce" &&
         spurtOf(ruleset, frameEntry(R, frameId, raised, course), course) === "waits";

@@ -5,7 +5,7 @@
 - **Alcance:** el nivel (b) de P3 (ADR-0003 D41, `docs/race-engine.md` §24.2) en
   `packages/sim/tests/support/race-properties.ts` (`monotone`). No cambian el motor, los rulesets,
   los golden ni ninguna carrera. P9 (Resistencia) y los niveles (a) y (c) quedan como estaban.
-- **Relacionadas:** ADR-0003 D41 y D52.
+- **Relacionadas:** ADR-0003 D41 y D52. ADR-0050 lleva la misma regla a P9 (Resistencia).
 
 ## Contexto
 

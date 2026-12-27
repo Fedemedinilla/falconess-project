@@ -2211,7 +2211,8 @@ planErrorMax = 0`, and for the exact tie of P2 also `flight.airWPm = 0` (each fl
 - **P7 options invariance:** `results` and `derived` identical across `detail` modes and with or
   without an arena or a cached geometry.
 - **P8 integers only:** every number in the log is a safe integer.
-- **P9 stamina monotonicity** (flat, solo, noise off): same tiers as P3 (b), (c).
+- **P9 stamina monotonicity** (flat, solo, noise off): same tiers as P3 (b), (c), the change of spurt
+  included (ADR-0050: 0 pairs in 600 000, and the one the CI drew, pinned).
 - **Ruleset v5** (ADR-0038): runs all of these, with one 1 % bound for P3 (b)(c) and P9; P3 (a)
   without the three terms that read a stat against the build's own mean (`diveCourRel`, `airTechRel`,
   `techFinal`).
