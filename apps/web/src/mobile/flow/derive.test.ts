@@ -157,8 +157,13 @@ describe("the week's effects", () => {
     expect(flow.hud?.preview).toBeUndefined();
     // a training that hurt her: its result, then the injury; the vigor already landed (review 2 M-C)
     const hurt = testGame();
-    hurt.game.start("peregrina", HANGAR, "inj-3");
-    while (stateOf(hurt).turn < 10) hurt.game.act({ kind: "train:risk-flight" });
+    hurt.game.start("peregrina", HANGAR, "inj-9");
+    while (stateOf(hurt).turn < 10)
+      hurt.game.act(
+        stateOf(hurt).pendingEvent
+          ? { kind: "event:choose", option: 0 }
+          : { kind: "train:risk-flight" },
+      );
     const fp = fpOf(hurt);
     const played = reduceUi(decide(hurt, { kind: "train:risk-flight" }, "train"), {
       type: "done",
