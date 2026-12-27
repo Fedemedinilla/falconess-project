@@ -57,6 +57,8 @@ export const Creation = z.strictObject({
   position: Position,
   /** The luck of her inheritance: the letters and the inspirations are drawn from it. */
   seed: z.string().min(1).max(40),
+  /** ADR-0046: raised with the leaner stats; absent on every one the page makes today. */
+  leanStats: z.literal(true).optional(),
 });
 export type Creation = z.infer<typeof Creation>;
 
@@ -94,7 +96,7 @@ const perStat = (f: (s: StatName) => number): PerStat => {
   return out;
 };
 
-type Bred = Pick<Creation, "falconessId" | "frameId" | "seed"> & {
+type Bred = Pick<Creation, "falconessId" | "frameId" | "seed" | "leanStats"> & {
   readonly parents: readonly BlackBox[];
 };
 
@@ -112,6 +114,7 @@ export function seasonOf(ctx: SimContext, c: Bred): SeasonState {
       hangar: [c.frameId],
       parents: [...c.parents],
       difficulty: "exigente",
+      ...(c.leanStats === undefined ? {} : { leanStats: c.leanStats }),
     }),
   );
 }
