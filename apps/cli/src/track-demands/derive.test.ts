@@ -62,6 +62,17 @@ describe("track demands (docs/formulas.md «Lo que pide una pista»)", () => {
     for (const d of b.demands) expect(d.level).toBeLessThanOrEqual(b.demands[0]?.level ?? 0);
   });
 
+  it("asks for what the leaner rivals have, of the same stats (ADR-0046, ADR-0049)", () => {
+    const m = { agility: 40, stamina: 34, technique: 4, courage: 3, intelligence: 6 };
+    const usual = deriveTrackDemands("open-sky", m, cal, field, 48);
+    const lean = deriveTrackDemands("open-sky", m, cal, field, 48, 720);
+    expect(lean.demands.map((d) => d.stat)).toEqual(usual.demands.map((d) => d.stat));
+    lean.demands.forEach((d, i) => {
+      expect(d.level).toBeCloseTo((usual.demands[i]?.level ?? 0) * 0.72, 6);
+      expect(d.letter).toBe(letterForLevel(d.level));
+    });
+  });
+
   it("matches what the calendar stores: every catalogue track, 2-3 stats, Agility first", () => {
     const td = cal.trackDemands ?? {};
     for (const t of cal.catalogue) {
