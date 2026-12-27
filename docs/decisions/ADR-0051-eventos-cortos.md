@@ -2,7 +2,7 @@
 
 - Estado: aceptado (dueño, 2026-12-24, card «Sí a las seis» sobre el
   [plan de la tanda 3](https://claude.ai/artifact/K8dS8qGwWnvv49N1zWgvTJ), punto 4; textos aprobados el 2026-12-27).
-  Sigue apagado: los diez eventos ya están, pero ninguna temporada lleva todavía la marca.
+  Encendido en toda temporada nueva; las que ya estaban a medio jugar siguen sin eventos.
 - Fecha: 2026-12-27
 - Alcance: schema (una marca del `start` y del estado, dos campos del evento), eventos de la temporada y el celular.
 - Relacionadas: ADR-0006 D8 (los eventos), ADR-0042 (las marcas del `start`), ADR-0047 (las dos compañeras).
@@ -52,6 +52,9 @@ ADR-0046 (+7 y +10, y ánimo +1 en dos opciones), Exigente pasaba de 75-83 % a 8
 partes, con 600 temporadas por Falconess: sin el ánimo baja de 2 a 6 puntos; el vigor y el vínculo no mueven nada que se
 note. Con los números de la tabla y todo encendido, las barandas completas pasan y E1 da de 77,0 a 84,6 %: entra, pero Alcotana queda cerca del tope.
 
-## Lo que queda para el PR del encendido
+## Encendido
 
-La marca en la web y en el arnés, con B1-B8 y E1 completas.
+La web pone la marca en toda temporada nueva que lleva los stats de ADR-0046, y el arnés mide siempre con ella
+(`balance/new-numbers.ts`). Salen unos 4,7 eventos por temporada. Barandas completas con todo encendido: B1 a B8 pasan
+(B4, cota mínima 81,9 %; frágiles B1 y B3, como sin eventos) y E1 pasa frágil, de 77,0 a 84,6 %. Un evento nuevo, o uno
+que suba el ánimo, pide medir E1 otra vez.

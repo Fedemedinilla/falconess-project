@@ -320,7 +320,7 @@ Se trabaja en paralelo, sin cambiar el foco:
     y las mesas del PvP (#248);
   - ✅ la prueba P9 (Resistencia), que fallaba muy de vez en cuando con pares al azar (ADR-0050, #249);
   - unos diez eventos cortos con dos opciones (ADR-0051), en tres PR: ✅ la regla y cómo se lee el cierre, apagados
-    (#250); 🟡 los diez eventos y sus textos; ⬜ el encendido, con su medida;
+    (#250), ✅ los diez eventos y sus textos (#251); 🟡 el encendido en toda temporada nueva, con su medida;
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
