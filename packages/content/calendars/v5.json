@@ -664,28 +664,28 @@
         "courseId": "breakaway",
         "minPlace": 5,
         "fieldPm": 1030,
-        "leanFieldPm": 1060
+        "leanFieldPm": 1100
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
         "fieldPm": 1080,
-        "leanFieldPm": 1130
+        "leanFieldPm": 1185
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
         "fieldPm": 1090,
-        "leanFieldPm": 965
+        "leanFieldPm": 915
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
         "fieldPm": 1090,
-        "leanFieldPm": 1025
+        "leanFieldPm": 995
       }
     ],
     "mixta": [

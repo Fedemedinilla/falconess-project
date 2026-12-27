@@ -150,7 +150,7 @@ describe("a goal's own field (ADR-0048)", () => {
       return seasonGoalsOf(ctx, s).map((g) => g.leanFieldPm);
     };
     expect(own("peregrina", "exigente")).toEqual([1055, 1055, 1055, 1055, 1340]);
-    expect(own("eleonora", "normal")).toEqual([1060, 1130, 965, 1025]);
+    expect(own("eleonora", "normal")).toEqual([1100, 1185, 915, 995]);
     expect(own("alcotana", "normal")).toEqual([undefined, undefined, undefined, 900, 1055]);
     expect(own("caracara", "normal")).toEqual([1130, 1075, 1075, 1075]);
     expect(own("cernicala", "exigente").every((x) => x === undefined)).toBe(true);
