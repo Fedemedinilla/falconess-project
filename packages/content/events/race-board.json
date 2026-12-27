@@ -1,0 +1,34 @@
+{
+  "id": "race-board",
+  "version": 1,
+  "source": {
+    "kind": "race-result",
+    "result": "lose"
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.race-board",
+  "options": [
+    {
+      "textKey": "ev.race-board.opt0",
+      "resultKey": "ev.race-board.opt0.end",
+      "effects": {
+        "fatigue": -15
+      }
+    },
+    {
+      "textKey": "ev.race-board.opt1",
+      "resultKey": "ev.race-board.opt1.end",
+      "effects": {
+        "stats": {
+          "courage": 5
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [1, 47],
+    "maxOccurrences": 1
+  }
+}

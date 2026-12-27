@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #249.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #250.
 
 ## Objetivo
 
@@ -169,6 +169,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta del merge de #248 se decidió por: mergeado con Squash, e2ef7e5 (Federico, 27/12/2026).
 - En la pregunta de la prueba P9 (ADR-0050, propuesta del coordinador) se decidió por: mergear #249 con Squash, 262d015 (Federico, 27/12/2026).
 - En la pregunta de los eventos cortos se decidió por: primero los textos, para leerlos sin PR (Federico, vía el Manager, 26/12/2026), y aprobados como estaban (Federico, 27/12/2026).
+- En la pregunta del merge de #250 se decidió por: mergeado con Squash, 772a9cc (Federico, 27/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 
@@ -197,9 +198,9 @@ cada PR.
 ## Próximos pasos
 
 1. **Stats y compañeras:** los cinco PR del plan están mergeados (#241 a #246) y toda temporada nueva empieza así
-   (ADR-0049); las medidas (#247) y el creador y las mesas del PvP (#248) también. Siguen los eventos cortos (ADR-0051): este PR
-   trae la regla y el cierre, apagados; el próximo, el contenido medido y encendido, con los textos de la rama
-   `claude/tanda3-eventos-textos`. Al final van las metas; el de las metas tiene que mirar Exigente con cajas y opcionales, que sigue fácil.
+   (ADR-0049); las medidas (#247) y el creador y las mesas del PvP (#248) también. Siguen los eventos cortos (ADR-0051): la
+   regla ya está (#250), este PR trae los diez eventos y sus textos, todavía apagados, y el próximo los enciende con su
+   medida. Al final van las metas; el de las metas tiene que mirar Exigente con cajas y opcionales, que sigue fácil.
 2. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige. Con eso cierra la etapa 3.
 3. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).

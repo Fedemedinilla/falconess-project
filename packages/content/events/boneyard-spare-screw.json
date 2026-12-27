@@ -1,0 +1,41 @@
+{
+  "id": "boneyard-spare-screw",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "boneyard",
+    "minBond": 10
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.boneyard-spare-screw",
+  "options": [
+    {
+      "textKey": "ev.boneyard-spare-screw.opt0",
+      "resultKey": "ev.boneyard-spare-screw.opt0.end",
+      "effects": {
+        "stats": {
+          "technique": 5
+        },
+        "bond": {
+          "boneyard": 5
+        }
+      }
+    },
+    {
+      "textKey": "ev.boneyard-spare-screw.opt1",
+      "resultKey": "ev.boneyard-spare-screw.opt1.end",
+      "effects": {
+        "stats": {
+          "courage": 6
+        },
+        "fatigue": 10
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [6, 14],
+    "maxOccurrences": 1
+  }
+}

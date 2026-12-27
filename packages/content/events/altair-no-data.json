@@ -1,0 +1,40 @@
+{
+  "id": "altair-no-data",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "altair",
+    "minBond": 40
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.altair-no-data",
+  "options": [
+    {
+      "textKey": "ev.altair-no-data.opt0",
+      "resultKey": "ev.altair-no-data.opt0.end",
+      "effects": {
+        "stats": {
+          "technique": 5
+        }
+      }
+    },
+    {
+      "textKey": "ev.altair-no-data.opt1",
+      "resultKey": "ev.altair-no-data.opt1.end",
+      "effects": {
+        "stats": {
+          "intelligence": 3
+        },
+        "bond": {
+          "altair": 10
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [28, 36],
+    "maxOccurrences": 1
+  }
+}

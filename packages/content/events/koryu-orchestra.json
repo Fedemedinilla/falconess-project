@@ -1,0 +1,38 @@
+{
+  "id": "koryu-orchestra",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "koryu",
+    "minBond": 40
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.koryu-orchestra",
+  "options": [
+    {
+      "textKey": "ev.koryu-orchestra.opt0",
+      "resultKey": "ev.koryu-orchestra.opt0.end",
+      "effects": {
+        "fatigue": -15
+      }
+    },
+    {
+      "textKey": "ev.koryu-orchestra.opt1",
+      "resultKey": "ev.koryu-orchestra.opt1.end",
+      "effects": {
+        "stats": {
+          "agility": 5
+        },
+        "bond": {
+          "koryu": 5
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [24, 32],
+    "maxOccurrences": 1
+  }
+}

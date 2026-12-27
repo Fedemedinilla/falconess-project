@@ -1,0 +1,39 @@
+{
+  "id": "altair-two-questions",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "altair",
+    "minBond": 10
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.altair-two-questions",
+  "options": [
+    {
+      "textKey": "ev.altair-two-questions.opt0",
+      "resultKey": "ev.altair-two-questions.opt0.end",
+      "effects": {
+        "stats": {
+          "intelligence": 6
+        },
+        "fatigue": 10
+      }
+    },
+    {
+      "textKey": "ev.altair-two-questions.opt1",
+      "resultKey": "ev.altair-two-questions.opt1.end",
+      "effects": {
+        "fatigue": -10,
+        "bond": {
+          "altair": 5
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [8, 16],
+    "maxOccurrences": 1
+  }
+}
