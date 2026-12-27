@@ -192,6 +192,11 @@ export type SeasonConstants = Omit<
    * v1/v2: every matching training, the maker's flat `trainingBonus`.
    */
   readonly crewSync?: CrewSyncConstants;
+  /**
+   * ADR-0047: the bonuses of a season whose `start` chose two companions, in place of `crewSync`'s
+   * (its `minBond` stays). Absent = no such season.
+   */
+  readonly companions?: Pick<CrewSyncConstants, "basePm" | "syncPm">;
 };
 
 /**

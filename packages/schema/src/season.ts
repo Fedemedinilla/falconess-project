@@ -74,6 +74,11 @@ export const RunInput = z.discriminatedUnion("kind", [
      * own, as every save made before it.
      */
     leanStats: z.literal(true).optional(),
+    /**
+     * ADR-0047: the two crews (makers of her hangar, in its order) that can reach sintonía this
+     * season; absent = all of them, as every save made before it.
+     */
+    companions: z.array(Slug).length(2).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -226,6 +231,8 @@ export const SeasonState = z.strictObject({
   optionalRaces: z.literal(true).optional(),
   /** ADR-0046: the season gives the leaner stats (the mark of its `start`). */
   leanStats: z.literal(true).optional(),
+  /** ADR-0047: the two crews chosen at its `start`; absent = every crew can reach sintonía. */
+  companions: z.array(Slug).length(2).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).

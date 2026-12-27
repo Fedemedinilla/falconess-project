@@ -1,7 +1,7 @@
 import { Rng } from "@falconess/rng";
 import type { TrainingKind } from "@falconess/schema";
 import { type Draft, logHint, type SimContext } from "./context.js";
-import { crewSyncOf } from "./crew-sync.js";
+import { canBond, crewSyncOf } from "./crew-sync.js";
 import { bondGoldFor, crewHintPool, crewHintsWhite } from "./repertoire.js";
 import { goldFor, goldOf, kitOf, raiseHint } from "./workshop.js";
 
@@ -56,7 +56,9 @@ export function rollCrewPresence(ctx: SimContext, d: Draft, rng: Rng): void {
   d.crewPresence = presence;
 }
 
+/** Moves her bond with a crew; with companions (ADR-0047) nothing moves the others'. */
 export function addBond(ctx: SimContext, d: Draft, mfrId: string, delta: number): void {
+  if (!canBond(d, mfrId)) return;
   const cur = d.bond[mfrId] ?? 0;
   const max = ctx.ruleset.season.bondMax;
   d.bond[mfrId] = Math.max(0, Math.min(max, cur + delta));

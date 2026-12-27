@@ -160,7 +160,12 @@ export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 
  */
 export const SEASON: Pick<
   SeasonConstants,
-  "logAncestors" | "optionalRaces" | "leanStats" | "riskFlightCourage" | "riskFlightAgility"
+  | "logAncestors"
+  | "optionalRaces"
+  | "leanStats"
+  | "companions"
+  | "riskFlightCourage"
+  | "riskFlightAgility"
 > = {
   logAncestors: true,
   riskFlightCourage: 1800,
@@ -190,6 +195,8 @@ export const SEASON: Pick<
     optionalStatGain: 46,
     rivalPm: 720,
   },
+  // ADR-0047 (owner 2026-12-27): two companions, chosen at the start; also only where a `start` has them
+  companions: { basePm: 50, syncPm: 400 },
 };
 
 /**

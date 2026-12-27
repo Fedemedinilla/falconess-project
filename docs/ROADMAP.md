@@ -312,9 +312,9 @@ Se trabaja en paralelo, sin cambiar el foco:
     carrera (✅ #232) y sus números (✅ #233);
   - ✅ las carreras opcionales (ADR-0045): el motor (✅ #234), cinco formas de jugarlas y su reporte (✅ #235) y la
     pantalla, en dos partes (✅ #236, ✅ #237);
-  - 🟡 stats más bajos y dos compañeras (dueño, 2026-12-27), en cinco PR: 🟡 los stats, apagados (ADR-0046); ⬜ las
-    dos compañeras, apagadas; ⬜ la medida; ⬜ la calibración de notas, cajas y metas; ⬜ la pantalla, que enciende
-    todo;
+  - 🟡 stats más bajos y dos compañeras (dueño, 2026-12-27), en cinco PR: ✅ los stats, apagados (ADR-0046, #241);
+    🟡 las dos compañeras, apagadas (ADR-0047); ⬜ la medida; ⬜ la calibración de notas, cajas y metas;
+    ⬜ la pantalla, que enciende todo;
   - ⬜ unos diez eventos cortos con dos opciones: el contenido y su encendido (dos PR);
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto

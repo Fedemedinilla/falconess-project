@@ -32,7 +32,7 @@ type GainState = Pick<
   SeasonState,
   "facilityUses" | "crewPresence" | "falconessId" | "mood" | "stats"
 > &
-  Partial<Pick<SeasonState, "bond" | "leanStats">>;
+  Partial<Pick<SeasonState, "bond" | "leanStats" | "companions">>;
 
 /**
  * gain = floor(base[level] × (1 + Σ crewBonus) × m_train_mood × (1 + growth)): one floor at the
@@ -50,7 +50,7 @@ export function trainingGain(
   const base = statConstants(ctx, d).trainBase[level - 1] ?? 8;
   const crews = d.crewPresence[kind] ?? [];
   let crewBonus = 0;
-  for (const m of crews) crewBonus += crewBonusPm(ctx, m, d.bond?.[m] ?? 0);
+  for (const m of crews) crewBonus += crewBonusPm(ctx, m, d.bond?.[m] ?? 0, d);
   const growth = Math.round(ctx.content.getFalconess(d.falconessId).growth[stat] * 1000);
   const product =
     base * (1000 + crewBonus) * trainingMoodMultiplier(ctx.ruleset, d.mood) * (1000 + growth);
