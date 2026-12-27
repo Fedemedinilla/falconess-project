@@ -11,6 +11,7 @@ import {
   withRepertoire,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
+import { newNumbers } from "./balance/new-numbers.js";
 import { goalFlagged, goalPassRate } from "./goal-rate.js";
 import { REFERENCE_HANGAR, referencePolicy } from "./policy.js";
 import {
@@ -36,12 +37,15 @@ function seasonsOf(
   seedPrefix = "batch",
   parents: readonly BlackBox[] = [],
 ): SeasonState[][] {
-  const start = withRepertoire(ctx, {
-    kind: "start",
-    falconessId,
-    hangar: [...REFERENCE_HANGAR],
-    parents: [...parents],
-  });
+  const start = newNumbers(
+    ctx,
+    withRepertoire(ctx, {
+      kind: "start",
+      falconessId,
+      hangar: [...REFERENCE_HANGAR],
+      parents: [...parents],
+    }),
+  );
   return Array.from({ length: runs }, (_, i) => {
     const states = [newSeason(ctx, `${seedPrefix}-${i}`, start)];
     for (let s = states[0]; s?.status === "active"; ) {

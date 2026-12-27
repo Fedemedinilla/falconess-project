@@ -10,13 +10,13 @@ import { describe, expect, it } from "vitest";
 import { seasonContext } from "../args.js";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
 import { playPlan } from "../race-plan-report.js";
-import { runLoadedBoxes, runSeasonBatch } from "../season-batch.js";
-import { balanceRuleset, draftNewNumbers } from "./drafts.js";
+import { goalRaces } from "../repertoire/measure.js";
+import { runSeasonBatch } from "../season-batch.js";
 import { addOutcome, type BalanceJob, runBalanceJob } from "./jobs.js";
 import { newNumbers, REFERENCE_PAIR } from "./new-numbers.js";
 import { advanceAtOwnerLevel } from "./owner-level.js";
 
-/** The measures with the leaner stats and two companions (ADR-0046, ADR-0047), asked for by hand. */
+/** The seasons of the CLI start as the game's: the leaner stats and two companions (ADR-0049). */
 const ctx = seasonContext(getRuleset("v5"));
 type Start = Extract<RunInput, { kind: "start" }>;
 const falconessId = "peregrina";
@@ -32,57 +32,54 @@ const marked = (over: Partial<Start> = {}): Start =>
 describe("the start with the new numbers", () => {
   it("every Falconess starts with it", () => {
     for (const id of ctx.content.falconess.keys()) {
-      const s = newSeason(ctx, "pair", newNumbers(ctx, marked({ falconessId: id }), true));
+      const s = newSeason(ctx, "pair", newNumbers(ctx, marked({ falconessId: id })));
       expect(s.leanStats, id).toBe(true);
       expect(s.companions, id).toEqual(REFERENCE_PAIR);
       for (const m of REFERENCE_PAIR) expect(hangarManufacturers(ctx, s)).toContain(m);
     }
   });
 
-  it("is the same start when nobody asks, and an error where the ruleset has none", () => {
+  it("is the same start where the ruleset has none", () => {
     const start = marked();
-    expect(newNumbers(ctx, start, false)).toBe(start);
-    expect(() => newNumbers(seasonContext(getRuleset("v4")), start, true)).toThrow("new numbers");
+    expect(newNumbers(seasonContext(getRuleset("v4")), start)).toBe(start);
+  });
+
+  it("takes the pair it is given, and the first two crews of a hangar without the reference one", () => {
+    const pair = (hangar: string[], asked?: readonly [string, string]) => {
+      const start = newNumbers(ctx, marked({ hangar }), asked);
+      expect(newSeason(ctx, "pair", start).leanStats).toBe(true);
+      return start.companions;
+    };
+    expect(pair([...REFERENCE_HANGAR], ["boneyard", "steinhaus"])).toEqual([
+      "boneyard",
+      "steinhaus",
+    ]);
+    expect(pair(["mule", "falke", "nimbus"])).toEqual(["boneyard", "steinhaus"]);
+    expect(pair(["mule"])).toBeUndefined();
   });
 
   it("puts its marks last, in the schema's order: the box hashes them", () => {
-    expect(Object.keys(newNumbers(ctx, marked(), true)).slice(-2)).toEqual([
-      "leanStats",
-      "companions",
-    ]);
+    expect(Object.keys(newNumbers(ctx, marked())).slice(-2)).toEqual(["leanStats", "companions"]);
   });
 });
 
-describe("the measures that ask for them", () => {
-  it("only the draft does, and it changes no race", () => {
-    expect(draftNewNumbers("v5")).toBe(false);
-    expect(draftNewNumbers("v5+numeros-nuevos")).toBe(true);
-    expect(balanceRuleset("v5+numeros-nuevos")).toEqual(getRuleset("v5"));
-  });
-
-  it("B4 and E1 play the draft's seasons, and the ruleset's own without it", () => {
+describe("the measures start so", () => {
+  it("B4 and E1", () => {
     type Seasons = Extract<BalanceJob, { kind: "season" | "exigente" }>;
-    const shard = { group: "", falconess: falconessId, base: "new", k0: 0, k1: 1 };
-    const jobs = (rs: string): Seasons[] => [
-      { kind: "season", ...shard, rs },
-      {
-        kind: "exigente",
-        ...shard,
-        rs,
-        difficulty: "exigente",
-        statScalePm: 1200,
-        parents: [],
-      },
+    const shard = { group: "", falconess: falconessId, base: "new", k0: 0, k1: 1, rs: "v5" };
+    const jobs: Seasons[] = [
+      { kind: "season", ...shard },
+      { kind: "exigente", ...shard, difficulty: "exigente", statScalePm: 1200, parents: [] },
     ];
     /** The same seasons by hand. */
-    const byHand = (job: Seasons, on: boolean) => {
+    const byHand = (job: Seasons, of: (start: Start) => Start) => {
       const acc: Record<string, number> = {};
       const add = (k: string, v: number) => {
         acc[k] = (acc[k] ?? 0) + v;
       };
       const own = job.kind === "exigente" ? { difficulty: job.difficulty } : {};
       for (let k = job.k0; k < job.k1; k++) {
-        const start = newNumbers(ctx, marked(own), on);
+        const start = of(marked(own));
         const inputs: RunInput[] = [start];
         let s: SeasonState = newSeason(ctx, `${job.base}-${k}`, start);
         while (s.status === "active") {
@@ -97,27 +94,31 @@ describe("the measures that ask for them", () => {
       }
       return acc;
     };
-    jobs("v5").forEach((job, i) => {
-      const draft = jobs("v5+numeros-nuevos")[i];
-      if (draft === undefined) throw new Error("no job");
-      const today = byHand(job, false);
-      const fresh = byHand(draft, true);
-      expect(fresh, job.kind).not.toEqual(today);
-      expect(runBalanceJob(job).acc, job.kind).toMatchObject(today);
-      expect(runBalanceJob(draft).acc, job.kind).toMatchObject(fresh);
-    });
+    for (const job of jobs) {
+      const fresh = byHand(job, (start) => newNumbers(ctx, start));
+      expect(fresh, job.kind).not.toEqual(byHand(job, (start) => start));
+      expect(runBalanceJob(job).acc, job.kind).toMatchObject(fresh);
+    }
   });
 
-  it("the season batch and the race plans, by their flag", () => {
-    const batch = (fresh?: boolean) =>
-      runSeasonBatch(ctx, falconessId, 2, undefined, undefined, "new", [], fresh);
-    expect(batch(false)).toEqual(batch());
-    expect(batch(true)).not.toEqual(batch());
-    const boxes = (fresh?: boolean) => runLoadedBoxes(ctx, falconessId, 1, undefined, "new", fresh);
-    expect(boxes(true).bare).not.toEqual(boxes().bare);
-    const plan = (fresh?: boolean) => playPlan(ctx, "new", falconessId, "never", false, fresh);
-    expect(plan()).not.toHaveProperty("leanStats");
-    expect(plan(true).leanStats).toBe(true);
-    expect(plan(true).companions).toEqual(REFERENCE_PAIR);
+  it("the season batch, the race plans and the repertoire measure", () => {
+    let s = newSeason(ctx, "new-0", newNumbers(ctx, marked()));
+    while (s.status === "active") s = advanceSeason(ctx, s, referencePolicy(ctx, s));
+    expect(runSeasonBatch(ctx, falconessId, 1, undefined, undefined, "new").statSums).toEqual(
+      s.stats,
+    );
+    const states = [playPlan(ctx, "new", falconessId, "never", false)];
+    const job = {
+      ruleset: "v5",
+      falconess: falconessId,
+      difficulty: "normal",
+      base: "new",
+    } as const;
+    for (const { state } of goalRaces(ctx, { ...job, k0: 0, k1: 1 }, 0)) states.push(state);
+    expect(states.length).toBeGreaterThan(1);
+    for (const x of states) {
+      expect(x.leanStats).toBe(true);
+      expect(x.companions).toEqual(REFERENCE_PAIR);
+    }
   });
 });

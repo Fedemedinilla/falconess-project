@@ -13,6 +13,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { seasonContext } from "./args.js";
 import { addOutcome, type BalanceJob, e1Box, runBalanceJob } from "./balance/jobs.js";
+import { newNumbers } from "./balance/new-numbers.js";
 import { advanceAtOwnerLevel } from "./balance/owner-level.js";
 import { buildCatalog } from "./batch/catalog.js";
 import { createEngineAdapter } from "./batch/engine-adapter.js";
@@ -25,7 +26,7 @@ import { goalRaces } from "./repertoire/measure.js";
  * measures and `pnpm play` play the game's rules. It marks only where the content brings the
  * repertoires: `pnpm sim:batch` loads the content without a calendar (batch/worker.ts), so its S7
  * still plays without the mark. B8 is the exception: it replays v1 to v4 as they were recorded, and a
- * mark there would be another season.
+ * mark there would be another season. The numbers of ADR-0049 go the same way, by `newNumbers`.
  */
 const SRC = fileURLToPath(new URL(".", import.meta.url));
 const UNMARKED = ["balance/invariance-api.ts"];
@@ -106,7 +107,9 @@ describe("the seasons the measures play carry the mark (ADR-0042)", () => {
   type Seasons = Extract<BalanceJob, { kind: "season" | "exigente" }>;
   /** The job gives the marked seasons and their boxes, and neither would pass without the mark. */
   const expectMarked = (job: Seasons, start: Start, step?: Step) => {
-    const marked = withRepertoire(v5, start);
+    // both starts with the numbers the measures give them (ADR-0049): only the mark differs
+    const marked = newNumbers(v5, withRepertoire(v5, start));
+    const plainStart = newNumbers(v5, start);
     expect(marked.repertoire).toBe(true);
     const seeds = Array.from({ length: job.k1 - job.k0 }, (_, i) => `${job.base}-${job.k0 + i}`);
     /** What a job adds up over `seasons`, with `first` as the start their boxes read. */
@@ -120,9 +123,9 @@ describe("the seasons the measures play carry the mark (ADR-0042)", () => {
     };
     const seasons = seeds.map((seed) => play(seed, marked, step));
     const expected = sums(seasons, marked);
-    expect(sums(seasons, start)).not.toEqual(expected);
-    const old = seeds.map((seed) => play(seed, start, step));
-    expect(sums(old, start)).not.toEqual(expected);
+    expect(sums(seasons, plainStart)).not.toEqual(expected);
+    const old = seeds.map((seed) => play(seed, plainStart, step));
+    expect(sums(old, plainStart)).not.toEqual(expected);
     expect(runBalanceJob(job).acc).toMatchObject(expected);
   };
   const shard = { group: "", rs: "v5", falconess: falconessId, k0: 0, k1: 2 };

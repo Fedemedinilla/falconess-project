@@ -24,7 +24,7 @@ import {
   withRepertoire,
 } from "@falconess/sim";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
-import { balanceRuleset, courseFor, draftContent, draftNewNumbers } from "./drafts.js";
+import { balanceRuleset, courseFor, draftContent } from "./drafts.js";
 import {
   courseLengthM,
   courseOf,
@@ -238,7 +238,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           hangar: [...REFERENCE_HANGAR],
           parents: [],
         });
-        const start = newNumbers(ctx, marked, draftNewNumbers(job.rs));
+        const start = newNumbers(ctx, marked);
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {
@@ -268,7 +268,7 @@ export function runBalanceJob(job: BalanceJob): JobResult {
           parents,
           difficulty: job.difficulty,
         });
-        const start = newNumbers(ctx, marked, draftNewNumbers(job.rs));
+        const start = newNumbers(ctx, marked);
         const inputs: RunInput[] = [start];
         let s = newSeason(ctx, `${job.base}-${i}`, start);
         while (s.status === "active") {

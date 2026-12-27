@@ -14,6 +14,7 @@ import {
   withRepertoire,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
+import { newNumbers } from "./balance/new-numbers.js";
 import { referencePolicy } from "./policy.js";
 import {
   describeInput,
@@ -55,7 +56,10 @@ if (isMain) {
   const seed = argString(args, "seed", "42");
   const falconessId = argString(args, "falconess", "peregrina");
   const hangar = argString(args, "hangar", "shiden,mule,nimbus,falke").split(",");
-  const start = withRepertoire(ctx, { kind: "start", falconessId, hangar, parents: [] });
+  const start = newNumbers(
+    ctx,
+    withRepertoire(ctx, { kind: "start", falconessId, hangar, parents: [] }),
+  );
   const { lines, state, inputs } = runSeason(ctx, seed, start);
   if (args.json) {
     console.log(

@@ -4,17 +4,17 @@
 referencia pasa casi lo mismo que hoy, con un 24 % menos de stats, y siempre le conviene Kōryū. Lo que más se mueve son las
 notas, que hoy piden totales que ya no se alcanzan.
 
-Medido el 27/12/2026 con la v5. El juego todavía no empieza ninguna temporada así: esto se pide a mano.
+Medido el 27/12/2026 con la v5, antes de que el juego empezara así. «Hoy», en las tablas, es la temporada de entonces.
 
 ## Cómo se mide
 
-- **Barandas:** `pnpm balance:barandas -- --draft numeros-nuevos`. B4 y E1 juegan las temporadas nuevas y las carreras de
-  B1 a B3 y B5 a B7 son las mismas de siempre.
-- **Temporadas:** `pnpm sim:season-batch -- --new-numbers`.
-- **Formas de correr opcionales:** `pnpm exec tsx apps/cli/src/race-plan-report.ts --new-numbers`.
+- **Barandas:** `pnpm balance:barandas`. B4 y E1 juegan las temporadas nuevas; las carreras de B1 a B3 y B5 a B7 son las
+  mismas de siempre.
+- **Temporadas:** `pnpm sim:season-batch`.
+- **Formas de correr opcionales:** `pnpm exec tsx apps/cli/src/race-plan-report.ts`.
 - **Mesas de PvP:** `pnpm exec tsx apps/web/scripts/pvp-tables.ts a 1000 --new-numbers`.
 
-Sin la marca, todos miden el juego de hoy y dan lo mismo que antes.
+Desde ADR-0049 las tres primeras empiezan siempre con los números nuevos, como el juego.
 
 ## La jugadora de referencia y su par
 

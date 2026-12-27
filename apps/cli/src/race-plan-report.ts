@@ -3,10 +3,10 @@
  * (`RACE_PLANS`), on the same seeds. A report with no gate; it changes no content.
  *
  *   pnpm exec tsx apps/cli/src/race-plan-report.ts [--runs 160] [--difficulty normal|exigente]
- *     [--falconess peregrina,cernicala] [--base v3a] [--ruleset v5] [--new-numbers]
+ *     [--falconess peregrina,cernicala] [--base v3a] [--ruleset v5]
  *
  * On Exigente every race, optional too, runs with her stats × 1.2 (E1's owner level), and Peregrina
- * starts with E1's two boxes. `--new-numbers`: `balance/new-numbers.ts`. One Falconess at a time takes about a minute per 100 runs.
+ * starts with E1's two boxes. One Falconess at a time takes about a minute per 100 runs.
  */
 import { fileURLToPath } from "node:url";
 import type { SeasonState } from "@falconess/schema";
@@ -38,7 +38,6 @@ export function playPlan(
   falconessId: string,
   plan: RacePlan,
   exigente: boolean,
-  fresh = false,
 ): SeasonState {
   const parents =
     exigente && falconessId === "peregrina"
@@ -53,7 +52,7 @@ export function playPlan(
     parents,
     ...(exigente ? { difficulty: "exigente" } : {}),
   });
-  let s = newSeason(ctx, seed, newNumbers(ctx, { ...marked, optionalRaces: true }, fresh));
+  let s = newSeason(ctx, seed, newNumbers(ctx, { ...marked, optionalRaces: true }));
   while (s.status === "active") {
     const input = racingPolicy(ctx, s, plan, exigente ? OWNER_PM : 1000);
     s = exigente
@@ -70,12 +69,11 @@ export function planRows(
   runs: number,
   exigente: boolean,
   base = "v3a",
-  fresh = false,
 ): PlanRow[] {
   return RACE_PLANS.map((plan) => {
     const row: PlanRow = { plan, runs, passed: 0, top: 0, raced: 0, won: 0, points: 0 };
     for (let i = 0; i < runs; i++) {
-      const s = playPlan(ctx, `${base}-${i}`, falconessId, plan, exigente, fresh);
+      const s = playPlan(ctx, `${base}-${i}`, falconessId, plan, exigente);
       if (s.endReason === "completed") {
         row.passed++;
         if (TOP_GRADES.has(s.grade ?? "")) row.top++;
@@ -107,7 +105,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
   const ctx = seasonContext(argRuleset(args));
   const runs = Number(argString(args, "runs", "160"));
-  const fresh = args["new-numbers"] !== undefined;
   const difficulty = argString(args, "difficulty", "normal");
   if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs: a whole number from 1");
   if (difficulty !== "normal" && difficulty !== "exigente")
@@ -115,12 +112,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ids = argString(args, "falconess", "peregrina,cernicala,caracara,alcotana,eleonora");
   for (const id of ids.split(",")) {
     const base = argString(args, "base", "v3a");
-    const rows = planRows(ctx, id, runs, difficulty === "exigente", base, fresh);
-    console.log(
-      [
-        `${id}  ${difficulty}  runs ${runs}${fresh ? "  new numbers" : ""}`,
-        ...renderRows(rows),
-      ].join("\n"),
-    );
+    const rows = planRows(ctx, id, runs, difficulty === "exigente", base);
+    console.log([`${id}  ${difficulty}  runs ${runs}`, ...renderRows(rows)].join("\n"));
   }
 }

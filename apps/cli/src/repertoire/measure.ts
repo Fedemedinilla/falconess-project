@@ -31,6 +31,7 @@ import {
 } from "@falconess/sim";
 import { seasonContext } from "../args.js";
 import { courseLengthM, POS } from "../balance/field.js";
+import { newNumbers } from "../balance/new-numbers.js";
 import { advanceAtOwnerLevel, ownerRaceInput } from "../balance/owner-level.js";
 import { REFERENCE_HANGAR, referencePolicy } from "../policy.js";
 import { type UniqueSums, variants } from "../unique/measure.js";
@@ -95,7 +96,7 @@ export function* goalRaces(
     parents: [],
     ...(job.difficulty === "normal" ? {} : { difficulty: job.difficulty }),
   });
-  let s = newSeason(ctx, `${job.base}-${k}`, start);
+  let s = newSeason(ctx, `${job.base}-${k}`, newNumbers(ctx, start));
   while (s.status === "active") {
     const input = referencePolicy(ctx, s);
     const goal = goalForTurn(ctx, s);
