@@ -25,28 +25,41 @@ import {
 
 const DIALOG = "#semana-dialogo";
 
-/** The content's events that play on `ruleset` (no `rulesets`: every ruleset, ADR-0006 D8). */
-function eventsOn(ruleset: string): { auto: boolean }[] {
+interface SeasonOf {
+  readonly ruleset: string;
+  readonly short: boolean;
+}
+
+/**
+ * The content's events that play on a season's `ruleset` (no `rulesets`: every ruleset, ADR-0006
+ * D8); the short ones, only when the season carries their mark (ADR-0051).
+ */
+function eventsOn({ ruleset, short }: SeasonOf): { auto: boolean }[] {
   const dir = fileURLToPath(new URL("../../../packages/content/events/", import.meta.url));
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
-    .map((f): { auto?: boolean; rulesets?: string[] } =>
+    .map((f): { auto?: boolean; short?: boolean; rulesets?: string[] } =>
       JSON.parse(readFileSync(`${dir}${f}`, "utf8")),
     )
     .filter((e) => e.rulesets === undefined || e.rulesets.includes(ruleset))
+    .filter((e) => short || e.short !== true)
     .map((e) => ({ auto: e.auto === true }));
 }
 
-/** The ruleset of the season the page plays (its save's `rulesetVersion`). */
-async function rulesetOf(page: Page): Promise<string> {
-  const v = await page.evaluate((key) => {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
-    return saved && typeof saved === "object" && "rulesetVersion" in saved
-      ? String(saved.rulesetVersion)
-      : "";
+/** The ruleset of the season the page plays, and whether its start carries `shortEvents`. */
+async function seasonOf(page: Page): Promise<SeasonOf> {
+  const season = await page.evaluate((key) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as {
+      rulesetVersion?: string;
+      inputs?: { shortEvents?: boolean }[];
+    } | null;
+    return {
+      ruleset: saved?.rulesetVersion ?? "",
+      short: saved?.inputs?.[0]?.shortEvents === true,
+    };
   }, RUN_KEY);
-  expect(v, "the season's save names its ruleset").not.toBe("");
-  return v;
+  expect(season.ruleset, "the season's save names its ruleset").not.toBe("");
+  return season;
 }
 
 /** The texts of the content's luck events (`auto: true`), read from the event files. */
@@ -167,10 +180,10 @@ test("the week's result first, then its event; Esc and a click outside close the
 }) => {
   await startSeason(page, "peregrina", "pt-e2e-semana-1");
   // owner 2026-11-13: every event is paused on v3 (new seasons) until they are reworked
-  const ruleset = await rulesetOf(page);
+  const season = await seasonOf(page);
   test.skip(
-    !eventsOn(ruleset).some((e) => !e.auto),
-    `no event that waits for an answer plays on ${ruleset} (owner 2026-11-13: paused on v3)`,
+    !eventsOn(season).some((e) => !e.auto),
+    `no event that waits for an answer plays on ${season.ruleset} (owner 2026-11-13: paused on v3)`,
   );
   // train until a week leaves an event waiting (rest when vigor runs low)
   const week = page.locator(`${DIALOG}[open]`);
@@ -233,10 +246,10 @@ test("a luck event the week brought by itself: its text, what it did, good or ba
   // v2's luck events apply on their own (no dialog): «Lo que pasó» is where the player reads them
   await startSeason(page, "peregrina", "pt-e2e-suerte");
   // owner 2026-11-13: every event is paused on v3 (new seasons) until they are reworked
-  const ruleset = await rulesetOf(page);
+  const season = await seasonOf(page);
   test.skip(
-    !eventsOn(ruleset).some((e) => e.auto),
-    `no luck event plays on ${ruleset} (owner 2026-11-13: paused on v3)`,
+    !eventsOn(season).some((e) => e.auto),
+    `no luck event plays on ${season.ruleset} (owner 2026-11-13: paused on v3)`,
   );
   const block = page.locator("#semana-dialogo[open] #semana-evento");
   let found = false;
