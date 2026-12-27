@@ -14,6 +14,7 @@ import {
 import {
   actionBlock,
   bestLetterPosition,
+  canBond,
   crewSyncOf,
   distanceOfLength,
   type FlightConstants,
@@ -504,7 +505,7 @@ function stillNeeded(
  * ADR-0016: with sintonía (`crewSync`) the attentive player follows her crews like a support-card
  * player: she leaves her plan for a crew's training when that stat is still needed and it pays
  * clearly more (her plan counts 10 % extra; a crew still below sintonía counts 12 % extra, the
- * bond being an investment). The risk flight keeps its own fixed risk and is never followed.
+ * bond being an investment; with companions, ADR-0047, only theirs grows). The risk flight keeps its own fixed risk and is never followed.
  * Without `crewSync` she trains her plan, as the v3 measures before ADR-0016.
  */
 export function crewTraining(
@@ -523,7 +524,7 @@ export function crewTraining(
   for (const k of Object.keys(CREW_STAT) as TrainingKind[]) {
     const crews = state.crewPresence[k] ?? [];
     if (k === target || crews.length === 0 || !stillNeeded(ctx, state, build, k)) continue;
-    const building = crews.some((m) => !inSync(ctx, state.bond[m] ?? 0));
+    const building = crews.some((m) => canBond(state, m) && !inSync(ctx, state.bond[m] ?? 0));
     const v = value(k) * (building ? 1.12 : 1);
     if (v > bestValue) {
       best = k;
@@ -533,11 +534,14 @@ export function crewTraining(
   return best;
 }
 
-/** An outing; with sintonía, with the crew of her hangar closest to it (still under it). */
+/**
+ * An outing; with sintonía, with the crew of her hangar closest to it (still under it), one of her
+ * companions if she chose them (ADR-0047).
+ */
 export function outingInput(ctx: SimContext, state: SeasonState): RunInput {
   if (!crewSyncOf(ctx)) return { kind: "outing" };
   const crew = hangarManufacturers(ctx, state)
-    .filter((m) => !inSync(ctx, state.bond[m] ?? 0))
+    .filter((m) => canBond(state, m) && !inSync(ctx, state.bond[m] ?? 0))
     .sort((a, b) => (state.bond[b] ?? 0) - (state.bond[a] ?? 0) || a.localeCompare(b))[0];
   return crew ? { kind: "outing", manufacturer: crew } : { kind: "outing" };
 }
