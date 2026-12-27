@@ -83,6 +83,32 @@ describe("P3 tier (b): the counterexample of the CI run on 90d9372 (fast-check s
   });
 });
 
+describe("P9 tier (b): the counterexample of the CI run on 2e48aa4 (fast-check seed 1662035442)", () => {
+  const base = { agility: 909, stamina: 351, technique: 50, courage: 852, intelligence: 50 };
+
+  it("etoile St 351 → 355 (A 909, T 50, C 852, I 50), 1083 m flat, neither run exhausts", () => {
+    // 635 342 → 636 703 mt: the same change of spurt as the pair of P3 above (3.38 m/s at once, 4.38
+    // after waiting 71 m)
+    const pair = { frameId: "etoile", base, lengthM: 1083, d: 4 };
+    fc.assert(monotone(SPEC_RULESET, "stamina", "bc"), {
+      examples: [[pair]],
+      numRuns: 1,
+      endOnFailure: true,
+    });
+  });
+
+  it("one more point of stamina (354 → 355) turns the spurt that starts at once into one that waits", () => {
+    const course = testCourse([{ type: "flat", length: 1083 }], "flat-mono");
+    const plan = (stamina: number) =>
+      spurtOf(
+        quiet(SPEC_RULESET),
+        frameEntry(SPEC_RULESET, "etoile", { ...base, stamina }, course),
+        course,
+      );
+    expect([plan(351), plan(354), plan(355)]).toEqual(["atOnce", "atOnce", "waits"]);
+  });
+});
+
 describe("P3 tier (b) and the sprint plan (ADR-0036)", () => {
   const course = testCourse([{ type: "flat", length: 912 }], "flat-mono");
   const base = { agility: 723, stamina: 297, technique: 50, courage: 54, intelligence: 50 };
