@@ -349,7 +349,7 @@ describe("inheritance with luck (ADR-0013)", () => {
     const stats = { agility: 900, stamina: 640, technique: 500, courage: 420, intelligence: 700 };
     const seen = new Map<string, number>();
     for (let i = 0; i < 300; i++) {
-      const r = rollBoxStat(ctx, stats, `box-${i}`, "h");
+      const r = rollBoxStat(ctx, stats, `box-${i}`, "h", {});
       if (!r) throw new Error("v3 rolls its boxes");
       expect(r.stars).toBeLessThan(3);
       seen.set(r.stat, (seen.get(r.stat) ?? 0) + 1);
@@ -357,8 +357,10 @@ describe("inheritance with luck (ADR-0013)", () => {
     // the best stat is the likeliest, not the only one
     expect(seen.get("agility") ?? 0).toBeGreaterThan(seen.get("intelligence") ?? 0);
     expect(seen.size).toBeGreaterThan(2);
-    expect(rollBoxStat(ctx, stats, "same", "h")).toEqual(rollBoxStat(ctx, stats, "same", "h"));
-    expect(rollBoxStat({ ...ctx, ruleset: RULESET_V2 }, stats, "v2", "h")).toBeUndefined();
+    expect(rollBoxStat(ctx, stats, "same", "h", {})).toEqual(
+      rollBoxStat(ctx, stats, "same", "h", {}),
+    );
+    expect(rollBoxStat({ ...ctx, ruleset: RULESET_V2 }, stats, "v2", "h", {})).toBeUndefined();
   });
 });
 

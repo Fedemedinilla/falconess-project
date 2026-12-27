@@ -3,7 +3,7 @@ import type { StatName } from "@falconess/schema";
 import { STAT_ORDER } from "../stats.js";
 import { addDelta, type Draft, logInspiration, note, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
-import { statConstants } from "./lean.js";
+import { boxStatRule, statConstants } from "./lean.js";
 
 /**
  * ADR-0013, the inspirations: on each of the ruleset's inspiration weeks, as the week begins, each
@@ -58,8 +58,9 @@ export function rollBoxStat(
   stats: Readonly<Record<StatName, number>>,
   seed: string,
   inputsHash: string,
+  state: Parameters<typeof boxStatRule>[1],
 ): { stat: StatName; stars: 1 | 2 | 3 } | undefined {
-  const I = ctx.ruleset.season.inheritance;
+  const I = boxStatRule(ctx, state);
   if (I === undefined) return undefined;
   const rng = new Rng(`${seed}/box/${inputsHash}`);
   const weights = STAT_ORDER.map((s) => Math.max(1, stats[s] - I.statFloor));

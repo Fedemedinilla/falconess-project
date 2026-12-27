@@ -15,6 +15,7 @@ import { aptitudeRank, highestStat, statTotal } from "../stats.js";
 import type { Draft, SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollBoxStat } from "./inheritance.js";
+import { gradeLadder } from "./lean.js";
 import { boxDistanceFactor } from "./start.js";
 import { uniqueSkillsOf } from "./workshop.js";
 
@@ -44,7 +45,7 @@ export function seasonScore(ctx: SimContext, d: Draft): number {
 export function gradeFor(ctx: SimContext, d: Draft): Grade {
   const score = seasonScore(ctx, d);
   let grade: Grade = "G";
-  for (const [g, min] of ctx.ruleset.season.gradeThresholds) {
+  for (const [g, min] of gradeLadder(ctx, d)) {
     if (score >= min) {
       grade = g;
       break;
@@ -76,7 +77,7 @@ const BOX_TIE_ORDER: readonly Position[] = ["closer", "stalk", "lead", "pack"];
 /** Inheritance record (BRIEF §8, caja negra). Produced once at season end. */
 export function createBlackBox(ctx: SimContext, d: Draft, inputs: readonly RunInput[]): BlackBox {
   // ADR-0013 (v3): the stat and its stars are drawn; v1 and v2 keep the best stat by thresholds
-  const rolled = rollBoxStat(ctx, d.stats, d.seed, stableInputsHash(inputs));
+  const rolled = rollBoxStat(ctx, d.stats, d.seed, stableInputsHash(inputs), d);
   const stat = rolled?.stat ?? highestStat(d.stats);
   const v = d.stats[stat];
   const stars = rolled?.stars ?? (v >= 1000 ? 3 : v >= 800 ? 2 : 1);

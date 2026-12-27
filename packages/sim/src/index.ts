@@ -150,6 +150,7 @@ export {
 } from "./season/grade.js";
 export { bondLevel, hangarManufacturers } from "./season/hangar.js";
 export { type KinProblem, kinProblems, newSeason } from "./season/kin.js";
+export { gradeLadder } from "./season/lean.js";
 export {
   offerOf,
   optionalOffers,

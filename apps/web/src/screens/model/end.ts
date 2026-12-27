@@ -6,6 +6,7 @@
 import type { BlackBox, FalconessStats, Grade, RunInput, SeasonState } from "@falconess/schema";
 import {
   blackBoxFor,
+  gradeLadder,
   type SimContext,
   seasonFeathers,
   seasonScore,
@@ -45,7 +46,7 @@ export function seasonSummary(
   return {
     grade,
     score: seasonScore(ctx, state),
-    ladder: [...S.gradeThresholds].map(([g, min]) => ({ grade: g, min })).reverse(),
+    ladder: [...gradeLadder(ctx, state)].map(([g, min]) => ({ grade: g, min })).reverse(),
     cap: endReason === "goal-failed" ? S.gradeCapOnGoalFailure : undefined,
     feathers: seasonFeathers(ctx, grade),
     endReason,
