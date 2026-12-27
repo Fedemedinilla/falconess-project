@@ -3,6 +3,7 @@ import type { StatName } from "@falconess/schema";
 import { STAT_ORDER } from "../stats.js";
 import { addDelta, type Draft, logInspiration, note, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
+import { statConstants } from "./lean.js";
 
 /**
  * ADR-0013, the inspirations: on each of the ruleset's inspiration weeks, as the week begins, each
@@ -30,7 +31,7 @@ export function inspire(ctx: SimContext, d: Draft): void {
     const before = d.stats[p.stat];
     const after = Math.min(
       statCap(ctx.ruleset, d),
-      before + Math.floor((p.stars * ctx.ruleset.season.statInheritPerStar * share) / 1000),
+      before + Math.floor((p.stars * statConstants(ctx, d).statInheritPerStar * share) / 1000),
     );
     d.stats[p.stat] = after;
     if (after !== before) addDelta(d, p.stat, after - before);

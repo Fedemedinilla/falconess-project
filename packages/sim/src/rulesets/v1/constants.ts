@@ -183,6 +183,8 @@ export type SeasonConstants = Omit<
   readonly logAncestors?: true;
   /** ADR-0045: the optional races of a season that carries their mark. Absent = no such season. */
   readonly optionalRaces?: OptionalRaceConstants;
+  /** ADR-0046: the stats of a season that carries the `leanStats` mark. Absent = no such season. */
+  readonly leanStats?: LeanStatsConstants;
   /**
    * ADR-0016 (owner 2026-11-13, «3 + 1»): crews like Umamusume's support cards. A crew that shows
    * up stands at ONE of its trainings (drawn from its own Rng), adds `basePm` ‰ there below
@@ -190,6 +192,22 @@ export type SeasonConstants = Omit<
    * v1/v2: every matching training, the maker's flat `trainingBonus`.
    */
   readonly crewSync?: CrewSyncConstants;
+};
+
+/**
+ * ADR-0046: what takes the place of the season's own constants in a season with the `leanStats`
+ * mark, and how strong its rivals are.
+ */
+export type LeanStatsConstants = {
+  readonly trainBase: SeasonConstants["trainBase"];
+  readonly growthBands: ReadonlyArray<readonly [number, number]>;
+  readonly riskFlightCourage: number;
+  readonly riskFlightAgility: number;
+  readonly statInheritPerStar: number;
+  /** In place of `optionalRaces.statGain`. */
+  readonly optionalStatGain: number;
+  /** ‰ of the usual mean of every rival field, and of the floor of a mirror or a named rival. */
+  readonly rivalPm: number;
 };
 
 /** ADR-0045 (docs/design/temporada-v3.md T3): what an optional race costs and pays. */

@@ -18,6 +18,7 @@ import { aptitudeRank, upgradeAptitude } from "../stats.js";
 import { type Draft, logInspiration, note, rngForInput, type SimContext } from "./context.js";
 import { statCap } from "./difficulty.js";
 import { rollCrewPresence } from "./hangar.js";
+import { statConstants } from "./lean.js";
 import { optionalRacesOf } from "./optional.js";
 import { kitWhitesOf, openInherited, startingRepertoire } from "./repertoire.js";
 import { goldFor, kitOf, raiseHint, rollQuirks, uniqueSkillsOf } from "./workshop.js";
@@ -35,10 +36,11 @@ const TRAINING_KINDS: readonly TrainingKind[] = [
 /** Apply up to two parents' factors (BRIEF §8). Resolved once, at turn 0, with stream `training`. */
 function applyInheritance(ctx: SimContext, d: Draft, parents: readonly BlackBox[], rng: Rng): void {
   const S = ctx.ruleset.season;
+  const perStar = statConstants(ctx, d).statInheritPerStar;
   parents.forEach((p, parent) => {
     const { stat, stars } = p.factors.stat;
     const before = d.stats[stat];
-    d.stats[stat] = Math.min(statCap(ctx.ruleset, d), before + stars * S.statInheritPerStar);
+    d.stats[stat] = Math.min(statCap(ctx.ruleset, d), before + stars * perStar);
     const apt = p.factors.aptitude;
     const chance = S.aptitudeInheritChance[apt.stars - 1] ?? 300;
     const from = d.positionAptitude[apt.key] as Aptitude;
@@ -74,6 +76,7 @@ function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[])
   const S = ctx.ruleset.season;
   const luck = S.inheritance?.luck;
   if (luck === undefined || parents.length === 0) return;
+  const perStar = statConstants(ctx, d).statInheritPerStar;
   const rng = new Rng(`${d.seed}/ancestors`);
   const hints: Record<string, number> = {};
   const hint = (factors: BlackBox["factors"], pm: number) => {
@@ -95,7 +98,7 @@ function applyAncestors(ctx: SimContext, d: Draft, parents: readonly BlackBox[])
       const before = d.stats[stat];
       d.stats[stat] = Math.min(
         statCap(ctx.ruleset, d),
-        before + Math.floor((stars * S.statInheritPerStar * luck.ancestorPm) / 1000),
+        before + Math.floor((stars * perStar * luck.ancestorPm) / 1000),
       );
       const apt = a.factors.aptitude;
       const chance = Math.floor(
@@ -197,6 +200,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
   const repertoire = startingRepertoire(ctx, input);
   if (repertoire === undefined && input.bondByPosition === true)
     throw new Error("bondByPosition needs the season's repertoire (ADR-0043)");
+  statConstants(ctx, input); // ADR-0046: throws on a mark with no leaner stats to read
   optionalRacesOf(ctx, input); // ADR-0045: throws on a mark with no races to offer
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
@@ -232,6 +236,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     ...(repertoire === undefined ? {} : { repertoire: true as const }),
     ...(input.bondByPosition === undefined ? {} : { bondByPosition: true as const }),
     ...(input.optionalRaces === undefined ? {} : { optionalRaces: true as const }),
+    ...(input.leanStats === undefined ? {} : { leanStats: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,

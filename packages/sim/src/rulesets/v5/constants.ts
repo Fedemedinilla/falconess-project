@@ -156,10 +156,11 @@ export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 
  * season that builds courage passes about as often as the reference one.
  * ADR-0045: the optional races of docs/design/temporada-v3.md T3, with the prize and the rivals measured on v5;
  * only a season whose `start` carries the mark has them.
+ * ADR-0046 (owner 2026-12-27): a third less from every training, a harder brake and rivals to match, also behind a mark.
  */
 export const SEASON: Pick<
   SeasonConstants,
-  "logAncestors" | "optionalRaces" | "riskFlightCourage" | "riskFlightAgility"
+  "logAncestors" | "optionalRaces" | "leanStats" | "riskFlightCourage" | "riskFlightAgility"
 > = {
   logAncestors: true,
   riskFlightCourage: 1800,
@@ -176,6 +177,18 @@ export const SEASON: Pick<
     statGain: 66, // two stats: ≈ two base weeks (44 and its secondary, 22)
     fullRuns: 8,
     afterPm: 600,
+  },
+  leanStats: {
+    trainBase: [31, 36, 40, 44, 48],
+    growthBands: [
+      [600, 700],
+      [900, 400],
+    ],
+    riskFlightCourage: 1300,
+    riskFlightAgility: 300,
+    statInheritPerStar: 14,
+    optionalStatGain: 46,
+    rivalPm: 720,
   },
 };
 
