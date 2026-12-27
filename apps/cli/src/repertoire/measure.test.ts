@@ -14,6 +14,7 @@ import {
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { seasonContext } from "../args.js";
+import { newNumbers } from "../balance/new-numbers.js";
 import {
   advanceAtOwnerLevel,
   OWNER_LEVEL_SLACK,
@@ -159,13 +160,17 @@ type Finish = { readonly ms: number; readonly place: number; readonly fired: rea
 function playSeason(job: RepertoireJob): { goal: SeasonGoal; state: SeasonState }[] {
   const pm = job.statScalePm;
   const out: { goal: SeasonGoal; state: SeasonState }[] = [];
-  let s = newSeason(v5, `${job.base}-${job.k0}`, {
-    kind: "start",
-    falconessId: job.falconess,
-    hangar: [...REFERENCE_HANGAR],
-    parents: [],
-    difficulty: job.difficulty,
-  });
+  let s = newSeason(
+    v5,
+    `${job.base}-${job.k0}`,
+    newNumbers(v5, {
+      kind: "start",
+      falconessId: job.falconess,
+      hangar: [...REFERENCE_HANGAR],
+      parents: [],
+      difficulty: job.difficulty,
+    }),
+  );
   while (s.status === "active") {
     const input = referencePolicy(v5, s);
     const goal = goalForTurn(v5, s);

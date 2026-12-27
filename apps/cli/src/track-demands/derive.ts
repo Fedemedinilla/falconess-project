@@ -93,9 +93,16 @@ export function referenceWeek(cal: Calendar, track: string, turns = 48): number 
   return week > 0 ? week : turns / 2;
 }
 
-/** The rivals' mean level in each stat at a week: the rival curve × the mean rival row. */
-export function rivalLevels(field: FieldConstants, week: number): Record<StatName, number> {
-  const mu = field.rivalBase + field.rivalPerTurn * week;
+/**
+ * The rivals' mean level in each stat at a week: the rival curve × the mean rival row, at `rivalPm` ‰
+ * (the leaner stats' rivals, ADR-0046).
+ */
+export function rivalLevels(
+  field: FieldConstants,
+  week: number,
+  rivalPm = 1000,
+): Record<StatName, number> {
+  const mu = ((field.rivalBase + field.rivalPerTurn * week) * rivalPm) / 1000;
   const rows = Object.values(field.rivalWeights);
   const out = {} as Record<StatName, number>;
   STATS.forEach((s, i) => {
@@ -119,10 +126,11 @@ export function deriveTrackDemands(
   cal: Calendar,
   field: FieldConstants,
   turns = 48,
+  rivalPm = 1000,
 ): TrackDemandRow {
   const weights = statWeights(metres);
   const week = referenceWeek(cal, track, turns);
-  const rivals = rivalLevels(field, week);
+  const rivals = rivalLevels(field, week, rivalPm);
   const demands = demandedStats(weights).map((stat) => {
     const level = rivals[stat] * Math.sqrt(weights[stat]);
     return { stat, letter: letterForLevel(level), level };

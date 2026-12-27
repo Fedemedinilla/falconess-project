@@ -108,7 +108,15 @@ for (const track of cal.catalogue) {
   const metres = Object.fromEntries(
     STATS.map((s) => [s, n > 0 ? (acc[`m.${s}`] ?? 0) / n : 0]),
   ) as StatMetres;
-  const row = deriveTrackDemands(track, metres, cal, R.field, R.season.turns);
+  const row = deriveTrackDemands(
+    track,
+    metres,
+    cal,
+    R.field,
+    R.season.turns,
+    // new seasons run against the leaner rivals (ADR-0046)
+    R.season.leanStats?.rivalPm,
+  );
   out[track] = row.demands.map(({ stat, letter }) => ({ stat, letter }));
   console.log(
     `${track.padEnd(10)} T${String(row.week).padStart(2)}  ${STATS.map((s) => `${STAT_ES[s]} ${metres[s].toFixed(1)} m (${row.weights[s].toFixed(2)})`).join(" · ")}`,

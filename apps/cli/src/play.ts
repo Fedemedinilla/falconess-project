@@ -13,6 +13,7 @@ import {
   actionBlock,
   advanceSeason,
   blackBoxFor,
+  canBond,
   goalForTurn,
   hangarManufacturers,
   newSeason,
@@ -23,6 +24,7 @@ import {
   withRepertoire,
 } from "@falconess/sim";
 import { argRuleset, argString, parseArgs, seasonContext } from "./args.js";
+import { makersOf, newNumbers } from "./balance/new-numbers.js";
 import { goalRaceView } from "./goal-race-view.js";
 import {
   finalSummary,
@@ -132,7 +134,8 @@ async function chooseInput(s: SeasonState): Promise<RunInput> {
 async function outingCrew(s: SeasonState): Promise<RunInput> {
   const sync = ctx.ruleset.season.crewSync;
   if (!sync) return { kind: "outing" };
-  const crews = hangarManufacturers(ctx, s);
+  // ADR-0047: only with a companion, where she has them
+  const crews = hangarManufacturers(ctx, s).filter((m) => canBond(s, m));
   crews.forEach((m, i) => {
     const bond = s.bond[m] ?? 0;
     const mark = bond >= sync.minBond ? " · sintonía" : ` · sintonía en ${sync.minBond}`;
@@ -172,8 +175,29 @@ async function choosePosition(s: SeasonState, input: RunInput): Promise<RunInput
   }
 }
 
+/** ADR-0049: her two companions, as in the web's step; Enter leaves the pair to `newNumbers`. */
+async function chooseCompanions(
+  makers: readonly string[],
+): Promise<readonly [string, string] | undefined> {
+  if (ctx.ruleset.season.companions === undefined || makers.length < 2) return undefined;
+  console.log("Dos compañeras para la temporada: el vínculo crece solo con ellas.");
+  makers.forEach((m, i) => {
+    console.log(`  ${i + 1}. ${c.t(c.getManufacturer(m).crew.textKey)}`);
+  });
+  for (;;) {
+    const a = await ask("compañeras (por ejemplo 1 3; Enter: las de referencia)> ");
+    if (a === "") return undefined;
+    const picked = new Set(a.split(/[\s,]+/).map((n) => makers[Number.parseInt(n, 10) - 1]));
+    // in the hangar's order, as the start asks for them
+    const [first, second, ...more] = makers.filter((m) => picked.has(m));
+    if (first && second && more.length === 0 && picked.size === 2) return [first, second];
+    console.log("  dos números distintos");
+  }
+}
+
 async function main(): Promise<void> {
-  const start = withRepertoire(ctx, { kind: "start", falconessId, hangar, parents: [] });
+  const marked = withRepertoire(ctx, { kind: "start", falconessId, hangar, parents: [] });
+  const start = newNumbers(ctx, marked, await chooseCompanions(makersOf(ctx, marked)));
   let state = newSeason(ctx, seed, start);
   const inputs: RunInput[] = [start];
   console.log(

@@ -315,7 +315,9 @@ Se trabaja en paralelo, sin cambiar el foco:
   - 🟡 stats más bajos y dos compañeras (dueño, 2026-12-27), en cinco PR: ✅ los stats, apagados (ADR-0046, #241);
     ✅ las dos compañeras, apagadas (ADR-0047, #242); ✅ la medida (`docs/design/medida-companeras.md`, #243);
     ✅ la calibración de notas, cajas y metas (ADR-0048, #244); ✅ lo que se ve en la temporada (ADR-0049,
-    #245); 🟡 la elección al empezar, que enciende todo;
+    #245); ✅ la elección al empezar, que enciende todo (#246);
+  - 🟡 lo que mide y prueba el juego, con los números nuevos: 🟡 las medidas de la CLI y `pnpm play`; ⬜ el creador y las
+    mesas del PvP;
   - ⬜ unos diez eventos cortos con dos opciones: el contenido y su encendido (dos PR);
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
