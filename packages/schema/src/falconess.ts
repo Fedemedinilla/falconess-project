@@ -78,6 +78,11 @@ export const SeasonGoal = z.strictObject({
   grade: z.enum(["g3", "g2", "g1"]).optional(),
   /** ADR-0014: that grade's field, the rival curve's mean × this ‰ (absent = 1000, as before). */
   fieldPm: z.number().int().min(500).max(1500).optional(),
+  /**
+   * ADR-0048: in place of `fieldPm` in a season with the leaner stats (`leanStats`), where her goals
+   * need another field; the leaner season's own `rivalPm` still applies on top.
+   */
+  leanFieldPm: z.number().int().min(500).max(1500).optional(),
   /** ADR-0015: every rival of this race is a specialist of its distance. */
   field: SpecialistField.optional(),
   /** ADR-0015: a named rival runs in this race. */

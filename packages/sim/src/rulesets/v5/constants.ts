@@ -194,6 +194,25 @@ export const SEASON: Pick<
     statInheritPerStar: 14,
     optionalStatGain: 46,
     rivalPm: 720,
+    // ADR-0048: the usual letters × 0.777, and the box's steps where the same share of stats reaches
+    gradeThresholds: [
+      ["SS", 3080],
+      ["S", 2800],
+      ["A", 2530],
+      ["B", 1980],
+      ["C", 1710],
+      ["D", 1440],
+      ["E", 1170],
+      ["F", 890],
+      ["G", 0],
+    ],
+    statFloor: 300,
+    starsByValue: [
+      [0, [1000, 0, 0]],
+      [450, [700, 300, 0]],
+      [600, [250, 750, 0]],
+      [850, [0, 500, 500]],
+    ],
   },
   // ADR-0047 (owner 2026-12-27): two companions, chosen at the start; also only where a `start` has them
   companions: { basePm: 50, syncPm: 400 },

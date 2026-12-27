@@ -402,7 +402,10 @@ cambia sus constantes (`season/lean.ts`):
 - herencia, abuelas e inspiraciones: `statInheritPerStar` 14 (eran 20);
 - carreras opcionales: `optionalStatGain` 46 en lugar de `statGain` 66;
 - rivales: `fieldPm′ = fl(fieldPm × rivalPm, 1000)` con `rivalPm` 720 (una meta sin `fieldPm` cuenta como 1000), y lo
-  mismo con el `floorPm` de la Némesis y de una rival con nombre y con cada `rivalPmByStars`.
+  mismo con el `floorPm` de la Némesis y de una rival con nombre y con cada `rivalPmByStars`. Una meta con `leanFieldPm`
+  lo usa en lugar de su `fieldPm` (ADR-0048);
+- notas: `gradeThresholds` 3080, 2800, 2530, 1980, 1710, 1440, 1170 y 890 de SS a F (los de siempre × 0,777);
+- la stat de la caja: `statFloor` 300 (era 400) y `starsByValue` con escalones en 450, 600 y 850 (eran 600, 800 y 1000).
 
 Rango: la semana que daba 70 da 48. La jugadora de referencia termina Normal con 2318 en total, contra 3055.
 

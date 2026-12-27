@@ -54,7 +54,7 @@ export type GoalPatches = {
   readonly normal?: Readonly<Record<number, Partial<SeasonGoal>>>;
   readonly exigente?: Readonly<Record<number, Partial<SeasonGoal>>>;
   /**
-   * ‰ on the field of every goal of the list (`fieldPm`, 1000 when absent), after the turn
+   * ‰ on the field of every goal of the list (`fieldPm`, 1000 when absent, and `leanFieldPm`), after the turn
    * patches, kept in the schema's [500, 1500]; several drafts in a chain multiply.
    */
   readonly normalFieldScalePm?: number;
@@ -357,11 +357,15 @@ function patchGoals(
       if (patch !== undefined) out = { ...out, ...patch };
     }
     for (const k of scales)
-      if (k !== undefined)
+      if (k !== undefined) {
+        const scaled = (pm: number) => Math.min(1500, Math.max(500, Math.round((pm * k) / 1000)));
         out = {
           ...out,
-          fieldPm: Math.min(1500, Math.max(500, Math.round(((out.fieldPm ?? 1000) * k) / 1000))),
+          fieldPm: scaled(out.fieldPm ?? 1000),
+          // ADR-0048: a season with the leaner stats reads this one instead
+          ...(out.leanFieldPm === undefined ? {} : { leanFieldPm: scaled(out.leanFieldPm) }),
         };
+      }
     return out;
   });
 }

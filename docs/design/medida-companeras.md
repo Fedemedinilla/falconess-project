@@ -98,3 +98,52 @@ Con los umbrales de hoy, las dos fallan, y son lo que tiene que arreglar la cali
 - **E1** pide entre 55 y 85 %. Peregrina, que juega con sus dos cajas, queda en 90 a 93 %.
 
 Las barandas de cada PR siguen midiendo el juego de hoy, sin estos números.
+
+## Después de la calibración
+
+Con las notas, las cajas y las metas de ADR-0048, medido el mismo día. Esto reemplaza lo de «Las barandas».
+
+| Falconess | B4: B o mejor en Normal (v3a / v3b) | E1: pasa Exigente (v3a / v3b) |
+| --------- | ----------------------------------- | ----------------------------- |
+| Peregrina | 84,4 / 84,1 %                       | 83,1 / 80,8 %                 |
+| Cernícala | 90,0 / 90,4 %                       | 75,3 / 77,0 %                 |
+| Caracara  | 90,4 / 89,0 %                       | 76,6 / 76,5 %                 |
+| Alcotana  | 89,0 / 89,5 %                       | 81,1 / 77,6 %                 |
+| Eleonora  | 92,2 / 92,3 %                       | 75,6 / 76,5 %                 |
+- **B4 pasa:** el mínimo es 84,1 % y la brecha, 7,8 y 8,2 puntos (tope 12). Quien pasa sus metas vuelve a tener B.
+- **E1 pasa,** entre 75,3 y 83,1 % (de 55 a 85). Peregrina v3a queda frágil, como hoy: su intervalo cruza el 85.
+
+Las letras, entre las temporadas que pasan (1200 por casilla, las diez Falconess):
+
+| Jugadora y dificultad          | Hoy                     | Con la marca             |
+| ------------------------------ | ----------------------- | ------------------------ |
+| Referencia, Normal             | S 7, A 63, B 30 %       | S 15, A 56, B 29 %       |
+| Sigue a sus cuadrillas, Normal | SS 32, S 61, A 7 %      | SS 25, S 59, A 15, B 1 % |
+| Referencia, Exigente           | SS 7, S 58, A 33, B 1 % | SS 8, S 59, A 31, B 1 %  |
+
+En Exigente se cuenta el total que ella entrenó, sin el × 1,2 del nivel del dueño.
+
+### El par de cada una
+
+La jugadora que sí sigue a sus cuadrillas: Normal, sin cajas ni opcionales, 200 temporadas por casilla (± 7 puntos). En negrita,
+el mejor.
+
+| Falconess | Kōryū y Boneyard | Kōryū y Altair | Kōryū y Steinhaus | Boneyard y Altair | Boneyard y Steinhaus | Altair y Steinhaus |
+| --------- | ---------------- | -------------- | ----------------- | ----------------- | -------------------- | ------------------ |
+| Alcotana  | **80 %**         | 48 %           | 64 %              | 56 %              | 58 %                 | 62 %               |
+| Azora     | **86 %**         | 66 %           | **86 %**          | 82 %              | 79 %                 | 83 %               |
+| Caracara  | 69 %             | 66 %           | **81 %**          | 60 %              | 70 %                 | 79 %               |
+| Cernícala | **89 %**         | 88 %           | 76 %              | 84 %              | 65 %                 | 76 %               |
+| Chimanga  | **78 %**         | 76 %           | 77 %              | 58 %              | 73 %                 | **78 %**           |
+| Eleonora  | 63 %             | 66 %           | **88 %**          | 43 %              | 72 %                 | 71 %               |
+| Lanaria   | **84 %**         | **84 %**       | 76 %              | 67 %              | 60 %                 | 46 %               |
+| Mixta     | **94 %**         | 79 %           | 82 %              | 84 %              | 84 %                 | 84 %               |
+| Peregrina | **96 %**         | 93 %           | 88 %              | 88 %              | 82 %                 | 77 %               |
+| Primilla  | **88 %**         | 82 %           | 81 %              | 74 %              | 70 %                 | 75 %               |
+- **Elegir importa:** entre el mejor y el peor par hay de 15 a 45 puntos.
+- **El peor par de cada una pasa el 43 % o más.** El piso buscado era 40 %; antes de mover las metas, Eleonora quedaba en 25 % y
+  Alcotana en 32 %.
+- **Kōryū está en el mejor par de las diez,** porque la Agilidad es el pilar (en Chimanga empata con Altair y Steinhaus). La segunda compañera es la que cambia: Boneyard para
+  casi todas y Steinhaus para Caracara y Eleonora, que corren largo.
+- **En Exigente, con cajas de 2★, opcionales y las stats × 1,2, esa misma jugadora pasa entre el 83 y el 100 %.** Con los números de
+  hoy pasaba entre el 82 y el 96 %. Queda para el PR de las metas.

@@ -213,6 +213,10 @@ export type LeanStatsConstants = {
   readonly optionalStatGain: number;
   /** ‰ of the usual mean of every rival field, and of the floor of a mirror or a named rival. */
   readonly rivalPm: number;
+  /** ADR-0048: the season's letters and the box's stat, over the lower totals these stats leave. */
+  readonly gradeThresholds: SeasonConstants["gradeThresholds"];
+  readonly statFloor: InheritanceConstants["statFloor"];
+  readonly starsByValue: InheritanceConstants["starsByValue"];
 };
 
 /** ADR-0045 (docs/design/temporada-v3.md T3): what an optional race costs and pays. */

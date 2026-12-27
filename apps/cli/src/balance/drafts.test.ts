@@ -111,6 +111,24 @@ describe("balance drafts (stats-con-verbo.md)", () => {
   });
 });
 
+describe("a draft's scale on a goal with a field of its own (ADR-0048)", () => {
+  it("moves both fields, and adds none where the goal has no leaner one", () => {
+    const content = loadSeasonContent("v5");
+    const drafts = {
+      ...DRAFTS,
+      "t-scale": { goals: { alcotana: { normalFieldScalePm: 1100 } } },
+    };
+    const goals = draftContent("v5+t-scale", content, drafts).getFalconess("alcotana").seasonGoals;
+    expect(goals.map((g) => [g.fieldPm, g.leanFieldPm])).toEqual([
+      [880, undefined],
+      [869, undefined],
+      [1045, undefined],
+      [1023, 990],
+      [1210, 1161],
+    ]);
+  });
+});
+
 describe("a draft's own tracks (ADR-0032)", () => {
   const ridge = loadSeasonContent("v5").getCourse("ridge");
   const mine = { ...ridge, version: ridge.version + 1, segments: ridge.segments.slice(0, 2) };

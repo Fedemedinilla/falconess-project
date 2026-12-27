@@ -1,5 +1,5 @@
 import type { NamedRival, SeasonGoal, SeasonState } from "@falconess/schema";
-import type { SeasonConstants } from "../rulesets/v1/constants.js";
+import type { InheritanceConstants, SeasonConstants } from "../rulesets/v1/constants.js";
 import type { SimContext } from "./context.js";
 
 /**
@@ -28,6 +28,19 @@ export function statConstants(ctx: SimContext, state: Marked): StatConstants {
   return leanOf(ctx, state) ?? ctx.ruleset.season;
 }
 
+/** The letters of this season, best first: each with the score it asks for (ADR-0048). */
+export function gradeLadder(ctx: SimContext, state: Marked): SeasonConstants["gradeThresholds"] {
+  return (leanOf(ctx, state) ?? ctx.ruleset.season).gradeThresholds;
+}
+
+/** How this season's box draws its stat and stars (ADR-0048); undefined on v1 and v2. */
+export function boxStatRule(
+  ctx: SimContext,
+  state: Marked,
+): Pick<InheritanceConstants, "statFloor" | "starsByValue"> | undefined {
+  return leanOf(ctx, state) ?? ctx.ruleset.season.inheritance;
+}
+
 /** An optional race's prize in this season, given the ruleset's. */
 export function leanStatGain(ctx: SimContext, state: Marked, statGain: number): number {
   return leanOf(ctx, state)?.optionalStatGain ?? statGain;
@@ -43,11 +56,11 @@ export function rivalLevel(ctx: SimContext, state: Marked, pm: number): number {
 export function goalFieldPm(
   ctx: SimContext,
   state: Marked,
-  goal: Pick<SeasonGoal, "fieldPm">,
+  goal: Pick<SeasonGoal, "fieldPm" | "leanFieldPm">,
 ): number | undefined {
   return leanOf(ctx, state) === undefined
     ? goal.fieldPm
-    : rivalLevel(ctx, state, goal.fieldPm ?? 1000);
+    : rivalLevel(ctx, state, goal.leanFieldPm ?? goal.fieldPm ?? 1000);
 }
 
 /** A rival built on the player's level (the mirror, a named one), with her floor as this season runs it. */

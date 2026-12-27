@@ -491,25 +491,29 @@
         "turn": 12,
         "courseId": "breakaway",
         "minPlace": 5,
-        "fieldPm": 1092
+        "fieldPm": 1092,
+        "leanFieldPm": 1130
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
-        "fieldPm": 1038
+        "fieldPm": 1038,
+        "leanFieldPm": 1075
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
-        "fieldPm": 1038
+        "fieldPm": 1038,
+        "leanFieldPm": 1075
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "fieldPm": 1038
+        "fieldPm": 1038,
+        "leanFieldPm": 1075
       }
     ],
     "lanaria": [
@@ -620,14 +624,16 @@
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 930
+        "fieldPm": 930,
+        "leanFieldPm": 900
       },
       {
         "turn": 48,
         "courseId": "overlook",
         "minPlace": 3,
         "grade": "g1",
-        "fieldPm": 1100
+        "fieldPm": 1100,
+        "leanFieldPm": 1055
       }
     ],
     "azora": [
@@ -657,25 +663,29 @@
         "turn": 12,
         "courseId": "breakaway",
         "minPlace": 5,
-        "fieldPm": 1030
+        "fieldPm": 1030,
+        "leanFieldPm": 1100
       },
       {
         "turn": 24,
         "courseId": "open-sky",
         "minPlace": 6,
-        "fieldPm": 1080
+        "fieldPm": 1080,
+        "leanFieldPm": 1185
       },
       {
         "turn": 36,
         "courseId": "canyon",
         "minPlace": 5,
-        "fieldPm": 1090
+        "fieldPm": 1090,
+        "leanFieldPm": 915
       },
       {
         "turn": 46,
         "courseId": "open-sky",
         "minPlace": 3,
-        "fieldPm": 1090
+        "fieldPm": 1090,
+        "leanFieldPm": 995
       }
     ],
     "mixta": [
@@ -708,28 +718,32 @@
         "courseId": "sprint",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1055
       },
       {
         "turn": 20,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1055
       },
       {
         "turn": 30,
         "courseId": "sprint",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1055
       },
       {
         "turn": 40,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1055
       },
       {
         "turn": 48,
@@ -737,7 +751,8 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 1230
+        "fieldPm": 1230,
+        "leanFieldPm": 1340
       }
     ],
     "cernicala": [

@@ -6,6 +6,9 @@ import { RULESET_V4, RULESET_V5 } from "../rulesets/index.js";
 import { advanceSeason } from "./advance.js";
 import type { SimContext } from "./context.js";
 import { seasonGoalsOf } from "./difficulty.js";
+import { gradeFor } from "./grade.js";
+import { rollBoxStat } from "./inheritance.js";
+import { goalFieldPm, gradeLadder } from "./lean.js";
 import { optionalRacesOf, optionalRivalPm, optionalStatGain } from "./optional.js";
 import { withRepertoire } from "./repertoire.js";
 import { blackBoxFor, replaySeason } from "./replay.js";
@@ -125,6 +128,96 @@ describe("what a week gives", () => {
   });
 });
 
+describe("a goal's own field (ADR-0048)", () => {
+  const goalOf = (falconessId: string, turn: number, difficulty: "normal" | "exigente") => {
+    const s = begin({ falconessId, ...(difficulty === "exigente" ? { difficulty } : {}) });
+    const goal = seasonGoalsOf(ctx, s).find((g) => g.turn === turn);
+    if (goal === undefined) throw new Error(`no goal at ${turn}`);
+    return goal;
+  };
+
+  it("takes the place of the usual one with the mark, and nothing without it", () => {
+    const goal = { ...goalOf("peregrina", 48, "exigente"), fieldPm: 1000, leanFieldPm: 1100 };
+    expect(goalFieldPm(ctx, begin(), goal)).toBe(1000);
+    expect(goalFieldPm(ctx, lean(), goal)).toBe(792); // 1100 × 0.72
+    const { leanFieldPm: _, ...plain } = goal;
+    expect(goalFieldPm(ctx, lean(), plain)).toBe(720);
+  });
+
+  it("the measured ones are the v5's", () => {
+    const own = (id: string, difficulty: "normal" | "exigente") => {
+      const s = begin({ falconessId: id, ...(difficulty === "exigente" ? { difficulty } : {}) });
+      return seasonGoalsOf(ctx, s).map((g) => g.leanFieldPm);
+    };
+    expect(own("peregrina", "exigente")).toEqual([1055, 1055, 1055, 1055, 1340]);
+    expect(own("eleonora", "normal")).toEqual([1100, 1185, 915, 995]);
+    expect(own("alcotana", "normal")).toEqual([undefined, undefined, undefined, 900, 1055]);
+    expect(own("caracara", "normal")).toEqual([1130, 1075, 1075, 1075]);
+    expect(own("cernicala", "exigente").every((x) => x === undefined)).toBe(true);
+  });
+});
+
+describe("the season's end (ADR-0048)", () => {
+  /** A finished season worth `total` points of stats and nothing else. */
+  const worth = (s: SeasonState, total: number) => ({
+    ...s,
+    learnedSkills: [],
+    raceResults: [],
+    endReason: "completed" as const,
+    stats: { ...even(1), agility: total - 4 },
+  });
+
+  it("every letter asks for less, and the season without the mark keeps its own", () => {
+    const ask = { SS: 3080, S: 2800, A: 2530, B: 1980, C: 1710, D: 1440, E: 1170, F: 890 };
+    for (const [letter, min] of Object.entries(ask)) {
+      expect(gradeFor(ctx, worth(lean(), min))).toBe(letter);
+      expect(gradeFor(ctx, worth(lean(), min - 1))).not.toBe(letter);
+    }
+    expect(gradeFor(ctx, worth(begin(), 2549))).toBe("C");
+    expect(gradeFor(ctx, worth(begin(), 2550))).toBe("B");
+    expect(gradeLadder(ctx, begin())).toBe(ctx.ruleset.season.gradeThresholds);
+    expect(gradeLadder(ctx, lean())).toHaveLength(9);
+  });
+
+  it("a failed goal still caps the letter at C", () => {
+    const failed = { ...worth(lean(), 3000), endReason: "goal-failed" as const };
+    expect(gradeFor(ctx, failed)).toBe("C");
+  });
+
+  it("the box's stars start lower: 450, 600 and 850", () => {
+    const stars = (s: SeasonState, agility: number) => {
+      const got = [0, 0, 0];
+      for (let i = 0; i < 400; i++) {
+        const r = rollBoxStat(ctx, { ...even(1), agility }, `s${i}`, "h", s);
+        if (r?.stat === "agility") got[r.stars - 1] = (got[r.stars - 1] ?? 0) + 1;
+      }
+      return got.map((n) => n > 0);
+    };
+    expect(stars(lean(), 449)).toEqual([true, false, false]);
+    expect(stars(lean(), 450)).toEqual([true, true, false]);
+    expect(stars(lean(), 849)).toEqual([true, true, false]);
+    expect(stars(lean(), 850)).toEqual([false, true, true]);
+    expect(stars(begin(), 599)).toEqual([true, false, false]);
+    expect(stars(begin(), 999)).toEqual([true, true, false]);
+  });
+
+  it("the box draws her stat above 300, not above 400", () => {
+    // Stamina 400 weighs 100 with the mark and 1 without it, against Agility's 200 and 100
+    const share = (s: SeasonState) => {
+      let n = 0;
+      for (let i = 0; i < 600; i++)
+        if (
+          rollBoxStat(ctx, { ...even(1), agility: 500, stamina: 400 }, `d${i}`, "h", s)?.stat ===
+          "stamina"
+        )
+          n++;
+      return n / 600;
+    };
+    expect(share(lean())).toBeGreaterThan(0.25);
+    expect(share(begin())).toBeLessThan(0.05);
+  });
+});
+
 describe("what the boxes give", () => {
   const grandparent = {
     falconessId: "azora",
@@ -169,8 +262,10 @@ describe("the rivals", () => {
     for (const falconessId of ctx.content.falconess.keys()) {
       const s = begin({ falconessId });
       for (const goal of seasonGoalsOf(ctx, s)) {
+        // ADR-0048: against the goal's own field in these seasons, where it has one
+        const usual = { ...goal, fieldPm: goal.leanFieldPm ?? goal.fieldPm };
         const field = (state: SeasonState) =>
-          goalRaceSetup(ctx, state, goal)
+          goalRaceSetup(ctx, state, usual)
             .entries.filter((e) => e.runnerId.startsWith("rival-"))
             .reduce((a, e) => a + total({ ...e.stats }), 0);
         const ratio = field({ ...s, leanStats: true }) / field(s);
