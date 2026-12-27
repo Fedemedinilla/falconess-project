@@ -1,0 +1,41 @@
+{
+  "id": "steinhaus-two-kilos",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "steinhaus",
+    "minBond": 10
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.steinhaus-two-kilos",
+  "options": [
+    {
+      "textKey": "ev.steinhaus-two-kilos.opt0",
+      "resultKey": "ev.steinhaus-two-kilos.opt0.end",
+      "effects": {
+        "stats": {
+          "stamina": 6
+        },
+        "fatigue": 10
+      }
+    },
+    {
+      "textKey": "ev.steinhaus-two-kilos.opt1",
+      "resultKey": "ev.steinhaus-two-kilos.opt1.end",
+      "effects": {
+        "stats": {
+          "intelligence": 3
+        },
+        "bond": {
+          "steinhaus": 10
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [8, 16],
+    "maxOccurrences": 1
+  }
+}

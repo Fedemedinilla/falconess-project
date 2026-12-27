@@ -1,0 +1,41 @@
+{
+  "id": "koryu-stopwatch",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "koryu",
+    "minBond": 10
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.koryu-stopwatch",
+  "options": [
+    {
+      "textKey": "ev.koryu-stopwatch.opt0",
+      "resultKey": "ev.koryu-stopwatch.opt0.end",
+      "effects": {
+        "stats": {
+          "intelligence": 5
+        },
+        "bond": {
+          "koryu": 5
+        }
+      }
+    },
+    {
+      "textKey": "ev.koryu-stopwatch.opt1",
+      "resultKey": "ev.koryu-stopwatch.opt1.end",
+      "effects": {
+        "stats": {
+          "agility": 6
+        },
+        "fatigue": 10
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [6, 14],
+    "maxOccurrences": 1
+  }
+}

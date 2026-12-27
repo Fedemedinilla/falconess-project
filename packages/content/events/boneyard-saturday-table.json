@@ -1,0 +1,38 @@
+{
+  "id": "boneyard-saturday-table",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "boneyard",
+    "minBond": 40
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.boneyard-saturday-table",
+  "options": [
+    {
+      "textKey": "ev.boneyard-saturday-table.opt0",
+      "resultKey": "ev.boneyard-saturday-table.opt0.end",
+      "effects": {
+        "fatigue": -10,
+        "bond": {
+          "boneyard": 10
+        }
+      }
+    },
+    {
+      "textKey": "ev.boneyard-saturday-table.opt1",
+      "resultKey": "ev.boneyard-saturday-table.opt1.end",
+      "effects": {
+        "stats": {
+          "courage": 5
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [26, 34],
+    "maxOccurrences": 1
+  }
+}

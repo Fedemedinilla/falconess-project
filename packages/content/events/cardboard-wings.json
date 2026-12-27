@@ -1,0 +1,33 @@
+{
+  "id": "cardboard-wings",
+  "version": 1,
+  "source": {
+    "kind": "random"
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.cardboard-wings",
+  "options": [
+    {
+      "textKey": "ev.cardboard-wings.opt0",
+      "resultKey": "ev.cardboard-wings.opt0.end",
+      "effects": {
+        "stats": {
+          "technique": 5
+        }
+      }
+    },
+    {
+      "textKey": "ev.cardboard-wings.opt1",
+      "resultKey": "ev.cardboard-wings.opt1.end",
+      "effects": {
+        "fatigue": -15
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [17, 23],
+    "maxOccurrences": 1
+  }
+}

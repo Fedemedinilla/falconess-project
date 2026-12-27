@@ -1,0 +1,38 @@
+{
+  "id": "steinhaus-sign",
+  "version": 1,
+  "source": {
+    "kind": "crew",
+    "manufacturer": "steinhaus",
+    "minBond": 40
+  },
+  "weight": 10,
+  "rulesets": ["v5"],
+  "short": true,
+  "textKey": "ev.steinhaus-sign",
+  "options": [
+    {
+      "textKey": "ev.steinhaus-sign.opt0",
+      "resultKey": "ev.steinhaus-sign.opt0.end",
+      "effects": {
+        "fatigue": -20
+      }
+    },
+    {
+      "textKey": "ev.steinhaus-sign.opt1",
+      "resultKey": "ev.steinhaus-sign.opt1.end",
+      "effects": {
+        "stats": {
+          "stamina": 5
+        },
+        "bond": {
+          "steinhaus": 5
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "turnRange": [30, 38],
+    "maxOccurrences": 1
+  }
+}

@@ -134,6 +134,45 @@ describe("MVP content", () => {
     }
   });
 
+  describe("short events (ADR-0051)", () => {
+    const short = [...idx.events.values()].filter((e) => e.short);
+
+    it("are ten of v5, each crew of the phone's hangar with two, one after a race without a podium", () => {
+      expect(short).toHaveLength(10);
+      const crews = short.flatMap((e) => (e.source.kind === "crew" ? [e.source.manufacturer] : []));
+      expect(crews.sort()).toEqual(
+        ["altair", "boneyard", "koryu", "steinhaus"].flatMap((m) => [m, m]),
+      );
+      expect(short.filter((e) => e.source.kind === "race-result")).toHaveLength(1);
+      for (const e of short) {
+        expect(e.rulesets, e.id).toEqual(["v5"]);
+        expect(e.auto, e.id).toBeUndefined();
+        expect(e.conditions.maxOccurrences, e.id).toBe(1);
+      }
+    });
+
+    it("both options give something, never the mood (E1), and say how they end", () => {
+      for (const e of short) {
+        expect(e.options, e.id).toHaveLength(2);
+        for (const o of e.options) {
+          expect(o.resultKey, e.id).toBeDefined();
+          expect(o.effects.mood, e.id).toBe(0);
+          const stats = Object.values(o.effects.stats);
+          expect(
+            stats.every((v) => v > 0 && v <= 6),
+            e.id,
+          ).toBe(true);
+          expect(stats.length > 0 || o.effects.fatigue < 0, e.id).toBe(true);
+        }
+      }
+    });
+
+    it("a crew's come only once she has a bond with it: a companion's, never the others'", () => {
+      for (const e of short)
+        if (e.source.kind === "crew") expect(e.source.minBond, e.id).toBeGreaterThan(0);
+    });
+  });
+
   describe("luck events (auto, ruleset v2; ADR-0006 «Eventos al azar: balance»)", () => {
     const luck = [...idx.events.values()].filter((e) => e.auto);
     const goalTurns = new Set(
