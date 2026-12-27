@@ -26,6 +26,7 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     optionalRaces: ___,
     leanStats,
     companions,
+    shortEvents,
     ...rest
   } = start;
   const races =
@@ -35,9 +36,10 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     repertoire: true,
     bondByPosition: true,
     ...(races ? { optionalRaces: true as const } : {}),
-    // ADR-0046 and ADR-0047: not set here yet; a start that carries them keeps the schema's order
+    // ADR-0046, ADR-0047 and ADR-0051: not set here; a start that carries them keeps the order
     ...(leanStats === undefined ? {} : { leanStats }),
     ...(companions === undefined ? {} : { companions }),
+    ...(shortEvents === undefined ? {} : { shortEvents }),
   };
 }
 

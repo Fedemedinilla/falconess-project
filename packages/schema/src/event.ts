@@ -26,6 +26,8 @@ const ChanceBranch = z.strictObject({
 export const EventOption = z.strictObject({
   textKey: TextKey,
   effects: EventEffects.prefault({}),
+  /** ADR-0051: how the choice ends, read right after it and logged with the event. */
+  resultKey: TextKey.optional(),
   /** Optional random branches; probabilities must sum to 1. Uses stream `events`. */
   chance: z.array(ChanceBranch).optional(),
 });
@@ -75,6 +77,11 @@ export const GameEvent = z
      * Exactly one option, which may have chance branches.
      */
     auto: z.boolean().optional(),
+    /**
+     * ADR-0051: a short event of the season, only where the `start` carries `shortEvents`. Filtered
+     * before any draw, so a season without the mark replays as it was played.
+     */
+    short: z.literal(true).optional(),
     textKey: TextKey,
     options: z.array(EventOption).min(1).max(3),
   })

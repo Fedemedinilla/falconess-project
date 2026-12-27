@@ -59,7 +59,7 @@ export type ResolvedEvent = {
   readonly effects: readonly EventEffects[];
   /**
    * The notes the sim logged for it, in order (season/events.ts): the event's text, an auto
-   * event's option text (the player saw no dialog), the branch's text.
+   * event's option text (the player saw no dialog), how the option ends, the branch's text.
    */
   readonly noteKeys: readonly string[];
   /** Its stat effects summed over the blocks, in `STAT_ORDER`, zeros left out. */
@@ -78,6 +78,7 @@ export function resolveLoggedEvent(
   const effects = branch ? [option.effects, branch.effects] : [option.effects];
   const noteKeys = [event.textKey];
   if (logged.auto) noteKeys.push(option.textKey);
+  if (option.resultKey !== undefined) noteKeys.push(option.resultKey);
   if (branch?.textKey !== undefined) noteKeys.push(branch.textKey);
   const stats = STAT_ORDER.map((stat) => ({
     stat,

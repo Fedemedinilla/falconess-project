@@ -15,6 +15,7 @@ import { settleSeason } from "../game/account";
 import type { ActiveRun } from "../game/controller";
 import { useGame } from "../game/useGame";
 import { EventDialog } from "../screens/EventDialog";
+import { EventEnding } from "../screens/EventEnding";
 import { gameText } from "../text/ui";
 import { cx } from "../ui/cx";
 import { useHidden } from "../ui/visibility";
@@ -230,6 +231,8 @@ export function RunView({
         );
       case "event":
         return <EventDialog />;
+      case "event-end":
+        return <EventEnding step={l.step} option={l.option} onDone={() => cmd.complete(l.key)} />;
     }
   };
   /**

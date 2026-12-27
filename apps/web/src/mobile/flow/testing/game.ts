@@ -29,12 +29,18 @@ export type TestGame = {
   readonly cards: InspirationStore;
 };
 
-/** A new game and its stores on one memory store (`seed`: what the store holds at first). */
-export function testGame(seed: Readonly<Record<string, string>> = {}): TestGame {
+/**
+ * A new game and its stores on one memory store (`seed`: what the store holds at first; `load`: its
+ * content, the game's own unless a test brings fixtures).
+ */
+export function testGame(
+  seed: Readonly<Record<string, string>> = {},
+  load: typeof loadSeasonContent = loadSeasonContent,
+): TestGame {
   const kv = memoryStore(seed);
   return {
     kv,
-    game: new GameController(loadSeasonContent, kv),
+    game: new GameController(load, kv),
     weeks: new WeekStore(kv),
     story: createStoryStore(kv),
     cards: new InspirationStore(kv),

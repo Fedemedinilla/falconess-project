@@ -1,8 +1,10 @@
-import type { Position } from "@falconess/schema";
+import { loadSeasonContent } from "@falconess/content";
+import { GameEvent, type Position } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
 import type { WeekActionInput } from "../../screens/model/position";
 import type { Pace } from "../pace";
-import { beatsOf } from "./beats";
+import { beatsOf, eventGain } from "./beats";
+import { deriveFlow } from "./derive";
 import { parents } from "./testing/bots";
 import {
   commit,
@@ -489,6 +491,70 @@ describe("a v2 event (C19)", () => {
     expect(queue(t, INITIAL_UI)).toEqual(["fx:all:sleep-poor", "event", "idle"]);
     expect(beats(t, INITIAL_UI)[1]?.key).toBe("event:caracara-scrap-run/3");
     const mine = commit(t, { kind: "event:choose", option: 0 });
+    expect(queue(t, mine)).toEqual(["fx:all:bond", "idle"]);
+  });
+});
+
+describe("a short event (ADR-0051)", () => {
+  const FIXTURE = GameEvent.parse({
+    id: "test-short",
+    version: 1,
+    source: { kind: "random" },
+    weight: null,
+    fixedTurn: 1,
+    rulesets: ["v5"],
+    short: true,
+    textKey: "test.short",
+    options: [
+      {
+        textKey: "test.a",
+        resultKey: "test.a.end",
+        effects: { stats: { technique: 5 }, bond: { koryu: 5 } },
+      },
+      { textKey: "test.b", effects: { bond: { koryu: 5 } } },
+    ],
+  });
+  /** A season of v5 waiting on the event, after its first week. */
+  const waiting = () => {
+    const t = testGame({}, (version) => {
+      const content = loadSeasonContent(version);
+      const events = new Map([...content.events, [FIXTURE.id, FIXTURE] as const]);
+      return { ...content, events, getEvent: (id) => events.get(id) ?? content.getEvent(id) };
+    });
+    const start = {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: HANGAR,
+      parents: [],
+      shortEvents: true,
+    };
+    const inputs = [start, { kind: "rest" }];
+    const save = { schemaVersion: 1, rulesetVersion: "v5", seed: "1", inputs };
+    expect(t.game.loadText(JSON.stringify(save))).toBe(true);
+    expect(stateOf(t).pendingEvent?.eventId).toBe("test-short");
+    return t;
+  };
+
+  it("shows how the chosen option ends, then its effects", () => {
+    const t = waiting();
+    const mine = commit(t, { kind: "event:choose", option: 0 });
+    expect(queue(t, mine)).toEqual(["event-end", "fx:all:bond", "idle"]);
+    const ending = beats(t, mine)[0];
+    if (ending?.kind !== "event-end") throw new Error("no ending");
+    expect(ending.option.resultKey).toBe("test.a.end");
+    // no effect after it shows a stat or the vigor: the ending does
+    expect(eventGain(ending.step)).toEqual({ stats: [{ stat: "technique", delta: 5 }], vigor: 0 });
+    const flow = deriveFlow(t.game.context(), factsFor(t), mine);
+    expect(flow.layer?.kind).toBe("event-end");
+    expect(flow.canAct).toBe(false);
+    // read once: the effects come next
+    const read = reduceUi(mine, { type: "done", keys: [ending.key] });
+    expect(queue(t, read)).toEqual(["fx:all:bond", "idle"]);
+  });
+
+  it("an option without an ending goes straight to its effects", () => {
+    const t = waiting();
+    const mine = commit(t, { kind: "event:choose", option: 1 });
     expect(queue(t, mine)).toEqual(["fx:all:bond", "idle"]);
   });
 });

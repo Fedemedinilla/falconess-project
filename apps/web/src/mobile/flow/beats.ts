@@ -4,8 +4,8 @@
  * is scoped to the run: a committed step's and a decided week's carry the fingerprint, a scene's
  * and a card's the seed, an event's its turn. Pure and text-free (flow/imports.test.ts).
  */
-import type { StoryScene } from "@falconess/schema";
-import type { SimContext } from "@falconess/sim";
+import type { StatName, StoryScene } from "@falconess/schema";
+import { type SimContext, STAT_ORDER } from "@falconess/sim";
 import type { Step } from "../../game/controller";
 import { type InspirationScene, inspirationCard } from "../inspirationScene";
 import { type WeekFx, type WeekFxPart, weekFx } from "../weekFx";
@@ -53,6 +53,7 @@ export function followsMotion(beat: Beat): boolean {
     case "fx":
     case "inspiration":
     case "event":
+    case "event-end":
     case "position":
       return true;
     case "emblem":
@@ -79,6 +80,35 @@ function racing(record: WeekRecord | undefined, ended: boolean): boolean {
 
 function cardBeat(card: InspirationScene): Beat {
   return { kind: "inspiration", key: `insp:${card.key}`, card };
+}
+
+/** ADR-0051: the ending of the option this step chose, if its event has one. */
+function endingBeat(ctx: SimContext, step: Step, key: string): Beat | undefined {
+  const pending = step.before.pendingEvent;
+  if (step.input.kind !== "event:choose" || !pending) return undefined;
+  const option = ctx.content.events.get(pending.eventId)?.options[step.input.option];
+  if (option?.resultKey === undefined) return undefined;
+  return { kind: "event-end", key, step, option };
+}
+
+/**
+ * What an answered event gave her that no effect after it shows: her stats and her vigor, as the
+ * week moved them (a stat at its cap gives less than the option said; an inspiration of the next
+ * week is not the event's).
+ */
+export function eventGain(step: Step): {
+  readonly stats: readonly { readonly stat: StatName; readonly delta: number }[];
+  readonly vigor: number;
+} {
+  // the answer extends the entry of the week it closes, the last one before it
+  const week = step.before.log.length - 1;
+  const was = step.before.log[week]?.deltas;
+  const now = step.after.log[week]?.deltas;
+  const stats = STAT_ORDER.map((stat) => ({
+    stat,
+    delta: (now?.[stat] ?? 0) - (was?.[stat] ?? 0),
+  })).filter((s) => s.delta !== 0);
+  return { stats, vigor: step.before.fatigue - step.after.fatigue };
 }
 
 /**
@@ -149,6 +179,7 @@ export function beatsOf(ctx: SimContext, f: FlowFacts, ui: UiState): readonly Be
     const race = addedRace(unread);
     // a goal race's action already moved the vigor before «Correr»; an optional race spends it itself
     let landed = race !== undefined && race.optional === undefined;
+    push(endingBeat(ctx, unread, k("event-end")));
     if (!race) {
       const tb = trainBeat(ctx, unread, "step", k("result"));
       landed = tb !== undefined;

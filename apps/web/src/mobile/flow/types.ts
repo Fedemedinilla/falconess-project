@@ -4,6 +4,7 @@
  * modules that reach the text tables come in with `import type` only.
  */
 import type {
+  EventOption,
   OptionalOffer,
   Position,
   SeasonState,
@@ -101,8 +102,15 @@ export type Beat =
   | { readonly kind: "enter"; readonly key: string; readonly fp: string }
   /** Instant: a scene seen in another season is passed by, with a notice. */
   | { readonly kind: "pass"; readonly key: string; readonly scene: StoryScene }
-  /** v1/v2: the event dialog acts by itself. */
+  /** v1/v2 and the short events (ADR-0051): the event dialog acts by itself. */
   | { readonly kind: "event"; readonly key: string }
+  /** ADR-0051: how the option she chose ends, before its effects. */
+  | {
+      readonly kind: "event-end";
+      readonly key: string;
+      readonly step: Step;
+      readonly option: EventOption;
+    }
   | { readonly kind: "inspiration"; readonly key: string; readonly card: InspirationScene }
   | {
       readonly kind: "scene";
@@ -184,7 +192,13 @@ export type Layer =
       readonly replay: boolean;
     }
   | { readonly kind: "emblem"; readonly key: string; readonly fadeIn: boolean }
-  | { readonly kind: "event"; readonly key: string };
+  | { readonly kind: "event"; readonly key: string }
+  | {
+      readonly kind: "event-end";
+      readonly key: string;
+      readonly step: Step;
+      readonly option: EventOption;
+    };
 
 /** Which week the HUD shows (O3, critic b1): read from the beat, never from the last step. */
 export type HudView = {

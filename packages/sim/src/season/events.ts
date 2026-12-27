@@ -51,6 +51,16 @@ function inRuleset(d: Draft, e: GameEvent): boolean {
 }
 
 /**
+ * ADR-0051: a short event needs the mark of the season's `start`, and never comes the week a goal
+ * ends the season: nothing follows it.
+ */
+function shortAllowed(d: Draft, e: GameEvent): boolean {
+  if (e.short !== true) return true;
+  const failed = d.lastRace?.turn === d.turn && d.lastRace.outcome === "goal-failed";
+  return d.shortEvents === true && !failed;
+}
+
+/**
  * Events eligible this turn, sorted by id for a stable draw order. Events limited to other
  * rulesets are left out before any draw, so they never shift an older run's draws.
  */
@@ -61,7 +71,8 @@ export function eligibleEvents(
   const story: GameEvent[] = [];
   const weighted: GameEvent[] = [];
   for (const e of [...ctx.content.events.values()].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    if (!inRuleset(d, e) || !sourceMatches(ctx, d, e) || !conditionsMet(d, e)) continue;
+    if (!inRuleset(d, e) || !shortAllowed(d, e)) continue;
+    if (!sourceMatches(ctx, d, e) || !conditionsMet(d, e)) continue;
     if (e.weight === null) {
       if (e.fixedTurn === d.turn) story.push(e);
     } else weighted.push(e);
@@ -137,7 +148,7 @@ export function applyEffects(ctx: SimContext, d: Draft, fx: EventEffects): void 
 /**
  * Apply one option of an event: its effects, then a chance branch drawn on stream `events`; count
  * it in `eventHistory` and log it (ADR-0006 D7, D8): the event's text, for an auto event the
- * option's text, the branch's text if it has one, the net mood and vigor causes, and `event`.
+ * option's text, how the option ends (ADR-0051) and the branch's text if they have one, the net mood and vigor causes, and `event`.
  */
 function applyEventOption(
   ctx: SimContext,
@@ -165,6 +176,7 @@ function applyEventOption(
   d.eventHistory[e.id] = (d.eventHistory[e.id] ?? 0) + 1;
   note(d, e.textKey);
   if (e.auto) note(d, opt.textKey);
+  if (opt.resultKey !== undefined) note(d, opt.resultKey);
   if (branchText !== undefined) note(d, branchText);
   if (d.mood !== mood) note(d, d.mood > mood ? "log.mood.event.up" : "log.mood.event.down");
   if (d.fatigue !== fatigue)

@@ -289,6 +289,18 @@ function shownOf(
     }
     case "event":
       return { ...plain, screen: menu, mode: "menu", layer: { kind: "event", key: beat.key } };
+    case "event-end": {
+      // the week it belongs to, as its effects show it right after
+      const hud = hudOf(step?.before ?? state);
+      const { key, step: answered, option } = beat;
+      return {
+        ...plain,
+        hud: ended ? undefined : hud,
+        screen: ended ? { kind: "end", inert: true } : menu,
+        mode: ended ? "end" : "menu",
+        layer: { kind: "event-end", key, step: answered, option },
+      };
+    }
     case "inspiration":
       return {
         ...plain,
