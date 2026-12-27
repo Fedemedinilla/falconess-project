@@ -272,6 +272,7 @@ export function buildContentIndex(raw: RawContent): ContentIndex {
     needText(e.textKey, w);
     e.options.forEach((o, i) => {
       needText(o.textKey, `${w}.options[${i}]`);
+      if (o.resultKey !== undefined) needText(o.resultKey, `${w}.options[${i}]`);
       needEffects(o.effects, w);
       o.chance?.forEach((b, j) => {
         if (b.textKey !== undefined) needText(b.textKey, `${w}.options[${i}].chance[${j}]`);

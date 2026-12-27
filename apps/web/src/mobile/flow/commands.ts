@@ -125,6 +125,7 @@ export function flowCommands(p: FlowPorts): Commands {
     if (t.key !== key) return;
     switch (t.kind) {
       case "train-result":
+      case "event-end":
         break;
       case "fx":
         // the action's part leaves the step unread: the race part reads it

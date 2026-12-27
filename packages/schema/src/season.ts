@@ -79,6 +79,10 @@ export const RunInput = z.discriminatedUnion("kind", [
      * season; absent = all of them, as every save made before it.
      */
     companions: z.array(Slug).length(2).optional(),
+    /**
+     * ADR-0051: the season has the short events; absent = none, as every save made before them.
+     */
+    shortEvents: z.literal(true).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -233,6 +237,8 @@ export const SeasonState = z.strictObject({
   leanStats: z.literal(true).optional(),
   /** ADR-0047: the two crews chosen at its `start`; absent = every crew can reach sintonía. */
   companions: z.array(Slug).length(2).optional(),
+  /** ADR-0051: the season has the short events (the mark of its `start`). */
+  shortEvents: z.literal(true).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).

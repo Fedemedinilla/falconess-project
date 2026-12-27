@@ -64,6 +64,8 @@ const OUT: Readonly<Record<Layer["kind"], number>> = {
   emblem: MOTION.emblemOut,
   // a native dialog: it closes at once
   event: 0,
+  // so is the ending of its option (ADR-0051)
+  "event-end": 0,
 };
 
 /** A layer's leave: 0 under reduced motion. */

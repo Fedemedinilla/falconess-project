@@ -240,6 +240,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     ...(input.optionalRaces === undefined ? {} : { optionalRaces: true as const }),
     ...(input.leanStats === undefined ? {} : { leanStats: true as const }),
     ...(input.companions === undefined ? {} : { companions: [...input.companions] }),
+    ...(input.shortEvents === undefined ? {} : { shortEvents: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,
