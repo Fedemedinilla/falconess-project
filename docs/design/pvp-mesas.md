@@ -102,3 +102,29 @@ mejores cajas y con ventaja.
   dos Puntas. Se cambiaron después de probarlas, para comparar crianzas que alguien elegiría.
 - (e) mide solo cajas de Agilidad. Las habilidades y únicas heredadas quedaron afuera.
 - Ánimo parejo y alas de cabecera para todas.
+
+## Con los stats nuevos
+
+Medido el 27/12/2026 con `--new-numbers` (ADR-0046): las mismas ocho crianzas, con 2100 puntos de entrenamiento repartidos en
+la misma proporción y cajas de 14 puntos por estrella en vez de 20. El juego todavía no empieza temporadas así.
+
+Quién gana en (a), 1000 carreras por pista:
+
+| Falconess      | Sprint | Pista de saltos | Travesía |
+| -------------- | ------ | --------------- | -------- |
+| De manual      | 0,0 %  | 24,7 %          | 59,8 %   |
+| Velocista      | 0,0 %  | 67,3 %          | 2,1 %    |
+| Fondista       | 0,0 %  | 3,1 %           | 15,7 %   |
+| Técnica        | 0,1 %  | 0,1 %           | 0,0 %    |
+| Coraje         | 0,0 %  | 0,0 %           | 0,0 %    |
+| Cabeza         | 0,0 %  | 0,0 %           | 0,0 %    |
+| Punta veloz    | 99,9 % | 0,0 %           | 0,5 %    |
+| Punta de fondo | 0,0 %  | 4,8 %           | 21,9 %   |
+- **Sigue sin ganar siempre la misma,** y ahora cada pista tiene otra ganadora: Punta veloz, Velocista y De manual.
+- **El Sprint sigue resuelto** por una sola crianza, y Coraje, Técnica y Cabeza siguen sin ganar. Bajar los stats no
+  arregla eso.
+- **La herencia pesa parecido:** las cajas de 3★ dan 231 puntos en vez de 312 y suman 14,5 puntos de victoria en el
+  Sprint (antes 6,7), 24,7 en la de saltos (29,4) y 27,8 en la Travesía (29,4).
+
+El reparto es proporcional, no el de una temporada jugada: con el freno de arriba, a quien persigue un solo stat le
+cuesta más llegar a esa forma.
