@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 import { t } from "./fixtures";
-import { openSheet, pastTitle, seedTestBoxes, test } from "./mobile-helpers";
+import {
+  openSheet,
+  pastTitle,
+  pickCompanions,
+  seedTestBoxes,
+  test,
+  toHeirs,
+} from "./mobile-helpers";
 import { freezeAt, holdNewAnimations } from "./motion";
 
 /**
@@ -68,13 +75,13 @@ test("a tap on the open slice opens her sheet", async ({ page }) => {
   await expect(steps(page)).toHaveAttribute("data-stage", "sheet");
 });
 
-test("with boxes the sheet leads to the inheritance, and back", async ({ page }) => {
+test("with boxes: the sheet, the companions, the inheritance, and back", async ({ page }) => {
   await seedTestBoxes(page);
   await page.goto("./");
   await pastTitle(page);
   await openSheet(page, "peregrina");
   await expect(page.locator("#m-ficha-empezar")).toContainText(t("ui.m.pick.season"));
-  await page.click("#m-ficha-empezar");
+  await toHeirs(page);
   await expect(page.locator("#m-herencia-paso")).toBeVisible();
   await expect(page.locator("#m-herencia")).toBeVisible();
   await expect(page.locator("#m-herencia-corredora")).toContainText("Peregrina");
@@ -82,17 +89,22 @@ test("with boxes the sheet leads to the inheritance, and back", async ({ page })
     t("ui.m.pick.start", { name: "Peregrina" }),
   );
   await page.click("#m-herencia-volver");
+  await expect(page.locator("#m-companeras [aria-pressed='true']")).toHaveCount(2);
+  await page.click("#m-companeras-volver");
   await expect(steps(page)).toHaveAttribute("data-stage", "sheet");
-  await page.click("#m-ficha-empezar");
+  await toHeirs(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#m-companeras-paso")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(steps(page)).toHaveAttribute("data-stage", "sheet");
 });
 
-test("without boxes the sheet starts the season", async ({ page }) => {
+test("without boxes the companions start the season", async ({ page }) => {
   await page.goto("./");
   await pastTitle(page);
   await openSheet(page, "cernicala");
-  await page.click("#m-ficha-empezar");
+  await pickCompanions(page);
+  await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toBeVisible();
 });
 

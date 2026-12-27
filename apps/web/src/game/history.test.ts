@@ -82,6 +82,7 @@ describe("two seasons of the same seed are both kept", () => {
     repertoire: true,
     bondByPosition: true,
     optionalRaces: true,
+    leanStats: true,
   };
   const own: readonly RunInput[] = [
     start,

@@ -90,7 +90,13 @@ describe("GameController", () => {
     expect(run?.state.rulesetVersion).toBe("v5");
     expect(game.context().ruleset).toBe(CURRENT_RULESET);
     expect(run?.inputs).toEqual([
-      { kind: "start", falconessId: "peregrina", hangar: [...HANGAR], parents: [] },
+      {
+        kind: "start",
+        falconessId: "peregrina",
+        hangar: [...HANGAR],
+        parents: [],
+        leanStats: true,
+      },
     ]);
     expect(run?.state.turn).toBe(1);
     expect(run?.state.status).toBe("active");
@@ -409,16 +415,20 @@ describe("the mark of her repertoire", () => {
   it("a new season carries it, and comes back the same from storage", () => {
     const store = memoryStore();
     const game = new GameController(seasonContent, store);
-    expect(game.start("peregrina", HANGAR, "mark", "exigente")).toBe(true);
+    const mates = ["koryu", "steinhaus"];
+    expect(game.start("peregrina", HANGAR, "mark", "exigente", [], mates)).toBe(true);
     const [start] = game.getSnapshot().run?.inputs ?? [];
     expect(start).toMatchObject({ kind: "start", repertoire: true, bondByPosition: true });
     expect(start).toHaveProperty("optionalRaces", true); // ADR-0045
     // last in the JSON: a box's id reads the inputs in this order (ADR-0042)
-    expect(Object.keys(start ?? {}).slice(-3)).toEqual([
+    expect(Object.keys(start ?? {}).slice(-5)).toEqual([
       "repertoire",
       "bondByPosition",
       "optionalRaces",
+      "leanStats",
+      "companions",
     ]);
+    expect(game.getSnapshot().run?.state).toMatchObject({ leanStats: true, companions: mates });
     for (let i = 0; i < 4; i++) {
       const s = game.getSnapshot().run?.state;
       if (!s) throw new Error("no run");

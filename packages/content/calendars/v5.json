@@ -1123,107 +1123,127 @@
     "sprint": [
       {
         "stat": "agility",
-        "letter": "C"
+        "letter": "D"
       },
       {
         "stat": "technique",
-        "letter": "D"
+        "letter": "E"
+      },
+      {
+        "stat": "courage",
+        "letter": "E"
       }
     ],
     "steps": [
       {
         "stat": "agility",
-        "letter": "C"
+        "letter": "D"
       },
       {
         "stat": "technique",
-        "letter": "E"
+        "letter": "F"
+      },
+      {
+        "stat": "courage",
+        "letter": "F"
       }
     ],
     "overlook": [
       {
         "stat": "agility",
-        "letter": "B"
+        "letter": "C"
       },
       {
-        "stat": "technique",
+        "stat": "courage",
+        "letter": "E"
+      },
+      {
+        "stat": "intelligence",
         "letter": "E"
       }
     ],
     "ridge": [
       {
         "stat": "agility",
-        "letter": "B"
+        "letter": "C"
+      },
+      {
+        "stat": "courage",
+        "letter": "E"
       },
       {
         "stat": "technique",
-        "letter": "D"
+        "letter": "E"
       }
     ],
     "breakaway": [
       {
         "stat": "agility",
-        "letter": "D"
-      },
-      {
-        "stat": "stamina",
         "letter": "E"
       },
       {
-        "stat": "technique",
+        "stat": "stamina",
+        "letter": "F"
+      },
+      {
+        "stat": "courage",
         "letter": "F"
       }
     ],
     "circuit": [
       {
         "stat": "agility",
+        "letter": "D"
+      },
+      {
+        "stat": "courage",
+        "letter": "F"
+      },
+      {
+        "stat": "technique",
+        "letter": "F"
+      }
+    ],
+    "open-sky": [
+      {
+        "stat": "agility",
         "letter": "C"
+      },
+      {
+        "stat": "stamina",
+        "letter": "D"
       },
       {
         "stat": "technique",
         "letter": "E"
       }
     ],
-    "open-sky": [
-      {
-        "stat": "agility",
-        "letter": "B"
-      },
-      {
-        "stat": "stamina",
-        "letter": "C"
-      },
-      {
-        "stat": "technique",
-        "letter": "D"
-      }
-    ],
     "canyon": [
       {
         "stat": "agility",
-        "letter": "C"
+        "letter": "D"
       },
       {
         "stat": "stamina",
-        "letter": "C"
+        "letter": "D"
       },
       {
-        "stat": "technique",
+        "stat": "courage",
         "letter": "E"
       }
     ],
     "crossing": [
       {
         "stat": "agility",
-        "letter": "B"
-      },
-      {
-        "stat": "stamina",
         "letter": "C"
       },
       {
-        "stat": "technique",
+        "stat": "stamina",
         "letter": "D"
+      },
+      {
+        "stat": "technique",
+        "letter": "E"
       }
     ]
   },

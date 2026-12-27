@@ -1,5 +1,5 @@
 import { expect, t, test } from "./fixtures";
-import { continueRun, settle, skipScene } from "./mobile-helpers";
+import { continueRun, openSheet, pastTitle, settle, skipScene } from "./mobile-helpers";
 
 /**
  * ADR-0049: a season with two companions says so. A v5 run of Cernícala with Kōryū and Altair, at
@@ -61,3 +61,59 @@ test("the crews panel marks her companions and the outing goes only with them", 
   await expect(page.locator("#m-salida-con-koryu")).toBeVisible();
   await expect(page.locator("#m-salida-con-altair")).toBeVisible();
 });
+
+test("a season starts with the two crews the player picks, and none comes chosen", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await pastTitle(page);
+  await openSheet(page, "caracara");
+  await page.click("#m-ficha-empezar");
+  const crews = page.locator("#m-companeras [data-crew]");
+  const start = page.locator("#m-empezar");
+  await expect(crews).toHaveCount(4);
+  await expect(page.locator('#m-companeras [aria-pressed="true"]')).toHaveCount(0);
+  await expect(start).toBeDisabled();
+  await expect(start).toContainText(t("ui.m.mates.missing", { n: 2 }));
+  // Caracara runs long: her recommended pair is Kōryū and Steinhaus
+  for (const crew of ["koryu", "steinhaus"])
+    await expect(page.locator(`#m-companeras [data-crew="${crew}"]`)).toContainText(
+      t("ui.m.mates.advised"),
+    );
+  await expect(page.locator("#m-companeras [data-advised]")).toHaveCount(2);
+
+  // another pair, tapped out of the hangar's order; the third crew waits until one leaves
+  await page.click('#m-companeras [data-crew="steinhaus"]');
+  await expect(start).toBeDisabled();
+  await page.click('#m-companeras [data-crew="boneyard"]');
+  await expect(page.locator('#m-companeras [data-crew="altair"]')).toBeDisabled();
+  await page.click('#m-companeras [data-crew="steinhaus"]');
+  await expect(page.locator('#m-companeras [data-crew="altair"]')).toBeEnabled();
+  await page.click('#m-companeras [data-crew="steinhaus"]');
+  await start.click();
+  await expect(page.locator("#m-semana")).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem("falconess.pruebas.partida"));
+  expect(JSON.parse(saved ?? "{}").inputs[0]).toMatchObject({
+    leanStats: true,
+    companions: ["boneyard", "steinhaus"],
+  });
+});
+
+for (const [width, height] of [
+  [360, 640],
+  [390, 844],
+] as const)
+  test(`the four crews and the button fit at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    await pastTitle(page);
+    await openSheet(page, "peregrina");
+    await page.click("#m-ficha-empezar");
+    await expect(page.locator("#m-empezar")).toBeInViewport({ ratio: 1 });
+    const last = page.locator("#m-companeras [data-crew]").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  });

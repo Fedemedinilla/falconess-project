@@ -31,7 +31,7 @@ import {
 /** What each v4 track asks for (new seasons start there), as its calendar stores it. */
 const DEMANDS: Readonly<Record<string, readonly { stat: string; letter: string }[]>> = JSON.parse(
   readFileSync(
-    fileURLToPath(new URL("../../../packages/content/calendars/v4.json", import.meta.url)),
+    fileURLToPath(new URL("../../../packages/content/calendars/v5.json", import.meta.url)),
     "utf8",
   ),
 ).trackDemands;
@@ -251,6 +251,7 @@ test("a short season to its end, then a new one; the test view is one tap away",
   await toHeirs(page);
   await expect(page.locator("#m-herencia button[data-box]")).toHaveCount(TEST_BOXES.length + 1);
   await page.click("#m-herencia-volver");
+  await page.click("#m-companeras-volver");
   await page.click("#m-ficha-volver");
 
   await openMore(page);
@@ -543,7 +544,7 @@ test("inheritance: up to two of this browser's black boxes go into the new seaso
   await expect(card).toHaveAttribute("data-kind", "start");
   await expect(card.locator("li[data-parent]")).toHaveCount(2);
   await expect(card.locator('li[data-parent="0"]')).toContainText(t("stat.agility"));
-  await expect(card.locator('li[data-parent="0"]')).toContainText("+40");
+  await expect(card.locator('li[data-parent="0"]')).toContainText("+28");
   await page.click("#m-inspiracion-seguir");
   await expect(card).toHaveCount(0);
   await expect(page.locator("#m-semana")).toBeVisible();

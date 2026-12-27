@@ -18,6 +18,7 @@ import { runnerArt } from "./art";
 import { type ExportItem, ExportSheet, entryItem, HistorySheet } from "./Export";
 import { Glyph } from "./Glyph";
 import { GmPanel } from "./GmPanel";
+import { COMPANIONS, Companions } from "./home/Companions";
 import { TileFace, tileLabel } from "./home/Home";
 import h from "./home/Home.module.css";
 import { type PickStage, PickSteps } from "./home/Pick";
@@ -29,8 +30,9 @@ import { LAUNCH_ROSTER } from "./roster";
 
 /**
  * The start of a season in three steps (owner 2026-12-04, R3): pick her in the triptych, read her
- * sheet and the difficulty (the open slice becomes the sheet, `PickSteps`), then the inheritance,
- * a screen of its own. A new player without boxes starts from the sheet. «Empezar» starts a season
+ * sheet and the difficulty (the open slice becomes the sheet, `PickSteps`), then her two companions
+ * (ADR-0049) and last the inheritance, a screen of its own that a new player without boxes does not
+ * see: she starts from the companions. «Empezar» starts a season
  * on the current ruleset with the default hangar and a random seed (the test view keeps the full
  * setup: seed and hangar). A run in storage can be continued from step 1; one that no longer loads
  * says so (`snap.error`, critic b).
@@ -71,7 +73,7 @@ export function SelectScreen({
     if (picked !== runner) onPick?.(picked);
   }, []);
   // owner 2026-12-04: pick (the slices), her sheet (the open slice becomes it), the inheritance
-  const [stage, setStage] = useState<PickStage | "heirs">("pick");
+  const [stage, setStage] = useState<PickStage | "heirs" | "mates">("pick");
   const [dir, setDir] = useState<"in" | "out">();
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -107,7 +109,11 @@ export function SelectScreen({
   // be a parent; picking her takes her own boxes off, and says so
   const [dropped, setDropped] = useState<string>();
   const ownerOf = (id: string) => boxes.find((b) => b.id === id)?.falconessId;
+  const hangar = defaultHangar(content);
+  const [mates, setMates] = useState<readonly string[]>([]);
   const pick = (id: string) => {
+    // another Falconess, another choice: what one crew trains is worth something else to her
+    if (id !== picked) setMates([]);
     setPicked(id);
     onPick?.(id);
     const kept = parents.filter((p) => ownerOf(p) !== id);
@@ -133,7 +139,7 @@ export function SelectScreen({
   })();
 
   const start = () => {
-    if (full || locked.has(picked)) return;
+    if (full || locked.has(picked) || mates.length !== COMPANIONS) return;
     if (GM) {
       const spent = spendForSeason(readEnergy(browserStore(), Date.now()), Date.now());
       if (!spent) return;
@@ -141,19 +147,13 @@ export function SelectScreen({
       setEnergy(spent);
     }
     const chosen = boxes.filter((b) => parents.includes(b.id));
-    game.start(
-      picked,
-      defaultHangar(content),
-      randomSeed(),
-      hasExigente ? difficulty : undefined,
-      chosen,
-    );
+    game.start(picked, hangar, randomSeed(), hasExigente ? difficulty : undefined, chosen, mates);
   };
 
   const name = (id: string) => gameText(content.getFalconess(id).textKey);
   // the game-master build always shows step 3: its panel lives there, and it makes the boxes
   const hasBoxes = boxes.length > 0 || full || GM;
-  const steps = hasBoxes ? 3 : 2;
+  const steps = hasBoxes ? 4 : 3;
   const toSheet = () => {
     setStage("sheet");
     setDir("in");
@@ -162,10 +162,11 @@ export function SelectScreen({
     setStage("pick");
     setDir("out");
   };
-  // «Volver» and Escape go one step back; the inheritance comes back to a still sheet
+  // «Volver» and Escape go one step back; the companions come back to a still sheet
   const back = () => {
     if (stage === "sheet") toPick();
-    else if (stage === "heirs") {
+    else if (stage === "heirs") setStage("mates");
+    else if (stage === "mates") {
       setStage("sheet");
       setDir(undefined);
     }
@@ -178,7 +179,8 @@ export function SelectScreen({
       if (stage === "sheet") {
         setStage("pick");
         setDir("out");
-      } else {
+      } else if (stage === "heirs") setStage("mates");
+      else {
         setStage("sheet");
         setDir(undefined);
       }
@@ -222,8 +224,7 @@ export function SelectScreen({
         disabled={!hasBoxes && short}
         onClick={(e) => {
           if (isRepeatTap(e)) return;
-          if (hasBoxes) setStage("heirs");
-          else start();
+          setStage("mates");
         }}
       >
         {!hasBoxes && short
@@ -258,7 +259,7 @@ export function SelectScreen({
     </>
   );
 
-  if (stage !== "heirs")
+  if (stage !== "heirs" && stage !== "mates")
     return (
       <div className={s.screen}>
         <PickSteps
@@ -300,26 +301,28 @@ export function SelectScreen({
 
   const runnerArtOf = runnerArt(picked);
   const team = content.getManufacturer(content.getFalconess(picked).sponsor);
-  return (
-    <div className={cx(s.screen, p.heirs)} id="m-herencia-paso">
+  const mating = stage === "mates";
+  const head = (
+    <>
       <div className={p.heirHead}>
         <button
           type="button"
           className={p.back}
-          id="m-herencia-volver"
-          aria-label={ui("ui.m.heir.back")}
+          id={mating ? "m-companeras-volver" : "m-herencia-volver"}
+          aria-label={ui(mating ? "ui.m.heir.back" : "ui.m.mates.back")}
           onClick={back}
         >
           <Glyph name="back" size={20} />
         </button>
         <div className={p.plate}>
-          <h1 className={p.plateT}>{ui("ui.m.box.title")}</h1>
+          <h1 className={p.plateT}>{ui(mating ? "ui.m.mates.title" : "ui.m.box.title")}</h1>
           <p className={p.plateS}>
-            {ui("ui.m.pick.step", { n: 3, of: 3 })} · {ui("ui.m.heir.hint")}
+            {ui("ui.m.pick.step", { n: mating ? 3 : 4, of: steps })} ·{" "}
+            {ui(mating ? "ui.m.mates.hint" : "ui.m.heir.hint")}
           </p>
         </div>
       </div>
-      <p className={p.runner} id="m-herencia-corredora">
+      <p className={p.runner} id={mating ? undefined : "m-herencia-corredora"}>
         <span
           className={p.bust}
           aria-hidden="true"
@@ -343,6 +346,46 @@ export function SelectScreen({
           )}
         </span>
       </p>
+    </>
+  );
+  if (mating)
+    return (
+      <div className={cx(s.screen, p.heirs)} id="m-companeras-paso">
+        {head}
+        <div className={p.heirBody}>
+          <Companions
+            ctx={ctx}
+            falconessId={picked}
+            hangar={hangar}
+            chosen={mates}
+            onChange={setMates}
+          />
+        </div>
+        <button
+          type="button"
+          className={p.go}
+          id={hasBoxes ? "m-companeras-seguir" : "m-empezar"}
+          disabled={mates.length !== COMPANIONS || (!hasBoxes && short)}
+          onClick={(e) => {
+            if (isRepeatTap(e)) return;
+            if (hasBoxes) setStage("heirs");
+            else start();
+          }}
+        >
+          {mates.length !== COMPANIONS
+            ? ui("ui.m.mates.missing", { n: COMPANIONS - mates.length })
+            : hasBoxes
+              ? ui("ui.m.mates.go")
+              : ui("ui.m.pick.start", { name: name(picked) })}{" "}
+          {mates.length === COMPANIONS && <span aria-hidden="true">▸</span>}
+          {diffLabel && <span className={p.goSub}>{diffLabel}</span>}
+        </button>
+        {sheets}
+      </div>
+    );
+  return (
+    <div className={cx(s.screen, p.heirs)} id="m-herencia-paso">
+      {head}
       <div className={p.heirBody}>
         {full && (
           <InventoryFull

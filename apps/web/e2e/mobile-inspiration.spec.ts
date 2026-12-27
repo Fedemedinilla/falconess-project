@@ -64,8 +64,8 @@ test("the start's card shows what the grandparents gave too", async ({ page }) =
   await expect(card).toHaveAttribute("data-kind", "start");
   const rows = card.locator("li[data-parent]");
   await expect(rows).toHaveCount(6);
-  // the parents' ★★★ give 60 each; the grandparents', half
-  for (let i = 0; i < 6; i++) await expect(rows.nth(i)).toContainText(i < 2 ? "+60" : "+30");
+  // with leaner stats the parents' ★★★ give 42 each (60 × 0.7); the grandparents', half
+  for (let i = 0; i < 6; i++) await expect(rows.nth(i)).toContainText(i < 2 ? "+42" : "+21");
   await expect(rows.nth(2)).toContainText("Eleonora");
   await expect(rows.nth(5)).toContainText("Alcotana");
   const go = page.locator("#m-inspiracion-seguir");
