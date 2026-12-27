@@ -193,6 +193,30 @@ describe("a ruleset's own growth (ADR-0041)", () => {
   });
 });
 
+describe("the companions the game recommends (ADR-0049)", () => {
+  const cal = loadCalendar("v5");
+  const season = (companions: unknown) =>
+    withCalendar(loadContent(), Calendar.parse({ ...cal, companions }), loadCatalogueCourses());
+
+  it("names a pair for each Falconess with a repertoire, in the order of the hangar", () => {
+    const makers = ["koryu", "boneyard", "altair", "steinhaus"];
+    expect(Object.keys(cal.companions ?? {}).sort()).toEqual(
+      Object.keys(cal.repertoire ?? {}).sort(),
+    );
+    for (const [id, pair] of Object.entries(cal.companions ?? {})) {
+      const at = pair.map((m) => makers.indexOf(m));
+      expect(at[0], id).toBeGreaterThanOrEqual(0);
+      expect(at[1], id).toBeGreaterThan(at[0] ?? 0);
+    }
+  });
+
+  it("needs known names and two different crews", () => {
+    expect(() => season({ nobody: ["koryu", "altair"] })).toThrow(/unknown falconess "nobody"/);
+    expect(() => season({ peregrina: ["koryu", "nope"] })).toThrow(/unknown manufacturer "nope"/);
+    expect(() => season({ peregrina: ["koryu", "koryu"] })).toThrow(/the same crew twice/);
+  });
+});
+
 describe("a Falconess's repertoire (ADR-0042)", () => {
   const cal = loadCalendar("v5");
   const mine = {

@@ -65,6 +65,12 @@ export const Calendar = z
      * here has none, and her workshop sells every generic skill.
      */
     repertoire: z.record(Slug, Repertoire).optional(),
+    /**
+     * ADR-0049: the two crews the game recommends to each Falconess as companions, by Falconess id,
+     * in the hangar's order. Only advice on the screen: the player chooses, and the sim never reads
+     * it. Measured (docs/design/medida-companeras.md), never a rule.
+     */
+    companions: z.record(Slug, z.array(Slug).length(2)).optional(),
   })
   .superRefine((c, ctx) => {
     for (const t of c.monthTrack)
@@ -221,6 +227,15 @@ export function withCalendar(
   for (const id of Object.keys(calendar.growth ?? {}))
     if (!base.falconess.has(id))
       problems.push(`calendars/${calendar.id}: growth: unknown falconess "${id}"`);
+  for (const [id, pair] of Object.entries(calendar.companions ?? {})) {
+    if (!base.falconess.has(id))
+      problems.push(`calendars/${calendar.id}: companions: unknown falconess "${id}"`);
+    for (const m of pair)
+      if (!base.manufacturers.has(m))
+        problems.push(`calendars/${calendar.id}: companions of ${id}: unknown manufacturer "${m}"`);
+    if (pair[0] === pair[1])
+      problems.push(`calendars/${calendar.id}: companions of ${id}: the same crew twice`);
+  }
   problems.push(...repertoireProblems(base, calendar));
   if (problems.length > 0) throw new ContentError(problems);
   const getter =

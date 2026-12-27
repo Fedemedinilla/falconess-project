@@ -234,7 +234,7 @@ export function TrainScreen({
               {card.crews.map((c) => (
                 <div key={c.manufacturer} className={s.crewColRow} data-crew={c.manufacturer}>
                   <CrewFace ctx={ctx} id={c.manufacturer} sync={c.sync} size={46} />
-                  <BondSeg badge={c} />
+                  {c.bonds && <BondSeg badge={c} />}
                   {c.sync && <div className={s.syncTag}>{ui("ui.m.crew.sync")}</div>}
                 </div>
               ))}

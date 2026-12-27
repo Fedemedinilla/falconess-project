@@ -133,6 +133,31 @@ describe("training cards", () => {
     }
   });
 
+  it("say which crews can grow a bond: her companions, or all without them (ADR-0047)", () => {
+    const v5 = simContext("v5");
+    const crewPresence = { "train:agility": ["koryu"], "train:simulator": ["altair"] };
+    const badges = (s: SeasonState) =>
+      trainingCards(v5, { ...s, crewPresence: { ...s.crewPresence, ...crewPresence } })
+        .flatMap((c) => c.crews)
+        .filter((c) => c.manufacturer === "koryu" || c.manufacturer === "altair")
+        .map((c) => [c.manufacturer, c.bonds]);
+    const own = startSeason(v5, "mates", {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+      companions: ["koryu", "boneyard"],
+    });
+    expect(new Map(badges(own) as [string, boolean][])).toEqual(
+      new Map([
+        ["koryu", true],
+        ["altair", false],
+      ]),
+    );
+    const { companions: _, ...free } = own;
+    expect(badges(free).every(([, bonds]) => bonds)).toBe(true);
+  });
+
   it("previews the vigor a training leaves, as the sim applies it", () => {
     const s = start();
     const v = vigorView(ctx, s, "train:agility");

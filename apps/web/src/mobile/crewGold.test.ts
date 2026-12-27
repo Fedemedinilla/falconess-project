@@ -28,6 +28,11 @@ describe("crewGold: what a crew's bond teaches (F-10.7b, ADR-0028 §8)", () => {
     expect(crewGold(v5, s5(100), "koryu")).toEqual({ gold, status: "taught", toGo: 0 });
     expect(crewGold(v5, s5(100, [gold]), "koryu")?.status).toBe("learned");
   });
+  it("nothing from a crew that is not her companion, whose bond never grows (ADR-0047)", () => {
+    const s = { ...s5(60), companions: ["boneyard", "altair"] };
+    expect(crewGold(v5, s, "koryu")).toBeUndefined();
+    expect(crewGold(v5, s, "altair")).toMatchObject({ status: "bond", toGo: 100 });
+  });
   it("nothing on a ruleset without the crews' golds (v4)", () => {
     const v4 = simContext("v4");
     const s = startSeason(v4, "crew-gold", {

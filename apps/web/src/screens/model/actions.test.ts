@@ -1,7 +1,7 @@
 import type { RunInput, SeasonState } from "@falconess/schema";
 import { advanceSeason, RULESET_V1, RULESET_V2, type Ruleset, startSeason } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { getContent } from "../../content/load";
+import { getContent, simContext } from "../../content/load";
 import {
   ACTION_KINDS,
   actionBlock,
@@ -300,6 +300,22 @@ describe("action previews", () => {
       expect(previewGain(actionPreview(ctx, s, "outing"), "agility")).toBeUndefined();
     }
     expect(outingPreview(v2, start(v2, "o", "peregrina")).vigor).toBe(20);
+  });
+
+  it("goes out only with a companion, whatever wings she wears (ADR-0047)", () => {
+    const v5 = simContext("v5");
+    const s = startSeason(v5, "mates", {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: HANGAR,
+      parents: [],
+      companions: ["koryu", "steinhaus"],
+    });
+    for (const equippedFrame of HANGAR)
+      expect([...outingPreview(v5, { ...s, equippedFrame }).crews].sort()).toEqual([
+        "koryu",
+        "steinhaus",
+      ]);
   });
 
   it("gives no mood point when she is already at the top, as the sim keeps it at +2", () => {

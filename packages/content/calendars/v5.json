@@ -1226,5 +1226,17 @@
         "letter": "D"
       }
     ]
+  },
+  "companions": {
+    "alcotana": ["koryu", "boneyard"],
+    "azora": ["koryu", "boneyard"],
+    "caracara": ["koryu", "steinhaus"],
+    "cernicala": ["koryu", "boneyard"],
+    "chimanga": ["koryu", "boneyard"],
+    "eleonora": ["koryu", "steinhaus"],
+    "lanaria": ["koryu", "boneyard"],
+    "mixta": ["koryu", "boneyard"],
+    "peregrina": ["koryu", "boneyard"],
+    "primilla": ["koryu", "boneyard"]
   }
 }

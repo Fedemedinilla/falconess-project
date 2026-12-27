@@ -13,6 +13,7 @@
 import type { SeasonState, StatName, TrainingKind } from "@falconess/schema";
 import {
   type ActionBlock,
+  canBond,
   crewBonusPm,
   facilityLevel,
   inSync,
@@ -178,7 +179,10 @@ export type OutingPreview = {
   /** The mood it gives: +1, or 0 when she is already at the top (the sim keeps mood at +2). */
   readonly mood: number;
   readonly bond: number;
-  /** The crews an outing can go with: the hangar's manufacturers, the equipped frame's first. */
+  /**
+   * The crews an outing can go with: the hangar's manufacturers, the equipped frame's first; with
+   * companions (ADR-0047) only them, the bond with the others never grows.
+   */
   readonly crews: readonly string[];
 };
 
@@ -193,7 +197,7 @@ export function outingPreview(ctx: SimContext, state: SeasonState): OutingPrevie
     vigor: -ctx.ruleset.season.fatigueCost.outing,
     mood: Math.min(1, MOOD_MAX - state.mood),
     bond: ctx.ruleset.season.bondPerOuting,
-    crews,
+    crews: crews.filter((m) => canBond(state, m)),
   };
 }
 
