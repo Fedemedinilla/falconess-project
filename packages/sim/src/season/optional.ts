@@ -15,6 +15,7 @@ import { aptitudeRank } from "../stats.js";
 import { changeFatigue, changeMood, type Draft, note, type SimContext } from "./context.js";
 import { difficultyOf, seasonGoalsOf } from "./difficulty.js";
 import { recordRace } from "./goals.js";
+import { leanStatGain, rivalLevel } from "./lean.js";
 import { raceLossCostsMood } from "./rules.js";
 import { applyStat, softenedGain } from "./training.js";
 
@@ -26,7 +27,7 @@ import { applyStat, softenedGain } from "./training.js";
 type OptionalInput = Extract<RunInput, { kind: "race:optional" }>;
 type Marked = Pick<
   SeasonState,
-  "seed" | "falconessId" | "difficulty" | "optionalRaces" | "distanceAptitude"
+  "seed" | "falconessId" | "difficulty" | "optionalRaces" | "distanceAptitude" | "leanStats"
 >;
 
 const MONTH_WEEKS = 4;
@@ -36,13 +37,21 @@ const MAX_WEEKS_PER_MONTH = 3;
 /** The rules of the optional races, or undefined for a season (or its `start`) without them. */
 export function optionalRacesOf(
   ctx: SimContext,
-  state: Pick<SeasonState, "optionalRaces">,
+  state: Pick<SeasonState, "optionalRaces"> & Partial<Pick<SeasonState, "leanStats">>,
 ): OptionalRaceConstants | undefined {
   if (state.optionalRaces !== true) return undefined;
   const K = ctx.ruleset.season.optionalRaces;
   if (K === undefined || ctx.content.raceOffers === undefined)
     throw new Error(`ruleset ${ctx.ruleset.version} has no optional races`);
-  return K;
+  if (state.leanStats !== true) return K;
+  // ADR-0046: the leaner prize, and rivals to match
+  const [one, two, three] = K.rivalPmByStars;
+  const level = (pm: number) => rivalLevel(ctx, state, pm);
+  return {
+    ...K,
+    statGain: leanStatGain(ctx, state, K.statGain),
+    rivalPmByStars: [level(one), level(two), level(three)],
+  };
 }
 
 /**
@@ -236,7 +245,7 @@ export function runOptionalRace(
 
   for (const stat of rng.shuffle("training", STAT_NAMES).slice(0, 2)) {
     const gain = Math.floor((raw * placePm) / 1000);
-    if (gain > 0) applyStat(ctx, d, stat, softenedGain(ctx, d.stats[stat], gain));
+    if (gain > 0) applyStat(ctx, d, stat, softenedGain(ctx, d.stats[stat], gain, d));
   }
 
   const outcome: RaceOutcome = entry.place === 1 ? "win" : entry.place <= 3 ? "podium" : "lose";

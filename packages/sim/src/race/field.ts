@@ -19,6 +19,7 @@ import { DEFAULT_POSITION, POSITIONS } from "@falconess/schema";
 import { resolveFrameBuild } from "../frame-build.js";
 import type { Ruleset } from "../rulesets/index.js";
 import type { SimContext } from "../season/context.js";
+import { atRivalLevel, goalFieldPm } from "../season/lean.js";
 import { goldOf, skillAvailable } from "../season/workshop.js";
 import { STAT_ORDER } from "../stats.js";
 import { compareIds, firesIn, freezeEntry } from "./entry.js";
@@ -329,8 +330,11 @@ export function goalRaceSetup(
   const course = ctx.content.getCourse(goal.courseId);
   const raceSeed = `${state.seed}/race/${goal.turn}`;
   const player = playerEntryInput(state, position);
-  const named = goal.namedRival;
-  const M = mirrorOf(ctx, goal);
+  const named =
+    goal.namedRival === undefined ? undefined : atRivalLevel(ctx, state, goal.namedRival);
+  const mirror = mirrorOf(ctx, goal);
+  const M = mirror === undefined ? undefined : atRivalLevel(ctx, state, mirror);
+  const fieldPm = goalFieldPm(ctx, state, goal);
   // ADR-0029: the mirror runs in the player's position and a named rival in her own
   const fixed: Record<string, Position> = {};
   if (M !== undefined)
@@ -342,7 +346,7 @@ export function goalRaceSetup(
     turn: goal.turn,
     raceSeed,
     player,
-    ...(goal.fieldPm === undefined ? {} : { fieldPm: goal.fieldPm }),
+    ...(fieldPm === undefined ? {} : { fieldPm }),
     ...(goal.field === undefined ? {} : { specialists: goal.field }),
     ...(Object.keys(fixed).length === 0 ? {} : { fixedPositions: fixed }),
   });

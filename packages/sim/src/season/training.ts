@@ -13,6 +13,7 @@ import { crewBonusPm } from "./crew-sync.js";
 import { statCap } from "./difficulty.js";
 import { seasonKnobsOf } from "./draft-knobs.js";
 import { addBond, rollCrewHints } from "./hangar.js";
+import { statConstants } from "./lean.js";
 import {
   moodDriftPm,
   restOptions,
@@ -31,7 +32,7 @@ type GainState = Pick<
   SeasonState,
   "facilityUses" | "crewPresence" | "falconessId" | "mood" | "stats"
 > &
-  Partial<Pick<SeasonState, "bond">>;
+  Partial<Pick<SeasonState, "bond" | "leanStats">>;
 
 /**
  * gain = floor(base[level] × (1 + Σ crewBonus) × m_train_mood × (1 + growth)): one floor at the
@@ -46,7 +47,7 @@ export function trainingGain(
   stat: StatName,
 ): number {
   const level = facilityLevel(ctx, d.facilityUses[kind]);
-  const base = ctx.ruleset.season.trainBase[level - 1] ?? 8;
+  const base = statConstants(ctx, d).trainBase[level - 1] ?? 8;
   const crews = d.crewPresence[kind] ?? [];
   let crewBonus = 0;
   for (const m of crews) crewBonus += crewBonusPm(ctx, m, d.bond?.[m] ?? 0);
@@ -62,10 +63,16 @@ export type StatGain = { readonly stat: StatName; readonly gain: number };
  * A raw gain `raw` on a stat at `value` after the ruleset's diminishing returns (`growthBands`):
  * the raw points are spent band by band, each band's points counting its ‰, so a gain that
  * crosses a threshold pays full up to it and the rest at the band's rate. One floor at the end;
- * at least 1. Without bands the raw gain is returned unchanged (v1, v2).
+ * at least 1. Without bands the raw gain is returned unchanged (v1, v2). `state` is the season it
+ * belongs to: its mark says which bands (ADR-0046); absent, the ruleset's.
  */
-export function softenedGain(ctx: SimContext, value: number, raw: number): number {
-  const bands = ctx.ruleset.season.growthBands;
+export function softenedGain(
+  ctx: SimContext,
+  value: number,
+  raw: number,
+  state: Partial<Pick<SeasonState, "leanStats">> = {},
+): number {
+  const bands = statConstants(ctx, state).growthBands;
   if (bands === undefined || bands.length === 0) return raw;
   let at = value * 1000; // milli-points
   let left = raw * 1000; // raw milli-points still to spend
@@ -96,18 +103,19 @@ export function softenedGain(ctx: SimContext, value: number, raw: number): numbe
  */
 export function trainingGains(ctx: SimContext, state: GainState, kind: TrainingKind): StatGain[] {
   const S = ctx.ruleset.season;
+  const L = statConstants(ctx, state);
   const soft = (stat: StatName, raw: number): StatGain => ({
     stat,
-    gain: softenedGain(ctx, state.stats[stat], raw),
+    gain: softenedGain(ctx, state.stats[stat], raw, state),
   });
   const out: StatGain[] = [];
   let g: number;
   if (kind === "train:risk-flight") {
     g = trainingGain(ctx, state, kind, "courage");
-    out.push(soft("courage", scale(g, S.riskFlightCourage)));
+    out.push(soft("courage", scale(g, L.riskFlightCourage)));
     // a draft can turn the risk flight's agility off (riskFlightAgility 0) for its own pairs
-    if (S.riskFlightAgility > 0 || !("seasonKnobs" in ctx.ruleset))
-      out.push(soft("agility", scale(g, S.riskFlightAgility)));
+    if (L.riskFlightAgility > 0 || !("seasonKnobs" in ctx.ruleset))
+      out.push(soft("agility", scale(g, L.riskFlightAgility)));
   } else {
     const primary = ctx.ruleset.trainingStat[kind];
     g = trainingGain(ctx, state, kind, primary);

@@ -383,6 +383,21 @@ estrellas:
 
 Rango: ganar una ★★★ da 40 puntos (una meta, 100) y 132 de stats; quedar última, 16 y 52.
 
+### Stats más bajos (ADR-0046, `season.leanStats`; solo con la marca `leanStats`)
+
+Intención: que llegar al tope de una stat sea un logro y deje otras flojas. Las fórmulas son las mismas; la marca
+cambia sus constantes (`season/lean.ts`):
+
+- entrenamiento: `trainBase` 31, 36, 40, 44 y 48 por nivel (eran 44 a 76);
+- freno: `growthBands` 700 ‰ desde 600 y 400 ‰ desde 900 (eran 750 y 500);
+- vuelo de riesgo: `riskFlightCourage` 1300 y `riskFlightAgility` 300 (eran 1800 y 450);
+- herencia, abuelas e inspiraciones: `statInheritPerStar` 14 (eran 20);
+- carreras opcionales: `optionalStatGain` 46 en lugar de `statGain` 66;
+- rivales: `fieldPm′ = fl(fieldPm × rivalPm, 1000)` con `rivalPm` 720 (una meta sin `fieldPm` cuenta como 1000), y lo
+  mismo con el `floorPm` de la Némesis y de una rival con nombre y con cada `rivalPmByStars`.
+
+Rango: la semana que daba 70 da 48. La jugadora de referencia termina Normal con 2318 en total, contra 3055.
+
 ### Kit y pistas de la v5 (ADR-0028 §8)
 
 Intención: que cada Falconess compre distinto, como una trainee de Umamusume con sus habilidades

@@ -306,12 +306,15 @@ Se trabaja en paralelo, sin cambiar el foco:
 
   Los kits se vuelven a medir después de la tanda 3 (`docs/design/medida-repertorio.md`).
 - 🟡 **Tanda 3: que Coraje e Inteligencia se noten, temporadas más largas y metas mejor repartidas** (dueño,
-  2026-12-24). Son diez PR, de a uno:
+  2026-12-24). De a un PR:
   - ✅ la dorada del vínculo se dispara en su posición (ADR-0043, #229);
   - ✅ Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada (✅ #231), cómo se ve en la
     carrera (✅ #232) y sus números (✅ #233);
-  - 🟡 las carreras opcionales (ADR-0045): el motor (✅ #234), cinco formas de jugarlas y su reporte (✅ #235) y la
-    pantalla, en dos partes (✅ #236, 🟡 #237);
+  - ✅ las carreras opcionales (ADR-0045): el motor (✅ #234), cinco formas de jugarlas y su reporte (✅ #235) y la
+    pantalla, en dos partes (✅ #236, ✅ #237);
+  - 🟡 stats más bajos y dos compañeras (dueño, 2026-12-27), en cinco PR: 🟡 los stats, apagados (ADR-0046); ⬜ las
+    dos compañeras, apagadas; ⬜ la medida; ⬜ la calibración de notas, cajas y metas; ⬜ la pantalla, que enciende
+    todo;
   - ⬜ unos diez eventos cortos con dos opciones: el contenido y su encendido (dos PR);
   - ⬜ las metas, al final, porque todo lo anterior mueve la dificultad.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
