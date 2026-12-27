@@ -12,9 +12,9 @@ Medido el 27/12/2026 con la v5, antes de que el juego empezara así. «Hoy», en
   mismas de siempre.
 - **Temporadas:** `pnpm sim:season-batch`.
 - **Formas de correr opcionales:** `pnpm exec tsx apps/cli/src/race-plan-report.ts`.
-- **Mesas de PvP:** `pnpm exec tsx apps/web/scripts/pvp-tables.ts a 1000 --new-numbers`.
+- **Mesas de PvP:** `pnpm exec tsx apps/web/scripts/pvp-tables.ts a 1000`.
 
-Desde ADR-0049 las tres primeras empiezan siempre con los números nuevos, como el juego.
+Desde ADR-0049 todas empiezan siempre con los números nuevos, como el juego.
 
 ## La jugadora de referencia y su par
 

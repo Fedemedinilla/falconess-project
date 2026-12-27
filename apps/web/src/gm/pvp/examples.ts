@@ -8,10 +8,10 @@ import type { SimContext } from "@falconess/sim";
 import { gmBox } from "../boxes";
 import { type Creation, drawnLetters, finish, newDraft, problemsOf } from "./creation";
 
-/** What a finished season's training leaves over the five stats (measured, `sim:season-batch`). */
-export const BUDGET = 2800;
-/** The same with the leaner stats (ADR-0046, `sim:season-batch -- --new-numbers`). */
-export const LEAN_BUDGET = 2100;
+/** What each breed below adds up to: what a season's training left before the leaner stats. */
+export const WRITTEN = 2800;
+/** What it leaves now (ADR-0046, measured with `sim:season-batch`): `breed` spends this. */
+export const BUDGET = 2100;
 
 type Stars = 1 | 2 | 3;
 type BoxOrder = {
@@ -28,8 +28,6 @@ export type Breed = {
   readonly stats: readonly [number, number, number, number, number];
   readonly skills: readonly string[];
   readonly position?: Position;
-  /** Raised with the leaner stats (`lean`). */
-  readonly leanStats?: true;
 };
 
 const boxOf = (ctx: SimContext, o: BoxOrder, tag: string): BlackBox =>
@@ -45,30 +43,12 @@ const boxOf = (ctx: SimContext, o: BoxOrder, tag: string): BlackBox =>
     tag,
   });
 
-/** The breed as a Falconess of the page, with the letters her luck draws. */
-export function breed(ctx: SimContext, b: Breed, seed = "mesa"): Creation {
-  const [agility, stamina, technique, courage, intelligence] = b.stats;
-  const stats: FalconessStats = { agility, stamina, technique, courage, intelligence };
-  const first = newDraft(ctx, b.base, b.name, seed);
-  const draft = {
-    ...first,
-    parents: [boxOf(ctx, b.boxes[0], "a"), boxOf(ctx, b.boxes[1], "b")] as const,
-    stats,
-    skills: [...new Set([...first.skills, ...b.skills])],
-    position: b.position ?? first.position,
-    ...(b.leanStats === undefined ? {} : { leanStats: b.leanStats }),
-  };
-  const made = finish(ctx, { ...draft, letters: drawnLetters(ctx, draft) });
-  if (!made.ok) throw new Error(`${b.name}: ${JSON.stringify(problemsOf(ctx, draft))}`);
-  return made.made;
-}
-
 /**
- * The same breed on the leaner season (ADR-0046): her training shrinks to `LEAN_BUDGET`, spent as
- * before. In tens, and what the rounding leaves goes to her highest stat, so all spend the same.
+ * The breed's training as the season leaves it today: `BUDGET`, spent as it is written. In tens, and
+ * what the rounding leaves goes to her highest stat, so all spend the same.
  */
-export function lean(b: Breed): Breed {
-  const share = (v: number) => Math.round((v * LEAN_BUDGET) / BUDGET / 10) * 10;
+export function trained(b: Breed): Breed["stats"] {
+  const share = (v: number) => Math.round((v * BUDGET) / WRITTEN / 10) * 10;
   const [agility, stamina, technique, courage, intelligence] = b.stats;
   const stats: [number, number, number, number, number] = [
     share(agility),
@@ -78,8 +58,25 @@ export function lean(b: Breed): Breed {
     share(intelligence),
   ];
   const top = b.stats.indexOf(Math.max(...b.stats));
-  stats[top] = (stats[top] ?? 0) + LEAN_BUDGET - stats.reduce((a, v) => a + v, 0);
-  return { ...b, stats, leanStats: true };
+  stats[top] = (stats[top] ?? 0) + BUDGET - stats.reduce((a, v) => a + v, 0);
+  return stats;
+}
+
+/** The breed as a Falconess of the page, with the letters her luck draws. */
+export function breed(ctx: SimContext, b: Breed, seed = "mesa"): Creation {
+  const [agility, stamina, technique, courage, intelligence] = trained(b);
+  const stats: FalconessStats = { agility, stamina, technique, courage, intelligence };
+  const first = newDraft(ctx, b.base, b.name, seed);
+  const draft = {
+    ...first,
+    parents: [boxOf(ctx, b.boxes[0], "a"), boxOf(ctx, b.boxes[1], "b")] as const,
+    stats,
+    skills: [...new Set([...first.skills, ...b.skills])],
+    position: b.position ?? first.position,
+  };
+  const made = finish(ctx, { ...draft, letters: drawnLetters(ctx, draft) });
+  if (!made.ok) throw new Error(`${b.name}: ${JSON.stringify(problemsOf(ctx, draft))}`);
+  return made.made;
 }
 
 const FAST = ["clean-start-v5", "curve-breath", "second-wind"];

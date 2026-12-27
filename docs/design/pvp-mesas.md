@@ -4,9 +4,9 @@
 manera, una Peregrina gana todas las carreras de una pista y ninguna de otra. La herencia también
 pesa, sobre todo en la media y la larga.
 
-Medido el 26/12/2026 con la v5, 1000 carreras por mesa y pista. Se repite con
-`pnpm exec tsx apps/web/scripts/pvp-tables.ts` (`a`, `b`, `c`, `e` o `suerte` para una sola). Las crianzas están
-en `apps/web/src/gm/pvp/examples.ts`.
+Medido el 26/12/2026 con la v5 y los stats de entonces, 1000 carreras por mesa y pista. El script,
+`pnpm exec tsx apps/web/scripts/pvp-tables.ts` (`a`, `b`, `c`, `e` o `suerte` para una sola), usa los stats nuevos desde
+ADR-0049: repite las tablas de «Con los stats nuevos». Las crianzas están en `apps/web/src/gm/pvp/examples.ts`.
 
 ## Cómo leer las tablas
 
@@ -105,8 +105,9 @@ mejores cajas y con ventaja.
 
 ## Con los stats nuevos
 
-Medido el 27/12/2026 con `--new-numbers` (ADR-0046): las mismas ocho crianzas, con 2100 puntos de entrenamiento repartidos en
-la misma proporción y cajas de 14 puntos por estrella en vez de 20. El juego todavía no empieza temporadas así.
+Medido el 27/12/2026 (ADR-0046): las mismas ocho crianzas, con 2100 puntos de entrenamiento repartidos en
+la misma proporción y cajas de 14 puntos por estrella en vez de 20. Desde ADR-0049 el
+juego empieza así toda temporada, y el script y el creador también: las tablas de arriba son de antes.
 
 Quién gana en (a), 1000 carreras por pista:
 

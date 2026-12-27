@@ -124,18 +124,25 @@ describe("a Falconess made by hand", () => {
 });
 
 describe("what her boxes give", () => {
-  it("is the season's own: 20 a star at the start, and the same again on a week that inspires", () => {
+  it("is the season's own: 14 a star at the start, and the same again on a week that inspires", () => {
     const g = inheritanceOf(ctx, made());
-    expect(g.start).toMatchObject({ agility: 60, stamina: 40, technique: 0 });
+    expect(g.start).toMatchObject({ agility: 42, stamina: 28, technique: 0 });
     expect(g.weeks.map((w) => w.turn)).toEqual([24, 40]);
     for (const w of g.weeks) {
-      expect([0, 60]).toContain(w.gain.agility);
-      expect([0, 40]).toContain(w.gain.stamina);
+      expect([0, 42]).toContain(w.gain.agility);
+      expect([0, 28]).toContain(w.gain.stamina);
       expect(w.gain.courage).toBe(0);
     }
     for (const s of STAT_NAMES)
-      expect(g.final[s]).toBe(600 + g.start[s] + g.weeks.reduce((n, w) => n + w.gain[s], 0));
+      expect(g.final[s]).toBe(420 + g.start[s] + g.weeks.reduce((n, w) => n + w.gain[s], 0));
     expect(Object.values(g.lost)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("one made before the leaner stats keeps hers: 20 a star (ADR-0049)", () => {
+    const { leanStats, ...old } = made();
+    expect(leanStats).toBe(true);
+    expect(inheritanceOf(ctx, old).start).toMatchObject({ agility: 60, stamina: 40 });
+    expect(readCreationCode(ctx, creationCode(old))).toEqual({ ok: true, made: old });
   });
 
   it("inspires about as often as the ruleset says for three stars (900 ‰)", () => {
@@ -151,7 +158,7 @@ describe("what her boxes give", () => {
     const g = inheritanceOf(ctx, made({ stats: stats({ agility: 1200 }) }));
     expect(g.final.agility).toBe(1200);
     expect(g.lost.agility).toBe(g.start.agility + g.weeks.reduce((n, w) => n + w.gain.agility, 0));
-    expect(g.lost.agility).toBeGreaterThanOrEqual(60);
+    expect(g.lost.agility).toBeGreaterThanOrEqual(42);
   });
 
   it("a letter goes up one step per box that names it, and no more", () => {

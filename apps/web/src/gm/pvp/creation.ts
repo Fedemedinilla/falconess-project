@@ -57,7 +57,7 @@ export const Creation = z.strictObject({
   position: Position,
   /** The luck of her inheritance: the letters and the inspirations are drawn from it. */
   seed: z.string().min(1).max(40),
-  /** ADR-0046: raised with the leaner stats; absent on every one the page makes today. */
+  /** ADR-0046: raised with the leaner stats, as every season since ADR-0049; absent on the ones made before. */
   leanStats: z.literal(true).optional(),
 });
 export type Creation = z.infer<typeof Creation>;
@@ -339,18 +339,21 @@ export function newDraft(
 ): CreationDraft {
   const f = ctx.content.getFalconess(falconessId);
   const frameId = frameChoices(ctx.content, falconessId)[0] ?? "";
+  // as the game starts every season since ADR-0049
+  const lean = ctx.ruleset.season.leanStats === undefined ? {} : { leanStats: true as const };
   return {
     v: 1,
     rulesetVersion: ctx.ruleset.version,
     name,
     falconessId,
     parents: [null, null],
-    stats: perStat(() => 600),
+    stats: perStat(() => (lean.leanStats ? 420 : 600)),
     letters: { ...f.positionAptitude },
-    skills: ownSkills(seasonOf(ctx, { falconessId, frameId, seed, parents: [] })),
+    skills: ownSkills(seasonOf(ctx, { falconessId, frameId, seed, parents: [], ...lean })),
     frameId,
     position: f.preferredPosition,
     seed,
+    ...lean,
   };
 }
 
