@@ -20,6 +20,11 @@ export function defaultHangar(content: ContentIndex): string[] {
   return [...content.frames.keys()].slice(0, HANGAR_SIZE);
 }
 
+/** The makers of a hangar, in its order: the crews that come to train. */
+export function hangarMakers(content: ContentIndex, hangar: readonly string[]): string[] {
+  return [...new Set(hangar.map((id) => content.getFrame(id).manufacturer))];
+}
+
 /** Add or remove a frame, keeping the hangar at most `HANGAR_SIZE` frames. */
 export function toggleFrame(hangar: readonly string[], frameId: string): string[] {
   if (hangar.includes(frameId)) return hangar.filter((id) => id !== frameId);

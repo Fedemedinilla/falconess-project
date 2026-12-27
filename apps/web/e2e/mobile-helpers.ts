@@ -360,6 +360,8 @@ export async function pickParents(page: Page, falconessId: string): Promise<void
 export async function openSheet(page: Page, falconessId: string): Promise<void> {
   // from the inheritance or a sheet, back to the slices first
   if (await page.locator("#m-herencia-paso").isVisible()) await page.click("#m-herencia-volver");
+  if (await page.locator("#m-companeras-paso").isVisible())
+    await page.click("#m-companeras-volver");
   const steps = page.locator("#m-elegir");
   if ((await steps.getAttribute("data-stage")) === "sheet") {
     await page.click("#m-ficha-volver");
@@ -379,9 +381,25 @@ export async function openMore(page: Page): Promise<void> {
   await expect(page.locator("#m-mas-menu")).toBeVisible();
 }
 
-/** From her sheet to the inheritance (step 3), for a player with boxes. */
-export async function toHeirs(page: Page): Promise<void> {
+/** From her sheet to the companions (step 3), with two crews chosen (ADR-0049). */
+export async function pickCompanions(
+  page: Page,
+  pair: readonly string[] = ["koryu", "boneyard"],
+): Promise<void> {
   await page.click("#m-ficha-empezar");
+  await expect(page.locator("#m-companeras-paso")).toBeVisible();
+  for (const id of pair) {
+    const crew = page.locator(`#m-companeras [data-crew="${id}"]`);
+    // back from the inheritance they are still chosen: a tap would take one off
+    if ((await crew.getAttribute("aria-pressed")) !== "true") await crew.click();
+    await expect(crew).toHaveAttribute("aria-pressed", "true");
+  }
+}
+
+/** From her sheet to the inheritance (step 4), for a player with boxes. */
+export async function toHeirs(page: Page): Promise<void> {
+  await pickCompanions(page);
+  await page.click("#m-companeras-seguir");
   await expect(page.locator("#m-herencia-paso")).toBeVisible();
 }
 
@@ -406,8 +424,8 @@ export async function startMobile(
   if (parents > 0) {
     await toHeirs(page);
     await pickParents(page, falconessId);
-    await page.click("#m-empezar");
-  } else await page.click("#m-ficha-empezar");
+  } else await pickCompanions(page);
+  await page.click("#m-empezar");
   await expect(page.locator("#m-semana")).toHaveAttribute(
     "aria-label",
     t("ui.m.week.aria", { turn: 1, turns: 48, left: 47 }),

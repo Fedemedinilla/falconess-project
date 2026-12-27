@@ -1,11 +1,18 @@
 import type { ContentIndex, Falconess } from "@falconess/schema";
 import { POSITIONS } from "@falconess/schema";
-import { STAT_ORDER, startSeason, uniqueSkillsOf, withRepertoire } from "@falconess/sim";
+import {
+  type SimContext,
+  STAT_ORDER,
+  startSeason,
+  uniqueSkillsOf,
+  withRepertoire,
+} from "@falconess/sim";
 import { type FormEvent, useMemo, useState } from "react";
 import { ScreenExplainDefault } from "../app/ExplainDefault";
 import { useDetail, useGlobalDetail } from "../app/explain";
 import { SavedRunNotice } from "../app/SavedRunNotice";
 import { navigate } from "../app/useRoute";
+import { seasonCalendar } from "../content/load";
 import { PASTE_LIMITS } from "../game/run";
 import { randomSeed } from "../game/seed";
 import { useGame } from "../game/useGame";
@@ -28,6 +35,7 @@ import {
   DEFAULT_FALCONESS,
   defaultHangar,
   HANGAR_SIZE,
+  hangarMakers,
   orderedFrames,
   seasonStatScale,
   toggleFrame,
@@ -188,6 +196,23 @@ function RunnerCard({
 }
 
 /**
+ * Two companions (ADR-0047) for who does not choose them: the pair the game recommends her when the
+ * hangar has both, else its first two crews; none with a single maker or on a ruleset without them.
+ */
+function usualCompanions(
+  ctx: SimContext,
+  falconessId: string,
+  hangar: readonly string[],
+): readonly string[] | undefined {
+  if (ctx.ruleset.season.companions === undefined) return undefined;
+  const makers = hangarMakers(ctx.content, hangar);
+  if (makers.length < 2) return undefined;
+  const advised = seasonCalendar(ctx.ruleset.version)?.companions?.[falconessId] ?? [];
+  const pair = makers.filter((m) => advised.includes(m));
+  return pair.length === 2 ? pair : makers.slice(0, 2);
+}
+
+/**
  * Set up a season: the Falconess, up to four frames for the hangar and the seed. Everything shown
  * is content; the frame she starts with is the sim's answer (`startSeason`).
  */
@@ -231,7 +256,18 @@ export function NewSeason() {
   const start = (event?: FormEvent) => {
     event?.preventDefault();
     if (!ready) return;
-    if (game.start(falconessId, hangar, seed.trim())) navigate("temporada");
+    // the test view does not ask for her companions: it takes the recommended pair, or the first two
+    if (
+      game.start(
+        falconessId,
+        hangar,
+        seed.trim(),
+        undefined,
+        [],
+        usualCompanions(ctx, falconessId, hangar),
+      )
+    )
+      navigate("temporada");
   };
 
   const chosen = content.falconess.get(falconessId);

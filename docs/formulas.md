@@ -737,6 +737,10 @@ Rango (2026-11-10): Agilidad D (Escapada, T24), C (T30-T36) o B (T46); Resistenc
 Larga; Técnica, Coraje o Inteligencia E-F como tercera. Las pistas cortas piden Agilidad y Técnica,
 las largas Agilidad y Resistencia; el perfil dibujado (Saltos, Colinas, Curvas…) las separa.
 
+En la v5 las rivales corren al 72 % (`leanStats.rivalPm`, ADR-0046) y el nivel pedido baja con ellas. Rango (2026-12-27):
+Agilidad E (Escapada, T24), D o C (T46); Resistencia D en Media y Larga; el Coraje entra en siete de las nueve, porque
+empuja en el final desde ADR-0044.
+
 ## Constantes v1 (valores iniciales, BRIEF §6)
 
 | Constante       | Valor     | Intención                                        |

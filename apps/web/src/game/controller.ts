@@ -170,7 +170,8 @@ export class GameController {
 
   /**
    * Start a season on the current ruleset (`CURRENT_RULESET`, ADR-0006), with her repertoire
-   * (ADR-0042): the mark stays in the saved `start`, so a season saved before it replays without.
+   * (ADR-0042) and the leaner stats (ADR-0046): the marks stay in the saved `start`, so a season
+   * saved before them replays without. `companions`: her two crews, in the hangar's order (ADR-0047).
    * False (and `error`) when the sim rejects the start input.
    */
   start(
@@ -179,6 +180,7 @@ export class GameController {
     seed: string,
     difficulty?: Difficulty,
     parents: readonly BlackBox[] = [],
+    companions?: readonly string[],
   ): boolean {
     const ctx = this.newRunContext();
     try {
@@ -188,6 +190,8 @@ export class GameController {
         hangar: [...hangar],
         parents: [...parents],
         ...(difficulty === undefined ? {} : { difficulty }),
+        ...(ctx.ruleset.season.leanStats === undefined ? {} : { leanStats: true as const }),
+        ...(companions === undefined ? {} : { companions: [...companions] }),
       });
       // a new season checks the kin rule of its parents (ADR-0022 §5); a stored one replays unchecked
       const state = checkedSeason(ctx, seed, input);
