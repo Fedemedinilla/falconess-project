@@ -349,6 +349,8 @@ export function TurnActions({
   const [crew, setCrew] = useState<string | undefined>();
   const crewChoice =
     crew !== undefined && outing.crews.includes(crew) ? crew : (outing.crews[0] ?? "");
+  // an outing with no crew named goes with the equipped frame's, which may not be a companion
+  const equippedMaker = ctx.content.getFrame(state.equippedFrame).manufacturer;
   const equipped = durabilityOf(ctx, state, state.equippedFrame);
   // v3 (ADR-0011): wings never wear; the workshop is skills and the wings' look
   const noWear = flightOf(ctx.ruleset)?.noWear === true;
@@ -358,7 +360,7 @@ export function TurnActions({
   const inputFor = (kind: ActionKind): WeekActionInput | undefined => {
     if (kind === "workshop") return undefined;
     if (kind === "outing")
-      return crewChoice !== "" && crewChoice !== outing.crews[0]
+      return crewChoice !== "" && crewChoice !== equippedMaker
         ? { kind: "outing", manufacturer: crewChoice }
         : { kind: "outing" };
     return { kind };

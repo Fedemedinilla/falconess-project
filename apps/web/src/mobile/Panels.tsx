@@ -6,6 +6,7 @@ import type { RunInput, SeasonState, StatName, TrainingKind } from "@falconess/s
 import {
   advanceSeason,
   bondLevel,
+  canBond,
   hangarManufacturers,
   inSync,
   type SimContext,
@@ -314,15 +315,26 @@ export function GoalsPanel({
 
 export function CrewsPanel({ ctx, state }: { ctx: SimContext; state: SeasonState }) {
   const sync = ctx.ruleset.season.crewSync;
+  // ADR-0047: her two companions first, the only ones with a bond
+  const pays = state.companions === undefined ? undefined : ctx.ruleset.season.companions;
   const levels = Math.floor(100 / ctx.ruleset.season.bondLevelStep);
   const syncLevel = sync ? bondLevel(ctx, sync.minBond) : undefined;
   const crews = hangarManufacturers(ctx, state).sort(
-    (a, b) => (state.bond[b] ?? 0) - (state.bond[a] ?? 0) || a.localeCompare(b),
+    (a, b) =>
+      Number(canBond(state, b)) - Number(canBond(state, a)) ||
+      (state.bond[b] ?? 0) - (state.bond[a] ?? 0) ||
+      a.localeCompare(b),
   );
   return (
     <div className={p.stack} id="m-cuadrillas-panel">
       <p className={p.note}>
-        {sync ? ui("ui.m.crews.note", { min: sync.minBond }) : ui("ui.m.crews.note.v1")}
+        {!sync
+          ? ui("ui.m.crews.note.v1")
+          : ui(pays ? "ui.m.crews.note.companions" : "ui.m.crews.note", {
+              min: sync.minBond,
+              sync: (pays?.syncPm ?? 0) / 10,
+              base: (pays?.basePm ?? 0) / 10,
+            })}
       </p>
       <ul className={p.list}>
         {crews.map((id) => {
@@ -330,13 +342,19 @@ export function CrewsPanel({ ctx, state }: { ctx: SimContext; state: SeasonState
           const bond = state.bond[id] ?? 0;
           const lv = Math.min(levels, bondLevel(ctx, bond));
           const on = inSync(ctx, bond);
+          const bonds = canBond(state, id);
           // F-10.7b (v5): the gold its bond teaches at the top
           const gold = crewGold(ctx, state, id);
           const at = (Object.keys(state.crewPresence) as TrainingKind[]).find((k) =>
             state.crewPresence[k]?.includes(id),
           );
           return (
-            <li key={id} className={cx(p.crew, on && p.crewSync)} data-crew={id}>
+            <li
+              key={id}
+              className={cx(p.crew, on && p.crewSync)}
+              data-crew={id}
+              data-companion={pays ? bonds : undefined}
+            >
               <span
                 className={p.face}
                 style={{ "--bc": m.palette.primary } as CSSProperties}
@@ -347,31 +365,36 @@ export function CrewsPanel({ ctx, state }: { ctx: SimContext; state: SeasonState
               <div>
                 <h4 className={p.h}>
                   {gameText(m.crew.textKey)}
+                  {pays && bonds && <span className={p.mate}>{ui("ui.m.crews.companion")}</span>}
                   {at && (
                     <span className={p.here}>
                       {ui("ui.m.crews.here", { training: ui(`ui.m.train.name.${at}`) })}
                     </span>
                   )}
                 </h4>
-                <span
-                  className={p.segs}
-                  role="img"
-                  aria-label={ui("ui.m.crew.bond", { n: lv, max: levels })}
-                >
-                  {Array.from({ length: levels }, (_, i) => (
-                    <i
-                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed segments of a bar
-                      key={i}
-                      className={cx(
-                        i < lv && (on ? p.segSync : p.segOn),
-                        syncLevel !== undefined && i === syncLevel - 1 && p.segGoal,
-                      )}
-                    />
-                  ))}
-                </span>
+                {bonds && (
+                  <span
+                    className={p.segs}
+                    role="img"
+                    aria-label={ui("ui.m.crew.bond", { n: lv, max: levels })}
+                  >
+                    {Array.from({ length: levels }, (_, i) => (
+                      <i
+                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed segments of a bar
+                        key={i}
+                        className={cx(
+                          i < lv && (on ? p.segSync : p.segOn),
+                          syncLevel !== undefined && i === syncLevel - 1 && p.segGoal,
+                        )}
+                      />
+                    ))}
+                  </span>
+                )}
                 <small>
-                  {ui("ui.m.crews.bond", { n: bond })}
-                  {sync && (
+                  {bonds
+                    ? ui("ui.m.crews.bond", { n: bond })
+                    : ui("ui.m.crews.helps", { n: (pays?.basePm ?? 0) / 10 })}
+                  {sync && bonds && (
                     <>
                       {" · "}
                       {on ? (

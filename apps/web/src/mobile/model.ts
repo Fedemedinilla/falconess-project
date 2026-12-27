@@ -15,6 +15,7 @@ import type {
 } from "@falconess/schema";
 import {
   bondLevel,
+  canBond,
   mirrorOf,
   optionalOffers,
   type SimContext,
@@ -80,6 +81,8 @@ export type CrewBadge = {
   readonly bondMax: number;
   /** Training bonus of this crew, per-mille. */
   readonly bonusPm: number;
+  /** ADR-0047: her bond with it can grow (always, in a season without companions). */
+  readonly bonds: boolean;
   /** ADR-0016: in sintonía (her bond reached `crewSync.minBond`). */
   readonly sync: boolean;
   /** ADR-0016: the bond level where sintonía starts (a mark on the bar); absent before v3. */
@@ -117,6 +120,7 @@ function crewBadges(
       manufacturer: c.manufacturer,
       bonusPm: c.bonusPm,
       sync: c.sync,
+      bonds: canBond(state, c.manufacturer),
       bond: Math.min(bondMax, bondLevel(ctx, state.bond[c.manufacturer] ?? 0)),
       bondMax,
       ...(sync ? { syncLevel: bondLevel(ctx, sync.minBond) } : {}),

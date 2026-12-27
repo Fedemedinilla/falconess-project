@@ -1,5 +1,5 @@
 import type { RunInput, SeasonState } from "@falconess/schema";
-import { bondLevel, type SimContext, STAT_ORDER } from "@falconess/sim";
+import { bondLevel, canBond, type SimContext, STAT_ORDER } from "@falconess/sim";
 import { useGlobalDetail } from "../app/explain";
 import { uiAt } from "../text/brief";
 import { formatSeconds, formatSigned } from "../text/format";
@@ -187,12 +187,21 @@ export function HangarPanel({ ctx, state, className }: HangarPanelProps) {
                     {m.crew.stats.map((st) => ui(`ui.stat.abbr.${st}`)).join(" · ")}
                   </span>
                 </span>
-                <span className={s.bondTrack} aria-hidden="true">
-                  <span style={{ width: `${(bond / S.bondMax) * 100}%` }} />
-                </span>
-                <span className={s.bondValue}>
-                  {ui("ui.hangar.bond", { bond, level: bondLevel(ctx, bond) })}
-                </span>
+                {canBond(state, id) ? (
+                  <>
+                    <span className={s.bondTrack} aria-hidden="true">
+                      <span style={{ width: `${(bond / S.bondMax) * 100}%` }} />
+                    </span>
+                    <span className={s.bondValue}>
+                      {ui("ui.hangar.bond", { bond, level: bondLevel(ctx, bond) })}
+                    </span>
+                  </>
+                ) : (
+                  // ADR-0047: not a companion, its bond never grows
+                  <span className={s.bondHelp}>
+                    {ui("ui.m.crews.helps", { n: (S.companions?.basePm ?? 0) / 10 })}
+                  </span>
+                )}
               </li>
             );
           })}

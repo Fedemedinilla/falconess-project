@@ -226,6 +226,18 @@
   font-weight: 700;
   vertical-align: middle;
 }
+/* ADR-0047: one of her two companions */
+.mate {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #8a4b00;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  vertical-align: middle;
+}
 .segs {
   display: flex;
   gap: 3px;

@@ -3,7 +3,14 @@
  * and the Cuadrillas panel read it.
  */
 import type { SeasonState } from "@falconess/schema";
-import { bondGoldFor, kitOf, type SimContext, skillAvailable, upgradeAllows } from "@falconess/sim";
+import {
+  bondGoldFor,
+  canBond,
+  kitOf,
+  type SimContext,
+  skillAvailable,
+  upgradeAllows,
+} from "@falconess/sim";
 
 /**
  * Where she stands with a crew's bond gold, `toGo` points from `bondMax`: `bond`, on the way to
@@ -23,13 +30,15 @@ export type CrewGold = {
  * What a crew's bond teaches (F-10.7b, ADR-0028 §8, a Pal's friendship): its gold, `crew.bondGold`.
  * With her repertoire it teaches a gold of hers that still gains her something (`bondGoldFor`): at
  * the top, the one the log names; before it, the crew's own only while it is the one she would get.
- * Undefined on a ruleset without the crews' golds (v1-v4) or for a crew that has none.
+ * Undefined on a ruleset without the crews' golds (v1-v4), for a crew that has none, or for one that
+ * is not her companion (ADR-0047): their bond never grows.
  */
 export function crewGold(
   ctx: SimContext,
   state: SeasonState,
   manufacturerId: string,
 ): CrewGold | undefined {
+  if (!canBond(state, manufacturerId)) return undefined;
   const pm = kitOf(ctx).bondGoldPm;
   const own = ctx.content.getManufacturer(manufacturerId).crew.bondGold;
   if (pm <= 0 || own === undefined || !skillAvailable(ctx, own)) return undefined;
