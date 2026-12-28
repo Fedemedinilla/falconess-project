@@ -3,7 +3,7 @@
 Sigue a `docs/traspaso/2026-12-19-f10-p3-b7.md`. Entre los dos se activó la v5 (#193) y se hizo casi toda
 la etapa 3 (#198 a #206); el detalle de esos PR está en `docs/ROADMAP.md`.
 
-Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #252.
+Se escribió sobre `playtest-ui` en `2a3e6c4` y se puso al día con cada PR, hasta #253.
 
 ## Objetivo
 
@@ -171,7 +171,8 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de los eventos cortos se decidió por: primero los textos, para leerlos sin PR (Federico, vía el Manager, 26/12/2026), y aprobados como estaban (Federico, 27/12/2026).
 - En la pregunta del merge de #250 se decidió por: mergeado con Squash, 772a9cc (Federico, 27/12/2026).
 - En la pregunta del merge de #251 se decidió por: mergeado con Squash, 09cde80 (Federico, 27/12/2026).
-- En la pregunta del merge de #252 se decidió por: mergeado con Squash, 977e310 (Federico, 28/12/2026).
+- En la pregunta del merge de #252 se decidió por: mergeado con Squash, 977e310 (Federico, 27/12/2026).
+- En la pregunta de cuánto endurecer Exigente se decidió por: «Más duro», la opción recomendada; mergeó #253 con esa versión, 17b04c3 (Federico, 27/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 
@@ -202,8 +203,8 @@ cada PR.
 1. **Stats y compañeras:** los cinco PR del plan están mergeados (#241 a #246) y toda temporada nueva empieza así
    (ADR-0049); las medidas (#247) y el creador y las mesas del PvP (#248) también. Los eventos cortos
    (ADR-0051) ya tienen la regla (#250) y los diez con sus textos (#251), y salen en toda temporada nueva
-   (#252). Las metas (`docs/design/metas-exigente.md`) son este PR y cierran la tanda 3. Después se remiden los
-   repertorios, como se decidió en la tanda 2.
+   (#252). Las metas (`docs/design/metas-exigente.md`) cerraron la tanda 3 (#253). Siguen dos cosas: remedir
+   los repertorios, como se decidió en la tanda 2, y Peregrina en Punta o Pelotón, que pasa Exigente casi siempre.
 2. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige. Con eso cierra la etapa 3.
 3. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).

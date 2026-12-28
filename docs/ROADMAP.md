@@ -305,7 +305,7 @@ Se trabaja en paralelo, sin cambiar el foco:
     antes.
 
   Los kits se vuelven a medir después de la tanda 3 (`docs/design/medida-repertorio.md`).
-- 🟡 **Tanda 3: que Coraje e Inteligencia se noten, temporadas más largas y metas mejor repartidas** (dueño,
+- ✅ **Tanda 3: que Coraje e Inteligencia se noten, temporadas más largas y metas mejor repartidas** (dueño,
   2026-12-24). De a un PR:
   - ✅ la dorada del vínculo se dispara en su posición (ADR-0043, #229);
   - ✅ Coraje en el final e Inteligencia en el medio (ADR-0044): la regla apagada (✅ #231), cómo se ve en la
@@ -321,7 +321,8 @@ Se trabaja en paralelo, sin cambiar el foco:
   - ✅ la prueba P9 (Resistencia), que fallaba muy de vez en cuando con pares al azar (ADR-0050, #249);
   - unos diez eventos cortos con dos opciones (ADR-0051), en tres PR: ✅ la regla y cómo se lee el cierre
     (#250), ✅ los diez eventos y sus textos (#251), ✅ el encendido en toda temporada nueva (#252);
-  - 🟡 las metas: Exigente más duro antes de la final y Normal con podio en las dos últimas (`design/metas-exigente.md`).
+  - ✅ las metas: Exigente más duro antes de la final y Normal con podio en las dos últimas (`design/metas-exigente.md`,
+    #253).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
