@@ -149,11 +149,22 @@ describe("a goal's own field (ADR-0048)", () => {
       const s = begin({ falconessId: id, ...(difficulty === "exigente" ? { difficulty } : {}) });
       return seasonGoalsOf(ctx, s).map((g) => g.leanFieldPm);
     };
-    expect(own("peregrina", "exigente")).toEqual([1118, 1203, 1192, 1182, 1340]);
+    expect(own("peregrina", "exigente")).toEqual([1000, 1200, 1080, 1182, 1340]);
     expect(own("eleonora", "normal")).toEqual([1100, 1185, 915, 995]);
     expect(own("alcotana", "normal")).toEqual([undefined, undefined, undefined, 900, 1055]);
     expect(own("caracara", "normal")).toEqual([1130, 1075, 1075, 1075]);
     expect(own("cernicala", "exigente")).toEqual([1304, 1229, 1392, 1354, 1392, 1246]);
+  });
+
+  it("Peregrina's second Exigente goal runs on ridge, where the closer is not the worst of her positions", () => {
+    const s = begin({ falconessId: "peregrina", difficulty: "exigente" });
+    expect(seasonGoalsOf(ctx, s).map((g) => g.courseId)).toEqual([
+      "sprint",
+      "ridge",
+      "sprint",
+      "overlook",
+      "sprint",
+    ]);
   });
 
   it("the v5 closes every season on a podium: her last two goals ask for the third place or better", () => {
