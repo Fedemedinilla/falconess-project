@@ -476,13 +476,13 @@
       {
         "turn": 36,
         "courseId": "circuit",
-        "minPlace": 6,
+        "minPlace": 3,
         "fieldPm": 1050
       },
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4,
+        "minPlace": 3,
         "fieldPm": 1050
       }
     ],
@@ -504,7 +504,7 @@
       {
         "turn": 36,
         "courseId": "canyon",
-        "minPlace": 5,
+        "minPlace": 3,
         "fieldPm": 1038,
         "leanFieldPm": 1075
       },
@@ -567,12 +567,12 @@
       {
         "turn": 36,
         "courseId": "circuit",
-        "minPlace": 6
+        "minPlace": 3
       },
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4
+        "minPlace": 3
       }
     ],
     "chimanga": [
@@ -589,7 +589,7 @@
       {
         "turn": 36,
         "courseId": "canyon",
-        "minPlace": 5
+        "minPlace": 3
       },
       {
         "turn": 46,
@@ -650,12 +650,12 @@
       {
         "turn": 36,
         "courseId": "circuit",
-        "minPlace": 6
+        "minPlace": 3
       },
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4
+        "minPlace": 3
       }
     ],
     "eleonora": [
@@ -676,7 +676,7 @@
       {
         "turn": 36,
         "courseId": "canyon",
-        "minPlace": 5,
+        "minPlace": 3,
         "fieldPm": 1090,
         "leanFieldPm": 915
       },
@@ -702,12 +702,12 @@
       {
         "turn": 36,
         "courseId": "circuit",
-        "minPlace": 6
+        "minPlace": 3
       },
       {
         "turn": 46,
         "courseId": "ridge",
-        "minPlace": 4
+        "minPlace": 3
       }
     ]
   },
@@ -719,7 +719,7 @@
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1055
+        "leanFieldPm": 1118
       },
       {
         "turn": 20,
@@ -727,7 +727,7 @@
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1055
+        "leanFieldPm": 1203
       },
       {
         "turn": 30,
@@ -735,7 +735,7 @@
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1055
+        "leanFieldPm": 1192
       },
       {
         "turn": 40,
@@ -743,7 +743,7 @@
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1055
+        "leanFieldPm": 1182
       },
       {
         "turn": 48,
@@ -760,40 +760,46 @@
         "turn": 12,
         "courseId": "overlook",
         "minPlace": 5,
-        "fieldPm": 1254
+        "fieldPm": 1254,
+        "leanFieldPm": 1304
       },
       {
         "turn": 24,
         "courseId": "steps",
         "minPlace": 4,
-        "fieldPm": 1254
+        "fieldPm": 1254,
+        "leanFieldPm": 1229
       },
       {
         "turn": 36,
         "courseId": "circuit",
         "minPlace": 3,
-        "fieldPm": 1254
+        "fieldPm": 1254,
+        "leanFieldPm": 1392
       },
       {
         "turn": 44,
         "courseId": "overlook",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1254
+        "fieldPm": 1254,
+        "leanFieldPm": 1354
       },
       {
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1254
+        "fieldPm": 1254,
+        "leanFieldPm": 1392
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1210
+        "fieldPm": 1210,
+        "leanFieldPm": 1246
       }
     ],
     "caracara": [
@@ -801,40 +807,46 @@
         "turn": 12,
         "courseId": "open-sky",
         "minPlace": 5,
-        "fieldPm": 1197
+        "fieldPm": 1197,
+        "leanFieldPm": 1436
       },
       {
         "turn": 24,
         "courseId": "canyon",
         "minPlace": 4,
-        "fieldPm": 1197
+        "fieldPm": 1197,
+        "leanFieldPm": 1341
       },
       {
         "turn": 36,
         "courseId": "crossing",
         "minPlace": 3,
-        "fieldPm": 1197
+        "fieldPm": 1197,
+        "leanFieldPm": 1305
       },
       {
         "turn": 44,
         "courseId": "open-sky",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1197
+        "fieldPm": 1197,
+        "leanFieldPm": 1424
       },
       {
         "turn": 46,
         "courseId": "crossing",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1197
+        "fieldPm": 1197,
+        "leanFieldPm": 1341
       },
       {
         "turn": 48,
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1300
+        "fieldPm": 1300,
+        "leanFieldPm": 1287
       }
     ],
     "lanaria": [
@@ -843,28 +855,32 @@
         "courseId": "sprint",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 969
       },
       {
         "turn": 20,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 940
       },
       {
         "turn": 30,
         "courseId": "sprint",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 988
       },
       {
         "turn": 40,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 969
       },
       {
         "turn": 48,
@@ -872,7 +888,8 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 900
+        "fieldPm": 900,
+        "leanFieldPm": 1080
       }
     ],
     "primilla": [
@@ -880,40 +897,46 @@
         "turn": 12,
         "courseId": "overlook",
         "minPlace": 5,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1231
       },
       {
         "turn": 24,
         "courseId": "steps",
         "minPlace": 4,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1186
       },
       {
         "turn": 36,
         "courseId": "circuit",
         "minPlace": 3,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1311
       },
       {
         "turn": 44,
         "courseId": "overlook",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1265
       },
       {
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1311
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1050
+        "fieldPm": 1050,
+        "leanFieldPm": 1145
       }
     ],
     "chimanga": [
@@ -921,40 +944,46 @@
         "turn": 12,
         "courseId": "open-sky",
         "minPlace": 5,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1368
       },
       {
         "turn": 24,
         "courseId": "canyon",
         "minPlace": 4,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1288
       },
       {
         "turn": 36,
         "courseId": "crossing",
         "minPlace": 3,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1254
       },
       {
         "turn": 44,
         "courseId": "open-sky",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1368
       },
       {
         "turn": 46,
         "courseId": "crossing",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1288
       },
       {
         "turn": 48,
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1100
+        "fieldPm": 1100,
+        "leanFieldPm": 1188
       }
     ],
     "alcotana": [
@@ -963,28 +992,32 @@
         "courseId": "steps",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1231
       },
       {
         "turn": 20,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1124
       },
       {
         "turn": 30,
         "courseId": "steps",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1269
       },
       {
         "turn": 40,
         "courseId": "overlook",
         "minPlace": 1,
         "grade": "g2",
-        "fieldPm": 969
+        "fieldPm": 969,
+        "leanFieldPm": 1211
       },
       {
         "turn": 48,
@@ -992,7 +1025,8 @@
         "minPlace": 1,
         "cup": "final",
         "grade": "g1",
-        "fieldPm": 1310
+        "fieldPm": 1310,
+        "leanFieldPm": 1297
       }
     ],
     "azora": [
@@ -1000,40 +1034,46 @@
         "turn": 12,
         "courseId": "overlook",
         "minPlace": 5,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1300
       },
       {
         "turn": 24,
         "courseId": "steps",
         "minPlace": 4,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1174
       },
       {
         "turn": 36,
         "courseId": "circuit",
         "minPlace": 3,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1334
       },
       {
         "turn": 44,
         "courseId": "overlook",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1277
       },
       {
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1334
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1050
+        "fieldPm": 1050,
+        "leanFieldPm": 1113
       }
     ],
     "eleonora": [
@@ -1041,40 +1081,46 @@
         "turn": 12,
         "courseId": "open-sky",
         "minPlace": 5,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1482
       },
       {
         "turn": 24,
         "courseId": "canyon",
         "minPlace": 4,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1300
       },
       {
         "turn": 36,
         "courseId": "crossing",
         "minPlace": 3,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1265
       },
       {
         "turn": 44,
         "courseId": "open-sky",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1414
       },
       {
         "turn": 46,
         "courseId": "crossing",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1322
       },
       {
         "turn": 48,
         "courseId": "canyon",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1330
+        "fieldPm": 1330,
+        "leanFieldPm": 1297
       }
     ],
     "mixta": [
@@ -1082,40 +1128,46 @@
         "turn": 12,
         "courseId": "overlook",
         "minPlace": 5,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1436
       },
       {
         "turn": 24,
         "courseId": "steps",
         "minPlace": 4,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1311
       },
       {
         "turn": 36,
         "courseId": "circuit",
         "minPlace": 3,
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1368
       },
       {
         "turn": 44,
         "courseId": "overlook",
         "minPlace": 4,
         "cup": "qualifier",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1436
       },
       {
         "turn": 46,
         "courseId": "circuit",
         "minPlace": 3,
         "cup": "semifinal",
-        "fieldPm": 1140
+        "fieldPm": 1140,
+        "leanFieldPm": 1391
       },
       {
         "turn": 48,
         "courseId": "ridge",
         "minPlace": 1,
         "cup": "final",
-        "fieldPm": 1050
+        "fieldPm": 1050,
+        "leanFieldPm": 1187
       }
     ]
   },
