@@ -149,11 +149,23 @@ describe("a goal's own field (ADR-0048)", () => {
       const s = begin({ falconessId: id, ...(difficulty === "exigente" ? { difficulty } : {}) });
       return seasonGoalsOf(ctx, s).map((g) => g.leanFieldPm);
     };
-    expect(own("peregrina", "exigente")).toEqual([1055, 1055, 1055, 1055, 1340]);
+    expect(own("peregrina", "exigente")).toEqual([1118, 1203, 1192, 1182, 1340]);
     expect(own("eleonora", "normal")).toEqual([1100, 1185, 915, 995]);
     expect(own("alcotana", "normal")).toEqual([undefined, undefined, undefined, 900, 1055]);
     expect(own("caracara", "normal")).toEqual([1130, 1075, 1075, 1075]);
-    expect(own("cernicala", "exigente").every((x) => x === undefined)).toBe(true);
+    expect(own("cernicala", "exigente")).toEqual([1304, 1229, 1392, 1354, 1392, 1246]);
+  });
+
+  it("the v5 closes every season on a podium: her last two goals ask for the third place or better", () => {
+    for (const difficulty of ["normal", "exigente"] as const)
+      for (const falconessId of ctx.content.falconess.keys()) {
+        const s = begin({ falconessId, ...(difficulty === "exigente" ? { difficulty } : {}) });
+        const last = seasonGoalsOf(ctx, s).slice(-2);
+        expect(
+          last.every((g) => g.minPlace <= 3),
+          `${falconessId} ${difficulty}`,
+        ).toBe(true);
+      }
   });
 });
 
