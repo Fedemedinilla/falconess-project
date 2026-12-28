@@ -31,7 +31,7 @@ De 300 a 400 temporadas por casilla:
 | Azora     | 12, 24, 36, 44, 46, 48 | 1140, 1140, 1140, 1140, 1140, 1050 | 1300, 1174, 1334, 1277, 1334, 1113 | 79 → 66     | 90 → 82          |
 | Mixta     | 12, 24, 36, 44, 46, 48 | 1140, 1140, 1140, 1140, 1140, 1050 | 1436, 1311, 1368, 1436, 1391, 1187 | 97 → 67     | 100 → 92         |
 
-Peregrina se mide siempre con dos cajas 2★, como en E1.
+Peregrina se mide siempre con dos cajas 2★, como en E1. Sus tres primeras metas cambiaron después: están al final.
 
 **Por qué no alcanza con una suba pareja.** Con 10 % más para todas, Cernícala baja a 57 % y Alcotana queda en 80: a
 Cernícala la cortan las dos primeras metas y a Alcotana casi ninguna. Por eso cada meta tiene su número.
@@ -50,8 +50,37 @@ cinco principales:
 - **Exigente:** la mayoría. En la semana 24, del 35 al 38 % en Peregrina y Cernícala, y del 67 al 86 % en las otras tres; en
   la semana 47, casi todas menos las de Peregrina (17 de 30).
 
-## Lo que queda afuera
+## Peregrina, pareja en sus posiciones
 
-**Peregrina en Punta o en Pelotón pasa casi siempre Exigente:** 98 y 99 %, contra 81 en Remate, su posición (300 temporadas
-cada una, con las metas anteriores). Con las nuevas, en Punta sigue en 95. Subir más las rivales la golpea primero en Remate,
-así que las metas no lo arreglan: es de las posiciones y de sus pistas.
+Con esas metas Peregrina pasaba Exigente el 95 % de las veces en Punta y el 96 en Pelotón, contra el 75 en Remate, su
+posición. **La causa es la contención** (`positions.hold`, ADR-0029 §P2 y §P5): la corredora que va por delante del lugar de
+su posición corre frenada hasta el último tercio. Al nivel del dueño Peregrina es más fuerte que el campo, así que en Remate
+corre frenada y en Punta nunca. Las letras de posición y las habilidades casi no pesan.
+
+El dueño eligió (card, 2026-12-28) la palanca de pistas, con sus propias metas (ADR-0014):
+
+| Semana | Antes         | Ahora                 |
+| ------ | ------------- | --------------------- |
+| 10     | Sprint, 1118  | Sprint, 1000          |
+| 20     | Mirador, 1203 | Pista de saltos, 1200 |
+| 30     | Sprint, 1192  | Sprint, 1080          |
+| 40, 48 | sin cambios   | sin cambios           |
+
+Temporadas que pasan todas las metas, en %, con dos cajas 2★ y stats × 1,2 (600 por casilla, bases v3a y v3b). La política
+compra las habilidades de la posición que corre:
+
+| Posición | Antes | Ahora |
+| -------- | ----- | ----- |
+| Punta    | 95    | 59    |
+| Pelotón  | 96    | 73    |
+| Acecho   | 84    | 63    |
+| Remate   | 75    | 72    |
+- **Cambiar de posición en cada meta** todavía rinde: Remate en la semana 20 y Punta en las otras pasa el 87 %.
+- **Sin cajas** (120 por casilla), el Remate va de 58 a 54 % y la Punta de 88 a 36.
+- **Normal no cambia:** ahí pasa el 99 % en Punta y el 85 en Remate.
+- **Lanaria tiene lo mismo** en Exigente: 96 en Punta y 67 en Remate (120 temporadas). Queda sin tocar.
+- **Temporadas a medio jugar** (80 jugadas con las stats reales): en la semana 24 no se abren 6 de 46 en Remate y 41 de 52 en
+  Punta; en la 47, 6 de 28 y 33 de 43.
+
+**Nota de cambio:** «En Exigente, la segunda meta de Peregrina ahora es en la Pista de saltos. En Punta ganaba casi siempre,
+y sus bajadas le devuelven el lugar al Remate».
