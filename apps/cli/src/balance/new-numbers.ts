@@ -42,5 +42,6 @@ export function newNumbers(
     ...start,
     leanStats: true,
     ...(pair === undefined ? {} : { companions: [...pair] as [string, string] }),
+    shortEvents: true,
   };
 }

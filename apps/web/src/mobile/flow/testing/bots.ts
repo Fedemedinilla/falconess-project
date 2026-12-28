@@ -243,6 +243,7 @@ export function playSeason(w: World, o: BotOptions): WalkEnd {
       switch (top.kind) {
         case "train-result":
         case "fx":
+        case "event-end":
           w.cmd.complete(top.key);
           break;
         case "inspiration":

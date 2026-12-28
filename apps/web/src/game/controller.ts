@@ -192,6 +192,8 @@ export class GameController {
         ...(difficulty === undefined ? {} : { difficulty }),
         ...(ctx.ruleset.season.leanStats === undefined ? {} : { leanStats: true as const }),
         ...(companions === undefined ? {} : { companions: [...companions] }),
+        // ADR-0051: goes with the leaner stats its effects are written for
+        ...(ctx.ruleset.season.leanStats === undefined ? {} : { shortEvents: true as const }),
       });
       // a new season checks the kin rule of its parents (ADR-0022 §5); a stored one replays unchecked
       const state = checkedSeason(ctx, seed, input);

@@ -593,8 +593,10 @@ async function passInspiration(page: Page): Promise<boolean> {
  */
 export async function settle(page: Page): Promise<void> {
   const event = page.locator("#evento-dialogo[open]");
+  const ending = page.locator("#evento-cierre[open]");
   const busy = async () =>
     (await event.count()) > 0 ||
+    (await ending.count()) > 0 ||
     (await page.locator("#m-capitulo").count()) > 0 ||
     (await page.locator("#m-inspiracion").count()) > 0 ||
     (await page.locator("#m-efectos").count()) > 0 ||
@@ -606,6 +608,13 @@ export async function settle(page: Page): Promise<void> {
     if (await tapIfUp(page.locator("#m-efectos"))) continue;
     if ((await event.count()) > 0) {
       await page.click("#evento-opcion-0");
+      continue;
+    }
+    // how the chosen option ended (ADR-0051), before the week's effects
+    if ((await ending.count()) > 0) {
+      await expect(page.locator("#evento-cierre-texto")).not.toBeEmpty();
+      await page.click("#evento-cierre-continuar");
+      await expect(ending).toHaveCount(0);
       continue;
     }
     if (await skipScene(page)) continue;

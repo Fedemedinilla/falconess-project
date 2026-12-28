@@ -67,6 +67,7 @@ describe("the motion latch", () => {
       emblem: false,
       enter: false,
       event: true,
+      "event-end": true,
       finish: false,
       fx: true,
       idle: true,

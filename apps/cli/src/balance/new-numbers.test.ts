@@ -59,7 +59,11 @@ describe("the start with the new numbers", () => {
   });
 
   it("puts its marks last, in the schema's order: the box hashes them", () => {
-    expect(Object.keys(newNumbers(ctx, marked())).slice(-2)).toEqual(["leanStats", "companions"]);
+    expect(Object.keys(newNumbers(ctx, marked())).slice(-3)).toEqual([
+      "leanStats",
+      "companions",
+      "shortEvents",
+    ]);
   });
 });
 
