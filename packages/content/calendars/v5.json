@@ -719,15 +719,15 @@
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1118
+        "leanFieldPm": 1000
       },
       {
         "turn": 20,
-        "courseId": "overlook",
+        "courseId": "ridge",
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1203
+        "leanFieldPm": 1200
       },
       {
         "turn": 30,
@@ -735,7 +735,7 @@
         "minPlace": 1,
         "grade": "g2",
         "fieldPm": 969,
-        "leanFieldPm": 1192
+        "leanFieldPm": 1080
       },
       {
         "turn": 40,

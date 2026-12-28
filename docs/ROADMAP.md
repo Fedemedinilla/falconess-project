@@ -323,6 +323,8 @@ Se trabaja en paralelo, sin cambiar el foco:
     (#250), ✅ los diez eventos y sus textos (#251), ✅ el encendido en toda temporada nueva (#252);
   - ✅ las metas: Exigente más duro antes de la final y Normal con podio en las dos últimas (`design/metas-exigente.md`,
     #253).
+- 🟡 **Peregrina, pareja en sus posiciones** (dueño, 2026-12-28): la meta de la semana 20 de Exigente pasa del Mirador a la
+  Pista de saltos (`design/metas-exigente.md`, #255). Después, remedir los repertorios.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
