@@ -225,8 +225,8 @@ cada PR.
    (`.github/workflows/audit.yml`) corre los lunes desde `playtest-ui`, la rama por defecto desde el
    29/12. Listo cuando la primera corrida con horario, la del lunes 4/1, salga en verde.
 6. **Muchas habilidades como estrategia** ([plan](https://claude.ai/artifact/XeuzTV9UeJ9t3HymqXnoRQ), opción C), en cuatro
-   PR de a uno. Mergeado: la v5 sin límite (#260). En camino: la técnica de la rival, apagada (ADR-0053). Siguen el
-   repertorio amplio, apagado, y la pantalla que enciende los dos.
+   PR de a uno. Mergeados: la v5 sin límite (#260) y la técnica de la rival, apagada (#261). En camino: el repertorio
+   amplio, apagado (ADR-0054). Sigue la pantalla que enciende los dos.
 7. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
 
 ## Riesgos y dudas

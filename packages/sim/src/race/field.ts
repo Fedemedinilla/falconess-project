@@ -309,6 +309,7 @@ export function playerEntryInput(state: SeasonState, position?: Position): Entry
     parts: [...state.installedParts],
     quirks: [...(state.frameQuirks[frameId] ?? [])],
     learnedSkills: [...state.learnedSkills],
+    ...(state.wideRepertoire === undefined ? {} : { wideRepertoire: true as const }),
     durability: state.frameDurability[frameId] ?? null,
   };
 }

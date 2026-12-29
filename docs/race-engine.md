@@ -202,8 +202,9 @@ pace ≤ +65 ‰ (`paceHalfWidth + paceCentreSpan/2`), style and rule multiplier
 applied one floor at a time, energy ≤ 200 000 me, speeds ≤ 2e6 vu (≈ 133 m/s), L ≤ 2.25e9 pu.
 The moved speed is cruise + thrust + skill speed: under v1 the fastest is 1 949 680 vu (dive
 cruise 1 214 100 at A 2000, PW 1600, f 1500, pace +65; + the chained pulse burst on a
-descent with the stoop, 375 580; + 8 skills × 45 000; every v5 skill that can enter one race adds less than
-that together, `v5-skills.test.ts`), and every speed product below stays more
+descent with the stoop, 375 580; + 8 skills × 45 000). In the v5 every skill that can enter one race adds at
+most 40 m/s together with a wide repertoire (ADR-0054, `v5-skills.test.ts`): 2.2e6 vu, which takes the drain row
+to 8.1e13 and moves no other by more than a tenth. Every speed product below stays more
 than 100 times under 2^53 (implementation review erratum: the bound read 1.5e6 vu, below what v1
 reaches; no product changes side).
 
@@ -341,7 +342,7 @@ id: Slug, uniqueTo: Slug | null, activationBasePm: 0..1000,
 trigger: { phase: RacePhase, segment: SegmentType | null,
            posLoPm: 0..1000 | null, posHiPm: 0..1000 | null,      // both null or both set
            heatAboveMilli: Int | null, energyBelowMilli: Int | null, once: boolean },
-effect:  { speedMms: −3000..3000, accelMms2: −1000..1000, energyRefundMilli: 0..60 000,
+effect:  { speedMms: −3000..6000, accelMms2: −1000..3000, energyRefundMilli: 0..90 000,   // ADR-0054
            heatCoolMilli: 0..60 000, durabilityGuard: boolean, durationTicks: 0..300 },
 disabled: boolean                                                 // revision 3; batch ablation only (15.2)
 ```

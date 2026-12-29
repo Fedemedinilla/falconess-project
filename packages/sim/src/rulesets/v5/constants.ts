@@ -138,6 +138,11 @@ export type SkillKnobs = {
    * `floor(ticks × length / durationRefM)`.
    */
   readonly durationRefM: number;
+  /**
+   * ADR-0054: in a season with the `wideRepertoire` mark every skill past the `from`-th makes all of
+   * hers `stepPm` ‰ stronger, up to `maxPm`. Absent = no such season.
+   */
+  readonly wide?: { readonly from: number; readonly stepPm: number; readonly maxPm: number };
 };
 
 /**
@@ -232,7 +237,11 @@ export const SEASON: Pick<
  * ADR-0028 §7 (owner 2026-12-09): 2000 m, so today's durations keep their scale (the Travesía,
  * 3600 m, runs a skill 1.8 times longer). Running position and distance conditions are on with it.
  */
-export const SKILLS: SkillKnobs = { durationRefM: 2000 };
+export const SKILLS: SkillKnobs = {
+  durationRefM: 2000,
+  // reached with 18 skills: no single skill is worth more than 8 m (docs/BRIEF.md)
+  wide: { from: 6, stepPm: 150, maxPm: 2800 },
+};
 
 /** ADR-0029: how a ruleset makes the runners keep their positions. Absent = as before (v1-v4). */
 export type PositionKnobs = {

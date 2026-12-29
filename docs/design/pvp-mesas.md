@@ -5,7 +5,7 @@ manera, una Peregrina gana todas las carreras de una pista y ninguna de otra. La
 pesa, sobre todo en la media y la larga.
 
 Medido el 26/12/2026 con la v5 y los stats de entonces, 1000 carreras por mesa y pista. El script,
-`pnpm exec tsx apps/web/scripts/pvp-tables.ts` (`a`, `b`, `c`, `e` o `suerte` para una sola), usa los stats nuevos desde
+`pnpm exec tsx apps/web/scripts/pvp-tables.ts` (`a`, `b`, `c`, `e`, `suerte` o `amplio` para una sola), usa los stats nuevos desde
 ADR-0049: repite las tablas de «Con los stats nuevos». Las crianzas están en `apps/web/src/gm/pvp/examples.ts`.
 
 ## Cómo leer las tablas
@@ -129,3 +129,21 @@ Quién gana en (a), 1000 carreras por pista:
 
 El reparto es proporcional, no el de una temporada jugada: con el freno de arriba, a quien persigue un solo stat le
 cuesta más llegar a esa forma.
+
+## Muchas habilidades (ADR-0054, apagado)
+
+Medido el 29/12/2026. La misma Peregrina «De manual», con las mismas stats, dos copias con 6 habilidades, dos con 9, dos
+con 12 y dos con 15, todas de las que se activan en Remate. 1000 carreras por fila. Cada celda es lo que ganan las dos
+copias juntas (parejo: 25 %) y sus metros contra la media.
+
+| Pista           | Repertorio amplio | 6                | 9               | 12              | 15              |
+| --------------- | ----------------- | ---------------- | --------------- | --------------- | --------------- |
+| Sprint          | No                | 6,4 % · -7,2 m   | 31,2 % · +2,2 m | 28,5 % · +1,8 m | 33,9 % · +3,2 m |
+| Sprint          | Sí                | 0,9 % · -12,6 m  | 14,7 % · +0,3 m | 28,8 % · +3,9 m | 55,6 % · +8,3 m |
+| Pista de saltos | No                | 12,6 % · -13,1 m | 28,0 % · +3,2 m | 29,4 % · +4,4 m | 30,0 % · +5,5 m |
+| Pista de saltos | Sí                | 8,0 % · -20,2 m  | 24,9 % · +3,7 m | 31,8 % · +7,1 m | 35,3 % · +9,4 m |
+| Travesía        | No                | 22,5 % · -3,5 m  | 23,4 % · -1,6 m | 28,4 % · +2,5 m | 25,7 % · +2,6 m |
+| Travesía        | Sí                | 16,1 % · -9,0 m  | 26,2 % · +1,2 m | 29,9 % · +4,5 m | 27,8 % · +3,3 m |
+- **Entre iguales, juntar habilidades pasa a decidir el Sprint** y pesa menos cuanto más larga es la carrera.
+- **La crianza sigue pesando más:** en el Sprint, «Punta veloz» le saca 65 metros a «De manual» en la tabla (a), y las
+  12 habilidades le sacan 17 a las 6.
