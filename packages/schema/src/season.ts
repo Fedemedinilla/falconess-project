@@ -83,6 +83,11 @@ export const RunInput = z.discriminatedUnion("kind", [
      * ADR-0051: the season has the short events; absent = none, as every save made before them.
      */
     shortEvents: z.literal(true).optional(),
+    /**
+     * ADR-0053: a good place in an optional race teaches her a rival's technique; absent = it does
+     * not, as every save made before it. Only with `optionalRaces`.
+     */
+    rivalHints: z.literal(true).optional(),
   }),
   z.strictObject({ kind: z.literal("train:agility"), ...RaceWeek }),
   z.strictObject({ kind: z.literal("train:stamina"), ...RaceWeek }),
@@ -145,8 +150,14 @@ export const RaceResultEntry = z.strictObject({
   position: Position,
   /** `stub` while the race engine is not wired in (phase 1); `v1` once it is. */
   engine: z.enum(["stub", "v1"]),
-  /** ADR-0045: an optional race, with the skill points it paid; absent in a goal race. */
-  optional: z.strictObject({ stars: RaceStars, points: z.number().int().min(0) }).optional(),
+  /**
+   * ADR-0045: an optional race, with the skill points it paid; absent in a goal race. `hint` is the
+   * technique a rival taught her there (ADR-0053), by its white: the hint rose on the white, on its
+   * gold or on both, wherever she still gained.
+   */
+  optional: z
+    .strictObject({ stars: RaceStars, points: z.number().int().min(0), hint: Slug.optional() })
+    .optional(),
 });
 export type RaceResultEntry = z.infer<typeof RaceResultEntry>;
 
@@ -239,6 +250,8 @@ export const SeasonState = z.strictObject({
   companions: z.array(Slug).length(2).optional(),
   /** ADR-0051: the season has the short events (the mark of its `start`). */
   shortEvents: z.literal(true).optional(),
+  /** ADR-0053: optional races teach rivals' techniques (the mark of its `start`). */
+  rivalHints: z.literal(true).optional(),
   /**
    * ADR-0013: the parents' stat factors, kept for their inspirations at the ruleset's weeks;
    * absent without parents or on a ruleset without inspirations (v1, v2).
@@ -261,8 +274,9 @@ export const SeasonState = z.strictObject({
    */
   skillHints: z.record(Slug, z.number().int().min(0).max(1000)).optional(),
   /**
-   * ADR-0042: the generic skills outside her repertoire that this season's boxes opened: she may
-   * learn them, and they never go into her own box. Absent when none did, and without a repertoire.
+   * ADR-0042: the generic skills outside her repertoire that this season's boxes or, since
+   * ADR-0053, her rivals opened: she may learn them, and they never go into her own box. Absent
+   * when none did, and without a repertoire.
    */
   inheritedSkills: z.array(Slug).optional(),
   stats: FalconessStats,

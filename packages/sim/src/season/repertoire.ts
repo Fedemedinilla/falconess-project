@@ -27,6 +27,7 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     leanStats,
     companions,
     shortEvents,
+    rivalHints,
     ...rest
   } = start;
   const races =
@@ -36,10 +37,11 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     repertoire: true,
     bondByPosition: true,
     ...(races ? { optionalRaces: true as const } : {}),
-    // ADR-0046, ADR-0047 and ADR-0051: not set here; a start that carries them keeps the order
+    // ADR-0046, ADR-0047, ADR-0051 and ADR-0053: not set here; a start that carries them keeps the order
     ...(leanStats === undefined ? {} : { leanStats }),
     ...(companions === undefined ? {} : { companions }),
     ...(shortEvents === undefined ? {} : { shortEvents }),
+    ...(rivalHints === undefined ? {} : { rivalHints }),
   };
 }
 
@@ -78,7 +80,7 @@ export function kitWhitesOf(ctx: SimContext, state: Marked): readonly string[] {
 /**
  * Whether her season teaches `skillId` as far as her repertoire goes: true without the mark, and
  * for a unique, which keeps its own rules. A generic one is hers when it is one of her whites or
- * the gold of one, or when a box opened it. It says nothing of the ruleset (`skillAvailable`).
+ * the gold of one, or when a box or a rival (ADR-0053) opened it. It says nothing of the ruleset (`skillAvailable`).
  */
 export function offered(
   ctx: SimContext,
@@ -116,14 +118,14 @@ export function openInherited(ctx: SimContext, d: Draft): void {
 }
 
 /** Whether a hint on her white still gains something: not learned, nor its gold, and under `top`. */
-function whiteGains(ctx: SimContext, d: Draft, white: string, top: number): boolean {
+export function whiteGains(ctx: SimContext, d: Draft, white: string, top: number): boolean {
   if (d.learnedSkills.includes(white)) return false;
   if (goldOf(ctx, d.learnedSkills, white) !== undefined) return false;
   return (d.skillHints?.[white] ?? 0) < top;
 }
 
 /** Whether a hint on her white's gold still gains something: it exists, not learned, under `top`. */
-function goldGains(ctx: SimContext, d: Draft, white: string, top: number): boolean {
+export function goldGains(ctx: SimContext, d: Draft, white: string, top: number): boolean {
   const gold = goldFor(ctx, white);
   if (gold === undefined || d.learnedSkills.includes(gold)) return false;
   return (d.skillHints?.[gold] ?? 0) < top;
