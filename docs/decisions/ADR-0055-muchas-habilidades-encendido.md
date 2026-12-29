@@ -29,10 +29,15 @@ otras seis.
 Los textos de las habilidades de la v5 no llevan números, así que no hay ninguno que subir. Si alguno los lleva, tiene que
 mostrar el valor con `widePm`.
 
-## Lo que queda afuera
+## El PvP de la GM
 
-- **El PvP de la GM.** Las Falconess del creador y la mesa siguen sin el repertorio amplio. Llevar la marca en cada una va
-  en un PR aparte, para no pasar los 20 archivos.
+En un PR aparte, para no pasar los 20 archivos:
+
+- **Cada Falconess nueva del creador lleva la marca,** y con ella sus carreras, la mesa y los códigos que se copian. Una
+  creada antes sigue como estaba.
+- **El creador ofrece todas las habilidades genéricas de la v5,** porque cualquiera puede llegar por una rival. Las de fuera
+  de su repertorio y de sus cajas dicen «de una rival».
+- **Muestra cuánto rinden de más** con las elegidas.
 
 ## Consecuencias
 

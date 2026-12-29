@@ -1,5 +1,5 @@
 import { type Aptitude, type BlackBox, DISTANCES, POSITIONS, STAT_NAMES } from "@falconess/schema";
-import { CURRENT_RULESET, kinProblems, type SimContext } from "@falconess/sim";
+import { CURRENT_RULESET, kinProblems, type SimContext, widePm } from "@falconess/sim";
 import { useMemo, useState } from "react";
 import { copyOrSelect } from "../../app/copy";
 import { simContext } from "../../content/load";
@@ -535,10 +535,23 @@ function CreationForm({
             </span>
           </h3>
           <p className={s.hint}>{tx("skills.note")}</p>
+          {draft.wideRepertoire && (
+            <p className={s.hint} id="pvp-amplio">
+              {tx("skills.wide", {
+                pct: (widePm(ctx.ruleset, draft.skills.length) - 1000) / 10,
+              })}
+            </p>
+          )}
           <div className={s.skills}>
             {[
               ...choices,
-              ...stray.map((id) => ({ id, own: false, inherited: false, white: undefined })),
+              ...stray.map((id) => ({
+                id,
+                own: false,
+                inherited: false,
+                rival: false,
+                white: undefined,
+              })),
             ].map((c) => {
               const on = draft.skills.includes(c.id);
               const next = toggleSkill(ctx, draft.skills, c.id);
@@ -547,6 +560,7 @@ function CreationForm({
                 ...(c.own ? [tx("skills.own")] : []),
                 ...(c.white !== undefined ? [tx("skills.gold")] : []),
                 ...(c.inherited ? [tx("skills.inherited")] : []),
+                ...(c.rival ? [tx("skills.rival")] : []),
               ];
               return (
                 <label key={c.id} htmlFor={`pvp-habilidad-${c.id}`} className={s.skill}>

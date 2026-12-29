@@ -144,24 +144,22 @@ function wide() {
   if (first === undefined) return;
   const own = first.skills.filter((id) => ctx.content.getSkill(id).uniqueTo !== undefined);
   const counts = [6, 9, 12, 15];
-  const seats = [...counts, ...counts].map((n) => ({
-    ...first,
-    skills: [...own, ...CLOSER].slice(0, n),
-  }));
+  const { wideRepertoire: _, ...before } = first;
+  const seats = (her: Creation) =>
+    [...counts, ...counts].map((n) => ({ ...her, skills: [...own, ...CLOSER].slice(0, n) }));
   console.log(`\n(amplio) ${RACES} races, wins and metres against the mean of the eight\n`);
-  head(["Pista", "Regla", ...counts.map((n) => `${n} habilidades`)]);
+  head(["Pista", "Repertorio amplio", ...counts.map((n) => `${n} habilidades`)]);
   for (const courseId of COURSES)
     for (const on of [false, true]) {
       const race = raceRunner(ctx, {
-        seats,
+        seats: seats(on ? first : before),
         courseId,
         seed: "informe-amplio",
-        ...(on ? { wideRepertoire: true as const } : {}),
       });
       const rows = totals(Array.from({ length: RACES }, (_, n) => race(n)));
       line([
         courseId,
-        on ? "amplio" : "hoy",
+        on ? "Sí" : "No",
         ...counts.map((_, i) => {
           const two = rows.filter((r) => r.seat % counts.length === i);
           const share = two.reduce((a, r) => a + r.share, 0) * 100;

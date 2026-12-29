@@ -24,11 +24,6 @@ export type TableSetup = {
   readonly seats: readonly Creation[];
   readonly courseId: string;
   readonly seed: string;
-  /**
-   * ADR-0054: every seat with a wide repertoire. Only for the report (`pvp-tables.ts`): `runRace` and a
-   * race's code do not carry it, so the page must not set it.
-   */
-  readonly wideRepertoire?: true;
 };
 
 /** The runner of a lane. Her id says the lane alone, so a race is its `RaceSetup` and nothing else. */
@@ -48,16 +43,13 @@ export function raceSetup(t: TableSetup, n: number): RaceSetup {
 }
 
 /** Freezes each Falconess once per lane: her season is worked out one time, not once per race. */
-function freezer(ctx: SimContext, course: Course, wideRepertoire?: true) {
+function freezer(ctx: SimContext, course: Course) {
   const inputs = new Map<Creation, ReturnType<typeof entryInput>>();
   const frozen = new Map<Creation, ReturnType<typeof freezeEntry>[]>();
   return (c: Creation, lane: number) => {
     let input = inputs.get(c);
     if (input === undefined) {
-      input = {
-        ...entryInput(ctx, c, ""),
-        ...(wideRepertoire === undefined ? {} : { wideRepertoire }),
-      };
+      input = entryInput(ctx, c, "");
       inputs.set(c, input);
     }
     const lanes = frozen.get(c) ?? [];
@@ -98,7 +90,7 @@ export type SeatResult = {
 /** `race(n)`: what race `n` left each seat, in seat order. */
 export function raceRunner(ctx: SimContext, t: TableSetup): (n: number) => SeatResult[] {
   const course = ctx.content.getCourse(t.courseId);
-  const freeze = freezer(ctx, course, t.wideRepertoire);
+  const freeze = freezer(ctx, course);
   const length = course.segments.reduce((a, g) => a + g.length, 0);
   return (n) => {
     const setup = raceSetup(t, n);
