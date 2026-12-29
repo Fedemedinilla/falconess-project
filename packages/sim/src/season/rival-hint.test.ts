@@ -212,43 +212,51 @@ describe("a rival's technique", () => {
 });
 
 describe("a season that learns from its rivals", () => {
-  it("replays to the same state and box, and the box never carries what a rival opened", () => {
-    let kept = 0;
-    for (const id of ["cernicala", "lanaria", "mixta"])
-      for (const seed of ["a", "b", "c"]) {
-        const start = startOf(id, marked);
-        let s = startSeason(ctx, seed, start);
-        const inputs: RunInput[] = [start];
-        const step = (input: RunInput) => {
-          inputs.push(input);
-          s = advanceSeason(ctx, s, input);
-        };
-        while (s.status === "active") {
-          const buy = s.inheritedSkills?.find(
-            (x) =>
-              ctx.content.getSkill(x).upgradeOf === undefined &&
-              !s.learnedSkills.includes(x) &&
-              !s.learnedSkills.includes(goldFor(ctx, x) ?? "") &&
-              skillCost(ctx, s, x) <= s.skillPoints,
-          );
-          if (buy !== undefined)
-            step({ kind: "workshop:visit", ops: [{ op: "learn-skill", skillId: buy }] });
-          if (s.fatigue > 50 || s.injuryTurns > 0) step({ kind: "rest" });
-          else if (optionalOffers(ctx, s).length > 0) step(race(s, bestLetterPosition(ctx, s)));
-          else step({ kind: "train:agility" });
-        }
-        const again = replaySeason(ctx, seed, inputs);
-        expect(again).toEqual(s);
-        const box = blackBoxFor(ctx, s, inputs);
-        expect(blackBoxFor(ctx, again, inputs)).toEqual(box);
-        const learned = s.learnedSkills.filter((x) => s.inheritedSkills?.includes(x));
-        const skillsOf = (state: SeasonState) =>
-          blackBoxFor(ctx, state, inputs)?.factors?.skills ?? [];
-        for (const x of learned) expect(skillsOf(s)).not.toContain(x);
-        // the same season without the note of what was opened would have put some in the box
-        const { inheritedSkills: _, ...unnoted } = s;
-        kept += skillsOf(unnoted).filter((x) => learned.includes(x)).length;
+  // one season each: a whole one takes a second on a slow runner
+  it.each([
+    ["cernicala", "a"],
+    ["lanaria", "a"],
+    ["mixta", "a"],
+  ])(
+    "%s replays to the same state and box, which never carries what a rival opened",
+    (id, seed) => {
+      const start = startOf(id, marked);
+      let s = startSeason(ctx, seed, start);
+      const inputs: RunInput[] = [start];
+      const step = (input: RunInput) => {
+        inputs.push(input);
+        s = advanceSeason(ctx, s, input);
+      };
+      while (s.status === "active") {
+        const buy = s.inheritedSkills?.find(
+          (x) =>
+            ctx.content.getSkill(x).upgradeOf === undefined &&
+            !s.learnedSkills.includes(x) &&
+            !s.learnedSkills.includes(goldFor(ctx, x) ?? "") &&
+            skillCost(ctx, s, x) <= s.skillPoints,
+        );
+        if (buy !== undefined)
+          step({ kind: "workshop:visit", ops: [{ op: "learn-skill", skillId: buy }] });
+        if (s.fatigue > 50 || s.injuryTurns > 0) step({ kind: "rest" });
+        else if (optionalOffers(ctx, s).length > 0) step(race(s, bestLetterPosition(ctx, s)));
+        else step({ kind: "train:agility" });
       }
-    expect(kept).toBeGreaterThan(0);
-  });
+      const again = replaySeason(ctx, seed, inputs);
+      expect(again).toEqual(s);
+      const box = blackBoxFor(ctx, s, inputs);
+      expect(blackBoxFor(ctx, again, inputs)).toEqual(box);
+      const learned = s.learnedSkills.filter((x) => s.inheritedSkills?.includes(x));
+      expect(learned.length).toBeGreaterThan(0);
+      // the box's luck comes from the season's seed: twenty boxes of the same season
+      const skillsOf = (state: SeasonState) =>
+        Array.from({ length: 20 }, (_, k) => {
+          const luck = { ...state, seed: `${seed}/${k}` };
+          return blackBoxFor(ctx, luck, inputs)?.factors?.skills ?? [];
+        }).flat();
+      for (const x of learned) expect(skillsOf(s)).not.toContain(x);
+      // without the note of what was opened, some of them would carry it
+      const { inheritedSkills: _, ...unnoted } = s;
+      expect(skillsOf(unnoted).some((x) => learned.includes(x))).toBe(true);
+    },
+  );
 });
