@@ -13,8 +13,8 @@ sigue vendiendo a cada una todas las blancas del ruleset y el kit es el de su fi
 juega temporadas con la marca (`apps/cli/src/repertoire/measure.ts:91`), así que una corrida nueva no
 repite estos metros aunque no cambie el motor. No se volvió a correr.
 
-Hay que volver a medir después de la tanda 3: si cambian las metas o las stats, cambian los números
-de esta página y las listas.
+Se volvió a medir después de la tanda 3 (sección «La segunda medida»): los diez kits salen iguales y las
+listas quedan como están (dueño, 2026-12-29).
 
 ## Qué se mide
 
@@ -135,6 +135,38 @@ carreras (+0,19 ± 0,07 y +0,30 ± 0,07 m). Con las otras tres llega a 5 blancas
   kits y las que saben quedan igual. La herramienta no usa ese control: las listas de arriba son las
   aprobadas.
 - **Las doradas no se eligen.** Se miden y pesan en el punto 2, pero la regla no las filtra.
+
+## La segunda medida (2026-12-28)
+
+Sobre `cb5c168`, con la tanda 3 y #255 adentro, la marca puesta y el doble de temporadas: 120 por
+Falconess, dificultad y base, 4800 en total. **Las listas no se tocan** (dueño, 2026-12-29).
+
+- **Los diez kits salen iguales.** Medidas a la vez, la cuenta aprobada y la del control con la habilidad
+  apagada dan las mismas diez listas.
+- **La regla movería 6 de las 77 blancas,** casi todas pegadas a un umbral del punto 1:
+
+  | Falconess | Saldría                       | Entraría             |
+  | --------- | ----------------------------- | -------------------- |
+  | Alcotana  | Amiga de la gravedad          | Segundo aliento      |
+  | Azora     | Rasante (23 % de disparo)     | Amiga de la gravedad |
+  | Chimanga  | Reserva de fondo (+0,24 m)    | Rueda tranquila      |
+  | Lanaria   | Pique corto (+0,24 m)         | —                    |
+  | Peregrina | Milla firme (24 % de disparo) | Trazadora de curvas  |
+  | Primilla  | Rasante (24 % de disparo)     | Pulmones de cuesta   |
+
+  En Alcotana el cambio es peor: Amiga de la gravedad rinde más en sus dos posiciones. Lanaria quedaría
+  en 4 blancas y sin una para saber al empezar.
+- **En temporadas enteras no se nota.** Con las listas de la regla, pasar todas las metas cambia 0,8
+  puntos o menos en las ocho Falconess con cambios (800 a 1000 temporadas por celda, Normal sin cajas y
+  Exigente con dos cajas 2★ y stats × 1,2).
+- **La que sabe al empezar cambiaría en siete.** Donde más se vería es en Cernícala y Primilla: Paciencia se
+  dispara en el 78 y el 77 % de sus carreras, y Ritmo de media en el 49. Pero son temporadas cortadas:
+  182 de 189 (Cernícala) y 179 de 184 (Primilla) en la semana 40 de Normal, porque la que
+  ya compró Ritmo de media dorado no puede repetir su partida.
+- **Un kit de Remate para Peregrina** (Salida limpia y Ahorro de cola) tampoco mueve nada: 70,1 contra
+  70,0 % en Exigente y 83,9 contra 83,6 en Normal. Ahorro de cola se dispara en el 17 % de sus carreras.
+
+Los datos y los scripts están en los archivos del proyecto, `repertorios-remedida/`.
 
 ## Cómo volver a correrlo
 

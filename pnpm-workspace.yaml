@@ -2,3 +2,9 @@ packages:
   - "packages/*"
   - "apps/*"
   - "tools/*"
+
+# A new version waits 14 days (in minutes) before pnpm picks it, so a hijacked release has time to be
+# caught (owner 2026-12-28). It acts when versions are chosen (`pnpm add`, `pnpm update`); CI installs
+# what the lockfile says, whatever its age. For an urgent security fix, name the exact version in
+# `minimumReleaseAgeExclude`, and any dependency of its own that is as new, until the 14 days pass.
+minimumReleaseAge: 20160

@@ -304,7 +304,8 @@ Se trabaja en paralelo, sin cambiar el foco:
     Cuadrillas dice qué dorada enseñó cada vínculo (#228). Las partidas en curso siguen con el taller de
     antes.
 
-  Los kits se vuelven a medir después de la tanda 3 (`docs/design/medida-repertorio.md`).
+  Los kits se volvieron a medir después de la tanda 3 y salieron iguales: las listas quedan como están
+  (dueño, 2026-12-29; `docs/design/medida-repertorio.md`).
 - ✅ **Tanda 3: que Coraje e Inteligencia se noten, temporadas más largas y metas mejor repartidas** (dueño,
   2026-12-24). De a un PR:
   - ✅ la dorada del vínculo se dispara en su posición (ADR-0043, #229);
@@ -323,8 +324,8 @@ Se trabaja en paralelo, sin cambiar el foco:
     (#250), ✅ los diez eventos y sus textos (#251), ✅ el encendido en toda temporada nueva (#252);
   - ✅ las metas: Exigente más duro antes de la final y Normal con podio en las dos últimas (`design/metas-exigente.md`,
     #253).
-- 🟡 **Peregrina, pareja en sus posiciones** (dueño, 2026-12-28): la meta de la semana 20 de Exigente pasa del Mirador a la
-  Pista de saltos (`design/metas-exigente.md`, #255). Después, remedir los repertorios.
+- ✅ **Peregrina, pareja en sus posiciones** (dueño, 2026-12-28): la meta de la semana 20 de Exigente pasa del Mirador a la
+  Pista de saltos (`design/metas-exigente.md`, #255).
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
   (`apps/web/src/styles/global.css:22-30`, PR #59).
 - ✅ **Pruebas con dos cajas** (dueño, 2026-12-03):
