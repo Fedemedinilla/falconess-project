@@ -396,7 +396,8 @@ el número del hallazgo.
 - 🔧 Opcional: que el B8 rápido de cada PR juegue las cuatro temporadas, unos 2 segundos más (G6).
 - 🔧 Opcional: una huella del contenido que leen la v1 a la v4. Avisa también de lo que ninguna partida
   grabada usa.
-- 🔧 `pnpm audit` o Dependabot una vez por semana, y las acciones de terceros por SHA.
+- ✅ La revisión semanal de paquetes y del propio pnpm (`.github/workflows/audit.yml`), pnpm 10.34.10 con
+  14 días de espera para versiones nuevas (#257) y las acciones por SHA (#258).
 - 🔧 La energía con el reloj adelantado y la copia de lo ilegible con el almacenamiento lleno.
 - 🔧 Más de un banner a la vez pide una chispa por banner.
 - 🔧 Probar el doble toque y la partida pegada en Safari y en un iPhone.
