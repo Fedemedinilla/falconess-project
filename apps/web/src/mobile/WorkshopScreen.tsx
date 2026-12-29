@@ -240,11 +240,16 @@ export function WorkshopScreen({
           </span>
           <span className={s.tchip}>
             <span>{ui("ui.m.skills")}</span>
-            <b>{ui("ui.workshop.skillCap.value", { n: report.learnedAfter, cap: report.cap })}</b>
+            <b>
+              {/* ADR-0052: a ruleset with no limit shows only how many she has */}
+              {Number.isFinite(report.cap)
+                ? ui("ui.workshop.skillCap.value", { n: report.learnedAfter, cap: report.cap })
+                : report.learnedAfter}
+            </b>
           </span>
         </div>
         {hers && (
-          // she starts with a white, and it takes one of those places: say which skills they are
+          // she starts with a white: say which skills the count includes
           <p className={s.note} id="m-taller-sabe">
             {ui("ui.m.skills.known", {
               list: state.learnedSkills
