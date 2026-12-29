@@ -36,7 +36,8 @@ mostrar el valor con `widePm`.
 
 ## Consecuencias
 
-- **Las barandas B4 y E1 miden desde ahora con las dos reglas.** Su jugadora de referencia no corre opcionales y junta
-  de 7 a 8 habilidades. En una medida corta (300 temporadas por Falconess y base), Exigente pasa entre 61,7 y 75,7 % y la
-  nota B o mejor en Normal queda entre 85 y 96 %.
+- **Las barandas B4 y E1 empiezan con las dos reglas, pero no las notan.** Su jugadora de referencia no corre opcionales y
+  compra solo lo que sirve en sus metas: en 180 temporadas (Peregrina, Caracara y Eleonora) nunca pasó de 6 habilidades, y
+  dieron lo mismo con y sin las marcas. No avisan si juntar muchas se vuelve demasiado fuerte: eso está medido en ADR-0054,
+  con quien corre una y dos opcionales por mes, y hay que repetirlo si cambian sus números.
 - Una temporada a medio jugar no cambia ni se corta.
