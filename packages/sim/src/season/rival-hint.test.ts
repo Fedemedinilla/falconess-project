@@ -214,9 +214,9 @@ describe("a rival's technique", () => {
 describe("a season that learns from its rivals", () => {
   // one season each: a whole one takes a second on a slow runner
   it.each([
-    ["cernicala", "a"],
-    ["lanaria", "a"],
-    ["mixta", "a"],
+    ["cernicala", "c"],
+    ["lanaria", "c"],
+    ["mixta", "c"],
   ])(
     "%s replays to the same state and box, which never carries what a rival opened",
     (id, seed) => {
