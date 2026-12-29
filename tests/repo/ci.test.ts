@@ -193,8 +193,8 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
   });
 
   it("keeps the measurement cache between runs and names the runner's CPU", () => {
-    expect(balance).toContain("actions/cache/restore@v4");
-    expect(balance).toContain("actions/cache/save@v4");
+    expect(balance).toContain("uses: actions/cache/restore@");
+    expect(balance).toContain("uses: actions/cache/save@");
     expect(balance).toContain("out/barandas/cache");
     expect(runs.some((cmd) => cmd.startsWith(RUNNER_CPU))).toBe(true);
   });
@@ -205,6 +205,15 @@ const WORKFLOWS = ["ci.yml", "balance.yml", "demo.yml"].map((name) => ({
   name,
   text: read(`.github/workflows/${name}`),
 }));
+
+describe("actions pinned by commit (owner 2026-12-28)", () => {
+  // a tag can be moved to other code; a commit cannot. The comment says which version it is
+  it.each(WORKFLOWS)("$name names every action by its SHA, with its version", ({ text }) => {
+    const uses = [...text.matchAll(/^\s*(?:- )?uses:\s*(.+)$/gm)].map((m) => m[1] ?? "");
+    expect(uses.length).toBeGreaterThan(0);
+    expect(uses.filter((u) => !/^[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(u))).toEqual([]);
+  });
+});
 
 describe("CI minutes (2026-12-11): the heavy jobs run less often, no check is switched off", () => {
   const workflow = read(".github/workflows/ci.yml");
