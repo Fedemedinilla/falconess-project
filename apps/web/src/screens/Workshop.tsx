@@ -158,7 +158,8 @@ export function Workshop({ onClose, onDone, race, className }: WorkshopProps) {
         cap: report.capNow,
       }),
       to: ui("ui.workshop.skillCap.value", { n: report.learnedAfter, cap: report.cap }),
-      diff: report.cap - report.capNow,
+      // no limit on both sides (ADR-0052) is no change, not Infinity − Infinity
+      diff: report.cap === report.capNow ? 0 : report.cap - report.capNow,
     },
   ];
 

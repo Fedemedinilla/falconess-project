@@ -147,8 +147,14 @@ export type SkillKnobs = {
  */
 export const FIELD: Pick<FieldConstants, "rivalKit"> = { rivalKit: true };
 
-/** ADR-0040 (owner 2026-12-22): a landing keeps at most the speed she brought. */
-export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 };
+/**
+ * ADR-0040 (owner 2026-12-22): a landing keeps at most the speed she brought.
+ * ADR-0052 (owner 2026-12-29): room for every skill that can enter one race (8 before).
+ */
+export const RACE: Pick<RaceConstants, "landKeepMaxPm" | "maxSkills"> = {
+  landKeepMaxPm: 1000,
+  maxSkills: 24,
+};
 
 /**
  * ADR-0020 (2026-12-22): the inheritance card shows what the grandparents gave at the start.
@@ -156,11 +162,13 @@ export const RACE: Pick<RaceConstants, "landKeepMaxPm"> = { landKeepMaxPm: 1000 
  * season that builds courage passes about as often as the reference one.
  * ADR-0045: the optional races of docs/design/temporada-v3.md T3, with the prize and the rivals measured on v5;
  * only a season whose `start` carries the mark has them.
+ * ADR-0052 (owner 2026-12-29): no limit to the skills she learns.
  * ADR-0046 (owner 2026-12-27): a third less from every training, a harder brake and rivals to match, also behind a mark.
  */
 export const SEASON: Pick<
   SeasonConstants,
   | "logAncestors"
+  | "noSkillLimit"
   | "optionalRaces"
   | "leanStats"
   | "companions"
@@ -168,6 +176,7 @@ export const SEASON: Pick<
   | "riskFlightAgility"
 > = {
   logAncestors: true,
+  noSkillLimit: true,
   riskFlightCourage: 1800,
   riskFlightAgility: 450,
   optionalRaces: {

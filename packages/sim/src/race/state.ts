@@ -63,7 +63,7 @@ import {
 
 /**
  * Race state as struct of arrays (docs/race-engine.md 1.2, 3.3, 22). One arena is sized once for
- * the maxima of the schema (8 lanes, 24 segments, 8 skills) and reused through `opts.arena`;
+ * the maxima of the schema (8 lanes, 24 segments, 24 skills) and reused through `opts.arena`;
  * `reset` zero-fills it. Every per-runner scalar lives in a typed array indexed by lane; anything
  * that can exceed 2^31 (positions, hp, accumulators, plan positions, finish times) lives in a
  * Float64Array, where integers are exact below 2^53. Internal TS types, not data formats.
@@ -74,7 +74,9 @@ export const FLIGHTS_MAX = 8;
 /** Arena capacity: the schema's lane bound. */
 export const MAX_LANES = 8;
 /** Arena capacity: the schema's active-skill bound (`RaceEntry.skills`). */
-export const MAX_SKILLS = 8;
+export const MAX_SKILLS = 24;
+/** The skills whose `u` come from the pre-drawn block; the ones after them are drawn last (17.1). */
+export const BLOCK_SKILLS = 8;
 /** Pre-drawn `u` values per skill (activations k = 0..2, section 17.1). */
 export const ACTIVATION_SLOTS = 3;
 /** Draw slots before the skill slots: three pace phases and the plan error (17.1). */
@@ -556,6 +558,8 @@ export type RaceArena = {
   readonly state: RaceState;
   /** The pre-drawn block (17.1): `n × R.rngBlock` u32 values, lane by lane, slot by slot. */
   U: Float64Array;
+  /** `u32` of the skills past `BLOCK_SKILLS` (17.1), at their `ikk` index; read only where drawn. */
+  readonly X: Float64Array;
   n: number;
   reset(n: number, G: CourseGeometry): RaceArena;
 };
@@ -864,6 +868,7 @@ export function createRaceArena(): RaceArena {
     tables: createTables(),
     state: createState(),
     U: f64(N * 32),
+    X: f64(NK * ACTIVATION_SLOTS),
     n: 0,
     reset(n: number, G: CourseGeometry): RaceArena {
       if (n < 1 || n > MAX_LANES) throw new Error(`arena holds 1..${MAX_LANES} runners, got ${n}`);
@@ -929,7 +934,8 @@ export function validateRace(
       if (prev && cur && !(prev.id < cur.id))
         throw new Error(`simulateRace: ${who} skills are not unique and id-sorted`);
     }
-    if (SKILL_SLOT_BASE + ACTIVATION_SLOTS * e.skills.length > R.rngBlock)
+    const inBlock = Math.min(e.skills.length, BLOCK_SKILLS);
+    if (SKILL_SLOT_BASE + ACTIVATION_SLOTS * inBlock > R.rngBlock)
       throw new Error(`simulateRace: rngBlock ${R.rngBlock} cannot hold ${who}'s skill slots`);
   }
   checkInt("segment count", course.segments.length, 1, MAX_SEGMENTS);
@@ -947,8 +953,10 @@ export type U32Source = { nextU32(stream: "race" | "quirks"): number };
 /**
  * P1 and P2 of section 18: `n × R.rngBlock` u32 from stream `race`, lane by lane and slot by slot,
  * then one u32 from stream `quirks` per `random-skill-guaranteed` holder in lane order (drawn even
- * with no active skill). The lucky index counts every active, disabled ones included. Nothing else
- * ever draws: the tick loop has zero draws.
+ * with no active skill). The lucky index counts every active, disabled ones included. Last, from
+ * `race` and only when someone has more than `BLOCK_SKILLS`, the values of every skill past them, the
+ * same number for each lane so no runner's skills move another's (ADR-0052). Nothing else ever
+ * draws: the tick loop has zero draws.
  */
 export function drawRaceBlock(
   ruleset: Ruleset,
@@ -969,6 +977,10 @@ export function drawRaceBlock(
     const nActive = e.skills.length;
     if (nActive > 0) A.tables.luckyIdx[i] = floorDiv(x * nActive, U32_RANGE);
   }
+  if (!E.some((e) => e.skills.length > BLOCK_SKILLS)) return;
+  for (let i = 0; i < n; i++)
+    for (let j = BLOCK_SKILLS; j < MAX_SKILLS; j++)
+      for (let k = 0; k < ACTIVATION_SLOTS; k++) A.X[ikk(i, j, k)] = rng.nextU32("race");
 }
 
 // --- per-race tables (3.3) -------------------------------------------------------------------------
@@ -1288,7 +1300,11 @@ export function buildTables(
       const ef = sk.effect;
       T.pSkill[k] = sk.disabled ? 0 : floorDiv(pAct * sk.activationBasePm, 1000);
       for (let a = 0; a < ACTIVATION_SLOTS; a++)
-        T.u[ikk(i, j, a)] = uPm(A.U[i * block + SKILL_SLOT_BASE + ACTIVATION_SLOTS * j + a] ?? 0);
+        T.u[ikk(i, j, a)] = uPm(
+          (j < BLOCK_SKILLS
+            ? A.U[i * block + SKILL_SLOT_BASE + ACTIVATION_SLOTS * j + a]
+            : A.X[ikk(i, j, a)]) ?? 0,
+        );
       T.skFlags[k] =
         (trg.once ? SK_ONCE : 0) |
         (sk.disabled ? SK_DISABLED : 0) |

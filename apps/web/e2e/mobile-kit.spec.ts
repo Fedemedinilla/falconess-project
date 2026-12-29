@@ -365,13 +365,11 @@ test("ADR-0042: a new season sells only her repertoire, with no filter", async (
   await expect(page.locator("li:has(#m-habilidad-mile-kick) [data-cond]")).toHaveText(
     `${t("ui.flight.distance.mile")} A`,
   );
-  // what she starts with takes two places, and the screen says which skills they are
+  // the screen says which skills she starts with, and counts them with no limit (ADR-0052)
   await expect(page.locator("#m-taller-sabe")).toHaveText(
     t("ui.m.skills.known", { list: `${t("skill.stoop-strike")}, ${t("skill.sprint-kick")}` }),
   );
-  await expect(page.locator("#m-taller-puntos + span")).toContainText(
-    t("ui.workshop.skillCap.value", { n: 2, cap: 6 }),
-  );
+  await expect(page.locator("#m-taller-puntos + span b")).toHaveText("2");
   // with no boxes there is no inheritance
   await expect(page.locator("#m-taller-herencia")).toHaveCount(0);
 });

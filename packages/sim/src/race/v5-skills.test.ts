@@ -15,9 +15,11 @@ import { advanceSeason } from "../season/advance.js";
 import type { Draft, SimContext } from "../season/context.js";
 import { applyEffects } from "../season/events.js";
 import { startSeason } from "../season/start.js";
-import { KIT_OFF, skillAvailable, WorkshopError } from "../season/workshop.js";
-import { freezeEntry, freezeSkill, skillsForRace } from "./entry.js";
+import { KIT_OFF, learnCap, skillAvailable, WorkshopError } from "../season/workshop.js";
+import { simulateRace } from "./engine.js";
+import { firesIn, freezeEntry, freezeSkill, skillsForRace } from "./entry.js";
 import { generateField, playerEntryInput } from "./field.js";
+import { BLOCK_SKILLS, MAX_SKILLS } from "./state.js";
 
 /**
  * ADR-0028 §7 (F-7b): the v5 skill conditions. A skill can ask for a running position and a
@@ -246,7 +248,7 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
     expect(s.skillPoints).toBe(500 - 180);
   });
 
-  it("is learned over a full kit, and the white never comes back", () => {
+  it("is learned over six skills, and the white never comes back", () => {
     const full = [
       "stoop-strike",
       "test-white",
@@ -255,7 +257,6 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
       "hill-lungs",
       "water-skimmer",
     ];
-    expect(full.length).toBe(RULESET_V5.season.maxLearnedSkills);
     const s = advanceSeason(OPEN, fresh(500, full), learn("test-gold"));
     expect(s.learnedSkills).toHaveLength(6);
     expect(() => advanceSeason(OPEN, s, learn("test-white"))).toThrow(/already upgraded/);
@@ -312,5 +313,107 @@ describe("a gold over its white (ADR-0028 §7, F-7b.2)", () => {
     expect(() =>
       buildContentIndex({ ...raw, skills: [...raw.skills, ...GOLD_SKILLS] }),
     ).not.toThrow();
+  });
+});
+
+describe("no limit to the skills she learns (ADR-0052)", () => {
+  const content = loadSeasonContent("v5");
+  const ctx: SimContext = { ruleset: RULESET_V5, content };
+  const sold = [...content.skills.values()].filter(
+    (s) => s.kind === "active" && skillAvailable(ctx, s.id),
+  );
+  const whites = sold
+    .filter((s) => s.uniqueTo === undefined && "upgradeOf" in s === false)
+    .map((s) => s.id)
+    .sort();
+
+  /** What can enter one race together: her unique, the others' inherited and every generic family. */
+  function together(position: Position, distance: "sprint" | "mile" | "medium" | "long") {
+    const fires = sold.filter((s) => s.kind === "active" && firesIn(s.trigger, position, distance));
+    const uniques = fires.filter((s) => s.uniqueTo !== undefined && !("inheritOf" in s));
+    // a gold takes its white's place, so a family counts once, at its fastest
+    const families = new Map<string, number>();
+    for (const s of fires)
+      if (s.kind === "active" && s.uniqueTo === undefined) {
+        const id = s.upgradeOf ?? s.id;
+        families.set(id, Math.max(families.get(id) ?? 0, s.effect.speed ?? 0));
+      }
+    const speeds = [...families.values()];
+    for (const s of uniques) if (s.kind === "active") speeds.push(s.effect.speed ?? 0);
+    return speeds;
+  }
+
+  it("teaches past the six and the eight of before", () => {
+    const start: RunInput = {
+      kind: "start",
+      falconessId: "peregrina",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    };
+    let s: SeasonState = { ...startSeason(ctx, "no-limit", start), skillPoints: 10_000 };
+    expect(learnCap(ctx, s)).toBe(Number.POSITIVE_INFINITY);
+    const twelve = whites.slice(0, 12);
+    for (let i = 0; i < twelve.length; i += 6)
+      s = advanceSeason(ctx, s, {
+        kind: "workshop:visit",
+        ops: twelve.slice(i, i + 6).map((skillId) => ({ op: "learn-skill" as const, skillId })),
+      });
+    expect(s.learnedSkills).toEqual(expect.arrayContaining(twelve));
+    expect(s.learnedSkills.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it("has room in a race for every skill that can enter it, within the speed bound (1.5)", () => {
+    const most: number[] = [];
+    for (const position of ["lead", "pack", "stalk", "closer"] as const)
+      for (const distance of ["sprint", "mile", "medium", "long"] as const) {
+        const speeds = together(position, distance);
+        most.push(speeds.length);
+        // the engine's products are bounded for eight skills at 3 m/s at once
+        expect(speeds.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8 * 3);
+      }
+    expect(Math.max(...most)).toBeGreaterThan(BLOCK_SKILLS);
+    expect(Math.max(...most)).toBeLessThanOrEqual(RULESET_V5.race.maxSkills);
+    expect(RULESET_V5.race.maxSkills).toBeLessThanOrEqual(MAX_SKILLS);
+  });
+
+  it("the ninth on draw last and by lane, so no runner's skills move another's", () => {
+    const course = content.getCourse("crossing");
+    const state = startSeason(ctx, "nine", {
+      kind: "start",
+      falconessId: "caracara",
+      hangar: ["shiden", "mule", "nimbus", "falke"],
+      parents: [],
+    });
+    const fit = whites.filter((id) => {
+      const s = content.getSkill(id);
+      return s.kind === "active" && firesIn(s.trigger, "pack", "long");
+    });
+    const run = (hers: string[], others: string[]) => {
+      const entries = generateField(RULESET_V5, content, {
+        course,
+        turn: 48,
+        raceSeed: "nine",
+        player: playerEntryInput({ ...state, learnedSkills: hers }, "pack"),
+      });
+      const skills = others.map((id) => freezeSkill(content, id));
+      const field = entries.map((e) => (e.runnerId === "player" ? e : { ...e, skills }));
+      const log = simulateRace(RULESET_V5, field, course, "nine", { detail: "full" });
+      return field.map((e) => log.derived?.[e.laneIndex]?.u ?? []);
+    };
+    expect(fit.length).toBeGreaterThan(BLOCK_SKILLS + 1);
+    const nine = fit.slice(0, BLOCK_SKILLS + 1);
+    const all = run(fit, fit);
+    // fewer skills for her or for the others: every value still there is the same
+    for (const less of [run(nine, fit), run(fit, nine), run(fit.slice(0, 8), fit), run(nine, [])])
+      for (const [i, rows] of less.entries()) expect(all[i]?.slice(0, rows.length)).toEqual(rows);
+    // and with nobody past eight, the eight are the ones of before
+    for (const [i, rows] of run(fit.slice(0, 8), []).entries())
+      expect(all[i]?.slice(0, rows.length)).toEqual(rows);
+    expect(
+      all
+        .flatMap((rows) => rows.slice(BLOCK_SKILLS))
+        .flat()
+        .some((u) => u > 0),
+    ).toBe(true);
   });
 });

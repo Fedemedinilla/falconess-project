@@ -20,6 +20,12 @@ Intención: una sola conversión de stats base a stats "del día" antes de entre
 La letra de la posición de carrera multiplica `intelligence` (ADR-0008; antes, la del estilo de las
 alas); `agility` no lleva letra (ADR-0007 quitó la aptitud de bioma). Rango: 1–1320.
 
+### Cuántas habilidades
+
+Intención: que juntar habilidades sea una estrategia. En la v1 a la v4 aprende hasta 6 más las ranuras de sus alas, y
+corre con hasta 8. En la v5 no hay límite al aprender y entran a una carrera hasta 24, más de lo que hoy puede coincidir
+(`season.noSkillLimit`, `race.maxSkills`, ADR-0052).
+
 ### Ganancia de entrenamiento
 
 Intención: el nivel de pista (1–5) fija la base, el ánimo y las cuadrillas presentes la escalan.

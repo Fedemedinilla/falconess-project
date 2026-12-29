@@ -53,8 +53,8 @@ describe("landing keeps at most what she brought (ADR-0040)", () => {
       expect(keep(RULESET_V5, t)).toBe(Math.min(1000, keep(RULESET_V4, t)));
     expect([1025, 1026, 1200].map((t) => keep(RULESET_V4, t))).toEqual([1000, 1001, 1030]);
     expect(keep(RULESET_V5, 1200)).toBe(1000);
-    // the only field of its race that moves
-    expect(RULESET_V5.race).toEqual({ ...RULESET_V4.race, landKeepMaxPm: 1000 });
+    // its race moves only this and the room for skills (ADR-0052)
+    expect(RULESET_V5.race).toEqual({ ...RULESET_V4.race, landKeepMaxPm: 1000, maxSkills: 24 });
     expect(RULESET_V4.race.landKeepMaxPm).toBeUndefined();
     expect(RULESET_V3.race.landKeepMaxPm).toBeUndefined();
     expect(CURRENT_RULESET.race.landKeepMaxPm).toBe(1000);

@@ -226,16 +226,13 @@ describe("her skills", () => {
     ]);
   });
 
-  it("fit the season's limit", () => {
-    const max = skillLimit(ctx, season);
+  it("have no limit in the v5 (ADR-0052)", () => {
+    expect(skillLimit(ctx, season)).toBe(Number.POSITIVE_INFINITY);
     const whites = skillChoices(ctx, season)
       .filter((c) => c.white === undefined)
       .map((c) => c.id);
-    expect(whites.length).toBeGreaterThan(max);
-    expect(problemsOf(ctx, draft({ parents: boxes, skills: whites.slice(0, max) }))).toEqual([]);
-    expect(problemsOf(ctx, draft({ parents: boxes, skills: whites.slice(0, max + 1) }))).toEqual([
-      { kind: "skill-limit", n: max + 1, max },
-    ]);
+    expect(whites.length).toBeGreaterThan(6);
+    expect(problemsOf(ctx, draft({ parents: boxes, skills: whites }))).toEqual([]);
   });
 });
 
