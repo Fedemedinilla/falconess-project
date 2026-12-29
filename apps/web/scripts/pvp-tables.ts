@@ -1,8 +1,8 @@
 /**
  * The five example tables of the PvP report (`docs/design/pvp-mesas.md`), printed as Markdown:
- * `pnpm exec tsx apps/web/scripts/pvp-tables.ts [a|b|c|e|suerte] [races]`. Table (d) is (a) on its
- * three courses, and `suerte` is (a) again with other luck in every inheritance. The same call prints
- * the same numbers.
+ * `pnpm exec tsx apps/web/scripts/pvp-tables.ts [a|b|c|e|suerte|amplio] [races]`. Table (d) is (a) on its
+ * three courses, and `suerte` is (a) again with other luck in every inheritance.
+ * `amplio` is the wide repertoire (ADR-0054). The same call prints the same numbers.
  */
 import { loadSeasonContent } from "@falconess/content";
 import { STAT_NAMES } from "@falconess/schema";
@@ -116,6 +116,62 @@ function lucks() {
   }
 }
 
+/** What a closer can learn that fires in her position, the most useful first. */
+const CLOSER = [
+  "second-wind",
+  "clean-start-v5",
+  "closer-kick",
+  "curve-breath",
+  "corner-carver",
+  "closer-breath",
+  "gravity-friend",
+  "water-skimmer",
+  "hill-lungs",
+  "medium-kick",
+  "long-kick",
+  "canyon-sense",
+  "sprint-kick",
+  "long-reserve",
+  "mile-kick",
+];
+
+/**
+ * (amplio): the same Peregrina with 6, 9, 12 and 15 skills, two of each, as the content says and
+ * again with a wide repertoire (ADR-0054). Same stats, so the table is only what the skills are worth.
+ */
+function wide() {
+  const [first] = made(PEREGRINAS.slice(0, 1));
+  if (first === undefined) return;
+  const own = first.skills.filter((id) => ctx.content.getSkill(id).uniqueTo !== undefined);
+  const counts = [6, 9, 12, 15];
+  const seats = [...counts, ...counts].map((n) => ({
+    ...first,
+    skills: [...own, ...CLOSER].slice(0, n),
+  }));
+  console.log(`\n(amplio) ${RACES} races, wins and metres against the mean of the eight\n`);
+  head(["Pista", "Regla", ...counts.map((n) => `${n} habilidades`)]);
+  for (const courseId of COURSES)
+    for (const on of [false, true]) {
+      const race = raceRunner(ctx, {
+        seats,
+        courseId,
+        seed: "informe-amplio",
+        ...(on ? { wideRepertoire: true as const } : {}),
+      });
+      const rows = totals(Array.from({ length: RACES }, (_, n) => race(n)));
+      line([
+        courseId,
+        on ? "amplio" : "hoy",
+        ...counts.map((_, i) => {
+          const two = rows.filter((r) => r.seat % counts.length === i);
+          const share = two.reduce((a, r) => a + r.share, 0) * 100;
+          const metres = two.reduce((a, r) => a + (r.metres ?? 0), 0) / two.length;
+          return `${fixed(share)} % · ${signed(metres)} m`;
+        }),
+      ]);
+    }
+}
+
 if (only === undefined || only === "a") table("a", made(PEREGRINAS));
 if (only === undefined || only === "b") {
   const three = made(THREE);
@@ -130,3 +186,4 @@ if (only === undefined || only === "c") {
 }
 if (only === undefined || only === "e") heritage();
 if (only === undefined || only === "suerte") lucks();
+if (only === undefined || only === "amplio") wide();
