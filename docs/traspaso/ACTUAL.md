@@ -178,6 +178,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta del merge de #255 se decidió por: mergeado con Squash, cb5c168 (Federico, 28/12/2026).
 - En la pregunta de qué hacer con los repertorios después de volver a medirlos se decidió por: dejarlos como están (Federico, card, 29/12/2026).
 - En la pregunta de las novedades del 28/12 se decidió por: sí a pnpm, a las acciones de GitHub, a la revisión semanal y a la espera de paquetes nuevos (Federico, vía el Manager, 28/12/2026).
+- En la pregunta de los merges de #257 y #258 se decidió por: mergeados con Squash, 02af7e8 y 8727f1a (Federico, vía el Manager, 29/12/2026).
 - En la pregunta de desde dónde corre la revisión semanal de paquetes se decidió por: `playtest-ui` como rama por defecto del repo (Federico, card, 29/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
@@ -217,9 +218,10 @@ cada PR.
 3. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).
 4. **Cuánto dura una temporada repetida,** medido con una persona. Decide si la energía frena también en la
    demo.
-5. **Seguridad de paquetes y CI,** en tres PR, de a uno: pnpm 10.34.10 con 14 días de espera para versiones
-   nuevas; las acciones de GitHub al día y fijadas por SHA; y la revisión semanal, que necesita antes que
-   `playtest-ui` sea la rama por defecto, porque GitHub corre los horarios solo desde ahí.
+5. **Seguridad de paquetes y CI.** Mergeados: pnpm 10.34.10 con 14 días de espera para versiones nuevas
+   (#257) y las acciones de GitHub al día y fijadas por SHA (#258). La revisión semanal
+   (`.github/workflows/audit.yml`) corre los lunes desde `playtest-ui`, la rama por defecto desde el
+   29/12. Listo cuando la primera corrida con horario, la del lunes 4/1, salga en verde.
 6. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
 
 ## Riesgos y dudas
