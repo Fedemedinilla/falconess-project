@@ -175,6 +175,8 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de cuánto endurecer Exigente se decidió por: «Más duro», la opción recomendada; mergeó #253 con esa versión, 17b04c3 (Federico, 27/12/2026).
 - En la pregunta de qué va primero después de la tanda 3 se decidió por: primero Peregrina en Punta o Pelotón (pasa Exigente el 95 % o más), después remedir los repertorios (Federico, vía el Manager, 28/12/2026).
 - En la pregunta de qué meta de Exigente cambiar para emparejar las posiciones de Peregrina se decidió por: la semana 20 en Pista de saltos (Federico, card, 28/12/2026).
+- En la pregunta del límite de habilidades aprendidas se decidió por: sacarlo, y dar herramientas para que juntar muchas corriendo carreras extra sea viable (Federico, 28/12/2026).
+- En la pregunta de qué herramientas suman las carreras extra se decidió por: la C, pistas de la rival y repertorio amplio, en cuatro PR (Federico, card, 28/12/2026).
 - En la pregunta del merge de #255 se decidió por: mergeado con Squash, cb5c168 (Federico, 28/12/2026).
 - En la pregunta de qué hacer con los repertorios después de volver a medirlos se decidió por: dejarlos como están (Federico, card, 29/12/2026).
 - En la pregunta de las novedades del 28/12 se decidió por: sí a pnpm, a las acciones de GitHub, a la revisión semanal y a la espera de paquetes nuevos (Federico, vía el Manager, 28/12/2026).

@@ -170,7 +170,7 @@ integer with a defined rounding (rule 2's intent); only the stated scale differs
 | `planLevel`, `planStartPos`, `planEndPos`, `planCount` | Float64Array / Int32Array | vu, pu, count | sprint plan (11) |
 | `freeMask`, `freeLeft`, `freeSeg` | Int32Array | bits, ticks, index | free-first-boost (16) |
 | `guardLeft`, `skillSpeed`, `skillAccel` | Int32Array | ticks, vu, vu/tick | sums of active skill effects |
-| per skill slot: `acts`, `activeLeft`, `armed`, `missLogged` | Int32Array(8 × 8) | | (15) |
+| per skill slot: `acts`, `activeLeft`, `armed`, `missLogged` | Int32Array(8 × 24) | | (15) |
 | `finishMilli` | Float64Array | mt | set once |
 | `b` | Uint8Array | 0/1 | table variant: 0 intact, 1 broken |
 | ledger counters | Int32Array / Float64Array | | section 20.5 |
@@ -190,7 +190,7 @@ in a pre-tick step, in lane order).
 permutation of `0..n−1`; `runnerId` distinct; `rule ∈ RaceRule` (3.4); every effective stat in `[1, R.maxEffectiveStat]`
 (2000); `powerToWeight` in
 `[500, 1600]`; `energy` in `[20, 200]`; `dissipation` in `[20, 120]`; `durabilityMax` in
-`[20, 260]`; `durabilityStart` in `[0, durabilityMax]`; `skills.length ≤ 8`, unique, id-sorted;
+`[20, 260]`; `durabilityStart` in `[0, durabilityMax]`; `skills.length ≤ R.maxSkills` (8; 24 in v5, ADR-0052), unique, id-sorted;
 course length `≤ R.maxCourseMeters` (10 000 m; the schema allows 72 km, but 10 km keeps every
 product of 1.5 below 2^53 and all content is ≤ 3 km); `1 ≤ segments ≤ 24`.
 
@@ -202,7 +202,8 @@ pace ≤ +65 ‰ (`paceHalfWidth + paceCentreSpan/2`), style and rule multiplier
 applied one floor at a time, energy ≤ 200 000 me, speeds ≤ 2e6 vu (≈ 133 m/s), L ≤ 2.25e9 pu.
 The moved speed is cruise + thrust + skill speed: under v1 the fastest is 1 949 680 vu (dive
 cruise 1 214 100 at A 2000, PW 1600, f 1500, pace +65; + the chained pulse burst on a
-descent with the stoop, 375 580; + 8 skills × 45 000), and every speed product below stays more
+descent with the stoop, 375 580; + 8 skills × 45 000; every v5 skill that can enter one race adds less than
+that together, `v5-skills.test.ts`), and every speed product below stays more
 than 100 times under 2^53 (implementation review erratum: the bound read 1.5e6 vu, below what v1
 reaches; no product changes side).
 
@@ -308,7 +309,8 @@ Steps (integers only):
 4. Skills: every id of `learnedSkills` resolved through content; it must be `kind: "active"` (a
    passive id is a freeze error: the workshop never allows it); a `uniqueTo` different from
    `falconessId` is a freeze error (defensive; the workshop already enforces it); deduplicate;
-   **sort by id**; at most `R.maxSkills` (8); convert each with `freezeSkill` (3.2).
+   **sort by id**; convert each with `freezeSkill` (3.2). At most `R.maxSkills` (8; 24 in v5) enter the
+   race, counted after the position and distance conditions (ADR-0028 §7).
 5. `traits = compileTraits(fb.modifiers)` (section 16): commutative aggregation into integers.
 6. `durabilityStart = min(fb.durabilityMax, input.durability ?? fb.durabilityMax)`.
 
@@ -1589,13 +1591,15 @@ slot:
 | 28..31 | reserved: drawn and unused in v1, so a future rule can use them without shifting anything |
 
 Then, for each runner holding `random-skill-guaranteed` (lane order), one `rng.nextU32("quirks")`.
+Last (ADR-0052), only when someone has nine skills or more: one more `rng.nextU32("race")` for each lane,
+`j = 8..23` and `k`, whatever each runner carries. A race where nobody has nine draws exactly as before.
 Nothing else draws: zero draws inside the tick loop.
 
 Consumption still follows the brief's order (tick → lane → skill id), but the **values** are fixed
 before the race. Consequences: (1) a runner's draws depend only on `(seed, laneIndex)`: adding a
 skill, changing a rival's build, a skill firing or a jump failing cannot shift anyone's draws
 (common random numbers: the §12 ablations compare like with like); (2) the draw count is a
-constant, testable with `rng.drawCount("race") == 32 n`; (3) no rejection loop.
+constant, testable with `rng.drawCount("race") == 32 n` (80 n when someone has nine skills); (3) no rejection loop.
 
 ### 17.2 Integer mapping of a u32 (new helpers in `@falconess/rng`, no floats, no rejection)
 
@@ -2023,7 +2027,7 @@ or the grade thresholds and score weights (`SEASON.gradeThresholds`, `scorePerSk
    Steinhaus maintenance event and the workshop `repair` already exist for it). The reference
    policy must repair (risk R8).
 6. Proposed season change (ADR-0003, not engine code): the learn cap becomes
-   `maxLearnedSkills + build.skillSlots` (altair-firmware), at most 8.
+   `maxLearnedSkills + build.skillSlots` (altair-firmware), at most 8. In v5 there is none (ADR-0052).
 
 ## 22. Performance plan (item 22)
 
