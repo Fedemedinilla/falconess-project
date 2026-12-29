@@ -179,8 +179,8 @@ export const RaceEntry = z
     dissipation: Int.min(20).max(120),
     durabilityMax: Int.min(20).max(260),
     durabilityStart: Nat,
-    /** Id-sorted, unique. */
-    skills: z.array(RaceSkill).max(8),
+    /** Id-sorted, unique. At most the ruleset's `race.maxSkills` (8 until v4, 24 in v5). */
+    skills: z.array(RaceSkill).max(24),
     traits: RaceTraits,
   })
   .superRefine((e, ctx) => {

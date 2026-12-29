@@ -145,6 +145,8 @@ export type SeasonConstants = Omit<
   Widen<typeof SEASON_V1>,
   "failModel" | "gradeThresholds" | "gradeCapOnGoalFailure"
 > & {
+  /** ADR-0052: she learns as many skills as she can pay. Absent = up to `maxLearnedSkills`. */
+  readonly noSkillLimit?: true;
   readonly failModel: FailModel;
   readonly gradeThresholds: ReadonlyArray<readonly [Grade, number]>;
   readonly gradeCapOnGoalFailure: Grade;

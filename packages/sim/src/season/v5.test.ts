@@ -56,14 +56,15 @@ describe("ruleset v5 (ADR-0028)", () => {
   it("is registered and is the ruleset new runs start on (ADR-0033 §3)", () => {
     expect(getRuleset("v5")).toBe(RULESET_V5);
     expect(CURRENT_RULESET).toBe(RULESET_V5);
-    // ADR-0040: a landing never speeds her up
-    expect(RULESET_V5.race).toEqual({ ...RULESET_V4.race, landKeepMaxPm: 1000 });
-    // the v4's season, what the start writes in the log, the risk flight of ADR-0044 §7
+    // ADR-0040: a landing never speeds her up; ADR-0052: room for more skills in a race
+    expect(RULESET_V5.race).toEqual({ ...RULESET_V4.race, landKeepMaxPm: 1000, maxSkills: 24 });
+    // the v4's season, what the start writes in the log, no limit to her skills (ADR-0052), the risk flight of ADR-0044 §7
     // and what only a marked start has: the optional races (ADR-0045), the leaner stats (ADR-0046) and
     // the bonuses of two companions (ADR-0047)
     expect(RULESET_V5.season).toEqual({
       ...RULESET_V4.season,
       logAncestors: true,
+      noSkillLimit: true,
       riskFlightCourage: 1800,
       riskFlightAgility: 450,
       optionalRaces: RULESET_V5.season.optionalRaces,

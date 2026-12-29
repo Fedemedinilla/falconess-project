@@ -207,14 +207,10 @@ export function freezeEntry(
   const stats = addStatDeltas(ruleset, eff, statDeltas(fb.modifiers));
 
   // 4. skills: actives only, uniqueTo must match (another's unique runs as its inherited
-  // version, ADR-0020 §4), deduplicated, id order, at most maxSkills
+  // version, ADR-0020 §4), deduplicated, id order; at most maxSkills enter this race
   const ids = [
     ...new Set(input.learnedSkills.map((id) => raceSkillId(content, input.falconessId, id))),
   ].sort(compareIds);
-  if (ids.length > ruleset.race.maxSkills)
-    throw new Error(
-      `${input.runnerId}: ${ids.length} actives, at most ${ruleset.race.maxSkills} per race`,
-    );
   const skills0 = ids.map((id) => {
     const s = freezeSkill(content, id);
     const inherited = content.getSkill(id).inheritOf !== undefined;
@@ -224,6 +220,10 @@ export function freezeEntry(
   });
   const lengthMm = course.segments.reduce((a, sg) => a + sg.length, 0) * 1000;
   const skills = skillsForRace(ruleset, content, skills0, position, lengthMm);
+  if (skills.length > ruleset.race.maxSkills)
+    throw new Error(
+      `${input.runnerId}: ${skills.length} actives, at most ${ruleset.race.maxSkills} per race`,
+    );
 
   // 5. traits; 6. starting durability
   const traits0 = compileTraits(fb.modifiers);

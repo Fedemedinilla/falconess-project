@@ -26,8 +26,10 @@ export function maxDurability(ctx: SimContext, d: Draft, frameId: string): numbe
 /**
  * How many skills the Falconess can hold (ADR-0003 D36): `maxLearnedSkills` plus the equipped
  * build's `skillSlots` (altair-firmware), at most the race's `maxSkills` actives per entry (8).
+ * Infinity where the ruleset has no limit (v5, ADR-0052).
  */
 export function learnCap(ctx: SimContext, d: Draft): number {
+  if (ctx.ruleset.season.noSkillLimit === true) return Number.POSITIVE_INFINITY;
   const build = resolveFrameBuild(
     ctx.content,
     d.equippedFrame,
