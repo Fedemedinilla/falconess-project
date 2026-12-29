@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 /**
  * The lowest version of each package without a known advisory, as `pnpm audit` reported it. The
- * audit needs the registry, so CI does not run it; this keeps the lockfile from going back.
+ * audit needs the registry, so it runs once a week (audit.yml) and not on every PR; this keeps the
+ * lockfile from going back.
  */
 const PATCHED: Readonly<Record<string, { readonly from: string; readonly advisory: string }>> = {
   vite: { from: "8.3.7", advisory: "GHSA-p4f5-76q4-ffq7" },

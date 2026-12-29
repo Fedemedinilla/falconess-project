@@ -1,0 +1,46 @@
+# The weekly security check of what the project installs (owner 2026-12-28): a version that was clean
+# when it came in can get an advisory months later, with nobody touching the repository.
+#
+# - `pnpm audit` reads the lockfile and asks the registry for the advisories of every dependency.
+# - pnpm itself is not in the lockfile, so .github/scripts/pnpm-advisories.sh asks for its version.
+#
+# Any advisory fails the run, and so does a registry that does not answer: a check that could not look
+# is not a pass. GitHub writes to whoever last changed the cron line when a scheduled run fails.
+#
+# GitHub runs schedules only from the default branch, playtest-ui since 2026-12-29, and stops them
+# after 60 days without activity in a public repository. Nothing is installed here, so no dependency
+# runs code; the job only reads the repository and has no secrets.
+name: audit
+
+on:
+  schedule:
+    # Mondays, 09:17 in Argentina (UTC-3); off the hour, when GitHub delays fewer runs
+    - cron: "17 12 * * 1"
+  # a change to the check itself runs it
+  pull_request:
+    paths:
+      - ".github/workflows/audit.yml"
+      - ".github/scripts/pnpm-advisories.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Dependencies
+        run: pnpm audit
+      # also when the dependencies failed: one run tells everything there is
+      - name: pnpm itself
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/pnpm-advisories.sh

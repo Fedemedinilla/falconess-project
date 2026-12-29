@@ -1,6 +1,7 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -200,8 +201,8 @@ describe("balance workflow: the eight guardrails of race v3 (ADR-0010)", () => {
   });
 });
 
-/** The workflows that upload artifacts. */
-const WORKFLOWS = ["ci.yml", "balance.yml", "demo.yml"].map((name) => ({
+/** Every workflow of the repository. */
+const WORKFLOWS = ["ci.yml", "balance.yml", "demo.yml", "audit.yml"].map((name) => ({
   name,
   text: read(`.github/workflows/${name}`),
 }));
@@ -327,5 +328,65 @@ describe("ci-paths.sh: which conditional jobs a PR's changed files need", () => 
     expect(run(["packages/sim/src/x.ts"], "balance")).not.toContain("::notice");
     expect(run(["packages/content/text/es.json"])).not.toContain("::notice");
     expect(run(["apps/cli/src/policy.ts"])).toContain("::notice");
+  });
+});
+
+describe("the weekly audit (owner 2026-12-28)", () => {
+  const audit = read(".github/workflows/audit.yml");
+
+  it("runs once a week, checks the dependencies and pnpm, and installs nothing", () => {
+    expect(audit).toMatch(/\n {2}schedule:\n(?: {4}#.*\n)* {4}- cron: "\d+ \d+ \* \* \d"/);
+    expect(jobRuns(audit).get("audit")).toEqual([
+      "pnpm audit",
+      "bash .github/scripts/pnpm-advisories.sh",
+    ]);
+  });
+
+  it("only reads the repository, with no secrets", () => {
+    expect(audit.match(/permissions:\n(?: +\S.*\n)+/g)).toEqual([
+      "permissions:\n  contents: read\n",
+    ]);
+    expect(audit).not.toMatch(/\{\{[^}]*(?:secrets|github\.token)/);
+    expect(audit).toContain("persist-credentials: false");
+  });
+
+  /** Runs the pnpm check with a `curl` that answers from here: `pinned` for the pinned version. */
+  function check(control: string, pinned: string, curlExit = 0) {
+    const dir = mkdtempSync(join(tmpdir(), "falconess-audit-"));
+    try {
+      const curl = [
+        "#!/usr/bin/env bash",
+        `case "$*" in *10.28.0*) echo '${control}' ;; *) echo '${pinned}' ;; esac`,
+        `exit ${curlExit}`,
+      ].join("\n");
+      writeFileSync(join(dir, "curl"), curl, { mode: 0o755 });
+      const out = spawnSync("bash", [".github/scripts/pnpm-advisories.sh"], {
+        cwd: ROOT,
+        env: { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH ?? ""}` },
+        encoding: "utf8",
+      });
+      return { status: out.status, stdout: out.stdout };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  const ADVISORY =
+    '{"pnpm":[{"severity":"high","vulnerable_versions":"<99.0.0","title":"bad","url":"https://example.com/a"}]}';
+
+  it("passes when the pinned pnpm has no advisory", () => {
+    const out = check(ADVISORY, "{}");
+    expect(out.stdout).toContain("no known advisories");
+    expect(out.status).toBe(0);
+  });
+
+  it("fails and names the advisory when the pinned pnpm has one", () => {
+    const out = check(ADVISORY, ADVISORY);
+    expect(out.stdout).toContain("high  <99.0.0  bad  https://example.com/a");
+    expect(out.status).toBe(1);
+  });
+
+  it("fails when it could not look: no answer, or an answer that lost the known advisories", () => {
+    expect(check(ADVISORY, "{}", 22).status).not.toBe(0);
+    expect(check("{}", "{}").status).toBe(1);
   });
 });
