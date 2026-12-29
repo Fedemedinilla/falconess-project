@@ -16,6 +16,7 @@ import { changeFatigue, changeMood, type Draft, note, type SimContext } from "./
 import { difficultyOf, seasonGoalsOf } from "./difficulty.js";
 import { recordRace } from "./goals.js";
 import { leanStatGain, rivalLevel } from "./lean.js";
+import { teachRivalHint } from "./rival-hint.js";
 import { raceLossCostsMood } from "./rules.js";
 import { applyStat, softenedGain } from "./training.js";
 
@@ -220,7 +221,7 @@ export function optionalRaceSetup(
 /**
  * The week's optional race. She runs as she is; then it pays by her place (‰ of the best prize):
  * skill points by the stars, and two stats of the five, drawn, after their diminishing returns. A
- * win lifts her mood and a bad place costs it, as in a goal race; then comes the cost of the week.
+ * place among the first teaches a rival's technique where the season has them (ADR-0053). A win lifts her mood and a bad place costs it, as in a goal race; then comes the cost of the week.
  * Losing it never ends the season. Draws only on the input's own `rng`, stream `training`.
  */
 export function runOptionalRace(
@@ -240,6 +241,8 @@ export function runOptionalRace(
   const placePm = K.placePm[entry.place - 1] ?? 0;
   const points = Math.floor(((K.pointsByStars[offer.stars - 1] ?? 0) * placePm) / 1000);
   entry.optional = { stars: offer.stars, points };
+  const hint = teachRivalHint(ctx, d, entry, setup.course);
+  if (hint !== undefined) entry.optional.hint = hint;
   d.skillPoints += points;
   note(d, "log.race.optional");
 

@@ -241,6 +241,11 @@ export type OptionalRaceConstants = {
   /** The season's first races pay their stats whole; the later ones, `afterPm` ‰. */
   readonly fullRuns: number;
   readonly afterPm: number;
+  /**
+   * ADR-0053: a season with the `rivalHints` mark learns a rival's technique when she ends in the
+   * first `places`: `stepPm` ‰ off a skill and off its gold. Absent = no such season.
+   */
+  readonly rivalHint?: { readonly places: number; readonly stepPm: number };
 };
 
 /** ADR-0016: a crew's bonus by its bond. */

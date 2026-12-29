@@ -22,6 +22,7 @@ import { hangarManufacturers, rollCrewPresence } from "./hangar.js";
 import { statConstants } from "./lean.js";
 import { optionalRacesOf } from "./optional.js";
 import { kitWhitesOf, openInherited, startingRepertoire } from "./repertoire.js";
+import { rivalHintOf } from "./rival-hint.js";
 import { goldFor, kitOf, raiseHint, rollQuirks, uniqueSkillsOf } from "./workshop.js";
 
 type StartInput = Extract<RunInput, { kind: "start" }>;
@@ -203,6 +204,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     throw new Error("bondByPosition needs the season's repertoire (ADR-0043)");
   statConstants(ctx, input); // ADR-0046: throws on a mark with no leaner stats to read
   optionalRacesOf(ctx, input); // ADR-0045: throws on a mark with no races to offer
+  rivalHintOf(ctx, input); // ADR-0053: throws on a mark with no races to learn from
   checkCompanions(ctx, input, hangarManufacturers(ctx, input));
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
@@ -241,6 +243,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     ...(input.leanStats === undefined ? {} : { leanStats: true as const }),
     ...(input.companions === undefined ? {} : { companions: [...input.companions] }),
     ...(input.shortEvents === undefined ? {} : { shortEvents: true as const }),
+    ...(input.rivalHints === undefined ? {} : { rivalHints: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,

@@ -191,6 +191,7 @@ export const SEASON: Pick<
     statGain: 66, // two stats: ≈ two base weeks (44 and its secondary, 22)
     fullRuns: 8,
     afterPm: 600,
+    rivalHint: { places: 3, stepPm: 100 }, // ADR-0053: only where a `start` has the mark
   },
   leanStats: {
     trainBase: [31, 36, 40, 44, 48],

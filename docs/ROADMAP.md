@@ -328,8 +328,8 @@ Se trabaja en paralelo, sin cambiar el foco:
   Pista de saltos (`design/metas-exigente.md`, #255).
 - 🔧 **Sin límite de habilidades** (dueño, 2026-12-29, [plan](https://claude.ai/artifact/XeuzTV9UeJ9t3HymqXnoRQ), opción C),
   en cuatro PR:
-  - el límite afuera en la v5 (ADR-0052);
-  - la técnica de la rival: terminar una opcional entre las tres primeras enseña una pista, apagada;
+  - ✅ el límite afuera en la v5 (ADR-0052, #260);
+  - 🔧 la técnica de la rival: terminar una opcional entre las tres primeras enseña una pista, apagada (ADR-0053);
   - el repertorio amplio: desde la séptima, cada habilidad hace 15 % más fuertes a todas, apagado;
   - la pantalla, que enciende las dos en las temporadas nuevas.
 - ✅ **Comodidad en escritorio:** ningún texto se selecciona con el mouse, salvo los campos de texto
