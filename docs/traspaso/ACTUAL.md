@@ -175,6 +175,8 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de cuánto endurecer Exigente se decidió por: «Más duro», la opción recomendada; mergeó #253 con esa versión, 17b04c3 (Federico, 27/12/2026).
 - En la pregunta de qué va primero después de la tanda 3 se decidió por: primero Peregrina en Punta o Pelotón (pasa Exigente el 95 % o más), después remedir los repertorios (Federico, vía el Manager, 28/12/2026).
 - En la pregunta de qué meta de Exigente cambiar para emparejar las posiciones de Peregrina se decidió por: la semana 20 en Pista de saltos (Federico, card, 28/12/2026).
+- En la pregunta del merge de #255 se decidió por: mergeado con Squash, cb5c168 (Federico, 28/12/2026).
+- En la pregunta de qué hacer con los repertorios después de volver a medirlos se decidió por: dejarlos como están (Federico, card, 29/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 
@@ -206,8 +208,8 @@ cada PR.
    (ADR-0049); las medidas (#247) y el creador y las mesas del PvP (#248) también. Los eventos cortos
    (ADR-0051) ya tienen la regla (#250) y los diez con sus textos (#251), y salen en toda temporada nueva
    (#252). Las metas (`docs/design/metas-exigente.md`) cerraron la tanda 3 (#253). La semana 20
-   de Exigente de Peregrina pasa a la Pista de saltos para emparejar sus posiciones (#255). Con #255 mergeado sigue
-   remedir los repertorios, como se decidió en la tanda 2.
+   de Exigente de Peregrina pasa a la Pista de saltos para emparejar sus posiciones (#255). Los
+   repertorios se volvieron a medir y quedan como están (`docs/design/medida-repertorio.md`).
 2. **La historia de Alcotana y Eleonora.** Los borradores del canon están en los archivos del proyecto,
    `etapa3-paso2/`. Listo cuando Federico los corrige. Con eso cierra la etapa 3.
 3. **El arte:** las alas de Caracara, el sistema de capas y los bastidores (`docs/ROADMAP.md` §11).
