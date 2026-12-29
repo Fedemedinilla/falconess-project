@@ -20,6 +20,7 @@ import { simulateRace } from "./engine.js";
 import { firesIn, freezeEntry, freezeSkill, skillsForRace } from "./entry.js";
 import { generateField, playerEntryInput } from "./field.js";
 import { BLOCK_SKILLS, MAX_SKILLS } from "./state.js";
+import { widePm } from "./wide.js";
 
 /**
  * ADR-0028 §7 (F-7b): the v5 skill conditions. A skill can ask for a running position and a
@@ -368,8 +369,10 @@ describe("no limit to the skills she learns (ADR-0052)", () => {
       for (const distance of ["sprint", "mile", "medium", "long"] as const) {
         const speeds = together(position, distance);
         most.push(speeds.length);
-        // the engine's products are bounded for eight skills at 3 m/s at once
-        expect(speeds.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8 * 3);
+        // the engine's products are bounded for 40 m/s of skills at once, at the most a wide
+        // repertoire gives (ADR-0054)
+        const wide = widePm(RULESET_V5, RULESET_V5.race.maxSkills) / 1000;
+        expect(speeds.reduce((a, b) => a + b, 0) * wide).toBeLessThanOrEqual(40);
       }
     expect(Math.max(...most)).toBeGreaterThan(BLOCK_SKILLS);
     expect(Math.max(...most)).toBeLessThanOrEqual(RULESET_V5.race.maxSkills);

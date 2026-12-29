@@ -13,6 +13,7 @@ import type {
 import { DEFAULT_POSITION, DISTANCES } from "@falconess/schema";
 import { resolveFrameBuild } from "../frame-build.js";
 import { flightOf } from "../race/flight.js";
+import { widePm } from "../race/wide.js";
 import type { Ruleset } from "../rulesets/index.js";
 import { aptitudeRank, upgradeAptitude } from "../stats.js";
 import { type Draft, logInspiration, note, rngForInput, type SimContext } from "./context.js";
@@ -205,6 +206,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
   statConstants(ctx, input); // ADR-0046: throws on a mark with no leaner stats to read
   optionalRacesOf(ctx, input); // ADR-0045: throws on a mark with no races to offer
   rivalHintOf(ctx, input); // ADR-0053: throws on a mark with no races to learn from
+  if (input.wideRepertoire === true) widePm(ctx.ruleset, 0); // ADR-0054: throws where the ruleset has none
   checkCompanions(ctx, input, hangarManufacturers(ctx, input));
   const rng = rngForInput(seed, 0);
   const preferred = input.hangar.find(
@@ -244,6 +246,7 @@ export function startSeason(ctx: SimContext, seed: string, input: StartInput): S
     ...(input.companions === undefined ? {} : { companions: [...input.companions] }),
     ...(input.shortEvents === undefined ? {} : { shortEvents: true as const }),
     ...(input.rivalHints === undefined ? {} : { rivalHints: true as const }),
+    ...(input.wideRepertoire === undefined ? {} : { wideRepertoire: true as const }),
     stats: { ...falconess.baseStats },
     positionAptitude: { ...falconess.positionAptitude },
     mood: 0,

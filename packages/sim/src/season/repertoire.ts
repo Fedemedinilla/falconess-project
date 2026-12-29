@@ -28,6 +28,7 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     companions,
     shortEvents,
     rivalHints,
+    wideRepertoire,
     ...rest
   } = start;
   const races =
@@ -37,11 +38,12 @@ export function withRepertoire(ctx: SimContext, start: StartInput): StartInput {
     repertoire: true,
     bondByPosition: true,
     ...(races ? { optionalRaces: true as const } : {}),
-    // ADR-0046, ADR-0047, ADR-0051 and ADR-0053: not set here; a start that carries them keeps the order
+    // ADR-0046, ADR-0047, ADR-0051, ADR-0053 and ADR-0054: not set here; a start that carries them keeps the order
     ...(leanStats === undefined ? {} : { leanStats }),
     ...(companions === undefined ? {} : { companions }),
     ...(shortEvents === undefined ? {} : { shortEvents }),
     ...(rivalHints === undefined ? {} : { rivalHints }),
+    ...(wideRepertoire === undefined ? {} : { wideRepertoire }),
   };
 }
 

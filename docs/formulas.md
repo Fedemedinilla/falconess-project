@@ -381,6 +381,13 @@ con `durationRefM` 2000, al menos 1 tick si la ficha dura algo; más de 600 es u
 en orden de id (determinista). Rango: `clean-start` (30 ticks) da 24 en 1600 m, 30 en 2000 m, 54 en
 3600 m; `long-tide` (300) llega a 540 en la Travesía (tope 600). Solo con `ruleset.skills` (v5).
 
+### Repertorio amplio (ADR-0054, `skills.wide`; solo con la marca `wideRepertoire`)
+
+Intención: que juntar muchas habilidades se note en la pista. Con `n` habilidades aprendidas (cuentan todas, también las que
+no entran en esa carrera), cada una rinde `pm = min(maxPm, 1000 + stepPm × max(0, n − from))`, con `from` 6, `stepPm`
+150 y `maxPm` 2800 (se alcanza con 18). Velocidad, aceleración y energía pasan a `fl(valor × pm, 1000)`; la duración y la
+chance de activarse no cambian. Rango: 1000 ‰ hasta 6 habilidades, 1900 con 12, 2800 desde 18.
+
 ### Carreras opcionales (ADR-0045, `season.optionalRaces`; solo con la marca `optionalRaces`)
 
 Intención: que una semana sin meta tenga algo para elegir además de entrenar, sin que correr siempre ni no

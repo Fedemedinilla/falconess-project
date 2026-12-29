@@ -16,6 +16,7 @@ import type { Ruleset } from "../rulesets/index.js";
 import { effectiveStats } from "../stats.js";
 import { distanceOfLength, flightOf } from "./flight.js";
 import { compileTraits, statDeltas } from "./modifiers.js";
+import { strengthen, widePm } from "./wide.js";
 
 /**
  * ADR-0020 §4: the id a skill races as for `falconessId`. Another Falconess's unique runs as its
@@ -219,7 +220,11 @@ export function freezeEntry(
     return s;
   });
   const lengthMm = course.segments.reduce((a, sg) => a + sg.length, 0) * 1000;
-  const skills = skillsForRace(ruleset, content, skills0, position, lengthMm);
+  // ADR-0054: how strong they are counts every skill she learned, also those that stay out here
+  const pm = input.wideRepertoire === true ? widePm(ruleset, ids.length) : 1000;
+  const skills = skillsForRace(ruleset, content, skills0, position, lengthMm).map((s) =>
+    strengthen(s, pm),
+  );
   if (skills.length > ruleset.race.maxSkills)
     throw new Error(
       `${input.runnerId}: ${skills.length} actives, at most ${ruleset.race.maxSkills} per race`,

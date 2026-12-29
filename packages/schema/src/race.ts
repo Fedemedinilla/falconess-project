@@ -59,6 +59,8 @@ export const EntryInput = z.strictObject({
   parts: z.array(Slug).max(4),
   quirks: z.array(Slug).max(2),
   learnedSkills: z.array(Slug),
+  /** ADR-0054: her skills past the sixth make all of them stronger; absent = they do not. */
+  wideRepertoire: z.literal(true).optional(),
   /** Season `frameDurability`; null = full. */
   durability: Nat.nullable(),
 });
@@ -92,10 +94,11 @@ export const RaceSkillTrigger = z
   });
 export type RaceSkillTrigger = z.infer<typeof RaceSkillTrigger>;
 
+/** The upper bounds hold the content's strongest skill at the most a wide repertoire gives (ADR-0054). */
 export const RaceSkillEffect = z.strictObject({
-  speedMms: Int.min(-3000).max(3000),
-  accelMms2: Int.min(-1000).max(1000),
-  energyRefundMilli: Int.min(0).max(60_000),
+  speedMms: Int.min(-3000).max(6000),
+  accelMms2: Int.min(-1000).max(3000),
+  energyRefundMilli: Int.min(0).max(90_000),
   heatCoolMilli: Int.min(0).max(60_000),
   durabilityGuard: z.boolean(),
   /** Up to 600: in v5 the content's ticks (≤ 300) stretch with the course length (ADR-0028 §7). */
