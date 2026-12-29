@@ -393,7 +393,10 @@ estrellas:
   (`growthBands`);
 - rivales: la media de una meta de esa semana × `rivalPmByStars[e]` (1100, 1150, 1200 ‰), y en Exigente
   × `exigenteRivalPm` (1235 ‰, medido con las stats × 1,2 del nivel del dueño, ADR-0012 §4);
-- vigor: 15, o 25 desde la tercera semana seguida con carrera; ánimo −1 con 0, 0, 500 y 1000 ‰.
+- vigor: 15, o 25 desde la tercera semana seguida con carrera; ánimo −1 con 0, 0, 500 y 1000 ‰;
+- técnica de la rival (ADR-0053, solo con la marca `rivalHints`): con puesto ≤ `rivalHint.places` (3), una blanca que
+  puede dispararse en esa pista y posición, y su dorada, suman `rivalHint.stepPm` (100 ‰) de descuento, hasta
+  `skillDiscountMaxPm`. Rango: de 7,5 a unas 12 habilidades por temporada.
 
 Rango: ganar una ★★★ da 40 puntos (una meta, 100) y 132 de stats; quedar última, 16 y 52.
 
