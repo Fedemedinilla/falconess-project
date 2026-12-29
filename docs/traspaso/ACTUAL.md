@@ -224,9 +224,10 @@ cada PR.
    (#257) y las acciones de GitHub al día y fijadas por SHA (#258). La revisión semanal
    (`.github/workflows/audit.yml`) corre los lunes desde `playtest-ui`, la rama por defecto desde el
    29/12. Listo cuando la primera corrida con horario, la del lunes 4/1, salga en verde.
-6. **Muchas habilidades como estrategia** ([plan](https://claude.ai/artifact/XeuzTV9UeJ9t3HymqXnoRQ), opción C), en cuatro
-   PR de a uno. Mergeados: la v5 sin límite (#260) y la técnica de la rival, apagada (#261). En camino: el repertorio
-   amplio, apagado (ADR-0054). Sigue la pantalla que enciende los dos.
+6. **Muchas habilidades como estrategia** ([plan](https://claude.ai/artifact/XeuzTV9UeJ9t3HymqXnoRQ), opción C), de a un
+   PR. Mergeados: la v5 sin límite (#260), la técnica de la rival (#261) y el repertorio amplio (#262), los dos apagados.
+   En camino: la pantalla que los enciende en toda temporada nueva (ADR-0055). Sigue un PR chico: el creador y la mesa del
+   PvP con el repertorio amplio.
 7. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
 
 ## Riesgos y dudas

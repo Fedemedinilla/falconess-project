@@ -26,7 +26,10 @@ import {
   planOps,
   planReport,
   rerollableFrames,
+  rivalRows,
   skillGroups,
+  taughtSkill,
+  wideBonus,
   withPart,
   workshopInput,
   workshopSkills,
@@ -545,6 +548,66 @@ describe("the v5 workshop of a season with her repertoire (ADR-0042)", () => {
     // a box of a Falconess this content does not have
     const unknown = [box("nadie", factors(["pack-breath"]))];
     expect(inheritedRows(v5, s, unknown).map((k) => k.from)).toEqual([[]]);
+  });
+
+  describe("what a rival taught her (ADR-0053)", () => {
+    /** The season after an optional race on week 9 whose rival taught `white`, opened as the sim does. */
+    const taught = (s: SeasonState, white: string, opened: string[]): SeasonState => ({
+      ...s,
+      ...(opened.length === 0
+        ? {}
+        : { inheritedSkills: [...(s.inheritedSkills ?? []), ...opened] }),
+      skillHints: { ...s.skillHints, [white]: 100, [`${white}-gold`]: 100 },
+      raceResults: [
+        ...s.raceResults,
+        {
+          turn: 9,
+          courseId: "steps",
+          place: 2,
+          fieldSize: 8,
+          position: "closer",
+          timeTicks: 1000,
+          frameId: s.equippedFrame,
+          engine: "v1",
+          optional: { stars: 2, points: 20, hint: white },
+        },
+      ],
+    });
+
+    it("goes apart from what the boxes brought, its gold too", () => {
+      const parents = [box("mixta", factors(["stalk-kick"]))];
+      const s = taught(start(parents), "pack-breath", ["pack-breath", "pack-breath-gold"]);
+      expect(ids(rivalRows(v5, s, parents))).toEqual(["pack-breath"]);
+      expect(ids(inheritedRows(v5, s, parents))).toEqual(["stalk-kick"]);
+      expect(ids(hers(s))).not.toContain("pack-breath");
+      const next = learn(s, "pack-breath");
+      expect(ids(rivalRows(v5, next, parents))).toEqual(["pack-breath-gold"]);
+    });
+
+    it("leaves with the boxes what one of them brought too, and with hers what is hers", () => {
+      const parents = [box("mixta", factors(["pack-breath"]))];
+      const both = taught(start(parents), "pack-breath", []);
+      expect(ids(rivalRows(v5, both, parents))).toEqual([]);
+      expect(ids(inheritedRows(v5, both, parents))).toContain("pack-breath");
+      const own = taught(start(), "clean-start-v5", []);
+      expect(rivalRows(v5, own, [])).toEqual([]);
+      expect(ids(hers(own))).toContain("clean-start-v5");
+    });
+
+    it("names the gold once she has the white", () => {
+      const s = taught(start(), "pack-breath", ["pack-breath", "pack-breath-gold"]);
+      expect(taughtSkill(v5, s, "pack-breath")).toBe("pack-breath");
+      expect(taughtSkill(v5, learn(s, "pack-breath"), "pack-breath")).toBe("pack-breath-gold");
+    });
+  });
+
+  it("says what a wide repertoire gives, only in a season with it (ADR-0054)", () => {
+    const wide: SeasonState = { ...start(), wideRepertoire: true };
+    expect(wideBonus(v5, start(), 12)).toBeUndefined();
+    expect(wideBonus(v5, wide, 2)).toEqual({ bonusPm: 0, nextPm: 150, from: 6 });
+    expect(wideBonus(v5, wide, 6)).toEqual({ bonusPm: 0, nextPm: 150, from: 6 });
+    expect(wideBonus(v5, wide, 12)).toEqual({ bonusPm: 900, nextPm: 150, from: 6 });
+    expect(wideBonus(v5, wide, 18)).toEqual({ bonusPm: 1800, nextPm: 0, from: 6 });
   });
 
   it("without the mark, content with repertoires lists what content without them does", () => {

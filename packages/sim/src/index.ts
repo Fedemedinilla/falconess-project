@@ -86,6 +86,8 @@ export {
   withLetters,
   withTechnique,
 } from "./race/index.js";
+// ADR-0054: how much stronger her skills are, for the workshop to say
+export { widePm } from "./race/wide.js";
 export {
   type CrewSyncConstants,
   CURRENT_RULESET,

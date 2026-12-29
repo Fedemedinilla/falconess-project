@@ -41,6 +41,7 @@ import {
   skillAvailable,
   skillCost,
   upgradeAllows,
+  widePm,
 } from "@falconess/sim";
 import { withPosition } from "./position";
 
@@ -214,6 +215,32 @@ export function planReport(ctx: SimContext, state: SeasonState, plan: WorkshopPl
   };
 }
 
+/** ADR-0054: what a wide repertoire gives her, in ‰ over what each skill says. */
+export type WideBonus = {
+  /** What `learned` skills add to every one of hers: 0 up to `from`. */
+  readonly bonusPm: number;
+  /** What one skill more would add on top: 0 at the most it gives. */
+  readonly nextPm: number;
+  /** How many skills it starts after. */
+  readonly from: number;
+};
+
+/** The bonus with `learned` skills; undefined in a season without the mark. */
+export function wideBonus(
+  ctx: SimContext,
+  state: SeasonState,
+  learned: number,
+): WideBonus | undefined {
+  const wide = ctx.ruleset.skills?.wide;
+  if (state.wideRepertoire !== true || wide === undefined) return undefined;
+  const at = (n: number) => widePm(ctx.ruleset, n);
+  return {
+    bonusPm: at(learned) - 1000,
+    nextPm: at(Math.max(learned, wide.from) + 1) - at(learned),
+    from: wide.from,
+  };
+}
+
 /** The scrap the next reroll in this plan would cost. */
 export function nextRerollCost(ctx: SimContext, state: SeasonState, plan: WorkshopPlan): number {
   return rerollCost(ctx, {
@@ -380,7 +407,8 @@ export type InheritedSkill = ListedSkill & { readonly from: readonly string[] };
 /**
  * What only this season's boxes let her learn (ADR-0042), in the rows' order: the generic skills
  * they opened (`state.inheritedSkills`) and other Falconess's uniques. `parents` are those of the
- * run's `start`, for the names. Empty without her repertoire: there the list has no such section.
+ * run's `start`, for the names. What only a rival taught her goes apart (`rivalRows`). Empty without
+ * her repertoire: there the list has no such section.
  */
 export function inheritedRows(
   ctx: SimContext,
@@ -388,8 +416,42 @@ export function inheritedRows(
   parents: readonly BlackBox[],
 ): InheritedSkill[] {
   return listedRows(ctx, state)
-    .filter((s) => isInherited(state, s))
+    .filter((s) => isInherited(state, s) && !fromRival(ctx, state, parents, s.id))
     .map((s) => ({ ...s, from: broughtBy(ctx, parents, s.id) }));
+}
+
+/**
+ * What only a rival's technique let her learn this season (ADR-0053), in the rows' order: outside
+ * her repertoire, and no box of hers brought it.
+ */
+export function rivalRows(
+  ctx: SimContext,
+  state: SeasonState,
+  parents: readonly BlackBox[],
+): ListedSkill[] {
+  return listedRows(ctx, state).filter(
+    (s) => isInherited(state, s) && fromRival(ctx, state, parents, s.id),
+  );
+}
+
+/** Whether a rival taught `skillId`, or the white it is the gold of, and no box brought it. */
+function fromRival(
+  ctx: SimContext,
+  state: SeasonState,
+  parents: readonly BlackBox[],
+  skillId: string,
+): boolean {
+  const white = ctx.content.getSkill(skillId).upgradeOf ?? skillId;
+  const taught = state.raceResults.some((r) => r.optional?.hint === white);
+  return taught && broughtBy(ctx, parents, skillId).length === 0;
+}
+
+/**
+ * The skill to name for a rival's hint (`raceResults[].optional.hint`, a white): its gold once she
+ * has the white, since the hint is then for the gold.
+ */
+export function taughtSkill(ctx: SimContext, state: SeasonState, white: string): string {
+  return state.learnedSkills.includes(white) ? (goldFor(ctx, white) ?? white) : white;
 }
 
 function isInherited(state: SeasonState, skill: ActiveSkill): boolean {

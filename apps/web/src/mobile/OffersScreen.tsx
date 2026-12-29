@@ -60,6 +60,8 @@ export function OffersScreen({
   if (!K) return null;
   const cost = optionalRaceCost(K, state);
   const streak = raceStreak(state);
+  // ADR-0053: what else a race can give, in a season with the rivals' techniques
+  const rival = state.rivalHints === true ? K.rivalHint : undefined;
   const offers = offer ? [offer] : optionalOffers(ctx, state);
   const card = (o: OptionalOffer) => {
     const view = trackCard(ctx, o.courseId);
@@ -99,6 +101,11 @@ export function OffersScreen({
             {ui(offer ? "ui.m.offers.position" : "ui.m.offers.title")}
           </h1>
           <p className={s.sub}>{ui("ui.m.offers.sub", { n: cost.fatigue })}</p>
+          {rival && (
+            <p className={s.sub} id="m-carreras-pista">
+              {ui("ui.m.offers.rival", { n: rival.places })}
+            </p>
+          )}
           {cost.moodPm > 0 && (
             <p className={s.mirrorNote} id="m-carreras-seguidas" data-streak={streak}>
               <Glyph name="warn" size={16} />

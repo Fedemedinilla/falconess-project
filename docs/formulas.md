@@ -381,7 +381,7 @@ con `durationRefM` 2000, al menos 1 tick si la ficha dura algo; más de 600 es u
 en orden de id (determinista). Rango: `clean-start` (30 ticks) da 24 en 1600 m, 30 en 2000 m, 54 en
 3600 m; `long-tide` (300) llega a 540 en la Travesía (tope 600). Solo con `ruleset.skills` (v5).
 
-### Repertorio amplio (ADR-0054, `skills.wide`; solo con la marca `wideRepertoire`)
+### Repertorio amplio (ADR-0054, `skills.wide`; con la marca `wideRepertoire`, que lleva toda temporada nueva desde ADR-0055)
 
 Intención: que juntar muchas habilidades se note en la pista. Con `n` habilidades aprendidas (cuentan todas, también las que
 no entran en esa carrera), cada una rinde `pm = min(maxPm, 1000 + stepPm × max(0, n − from))`, con `from` 6, `stepPm`
@@ -401,7 +401,7 @@ estrellas:
 - rivales: la media de una meta de esa semana × `rivalPmByStars[e]` (1100, 1150, 1200 ‰), y en Exigente
   × `exigenteRivalPm` (1235 ‰, medido con las stats × 1,2 del nivel del dueño, ADR-0012 §4);
 - vigor: 15, o 25 desde la tercera semana seguida con carrera; ánimo −1 con 0, 0, 500 y 1000 ‰;
-- técnica de la rival (ADR-0053, solo con la marca `rivalHints`): con puesto ≤ `rivalHint.places` (3), una blanca que
+- técnica de la rival (ADR-0053, con la marca `rivalHints`, que lleva toda temporada nueva desde ADR-0055): con puesto ≤ `rivalHint.places` (3), una blanca que
   puede dispararse en esa pista y posición, y su dorada, suman `rivalHint.stepPm` (100 ‰) de descuento, hasta
   `skillDiscountMaxPm`. Rango: de 7,5 a unas 12 habilidades por temporada.
 

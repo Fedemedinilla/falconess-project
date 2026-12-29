@@ -11,10 +11,12 @@ import {
   type ListedSkill,
   MAX_WORKSHOP_OPS,
   planReport,
+  rivalRows,
   type SkillEffectKind,
   skillGroups,
   type WorkshopPlan,
   type WorkshopSkill,
+  wideBonus,
   workshopSkills,
 } from "../screens/model/workshop";
 import { gameBrief } from "../text/brief";
@@ -91,7 +93,12 @@ export function WorkshopScreen({
   // filter; what only her boxes opened goes last, each with who brought it
   const hers = state.repertoire === true;
   const first = snap.run?.inputs[0];
-  const inherited = inheritedRows(ctx, state, first?.kind === "start" ? first.parents : []);
+  const parents = first?.kind === "start" ? first.parents : [];
+  const inherited = inheritedRows(ctx, state, parents);
+  // ADR-0053: what a rival taught her goes apart from what her boxes brought
+  const taught = rivalRows(ctx, state, parents);
+  // ADR-0054: with the skills of the order in, as the count above it
+  const wide = wideBonus(ctx, state, report.learnedAfter);
   const [unfolded, setShowAll] = useState(false);
   const showAll = hers || unfolded;
   const hidden = groups?.flatMap((g) => g.skills).filter((k) => k.fit === "poor").length ?? 0;
@@ -258,6 +265,15 @@ export function WorkshopScreen({
             })}
           </p>
         )}
+        {wide && (
+          <p className={s.note} id="m-taller-amplio" data-bonus={wide.bonusPm}>
+            {wide.bonusPm === 0
+              ? ui("ui.m.skills.wide.none", { n: wide.from + 1, step: wide.nextPm / 10 })
+              : wide.nextPm === 0
+                ? ui("ui.m.skills.wide.max", { pct: wide.bonusPm / 10 })
+                : ui("ui.m.skills.wide", { pct: wide.bonusPm / 10, step: wide.nextPm / 10 })}
+          </p>
+        )}
 
         {shown === "skills" ? (
           groups ? (
@@ -284,7 +300,7 @@ export function WorkshopScreen({
                   </button>
                 </fieldset>
               )}
-              {groups.length === 0 && inherited.length === 0 && (
+              {groups.length === 0 && inherited.length === 0 && taught.length === 0 && (
                 <ul className={cx(s.panel, s.skills)} aria-label={ui("ui.m.skills")}>
                   <li className={s.sk}>{ui("ui.m.skills.none")}</li>
                 </ul>
@@ -307,6 +323,17 @@ export function WorkshopScreen({
                   </section>
                 );
               })}
+              {taught.length > 0 && (
+                <section className={s.skgroup} id="m-taller-rivales">
+                  <h2 className={s.skgh} id="m-taller-rivales-titulo">
+                    {ui("ui.m.skills.rivals")}
+                  </h2>
+                  <p className={s.sub}>{ui("ui.m.skills.rivals.note")}</p>
+                  <ul className={cx(s.panel, s.skills)} aria-labelledby="m-taller-rivales-titulo">
+                    {taught.map((k) => skillRow(k, k))}
+                  </ul>
+                </section>
+              )}
               {inherited.length > 0 && (
                 <section className={s.skgroup} id="m-taller-herencia">
                   <h2 className={s.skgh} id="m-taller-herencia-titulo">

@@ -170,8 +170,8 @@ export class GameController {
 
   /**
    * Start a season on the current ruleset (`CURRENT_RULESET`, ADR-0006), with her repertoire
-   * (ADR-0042) and the leaner stats (ADR-0046): the marks stay in the saved `start`, so a season
-   * saved before them replays without. `companions`: her two crews, in the hangar's order (ADR-0047).
+   * (ADR-0042), the leaner stats (ADR-0046), a rival's technique and the wide repertoire
+   * (ADR-0055): the marks stay in the saved `start`, so a season saved before them replays without. `companions`: her two crews, in the hangar's order (ADR-0047).
    * False (and `error`) when the sim rejects the start input.
    */
   start(
@@ -194,6 +194,13 @@ export class GameController {
         ...(companions === undefined ? {} : { companions: [...companions] }),
         // ADR-0051: goes with the leaner stats its effects are written for
         ...(ctx.ruleset.season.leanStats === undefined ? {} : { shortEvents: true as const }),
+        // ADR-0055: a rival teaches after an optional race, so only where there are any
+        ...(ctx.content.raceOffers === undefined ||
+        ctx.content.getFalconess(falconessId).repertoire === undefined ||
+        ctx.ruleset.season.optionalRaces?.rivalHint === undefined
+          ? {}
+          : { rivalHints: true as const }),
+        ...(ctx.ruleset.skills?.wide === undefined ? {} : { wideRepertoire: true as const }),
       });
       // a new season checks the kin rule of its parents (ADR-0022 §5); a stored one replays unchecked
       const state = checkedSeason(ctx, seed, input);

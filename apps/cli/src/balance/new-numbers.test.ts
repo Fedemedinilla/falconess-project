@@ -59,11 +59,24 @@ describe("the start with the new numbers", () => {
   });
 
   it("puts its marks last, in the schema's order: the box hashes them", () => {
-    expect(Object.keys(newNumbers(ctx, marked())).slice(-3)).toEqual([
+    expect(Object.keys(newNumbers(ctx, marked())).slice(-5)).toEqual([
       "leanStats",
       "companions",
       "shortEvents",
+      "rivalHints",
+      "wideRepertoire",
     ]);
+  });
+
+  it("leaves the rivals' techniques out of a start without optional races", () => {
+    const start = newNumbers(ctx, {
+      kind: "start",
+      falconessId,
+      hangar: [...REFERENCE_HANGAR],
+      parents: [],
+    });
+    expect(start).not.toHaveProperty("rivalHints");
+    expect(newSeason(ctx, "plain", start).wideRepertoire).toBe(true);
   });
 });
 
