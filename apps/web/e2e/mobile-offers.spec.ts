@@ -54,6 +54,8 @@ test("an optional race: chosen from the week's three, run and paid", async ({ pa
   await page.click("#m-carreras-abrir");
   const offers = page.locator("button[data-stars]");
   await expect(offers).toHaveCount(3);
+  // a season saved before the rivals' techniques is not promised one (ADR-0055)
+  await expect(page.locator("#m-carreras-pista")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).include("#m-carreras").analyze();
   expect(violations).toEqual([]);
   await page.click("#m-carrera-steps");

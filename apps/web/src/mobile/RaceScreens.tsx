@@ -13,6 +13,7 @@ import { pageLabels, Replay } from "../race/RaceReplay";
 import { describeInput } from "../screens/model/describe";
 import { raceDistance, type WeekActionInput } from "../screens/model/position";
 import { goalStatuses } from "../screens/model/season";
+import { taughtSkill } from "../screens/model/workshop";
 import { Letter } from "../screens/shared/Letter";
 import { PositionPicker } from "../screens/shared/PositionPicker";
 import { useGoalRaceLog } from "../screens/shared/useGoalRaceLog";
@@ -249,6 +250,13 @@ export function RaceScreen({
                 time={result.timeTicks}
                 position={result.position}
                 prize={result.optional && prizeOf(state, turn, result.optional.points)}
+                taught={
+                  result.optional?.hint === undefined
+                    ? undefined
+                    : gameText(
+                        ctx.content.getSkill(taughtSkill(ctx, state, result.optional.hint)).textKey,
+                      )
+                }
                 advice={
                   <PlayerAdviceNote
                     log={log}
@@ -437,6 +445,7 @@ function ResultCard({
   time,
   position,
   prize,
+  taught,
   advice,
 }: {
   met: boolean;
@@ -447,6 +456,8 @@ function ResultCard({
   position: Position | undefined;
   /** ADR-0045: what an optional race paid; it has no goal, so its title is the prize's. */
   prize: string | undefined;
+  /** ADR-0053: the skill a rival gave her a hint on. */
+  taught: string | undefined;
   advice: ReactNode;
 }) {
   const failed = !met;
@@ -482,6 +493,11 @@ function ResultCard({
           {prize && (
             <span className={s.resultPrize} id="m-resultado-premio">
               {prize}
+            </span>
+          )}
+          {taught && (
+            <span className={s.resultPrize} id="m-resultado-pista">
+              {ui("ui.m.offers.taught", { skill: taught })}
             </span>
           )}
         </div>

@@ -1,6 +1,6 @@
 /**
  * The start of a season as the game makes it since ADR-0049: the leaner stats (ADR-0046) and two
- * companions (ADR-0047). Every measure and `pnpm play` start theirs here. The game asks the player
+ * companions (ADR-0047), and since ADR-0055 a rival's technique and the wide repertoire. Every measure and `pnpm play` start theirs here. The game asks the player
  * for the pair; a measure has the reference player's.
  */
 import type { RunInput } from "@falconess/schema";
@@ -43,5 +43,11 @@ export function newNumbers(
     leanStats: true,
     ...(pair === undefined ? {} : { companions: [...pair] as [string, string] }),
     shortEvents: true,
+    // a rival teaches after an optional race, so only a season that has them
+    ...(start.optionalRaces === undefined ||
+    ctx.ruleset.season.optionalRaces?.rivalHint === undefined
+      ? {}
+      : { rivalHints: true as const }),
+    ...(ctx.ruleset.skills?.wide === undefined ? {} : { wideRepertoire: true as const }),
   };
 }

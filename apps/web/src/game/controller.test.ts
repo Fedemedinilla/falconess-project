@@ -97,6 +97,7 @@ describe("GameController", () => {
         parents: [],
         leanStats: true,
         shortEvents: true,
+        wideRepertoire: true,
       },
     ]);
     expect(run?.state.turn).toBe(1);
@@ -422,15 +423,22 @@ describe("the mark of her repertoire", () => {
     expect(start).toMatchObject({ kind: "start", repertoire: true, bondByPosition: true });
     expect(start).toHaveProperty("optionalRaces", true); // ADR-0045
     // last in the JSON: a box's id reads the inputs in this order (ADR-0042)
-    expect(Object.keys(start ?? {}).slice(-6)).toEqual([
+    expect(Object.keys(start ?? {}).slice(-8)).toEqual([
       "repertoire",
       "bondByPosition",
       "optionalRaces",
       "leanStats",
       "companions",
       "shortEvents",
+      "rivalHints",
+      "wideRepertoire",
     ]);
-    expect(game.getSnapshot().run?.state).toMatchObject({ leanStats: true, companions: mates });
+    expect(game.getSnapshot().run?.state).toMatchObject({
+      leanStats: true,
+      companions: mates,
+      rivalHints: true, // ADR-0053
+      wideRepertoire: true, // ADR-0054
+    });
     for (let i = 0; i < 4; i++) {
       const s = game.getSnapshot().run?.state;
       if (!s) throw new Error("no run");
