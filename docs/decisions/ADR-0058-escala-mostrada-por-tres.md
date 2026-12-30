@@ -24,24 +24,31 @@ como tres, y el Sprint de 1200 m se ve de 3600 m. Si el cartel dijera 72 km/h, n
 5. **Los segundos no cambian.** Distancia y velocidad van por el mismo factor, así que siguen cerrando entre sí. Por eso los
    m/s y los m/s² también van por tres: son la misma velocidad en otra unidad. La card nombra metros y km/h; los m/s
    son la consecuencia, anotada acá para que se vea.
-6. **Cambian todos juntos, en un PR propio: el 7a, justo antes de la interfaz nueva** (el PR 7 del plan, que pasa a ser el
-   7b).
+6. **Cambian todos juntos, en un PR propio, justo antes de la interfaz nueva.** El PR 7 del plan se abre en tres, y el plan
+   pasa de 15 a 17:
 
-## Por qué el 7a
+   | PR  | Qué hace                                                                 | Qué ve el jugador |
+   | --- | ------------------------------------------------------------------------ | ----------------- |
+   | 7a  | Suma el ayudante con factor 1 y hace pasar por él todo lo del inventario | Lo mismo que hoy  |
+   | 7b  | Sube el factor a 3 y corrige los textos escritos a mano y las pruebas    | Todo por tres     |
+   | 7c  | La interfaz a pantalla completa (el PR 7 del plan)                       | La interfaz nueva |
+
+## Por qué ahí
 
 - **Todos juntos,** porque la tarjeta de la pista, la tarjeta previa y la vista hablan de la misma carrera. Si cambiara solo
   la vista nueva, un jugador vería «Sprint · 1200 m» y después una cuenta regresiva desde 3600.
 - **La vista de hoy cambia ese día también.** Su dibujo no se toca: la regla del suelo no lleva números
   (`apps/web/src/race/flight/stage.ts:1008-1016`) y las figuras ya se dibujan más grandes que su escala.
 - **Antes de la interfaz nueva,** para que nazca con el ayudante y no haya que corregirla después.
-- **No dentro del 7,** porque solo este cambio toca unos 20 archivos, el tope por PR. Si se pasa, un PR anterior conecta el
-  ayudante con factor 1, que no cambia nada en pantalla, y el 7a sube el factor y corrige los textos.
+- **En dos pasos,** porque juntos tocan unos 24 archivos y el tope es de 20 por PR. El 7a toca unos 15: el ayudante, los 12
+  archivos que hoy hacen la cuenta y dos pruebas nuevas. El 7b, unos 13: el ayudante y su prueba, los dos idiomas, las cinco pruebas
+  de abajo, los pasos de la escala y tres comentarios.
 - **No en E8,** cuando la vista nueva pase a ser la de siempre: desde la tanda 3 del final ya se ofrece como opción, y
   habría dos escalas en el mismo juego durante semanas.
 - **No ahora:** se podría, porque no depende de Pixi, pero cambiaría el juego publicado mucho antes de que se vea el porqué.
 
-El PR no mueve ningún resultado. Su prueba: `pnpm test:golden` igual y ningún archivo de `packages/sim` ni de
-`packages/schema` en el diff.
+Ninguno de los dos mueve un resultado. Su prueba: `pnpm test:golden` igual y ningún archivo de `packages/sim` ni de
+`packages/schema` en el diff. En el 7a, además, las pruebas que hoy llevan metros escritos pasan sin tocarlas.
 
 ## Inventario
 
@@ -89,15 +96,16 @@ Estos ya pasan por `metres`, `mps` o `kmh`. Al cambiar esas funciones quedan bie
 | «El calor no le quita velocidad en los primeros {meters} m» | `screens/model/describe.ts:81`                                                                     |
 | «Metros contra la media» de la mesa del PvP (GM), con su ±  | `gm/pvp/Table.tsx:265-267`; `gm/pvp/table.ts:109` sigue en metros del motor                        |
 
-Cuatro detalles para ese PR:
+Cuatro detalles para esos PR:
 
 - **El velocímetro de la primera persona** llega ya redondeado desde `packages/race-view`. La web pasa a calcularlo con `kmh` y la
   velocidad del registro, como el otro. Si multiplicara el redondeado, los dos podrían diferir en 1 o 2 km/h.
 - **Las marcas redondas.** La escala y las marcas de la vista de carriles eligen pasos de 50, 100 o 500 m del motor
   (`race/track.ts:35`, `:136`). Por tres darían 150 o 1500. Los pasos se eligen en metros mostrados.
-- **La coma.** `race/flight/stage.ts:1278` escribe coma decimal también en inglés. Con el ayudante se arregla solo.
-- **Los cinco dígitos.** Las cifras de cinco dígitos llevan separador (`text/format.ts:34`), pero `mobile/Panels.tsx:282` imprime el
-  número pelado. La Larga de 3600 m del motor pasa a 10.800.
+- **La coma.** `race/flight/stage.ts:1278` escribe coma decimal también en inglés. El 7a lo arregla, y es lo único que cambia en
+  pantalla ese día.
+- **Los cinco dígitos.** La Larga de 3600 m del motor pasa a 10.800. Los textos con hueco ya ponen el separador solos
+  (`text/interpolate.ts:14`), pero dos lugares imprimen el número pelado: `mobile/Panels.tsx:282` y `race/flight/stage.ts:1910`.
 
 ### Textos con el número escrito
 
@@ -139,8 +147,19 @@ cambia. Los nombres tampoco: salen del largo en metros del motor (`packages/sim/
 
 ### Pruebas que se actualizan
 
-`race/words.test.ts:66-68` y `race/advice.test.ts:169-187` llevan metros escritos, y `race/track.test.ts:55-65` los pasos de la escala. Se
-suman dos: una del ayudante (1200 m del motor dan «3600 m» y 20 m/s dan «216 km/h») y otra que falla si un archivo de
+Con el factor en 3 fallan estas, que se corrigen en el 7b:
+
+- `race/words.test.ts:66-68`, metros escritos;
+- `race/advice.test.ts:169-187` y `:203`, metros en los consejos;
+- `screens/model/describe.test.ts:54-57`, «+0,5 m/s» y «+1,5 m/s»;
+- `race/track.test.ts:55-65`, los pasos de la escala, cuando se elijan en metros mostrados;
+- `apps/web/e2e/mobile.spec.ts:135`, que espera `m: 1200` en la hoja de la pista.
+
+Se comprobó en una copia descartable con las cifras por tres en los ayudantes, las tarjetas y las habilidades: de las pruebas de
+Vitest de la web fallaron las tres primeras y ninguna otra. En esa copia no se tocaron los pasos de la escala ni se corrieron
+los e2e, así que las dos últimas salen de leerlas.
+
+Se suman dos: una del ayudante (1200 m del motor dan «3600 m» y 20 m/s dan «216 km/h») y otra que falla si un archivo de
 `apps/web/src` arma metros o velocidades para mostrar sin pasar por él.
 
 ## Preguntas abiertas, para el dueño
