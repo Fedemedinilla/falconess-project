@@ -757,6 +757,43 @@ En la v5 las rivales corren al 72 % (`leanStats.rivalPm`, ADR-0046) y el nivel p
 Agilidad E (Escapada, T24), D o C (T46); Resistencia D en Media y Larga; el Coraje entra en siete de las nueve, porque
 empuja en el final desde ADR-0044.
 
+### El pronóstico de una carrera (v5, solo pantalla)
+
+Intención (dueño, 2026-12-30): que nadie corra a ciegas. Antes de una carrera, la pantalla dice cuán difícil es y qué
+le falta. Es una lectura de la web (`apps/web/src/screens/model/forecast.ts`): no toca el motor, no corre ninguna
+carrera y no cuenta las habilidades de ella ni las de las rivales.
+
+- **Contra qué compara:** `nivel = su stat / la media de las siete rivales en esa stat`, con las rivales que van a correr
+  (`optionalRaceSetup`, `goalRaceSetup`).
+- **Lo que pide la carrera,** en veces la media de las rivales: Agilidad 1,3; Resistencia 0,7 en Sprint y Milla, 1 en
+  Media y 1,15 en Larga; Técnica 1,1; Coraje e Inteligencia 0,8.
+- **Marcas:** O desde lo que pide, − desde el 85 % y X por debajo. La letra de distancia: O con A o S, − con B, X con C
+  o peor.
+- **Dificultad:** la chance de llegar al puesto que busca (ganar, en una opcional; el de la meta, en una meta). Fácil
+  desde 75 %, Pareja desde 50 %, Difícil desde 25 %, Muy difícil por debajo. La chance de terminar entre las `k`
+  primeras es `1 / (1 + e^-(suma + corte[k]))`. La suma lleva `peso × ln(nivel)` de cada stat (Agilidad 5,8;
+  Técnica 2,9; Resistencia 0,1, 2,4 o 3,1 según la distancia; Inteligencia 0,9; Coraje 0), la distancia (A +1, C o
+  peor −1,8), el ánimo (0,22 por punto) y la posición (Acecho −0,9, Remate −1).
+- **«Lo más probable»:** el primer puesto `k` con 75 % de chance o más.
+
+Medido el 2026-12-30 sobre `b840608`: el ajuste, con 30 temporadas de stats y posiciones sorteadas; el control, con
+otras 40 (las diez Falconess, Normal y Exigente). Opcionales ganadas en el control, tres carreras por estado (una oferta de una semana) sin sus
+habilidades y dos con las suyas:
+
+| Dice        | Estados  | Gana sin habilidades | Gana con las suyas |
+| ----------- | -------- | -------------------- | ------------------ |
+| Fácil       | 982      | 83 %                 | 85 %               |
+| Pareja      | 655      | 69 %                 | 72 %               |
+| Difícil     | 595      | 42 %                 | 50 %               |
+| Muy difícil | 903      | 12 %                 | 13 %               |
+
+Termina en «lo más probable» o mejor entre el 85 y el 88 % de las veces. El Coraje pesa 0 porque el ajuste no le encontró
+efecto en la chance de ganar; su marca igual se muestra. Las metas difíciles son pocas en el control (20), así que ahí
+la medida es floja.
+
+Si cambia el balance de la v5 hay que volver a ajustarlo. `forecast.test.ts` corre 216 carreras y se pone en rojo si las
+fáciles dejan de ganarse o las muy difíciles empiezan a ganarse; un corrimiento chico no lo ve.
+
 ## Constantes v1 (valores iniciales, BRIEF §6)
 
 | Constante       | Valor     | Intención                                        |
