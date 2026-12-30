@@ -27,7 +27,8 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 2. **PixiJS 8.24.0, versión exacta, solo en `apps/web/package.json`.** Se eligió porque dibuja la malla con profundidad y
    recupera sola el contexto perdido. En la prueba, el WebGL2 a mano no lo recuperó.
 3. **Solo presentación.** La vista lee el registro y `packages/race-view`. No cambia el motor, el orden ni los resultados,
-   y no agrega eventos. Si un dato falta, se inventa de forma fija y se anota en `carrera-grafica.md` §3.
+   y no agrega eventos. Lo decorativo que el registro no trae se inventa, con la excepción que explica el apartado
+   siguiente.
 4. **Un reloj de presentación puro.** Una función de `packages/race-view` lleva del tiempo de pantalla a la fila de la
    carrera, con cámara lenta, pausas y Ritmo adentro. El mismo instante da la misma imagen al reproducir, saltar o
    rebobinar. El dibujo no lee `performance.now()`: recibe el instante.
@@ -37,6 +38,18 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
    `image-rendering: pixelated`. En la prueba dio casi la misma imagen que agrandar dentro de Pixi, con 5 a 9 veces menos trabajo.
 7. **Respaldo.** Sin WebGL, o si Pixi no arranca, se abre la vista dibujada de hoy, sin error a la vista. Si el contexto
    se pierde y no vuelve, también.
+
+## Lo que cambia de las reglas escritas
+
+- **El registro no se amplía para un adorno.** La regla dice que si falta un dato en el registro, el registro se amplía
+  (`CLAUDE.md:14`, `docs/BRIEF.md:57`). Este ADR suma una sola excepción: el lugar a lo ancho de quien corre por el suelo, la
+  altura dibujada dentro de cada banda, el público, el viento de las mangas y las nubes se inventan en el dibujo. Salen
+  siempre iguales para el mismo registro y el mismo instante, y la lista completa está en `carrera-grafica.md` §3.
+- **La regla sigue para todo lo demás.** Un dato que diga puesto, distancia, banda, velocidad, energía o resultado nunca se
+  inventa: si falta, se amplía el registro con su propio ADR.
+- **Pixi ocupa el lugar de Phaser.** El brief fija Phaser 4.x para la escena de carrera (`docs/BRIEF.md:76`), pero nunca se
+  instaló: la carrera se hizo con Canvas 2D (`docs/roadmap-mvp-2026-11.md:423-425`). El PR que suma Pixi (el 4 del plan)
+  corrige esa línea del brief y las que nombran a Phaser como lector del registro.
 
 ## Reglas del repo que hay que cumplir
 
@@ -72,6 +85,8 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 
 ## Alternativas descartadas
 
+- **Phaser 4,** lo que decía el brief: es un motor de juego entero, con su reloj, sus escenas y su cargador, y acá el tiempo y
+  los datos ya salen del registro. No se midió.
 - **WebGL2 a mano:** pesa mucho menos, pero hay que escribir y mantener la recuperación del contexto, los textos y las
   partículas.
 - **three.js:** 24 KB comprimidos más que Pixi, por luces, sombras y modelos que esta vista no usa.
