@@ -403,6 +403,29 @@ el número del hallazgo.
 - 🔧 Más de un banner a la vez pide una chispa por banner.
 - 🔧 Probar el doble toque y la partida pegada en Safari y en un iPhone.
 
+## 13. El arte de la carrera
+
+Aprobado por el dueño el 2026-12-30: el aspecto con la pista amplia, el repo privado para la fábrica, la carrera a pantalla
+completa y los metros y km/h mostrados por tres. La página que manda es `docs/design/carrera-grafica.md`; las decisiones
+están en ADR-0056, ADR-0057 y ADR-0058. El motor no se toca. Cada etapa tiene una condición de salida, y si la Demo no
+convence, el elenco no se produce.
+
+- 🟡 **E0. Aspecto, teléfono y fábrica:**
+  - ✅ 👤 el aspecto, aprobado con las muestras;
+  - 🟣 los tres ADR, la página de diseño y esta sección (PR 1);
+  - ⬜ la prueba en el iPhone: fluidez, bloqueo y vuelta;
+  - ⬜ 👤 56 o 64 px;
+  - ⬜ la fábrica de arte, en su repo privado, y los pedidos para las hojas de las cuatro alas.
+- ⬜ **E1. Carrera provisoria:** el reloj de presentación, la pista, la cámara, las ocho corredoras y la interfaz, con arte
+  provisorio. Acá cambian todos los metros y km/h mostrados (PR 7a, ADR-0058).
+- ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
+- ⬜ 👤 **E3. Escenario** dentro del juego.
+- ⬜ 👤 **E4. La Gran picada,** con su corte y la versión con movimiento reducido.
+- ⬜ **E5. Demo Gráfica:** dos carreras Sprint completas, con rivales, cuatro alas, efectos y sonido.
+- ⬜ 👤 **E6. Veredicto** con los criterios D1 a D10. Recién acá se estima el resto.
+- ⬜ **E7. Producción del final,** en cuatro tandas.
+- ⬜ 👤 **E8. Cambio de vista:** pasa a ser la de siempre cuando lo diga el dueño.
+
 ## Próximos pasos, en orden
 
 1. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.

@@ -99,6 +99,14 @@ Las del traspaso del 17/12 (1 a 15) siguen valiendo.
 29. **Pasivas de Alcotana y Eleonora:** Quiebre de alcotán y Aliento de migrante con +15 de
     Resistencia, solo en la v5, con el campo `rulesets` de la habilidad (Federico, cards del
     2026-12-22, ADR-0037, #206).
+30. **Arte de carrera, el aspecto:** va el de las muestras, con la pista amplia (Federico, card del
+    2026-12-30, `docs/design/carrera-grafica.md`).
+31. **Arte de carrera, la fábrica:** en un repo privado; a este solo entra lo aprobado (Federico, card
+    del 2026-12-30, ADR-0057).
+32. **Arte de carrera, la pantalla:** la carrera pasa a pantalla completa (Federico, card del
+    2026-12-30, ADR-0056).
+33. **Metros y km/h mostrados, por tres:** «Sí, y los km/h también por tres». El motor no cambia
+    (Federico, card del 2026-12-30, ADR-0058).
 
 Decisiones que llegaron del Manager:
 
