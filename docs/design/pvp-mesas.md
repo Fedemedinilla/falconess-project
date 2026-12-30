@@ -144,7 +144,6 @@ copias juntas (parejo: 25 %) y sus metros contra la media.
 | Pista de saltos | Sí                | 8,0 % · -20,2 m  | 24,9 % · +3,7 m | 31,8 % · +7,1 m | 35,3 % · +9,4 m |
 | Travesía        | No                | 22,5 % · -3,5 m  | 23,4 % · -1,6 m | 28,4 % · +2,5 m | 25,7 % · +2,6 m |
 | Travesía        | Sí                | 16,1 % · -9,0 m  | 26,2 % · +1,2 m | 29,9 % · +4,5 m | 27,8 % · +3,3 m |
-
 - **Entre iguales, juntar habilidades pasa a decidir el Sprint** y pesa menos cuanto más larga es la carrera.
 - **La crianza sigue pesando más:** en el Sprint, «Punta veloz» le saca 65 metros a «De manual» en la tabla (a), y las
   12 habilidades le sacan 17 a las 6.
