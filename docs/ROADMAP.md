@@ -10,7 +10,7 @@ rumbo del 2026-11-30. Está archivado en `docs/roadmap-mvp-2026-11.md`. Las refe
 ## Cómo leerlo
 
 Las etapas van en orden: cada una se apoya en la anterior. Se trabaja en una sola a la vez, salvo lo
-transversal (§11).
+transversal (§11) y el arte de la carrera (§13), que avanza en paralelo desde el 2026-12-30.
 
 - ✅ hecho y mergeado
 - 🟣 hecho, en un PR esperando merge
@@ -417,7 +417,7 @@ convence, el elenco no se produce.
   - ⬜ 👤 56 o 64 px;
   - ⬜ la fábrica de arte, en su repo privado, y los pedidos para las hojas de las cuatro alas.
 - ⬜ **E1. Carrera provisoria:** el reloj de presentación, la pista, la cámara, las ocho corredoras y la interfaz, con arte
-  provisorio. Acá cambian todos los metros y km/h mostrados (PR 7a, ADR-0058).
+  provisorio. Acá cambian todos los metros y km/h mostrados (PR 7b, ADR-0058).
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
 - ⬜ 👤 **E3. Escenario** dentro del juego.
 - ⬜ 👤 **E4. La Gran picada,** con su corte y la versión con movimiento reducido.
@@ -431,3 +431,5 @@ convence, el elenco no se produce.
 1. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
 2. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 3. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
+4. En paralelo, el arte de la carrera (§13): cerrar E0 con la prueba en el iPhone, 👤 56 o 64 px y la fábrica en su repo
+   privado.
