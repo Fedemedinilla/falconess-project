@@ -11,6 +11,7 @@ import {
 import { PlayerAdviceNote } from "../race/AdviceNote";
 import { pageLabels, Replay } from "../race/RaceReplay";
 import { describeInput } from "../screens/model/describe";
+import { goalForecast } from "../screens/model/forecast";
 import { raceDistance, type WeekActionInput } from "../screens/model/position";
 import { goalStatuses } from "../screens/model/season";
 import { taughtSkill } from "../screens/model/workshop";
@@ -24,6 +25,7 @@ import { useFlowTimer } from "../ui/flowTimer";
 import { useNextFrame } from "../ui/nextFrame";
 import { isRepeatTap } from "../ui/tap";
 import { widthTimeLeft } from "../ui/widening";
+import { ForecastRow } from "./Forecast";
 import { Glyph } from "./Glyph";
 import { useLeaving } from "./LayerHost";
 import s from "./Mobile.module.css";
@@ -79,6 +81,7 @@ export function PreRaceScreen({
   const d = raceDistance(ctx, state, courseId);
   const course = gameText(ctx.content.getCourse(courseId).textKey);
   const track = trackCard(ctx, courseId);
+  const forecast = goalForecast(ctx, state, position ?? wings);
   const [trackOpen, setTrackOpen] = useState(false);
   return (
     <div className={s.screen}>
@@ -134,6 +137,7 @@ export function PreRaceScreen({
             </p>
           )}
           <TrackCardButton view={track} id="m-precarrera-pista" onOpen={() => setTrackOpen(true)} />
+          {forecast && <ForecastRow forecast={forecast} place={minPlace} />}
         </div>
         <PositionPicker
           id="m-posicion"

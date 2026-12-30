@@ -3298,15 +3298,6 @@
   font-size: 20px;
   line-height: 24px;
 }
-.offStars {
-  flex: none;
-  color: #a86400;
-  font-size: 17px;
-  letter-spacing: 1px;
-}
-.offStarOff {
-  opacity: 0.25;
-}
 .offDist {
   flex: none;
   display: inline-flex;

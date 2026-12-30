@@ -52,14 +52,26 @@ async function openOffers(page: import("@playwright/test").Page, save = SAVE): P
 test("an optional race: chosen from the week's three, run and paid", async ({ page }) => {
   await openOffers(page);
   await page.click("#m-carreras-abrir");
-  const offers = page.locator("button[data-stars]");
+  const offers = page.locator("button[data-offer]");
   await expect(offers).toHaveCount(3);
   // a season saved before the rivals' techniques is not promised one (ADR-0055)
   await expect(page.locator("#m-carreras-pista")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).include("#m-carreras").analyze();
   expect(violations).toEqual([]);
+  // owner 2026-12-30: every race says how hard it is before she enters it
+  await expect(offers.locator("[data-difficulty]")).toHaveCount(3);
   await page.click("#m-carrera-steps");
   await expect(page.locator("#m-posicion")).toBeVisible();
+  await page.click("#m-pronostico");
+  const sheet = page.locator("#m-pronostico-dialogo[open]");
+  await expect(sheet.locator("#m-pronostico-stats [data-mark]")).toHaveCount(5);
+  await expect(sheet.locator("#m-pronostico-distancia [data-mark]")).toHaveCount(1);
+  await expect(sheet.locator("#m-pronostico-puesto")).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).include("#m-pronostico-dialogo").analyze()).violations,
+  ).toEqual([]);
+  await page.click("#m-pronostico-cerrar");
+  await expect(sheet).toHaveCount(0);
   // «Volver» goes to the list first, then to the week
   await page.click("#m-volver");
   await expect(offers).toHaveCount(3);
@@ -122,8 +134,13 @@ for (const [w, h, wide] of [
       );
     expect(await cut("#m-carreras-abrir, #m-descansar")).toEqual([]);
     await page.click("#m-carreras-abrir");
-    expect(await cut("button[data-stars], button[data-stars] *:not(svg, svg *)")).toEqual([]);
+    expect(await cut("button[data-offer], button[data-offer] *:not(svg, svg *)")).toEqual([]);
     await page.click("#m-carrera-circuit");
     await expect(page.locator("#m-correr")).toBeInViewport();
-    expect(await cut("#m-correr, #m-posicion button")).toEqual([]);
+    expect(await cut("#m-correr, #m-posicion button, #m-pronostico")).toEqual([]);
+    await page.click("#m-pronostico");
+    await expect(page.locator("#m-pronostico-cerrar")).toBeInViewport();
+    expect(await cut("#m-pronostico-dialogo, #m-pronostico-dialogo .visually-hidden ~ *")).toEqual(
+      [],
+    );
   });
