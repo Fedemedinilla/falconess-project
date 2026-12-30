@@ -780,12 +780,12 @@ Medido el 2026-12-30 sobre `b840608`: el ajuste, con 30 temporadas de stats y po
 otras 40 (las diez Falconess, Normal y Exigente). Opcionales ganadas en el control, tres carreras por estado (una oferta de una semana) sin sus
 habilidades y dos con las suyas:
 
-| Dice        | Estados  | Gana sin habilidades | Gana con las suyas |
-| ----------- | -------- | -------------------- | ------------------ |
-| Fácil       | 982      | 83 %                 | 85 %               |
-| Pareja      | 655      | 69 %                 | 72 %               |
-| Difícil     | 595      | 42 %                 | 50 %               |
-| Muy difícil | 903      | 12 %                 | 13 %               |
+| Dice        | Estados | Gana sin habilidades | Gana con las suyas |
+| ----------- | ------- | -------------------- | ------------------ |
+| Fácil       | 982     | 83 %                 | 85 %               |
+| Pareja      | 655     | 69 %                 | 72 %               |
+| Difícil     | 595     | 42 %                 | 50 %               |
+| Muy difícil | 903     | 12 %                 | 13 %               |
 
 Termina en «lo más probable» o mejor entre el 85 y el 88 % de las veces. El Coraje pesa 0 porque el ajuste no le encontró
 efecto en la chance de ganar; su marca igual se muestra. Las metas difíciles son pocas en el control (20), así que ahí
