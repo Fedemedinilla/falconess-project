@@ -1,0 +1,128 @@
+/* The race forecast: its difficulty tag, its button and its sheet. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fc);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 20px;
+}
+.tag[data-difficulty="easy"] {
+  --fc: #1b6e3c;
+}
+.tag[data-difficulty="even"] {
+  --fc: #7a5200;
+}
+.tag[data-difficulty="hard"] {
+  --fc: #a63d00;
+}
+.tag[data-difficulty="very-hard"] {
+  --fc: #b01030;
+}
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.bars i {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.22;
+}
+.bars i:nth-child(1) {
+  height: 5px;
+}
+.bars i:nth-child(2) {
+  height: 8px;
+}
+.bars i:nth-child(3) {
+  height: 11px;
+}
+.bars .on {
+  opacity: 1;
+}
+.row .open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--tx);
+  font-weight: 700;
+  font-size: 15px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: var(--soft);
+  text-align: center;
+}
+.stats dt {
+  font-weight: 700;
+  font-size: 15px;
+}
+.stats abbr {
+  text-decoration: none;
+}
+.stats dd {
+  margin: 0;
+}
+.mark {
+  font-family: var(--cn);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 34px;
+}
+.mark[data-mark="good"] {
+  color: #1b6e3c;
+}
+.mark[data-mark="tight"] {
+  color: #7a5200;
+}
+.mark[data-mark="short"] {
+  color: #b01030;
+}
+.distance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.distance .mark {
+  margin-left: auto;
+  padding-right: 8px;
+}
+.legend,
+.note {
+  margin: 0;
+  color: var(--tx2);
+  font-size: 14px;
+  line-height: 19px;
+}
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.usual {
+  margin: 0;
+  font-weight: 600;
+}

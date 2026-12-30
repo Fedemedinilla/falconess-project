@@ -3,7 +3,8 @@
  * pistas»): a track's drawn profile, its distance class and what it asks for, as letters. It reads
  * only content (the course's segments and the calendar's `trackDemands`, measured by `pnpm
  * content:track-demands`); it never puts her stats next to the demands, and says nothing about
- * whether she meets them (the owner: letters keep the gap ambiguous).
+ * whether she meets them (the owner: letters keep the gap ambiguous). That is the forecast's, before a
+ * race (`screens/model/forecast.ts`, owner 2026-12-30).
  */
 import type { Course, Distance, SegmentType, TrackDemand } from "@falconess/schema";
 import { distanceOfLength, flightOf, type SimContext } from "@falconess/sim";

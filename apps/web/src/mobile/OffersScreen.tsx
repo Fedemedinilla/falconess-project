@@ -7,31 +7,25 @@ import {
   raceStreak,
   type SimContext,
 } from "@falconess/sim";
+import { offerForecast } from "../screens/model/forecast";
 import { raceDistance } from "../screens/model/position";
 import { Letter } from "../screens/shared/Letter";
 import { PositionPicker } from "../screens/shared/PositionPicker";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { isRepeatTap } from "../ui/tap";
+import { DifficultyTag, ForecastRow } from "./Forecast";
 import { Glyph } from "./Glyph";
 import s from "./Mobile.module.css";
 import { TrackStrip } from "./TrackCard";
 import { trackCard } from "./track";
 
-/** «★★☆»: how strong its rivals are and how much it pays. */
-function Stars({ n }: { n: OptionalOffer["stars"] }) {
-  return (
-    <span className={s.offStars} role="img" aria-label={ui("ui.m.offers.stars", { n })}>
-      {"★".repeat(n)}
-      <span className={s.offStarOff}>{"★".repeat(3 - n)}</span>
-    </span>
-  );
-}
-
 /**
- * ADR-0045: the week's three optional races, each with its track, her distance letter, its stars
- * and the best it can pay; a tap opens its card, where she picks a position and runs. Racing is
- * the week's action, so what it costs is said here, before she chooses.
+ * ADR-0045: the week's three optional races, each with its track, her distance letter, how hard it
+ * is to win and the best it can pay; a tap opens its card, where she picks a position and runs.
+ * Racing is the week's action, so what it costs is said here, before she chooses. The offer's
+ * stars are not shown (owner 2026-12-30): they grade the rivals, and she wins the one-star races
+ * the least, because they are at her worst distance.
  */
 export function OffersScreen({
   ctx,
@@ -66,11 +60,12 @@ export function OffersScreen({
   const card = (o: OptionalOffer) => {
     const view = trackCard(ctx, o.courseId);
     const d = raceDistance(ctx, state, o.courseId);
+    const forecast = offerForecast(ctx, state, o, position ?? wings);
     return (
       <>
         <span className={s.offHead}>
           <b className={s.offName}>{gameText(view.nameKey)}</b>
-          <Stars n={o.stars} />
+          {!offer && forecast && <DifficultyTag difficulty={forecast.difficulty} />}
         </span>
         <TrackStrip view={view} />
         <span className={s.offRow}>
@@ -86,6 +81,7 @@ export function OffersScreen({
             })}
           </span>
         </span>
+        {offer && forecast && <ForecastRow forecast={forecast} place={1} />}
       </>
     );
   };
@@ -137,7 +133,7 @@ export function OffersScreen({
               type="button"
               className={s.offer}
               id={`m-carrera-${o.courseId}`}
-              data-stars={o.stars}
+              data-offer={o.courseId}
               onClick={(e) => {
                 if (isRepeatTap(e)) return;
                 onPick(o.courseId);
