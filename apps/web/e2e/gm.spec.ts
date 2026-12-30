@@ -304,6 +304,14 @@ test("the PvP creator: two boxes, stats by hand, saved, and carried as a code (o
   await expect(page.locator("#pvp-stat-agility-da b")).toBeVisible();
   // what the box opened can be carried
   await page.check("#pvp-habilidad-pack-breath");
+  // and what only a rival teaches; past the sixth, each one makes all of them stronger (ADR-0055)
+  const wide = page.locator("#pvp-amplio");
+  await expect(wide).toContainText(" 0 %");
+  for (const id of ["closer-breath", "closer-kick", "long-kick", "medium-kick"]) {
+    await expect(page.locator(`label[for="pvp-habilidad-${id}"]`)).toContainText("de una rival");
+    await page.check(`#pvp-habilidad-${id}`);
+  }
+  await expect(wide).toContainText(" 15 %");
   await page.fill("#pvp-nombre", "Falconess 07");
   await save.click();
   const row = page.locator("#pvp-lista li");
