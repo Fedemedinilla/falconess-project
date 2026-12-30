@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { simContext } from "../../content/load";
 import { testParents } from "../testBoxes";
 import { creationCode, raceCode, readRaceCode } from "./code";
-import { type Creation, finish, newDraft } from "./creation";
+import { type Creation, finish, newDraft, seasonOf, skillChoices } from "./creation";
 import {
   raceRunner,
   raceSetup,
@@ -100,6 +100,23 @@ describe("the race table", () => {
     expect(JSON.stringify(read.log)).toBe(here);
     expect(read.setup).toEqual(setup);
     expect(here).toContain('"frames"');
+  });
+
+  it("a race and its code carry the wide repertoire of each one (ADR-0055)", () => {
+    const wide = Array.from({ length: SEATS }, () => {
+      const her = made("X");
+      const whites = skillChoices(ctx, seasonOf(ctx, her))
+        .filter((c) => c.white === undefined)
+        .map((c) => c.id);
+      return { ...her, skills: whites };
+    });
+    const setup = raceSetup(table(wide), 0);
+    const read = readRaceCode(ctx, raceCode(ctx, setup));
+    if (!read.ok) throw new Error(read.why);
+    expect(read.setup).toEqual(setup);
+    const before = setup.field.map(({ wideRepertoire: _, ...old }) => old);
+    expect(runRace(ctx, setup)).not.toEqual(runRace(ctx, { ...setup, field: before }));
+    expect(read.log).toEqual(runRace(ctx, setup));
   });
 
   it("says why a race code is not run", () => {

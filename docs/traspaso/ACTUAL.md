@@ -177,6 +177,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de qué meta de Exigente cambiar para emparejar las posiciones de Peregrina se decidió por: la semana 20 en Pista de saltos (Federico, card, 28/12/2026).
 - En la pregunta del límite de habilidades aprendidas se decidió por: sacarlo, y dar herramientas para que juntar muchas corriendo carreras extra sea viable (Federico, 28/12/2026).
 - En la pregunta de qué herramientas suman las carreras extra se decidió por: la C, pistas de la rival y repertorio amplio, en cuatro PR (Federico, card, 28/12/2026).
+- En la pregunta del repertorio amplio se decidió por: el premio tiene tope en 18 habilidades (Federico, vía el Manager, 29/12/2026).
 - En la pregunta del merge de #255 se decidió por: mergeado con Squash, cb5c168 (Federico, 28/12/2026).
 - En la pregunta de qué hacer con los repertorios después de volver a medirlos se decidió por: dejarlos como están (Federico, card, 29/12/2026).
 - En la pregunta de las novedades del 28/12 se decidió por: sí a pnpm, a las acciones de GitHub, a la revisión semanal y a la espera de paquetes nuevos (Federico, vía el Manager, 28/12/2026).
@@ -225,9 +226,9 @@ cada PR.
    (`.github/workflows/audit.yml`) corre los lunes desde `playtest-ui`, la rama por defecto desde el
    29/12. Listo cuando la primera corrida con horario, la del lunes 4/1, salga en verde.
 6. **Muchas habilidades como estrategia** ([plan](https://claude.ai/artifact/XeuzTV9UeJ9t3HymqXnoRQ), opción C), de a un
-   PR. Mergeados: la v5 sin límite (#260), la técnica de la rival (#261) y el repertorio amplio (#262), los dos apagados.
-   En camino: la pantalla que los enciende en toda temporada nueva (ADR-0055). Sigue un PR chico: el creador y la mesa del
-   PvP con el repertorio amplio.
+   PR. Mergeados: la v5 sin límite (#260), la técnica de la rival (#261), el repertorio amplio (#262) y la pantalla que
+   enciende los dos en toda temporada nueva (#263, ADR-0055). En camino, el último: el creador y la mesa del PvP con el
+   repertorio amplio.
 7. **Mantenimiento:** la lista de `docs/ROADMAP.md` §12, cuando se toque cada parte.
 
 ## Riesgos y dudas

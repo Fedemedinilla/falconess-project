@@ -188,8 +188,13 @@ describe("her skills", () => {
   ];
   const season = seasonOf(ctx, made({ parents: boxes }));
 
-  it("are her repertoire's with their golds and what the boxes bring, nothing else", () => {
-    const choices = skillChoices(ctx, season);
+  it("on one made before the rivals taught: her repertoire's, and what the boxes bring", () => {
+    const { wideRepertoire, ...old } = draft({ parents: boxes });
+    expect(wideRepertoire).toBe(true);
+    const choices = skillChoices(
+      ctx,
+      seasonOf(ctx, { ...old, parents: made({ parents: boxes }).parents }),
+    );
     const ids = choices.map((c) => c.id);
     expect(
       choices
@@ -207,9 +212,40 @@ describe("her skills", () => {
     // Caracara's unique did not come in her box, and the v5 retired this one
     expect(ids).not.toContain("scavenger-stride-v5");
     expect(ids).not.toContain("clean-start");
-    expect(problemsOf(ctx, draft({ skills: [...draft().skills, "stalk-kick"] }))).toEqual([
-      { kind: "skill", id: "stalk-kick" },
-    ]);
+    const plain = { ...old, parents: draft().parents, skills: [...old.skills, "stalk-kick"] };
+    expect(problemsOf(ctx, plain)).toEqual([{ kind: "skill", id: "stalk-kick" }]);
+  });
+
+  it("on a new one, every other generic of the v5 too: a rival can teach it (ADR-0055)", () => {
+    const choices = skillChoices(ctx, season);
+    const taught = choices.filter((c) => c.rival).map((c) => c.id);
+    expect(taught).toContain("pack-breath");
+    expect(taught).toContain("pack-breath-gold");
+    // what a box brought says so, and no rival teaches another's unique or a retired skill
+    expect(choices.find((c) => c.id === "stalk-kick")).toMatchObject({
+      inherited: true,
+      rival: false,
+    });
+    expect(choices.map((c) => c.id)).not.toContain("scavenger-stride-v5");
+    expect(choices.map((c) => c.id)).not.toContain("clean-start");
+    expect(problemsOf(ctx, draft({ skills: [...draft().skills, "pack-breath"] }))).toEqual([]);
+  });
+
+  it("many of them make her stronger in the race, unless she was made before (ADR-0055)", () => {
+    const whites = skillChoices(ctx, season)
+      .filter((c) => c.white === undefined)
+      .map((c) => c.id);
+    const her = made({ parents: boxes, skills: whites });
+    const { wideRepertoire: _, ...old } = her;
+    const speed = (c: Creation) =>
+      freezeEntry(
+        ctx.ruleset,
+        ctx.content,
+        entryInput(ctx, c, "r"),
+        ctx.content.getCourse("sprint"),
+        0,
+      ).skills.reduce((a, k) => a + k.effect.speedMms, 0);
+    expect(speed(her)).toBeGreaterThan(speed(old) * 1.5);
   });
 
   it("a gold takes its white's place, and her own cannot be left out", () => {

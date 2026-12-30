@@ -130,7 +130,7 @@ Quién gana en (a), 1000 carreras por pista:
 El reparto es proporcional, no el de una temporada jugada: con el freno de arriba, a quien persigue un solo stat le
 cuesta más llegar a esa forma.
 
-## Muchas habilidades (ADR-0054, apagado)
+## Muchas habilidades (ADR-0054, encendido con ADR-0055)
 
 Medido el 29/12/2026. La misma Peregrina «De manual», con las mismas stats, dos copias con 6 habilidades, dos con 9, dos
 con 12 y dos con 15, todas de las que se activan en Remate. 1000 carreras por fila. Cada celda es lo que ganan las dos

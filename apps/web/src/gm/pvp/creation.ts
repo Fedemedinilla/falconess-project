@@ -59,6 +59,11 @@ export const Creation = z.strictObject({
   seed: z.string().min(1).max(40),
   /** ADR-0046: raised with the leaner stats, as every season since ADR-0049; absent on the ones made before. */
   leanStats: z.literal(true).optional(),
+  /**
+   * ADR-0055: raised in a season where the rivals teach her and a wide repertoire makes her skills
+   * stronger, as every new one; absent on the ones made before.
+   */
+  wideRepertoire: z.literal(true).optional(),
 });
 export type Creation = z.infer<typeof Creation>;
 
@@ -96,7 +101,7 @@ const perStat = (f: (s: StatName) => number): PerStat => {
   return out;
 };
 
-type Bred = Pick<Creation, "falconessId" | "frameId" | "seed" | "leanStats"> & {
+type Bred = Pick<Creation, "falconessId" | "frameId" | "seed" | "leanStats" | "wideRepertoire"> & {
   readonly parents: readonly BlackBox[];
 };
 
@@ -115,6 +120,7 @@ export function seasonOf(ctx: SimContext, c: Bred): SeasonState {
       parents: [...c.parents],
       difficulty: "exigente",
       ...(c.leanStats === undefined ? {} : { leanStats: c.leanStats }),
+      ...(c.wideRepertoire === undefined ? {} : { rivalHints: true, wideRepertoire: true }),
     }),
   );
 }
@@ -202,11 +208,16 @@ export type SkillChoice = {
   readonly own: boolean;
   /** Only her boxes bring it. */
   readonly inherited: boolean;
+  /** Outside her repertoire and her boxes: a rival has to teach it to her (ADR-0053). */
+  readonly rival: boolean;
   /** The white a gold takes the place of. */
   readonly white?: string | undefined;
 };
 
-/** The skills her season can teach: her repertoire's with their golds, and what the boxes open. */
+/**
+ * The skills her season can teach: her repertoire's with their golds, what the boxes open and, where
+ * the rivals teach, every other generic one: any of them can come after an optional race.
+ */
 export function skillChoices(ctx: SimContext, season: SeasonState): SkillChoice[] {
   const f = ctx.content.getFalconess(season.falconessId);
   const uniques = uniqueSkillsOf(ctx, f);
@@ -216,15 +227,17 @@ export function skillChoices(ctx: SimContext, season: SeasonState): SkillChoice[
     if (k.kind !== "active" || k.inheritOf !== undefined || !skillAvailable(ctx, k.id)) continue;
     const foreign = k.uniqueTo !== undefined && !uniques.includes(k.id);
     if (foreign && (k.uniqueTo === f.id || !canLearnForeignUnique(season, k.id))) continue;
-    if (!offered(ctx, season, k.id)) continue;
+    const rival = !offered(ctx, season, k.id);
+    if (rival && season.rivalHints !== true) continue;
     out.push({
       id: k.id,
       own: uniques.includes(k.id) || k.id === mine?.knows,
       inherited: foreign || (season.inheritedSkills?.includes(k.id) ?? false),
+      rival,
       white: k.upgradeOf,
     });
   }
-  const rank = (c: SkillChoice) => (c.own ? 0 : c.inherited ? 2 : 1);
+  const rank = (c: SkillChoice) => (c.own ? 0 : c.rival ? 3 : c.inherited ? 2 : 1);
   return out.sort((a, b) => rank(a) - rank(b));
 }
 
@@ -341,6 +354,7 @@ export function newDraft(
   const frameId = frameChoices(ctx.content, falconessId)[0] ?? "";
   // as the game starts every season since ADR-0049
   const lean = ctx.ruleset.season.leanStats === undefined ? {} : { leanStats: true as const };
+  const wide = ctx.ruleset.skills?.wide === undefined ? {} : { wideRepertoire: true as const }; // ADR-0055
   return {
     v: 1,
     rulesetVersion: ctx.ruleset.version,
@@ -349,11 +363,12 @@ export function newDraft(
     parents: [null, null],
     stats: perStat(() => (lean.leanStats ? 420 : 600)),
     letters: { ...f.positionAptitude },
-    skills: ownSkills(seasonOf(ctx, { falconessId, frameId, seed, parents: [], ...lean })),
+    skills: ownSkills(seasonOf(ctx, { falconessId, frameId, seed, parents: [], ...lean, ...wide })),
     frameId,
     position: f.preferredPosition,
     seed,
     ...lean,
+    ...wide,
   };
 }
 
@@ -384,5 +399,6 @@ export function entryInput(ctx: SimContext, c: Creation, runnerId: string): Entr
     quirks: [],
     learnedSkills: [...c.skills],
     durability: null,
+    ...(c.wideRepertoire === undefined ? {} : { wideRepertoire: c.wideRepertoire }),
   };
 }
