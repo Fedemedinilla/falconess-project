@@ -25,7 +25,9 @@ van acá:
 2. **Solo entra lo aprobado, con su huella.** Cada archivo aprobado tiene su SHA-256 en el manifiesto. Si cambia un byte,
    pierde el sello y necesita otra aprobación del dueño.
 3. **Un JSON por atlas,** con los cuadros de cada pose, el ancla del pie, los puntos de unión de la cabeza y del ala y las
-   paletas. Se valida al compilar con un esquema propio del dibujo. No es contenido de juego ni toca `packages/schema`.
+   paletas. Su esquema vive en `packages/schema`, que es la única definición de datos (`CLAUDE.md:12`), y se valida al
+   compilar. `packages/sim` no lo lee. El PR que lo agrega (el 3 del plan) lleva la etiqueta `balance`: corre las barandas
+   completas aunque no cambie ningún número.
 4. **Los ids son los del juego.** Un ala se busca por el id de su bastidor y una rival se pinta con la paleta de su
    fabricante. Si falta un ala, se dibuja la silueta de su gesto y la carrera sigue.
 5. **Se importa, no se pide.** Los archivos van en `apps/web/src/race/` y los importa Vite, nunca en `apps/web/public`: el
@@ -37,8 +39,8 @@ van acá:
 
 ## Pesos
 
-La página de un archivo tiene un tope de 16 MiB (`apps/web/scripts/artifact.ts:12`) y pesaba 12,4 MB en `b840608`. Un archivo
-incrustado ocupa un tercio más.
+La página de un archivo tiene un tope de 16 MiB, que son 16,78 MB (`apps/web/scripts/artifact.ts:12`), y pesaba 12,40 MB en
+`b840608`. Un archivo incrustado ocupa un tercio más.
 
 | Destino                                     | Tope    |
 | ------------------------------------------- | ------- |
@@ -48,7 +50,23 @@ incrustado ocupa un tercio más.
 | Sonidos (0,35 MB) y reserva (0,2 MB)        | 0,55 MB |
 | Aviso de la CI para la página de un archivo | 15,5 MB |
 
-La primera cuenta del arte final daba unos 2 MB, así que hay que achicarlo. Se confirma en la etapa E6.
+**Con todos los topes llenos casi no queda lugar.** La cuenta, en MB dentro de la página:
+
+| Qué                                           | MB    | Suma  |
+| --------------------------------------------- | ----- | ----- |
+| Página de hoy                                 | 12,40 | 12,40 |
+| Pixi                                          | 0,40  | 12,80 |
+| Demo sola (1,2)                               | 1,60  | 14,40 |
+| En lugar de la Demo, el arte final (1,8)      | 2,40  | 15,20 |
+| Splash y chibi de las cinco que faltan (0,55) | 0,73  | 15,93 |
+| Sonidos (0,35) y reserva (0,2)                | 0,73  | 16,67 |
+
+La Demo entra. El final entero entra por 0,11 MB y pasa el aviso de 15,5: para quedar debajo, los archivos nuevos tienen que sumar
+2,0 MB y no 2,9. El aviso no frena el PR; lo que frena es el tope de 16 MiB.
+
+Qué cede, en este orden, como propuesta: la reserva, las figuras de corte (la primera cuenta del arte final ya daba unos 2 MB y
+había que achicarlas) y los splash de las cinco que faltan, que quedarían solo en GitHub Pages. Los topes finales los elige el
+dueño en E6, con los pesos reales. Hasta entonces manda el tope de la Demo.
 
 ## Qué controla la CI de este repo
 
