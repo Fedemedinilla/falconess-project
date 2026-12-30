@@ -73,6 +73,19 @@ pasos más rápido. En el apoyo, el dibujo cuelga del punto del suelo donde pis�
 - La única excepción es el aterrizaje de la picada, que patina dentro de un surco visible: 20 m Peregrina y 8 las rivales
   [MUESTRA].
 
+### El impulso a ras
+
+Cuando el registro marca que una corredora empuja en el suelo, no da saltitos: hace **un mini vuelo veloz con propulsión, que
+avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibuja como un salto bajo
+(`apps/web/src/race/flight/stage.ts:676`); la nueva usa los mismos momentos.
+
+- **Cuándo:** los tramos `hops` de `packages/race-view/src/flight-view.ts:355`, de 9 ticks y separados 12 de comienzo a comienzo
+  (`:47-48`). Aparecen en la largada y, sobre todo, encadenados en la recta final: en `demo-sprint-7100` Peregrina hace cuatro.
+- **Cómo:** apoya y empuja, encienden las toberas, avanza casi horizontal con las alas en flecha, apoya y enciende el siguiente. La
+  altura sube y baja poco: no hay parábola.
+- **La posición sale siempre del registro.** La sensación la dan la pose, la llama, la marca que queda en el pasto y la cámara.
+- **Se distingue** de correr, del vuelo en altura y de la picada. Entre un impulso y otro vale la regla de la pisada.
+
 ## 6. El dibujo
 
 - **Tamaño:** 56 px de pie, con unos 24 de cabeza. **Sin decidir:** 56 o 64, en el teléfono del dueño, en E0.
@@ -182,8 +195,8 @@ esa parte.
 ## 11. Lo que todavía no está probado
 
 - **Nada corrió en un iPhone.** Las medidas son de un navegador en la nube, sin placa de video.
-- **La pista amplia no se vio dentro de Pixi.** El clip se armó cuadro por cuadro, a unos 0,7 s cada uno. Falta medir la memoria de los
-  ángulos y de las 44 imágenes de correr; si no entra, se usan menos ángulos.
+- **La pista amplia ya corre dentro de Pixi** en una página de prueba, pero solo se vio en un navegador en la nube. Falta medir en el
+  iPhone la fluidez y la memoria de los ángulos y de las 44 imágenes de correr; si no entra, se usan menos ángulos.
 - **La largada, la recta final y la meta** no están en el clip.
 - **Solo Peregrina** tiene una cara probada a este tamaño.
 - **«Un ala sirve para todos los cuerpos»** se probó con dos cuerpos y un ala.
