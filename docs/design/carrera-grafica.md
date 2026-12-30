@@ -6,6 +6,7 @@ vista. El aspecto lo aprobó el dueño el 2026-12-30, con el clip de la pista am
 - Cómo se dibuja: `docs/decisions/ADR-0056-vista-de-carrera-con-pixi.md`.
 - Dónde vive el arte y cómo entra: `docs/decisions/ADR-0057-paquete-de-arte-de-carrera.md`.
 - Metros y km/h en pantalla: `docs/decisions/ADR-0058-escala-mostrada-por-tres.md`.
+- Rendimiento de las imágenes: `docs/design/rendimiento-web.md`, y acá la §6, «La carga de las imágenes».
 - Las alas se diseñan con `docs/design/alas-y-arte.md`, y las figuras de corte con `docs/design/prompts-arte.md`.
 
 **[MUESTRA]** marca un número medido en el clip, que se armó con Python fuera del juego. **[PROPUESTA]** espera el sí del
@@ -38,6 +39,9 @@ El registro no trae todo lo que se dibuja. Esto se decide una sola vez, igual pa
 - la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:491`); la muestra usó 20, 36
   y 54 m dibujados;
 - el público, el viento de las mangas y las nubes.
+
+Es una excepción a la regla de ampliar el registro, y vale solo para esta lista (ADR-0056). El puesto, la distancia, la banda, la
+velocidad y la energía salen siempre del registro.
 
 ## 4. La cámara
 
@@ -91,6 +95,21 @@ pasos más rápido. En el apoyo, el dibujo cuelga del punto del suelo donde pis�
 El color es de la Falconess y la forma, de su ala (`docs/design/alas-y-arte.md` §7). Aparece solo cuando el registro lo
 justifica: vuelo, impulso o picada. No es un adorno de quien corre por el suelo. Siete Falconess todavía no tienen color propio;
 se eligen en E7.
+
+### La carga de las imágenes
+
+Vale `docs/design/rendimiento-web.md` entero, con su lista de control (§5). Para esta vista:
+
+- **Las figuras de corte de una Falconess** van en `ART` (`apps/web/src/mobile/art.ts:64`), como su splash y su chibi: se piden y se
+  decodifican al arrancar.
+- **Los atlas aprobados de la carrera** se suman al final de la lista de `preloadImages` (`apps/web/src/main.tsx:58`), después del arte que
+  piden las primeras pantallas. Mientras se ve la tarjeta previa se arman las texturas, con Pixi ya preparado. Si algo no
+  llegó, la tarjeta espera: la carrera no arranca con huecos.
+- **Lo que se mueve por CSS encima de la carrera,** como la figura del corte, anima solo `transform`, `translate` u `opacity`.
+- **Cada PR que sume arte o movimiento** se mide con `apps/web/scripts/trace-motion.mjs` contra la base, y se confirma en el iPhone.
+
+La precarga deja las imágenes decodificadas en memoria (`apps/web/src/mobile/preload.ts:17`). Cuánto suman los atlas en un iPhone no
+está medido; se mira en E1, y si es demasiado se decodifican recién en la tarjeta previa.
 
 ## 7. Que no se parezca de más
 
