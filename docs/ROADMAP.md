@@ -424,6 +424,7 @@ convence, el elenco no se produce.
   - ✅ el paquete de arte de las dos carreras de la Demo, provisorio y con sus controles (#270, ADR-0057, nota del 2026-12-31).
     Ninguna pantalla lo usa. Entra al dibujo con Pixi, en otro PR.
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
+  - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`). Falta el merge y medir la carrera en un teléfono;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ⬜ 👤 el tope de 63 colores, que Peregrina, Caracara y Cernícala pasan.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.

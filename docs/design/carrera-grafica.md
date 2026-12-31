@@ -8,6 +8,7 @@ vista. El dueño aprobó la pista amplia el 2026-12-30, y los cuerpos, las forma
 - Dónde vive el arte y cómo entra: `docs/decisions/ADR-0057-paquete-de-arte-de-carrera.md`.
 - Metros y km/h en pantalla: `docs/decisions/ADR-0058-escala-mostrada-por-tres.md`.
 - Rendimiento de las imágenes: `docs/design/rendimiento-web.md`, y acá la §6, «La carga de las imágenes».
+- Cuadros por segundo en el teléfono (D6): `docs/design/medir-fluidez.md`.
 - Las alas se diseñan con `docs/design/alas-y-arte.md`, y las figuras de corte con `docs/design/prompts-arte.md`.
 
 **[MUESTRA]** marca un número medido en los clips, que se arman con Python fuera del juego. **[PROPUESTA]** espera el sí del
