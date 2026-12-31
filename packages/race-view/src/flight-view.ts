@@ -382,8 +382,8 @@ export function flightModel(log: RaceLog): FlightModel | null {
     });
     const finish = ev.find((e) => e.kind === "finish");
     for (const e of ev) {
-      // an event's position is the runner's at the end of its tick: row tick + 1
-      if (finish === undefined || e.tick <= finish.tick) pos.push([e.tick + 1, e.posMm]);
+      if (finish === undefined || e.tick <= finish.tick)
+        pos.push([MEASURED_AFTER.has(e.kind) ? e.tick + 1 : e.tick, e.posMm]);
       if (e.kind === "hpHit") {
         hp.push([e.tick, Math.round(((e.hp + e.hpLeft) * 1000) / hpMax)]);
         hp.push([e.tick + 1, Math.round((e.hpLeft * 1000) / hpMax)]);
@@ -541,3 +541,14 @@ export function orderAt(model: FlightModel, row: number): number[] {
     )
     .map((x) => x.lane);
 }
+
+/**
+ * The events whose position is the runner's after she moved in their tick (row tick + 1). In every
+ * other kind the engine measures it before she moves: row tick.
+ */
+const MEASURED_AFTER: ReadonlySet<RaceEvent["kind"]> = new Set([
+  "finish",
+  "landing",
+  "pass",
+  "passSide",
+]);

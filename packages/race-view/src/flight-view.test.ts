@@ -80,6 +80,25 @@ describe("flightModel (the side view of a v3 race, from the log only)", () => {
     }
   });
 
+  it("puts each event's position on the row the log measured it, so nobody stalls and leaps", () => {
+    for (const name of ["v3-01", "v3-04", "v3-08", "v3-12"]) {
+      const { real, dense: d } = dense(name);
+      const m = flightModel(real);
+      if (m === null) throw new Error(name);
+      const far = m.tracks.flatMap((t) => {
+        const col = d.frames?.runners[t.lane]?.posMm ?? [];
+        const seen = new Set(t.events.flatMap((e) => [e.tick, e.tick + 1]));
+        return t.posRows.filter(
+          (row, i) =>
+            seen.has(row) &&
+            row <= t.finishRow &&
+            Math.abs((t.posMm[i] ?? 0) - (col[row] ?? 0)) > 1,
+        );
+      });
+      expect(far, name).toEqual([]);
+    }
+  });
+
   it("draws the takeoff, the bands and the dive as the log dates them", () => {
     for (const [name, log] of goldens) {
       const m = flightModel(log);
