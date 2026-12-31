@@ -8,7 +8,7 @@ import {
   simulateRace,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { demoRace } from "./demo-race.js";
+import { demoRace } from "./field.js";
 import { type SkillMoment, skillMoments, skillTier, stopBetween, stopFor } from "./flight-skill.js";
 import { slowWindows } from "./flight-story.js";
 import { type FlightModel, type FlightTrack, flightModel } from "./flight-view.js";

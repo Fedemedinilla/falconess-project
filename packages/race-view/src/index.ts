@@ -16,7 +16,6 @@ export {
   raceAdvice,
 } from "./advice.js";
 export { altitudeBand, altitudeColumn } from "./altitude.js";
-export { type DemoRace, demoRace } from "./demo-race.js";
 export type {
   EntryInput,
   GenerateFieldArgs,
@@ -34,6 +33,8 @@ export {
 } from "./events.js";
 export {
   buildField,
+  type DemoRace,
+  demoRace,
   FIELD_LIMITS,
   FieldError,
   type FieldSpec,
