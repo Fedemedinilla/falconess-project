@@ -557,8 +557,12 @@ export function orderAt(model: FlightModel, row: number): number[] {
  * other kind the engine measures it before she moves: row tick.
  */
 const MEASURED_AFTER: ReadonlySet<RaceEvent["kind"]> = new Set([
+  "detour",
+  "dnf",
   "finish",
   "landing",
   "pass",
   "passSide",
+  "repair",
+  "waterHit",
 ]);

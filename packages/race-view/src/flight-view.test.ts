@@ -2,8 +2,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadCatalogueCourses, loadContent } from "@falconess/content";
 import { type RaceLog, RaceLog as RaceLogSchema } from "@falconess/schema";
-import { GOLDEN_V3_SCENARIOS, RULESET_V3, simulateRace } from "@falconess/sim";
+import {
+  freezeEntry,
+  GOLDEN_V3_SCENARIOS,
+  generateField,
+  neutralFixtureEntry,
+  RULESET_V1,
+  RULESET_V3,
+  simulateRace,
+} from "@falconess/sim";
 import { describe, expect, it } from "vitest";
+import { buildField } from "./field.js";
 import {
   activeOverlays,
   flightAhead,
@@ -97,6 +106,47 @@ describe("flightModel (the side view of a v3 race, from the log only)", () => {
       });
       expect(far, name).toEqual([]);
     }
+  });
+
+  it("puts the events the goldens lack on their row too: out of time, water, detour, repair", () => {
+    const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
+    // nobody arrives under this cap: every runner ends in a `dnf`
+    const short = { ...RULESET_V3.race, dnfTicksPerMeter: 0, dnfTicksBase: 400 };
+    const seen = new Set<string>();
+    for (const [ruleset, courseId] of [
+      [{ ...RULESET_V3, race: short }, "sprint"],
+      [RULESET_V1, "canyon"],
+      [RULESET_V1, "ridge"],
+      [RULESET_V1, "steps"],
+    ] as const) {
+      const course = courses.get(courseId);
+      if (!course) throw new Error(courseId);
+      const each = { ...ruleset.race, log: { ...ruleset.race.log, sampleEveryTicks: 1 } };
+      const spec = { kind: "neutral", stats: 400 } as const;
+      // Boneyard wings, the only ones that are repaired on the way
+      const entries = buildField(engine, { ruleset, content }, course, "rows", spec).map((e) => ({
+        ...e,
+        rule: "repairable" as const,
+      }));
+      const run = (race: typeof each) =>
+        simulateRace({ ...ruleset, race }, entries, course, "rows", { detail: "full" });
+      const real = run(ruleset.race);
+      const every = run(each);
+      const m = flightModel(real);
+      if (m === null) throw new Error(courseId);
+      for (const t of m.tracks)
+        for (const e of t.events) {
+          if (!["dnf", "waterHit", "detour", "repair"].includes(e.kind)) continue;
+          seen.add(e.kind);
+          // both rows of her tick, where the view has a number for them
+          for (const row of [e.tick, e.tick + 1].filter((r) => t.posRows.includes(r))) {
+            const at = every.frames?.runners[t.lane]?.posMm[row] ?? 0;
+            const off = Math.abs(positionAt(t, row) - at);
+            expect(off, `${courseId} lane ${t.lane} ${e.kind}`).toBeLessThanOrEqual(1);
+          }
+        }
+    }
+    expect([...seen].sort()).toEqual(["detour", "dnf", "repair", "waterHit"]);
   });
 
   it("draws the takeoff, the bands and the dive as the log dates them", () => {
