@@ -32,7 +32,7 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 4. **Un reloj de presentación puro.** Una función de `packages/race-view` lleva del tiempo de pantalla a la fila de la
    carrera, con cámara lenta, pausas y Ritmo adentro. El mismo instante da la misma imagen al reproducir, saltar o
    rebobinar. El dibujo no lee `performance.now()`: recibe el instante. Es `presentationClock`
-   (`packages/race-view/src/presentation-clock.ts:123`).
+   (`packages/race-view/src/presentation-clock.ts:121`).
 5. **Pantalla completa** (dueño, 2026-12-30). Hoy el cuadro mide 1,32 veces su ancho, entre 450 y 560 px
    (`apps/web/src/race/flight/stage.ts:230`). En escritorio llena la columna del juego.
 6. **Imagen chica, agrandada por CSS.** El canvas tiene unos 234 px de ancho y se agranda con
@@ -60,8 +60,8 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   texturas llegan como imágenes ya importadas por Vite.
 - **Sin `eval`.** Se importa `pixi.js/unsafe-eval`, el módulo de Pixi para páginas que no lo permiten. Sin él, Pixi no
   arrancó con una CSP estricta. La CSP real de la página publicada en claude.ai es [SIN VERIFICAR].
-- **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:29` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
-  guarda no mira `packages/race-view`: el PR del reloj trae la suya para ese módulo.
+- **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:31` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
+  guarda lee también `presentation-clock.ts` y lo que importa, pero no el resto de `packages/race-view`.
 - **14 días de espera** (`pnpm-workspace.yaml:10`). La 8.24.0 se publicó el 2026-12-18 a las 20:32 UTC, así que se puede
   agregar desde el **2027-01-01 a las 17:32 de Buenos Aires**. No se usa la lista de excepciones.
 - **Animaciones y capas.** Los temporizadores siguen a ADR-0017: se frenan con la pestaña oculta. Con movimiento reducido no

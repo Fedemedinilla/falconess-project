@@ -17,7 +17,7 @@ const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [
   { re: /\bMath\.random\b/, why: "randomness must come from rng.next*(stream)" },
   { re: /\bDate\b/, why: "no clock in the simulation" },
   {
-    re: /\b(performance|setTimeout|setInterval|queueMicrotask)\b/,
+    re: /\b(performance|setTimeout|setInterval|setImmediate|queueMicrotask|requestAnimationFrame|cancelAnimationFrame|requestIdleCallback)\b/,
     why: "no clock in the simulation",
   },
   {
@@ -28,7 +28,7 @@ const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [
   { re: /\bMath\b(?!\.)/, why: "Math only as Math.<name>, or this test cannot read it" },
   { re: /\*\*/, why: "no exponent operator; use integer products" },
   {
-    re: /\bfrom\s+["'](?!\.{1,2}\/|@falconess\/(?:rng|schema)["']|zod["'])/,
+    re: /\b(?:from|import)\s+["'](?!\.{1,2}\/|@falconess\/(?:rng|schema)["']|zod["'])/,
     why: "sim imports only itself, @falconess/rng and @falconess/schema (and schema, zod)",
   },
   { re: /\bimport\s*\(/, why: "no dynamic imports in sim" },
@@ -74,12 +74,17 @@ function scan(text: string): { line: number; why: string; code: string }[] {
   return found;
 }
 
+/** The files a source text imports by a relative path, without their extension. */
+function relativeImports(text: string): string[] {
+  return [...text.matchAll(/\b(?:from|import)\s+["'](\.[^"']*)\.js["']/g)].map((m) => m[1] ?? "");
+}
+
 /** A file and every file of its package it reaches by relative imports. */
 function reached(file: string, seen: Set<string> = new Set()): string[] {
   if (seen.has(file)) return [];
   seen.add(file);
-  for (const m of readFileSync(file, "utf8").matchAll(/\bfrom\s+["'](\.[^"']*)\.js["']/g))
-    reached(join(dirname(file), `${m[1]}.ts`), seen);
+  for (const path of relativeImports(readFileSync(file, "utf8")))
+    reached(join(dirname(file), `${path}.ts`), seen);
   return [...seen];
 }
 
@@ -134,6 +139,11 @@ describe("purity guard sees", () => {
     ["Intl", "const f = new Intl.NumberFormat();"],
     ["a random source outside the rng", "crypto.getRandomValues(buf);"],
     ["a timer", "setTimeout(run, 0);"],
+    ["the page's animation frame", "requestAnimationFrame(draw);"],
+    ["an animation frame taken back", "cancelAnimationFrame(id);"],
+    ["the page's idle time", "requestIdleCallback(run);"],
+    ["a timer of Node", "setImmediate(run);"],
+    ["a package imported for its effects", 'import "zod-other";'],
     ["any clock of the page", "const a = performance.timeOrigin;"],
     ["a Node module by its old name", 'import fs from "fs";'],
     ["code after a URL in a string", 'const u = "https://x"; const a = Math.random();'],
@@ -152,12 +162,18 @@ describe("purity guard sees", () => {
       expect(scan(code), code).not.toEqual([]);
     });
 
+  it("a file imported by name, passed on, or only for its effects", () => {
+    const text = 'import { a } from "./a.js";\nexport * from "./b.js";\nimport "../c.js";';
+    expect(relativeImports(text)).toEqual(["./a", "./b", "../c"]);
+  });
+
   it("lets the exact Math functions, the rng and comments through", () => {
     for (const ok of [
       "const a = Math.floor(x) + Math.min(a, b) + Math.max(a, b) + Math.abs(c);",
       'import { Rng } from "@falconess/rng";',
       'import { z } from "zod";',
       'import { at } from "./state.js";',
+      'import "./state.js";',
       "// Math.log2 would drift between engines",
       "  let local = 0;",
     ])
