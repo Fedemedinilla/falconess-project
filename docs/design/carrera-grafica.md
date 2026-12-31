@@ -117,7 +117,7 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 
 ## 6. El dibujo
 
-- **Tamaño:** 56 px de pie, con unos 17 de cabeza (56 / 3,3). **Sin decidir:** 56 o 64, en el teléfono del dueño, en E0.
+- **Tamaño:** 56 px de pie, con unos 17 de cabeza (56 / 3,3). Lo eligió el dueño el 2026-12-31, después de medirlo en su iPhone; a 64 el paquete no entra en el tope.
 - **Cara:** siempre en 2D, girada hacia la cámara y con los dos ojos. Se mueve de a píxeles enteros para que no vibre.
 - **Contorno:** el tono más oscuro de cada material, no negro parejo. La que va adelante lleva además 1 px claro, solo donde tapa a
   otra, para que no se mezclen.
@@ -260,7 +260,7 @@ esa parte.
   vale, porque la página se detuvo 11,6 s en el medio.
 - **Bloquear y volver (D7):** la imagen volvió, se movía y no se perdió el contexto gráfico. La app no avisó que la página quedaba
   oculta, así que la prueba no lo dio por hecho. La vista nueva no puede confiar solo en ese aviso (ADR-0056).
-- **Sin medir:** 64 px, y cualquier teléfono con Android. La página de prueba usa 15,1 MB en la placa; no es todavía la carrera
+- **Sin medir:** cualquier teléfono con Android. La página de prueba usa 15,1 MB en la placa; no es todavía la carrera
   del juego.
 - **La largada** no está en ningún clip.
 - **Caracara y Cernícala son provisorias:** la cabeza, la paleta y el ala salieron de su ficha y su splash, y falta el sí a cada pieza.

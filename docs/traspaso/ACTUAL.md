@@ -199,6 +199,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de cómo entra el arte de carrera se decidió por: el plan del paquete (Federico, card, 31/12/2026).
 - En la pregunta de cuántos tamaños lleva cada corredora se decidió por: cinco y no diez (Federico, 31/12/2026).
 - En la pregunta de mostrar la carrera nueva antes de terminar el arte se decidió por: sí, como botón de prueba en la demo, al terminar E1 (Federico, 31/12/2026).
+- En la pregunta de 56 o 64 px se decidió por: 56 (Federico, card, 31/12/2026).
 - En la pregunta de cuándo sumar Pixi se decidió por: esperar los 14 días, sin excepciones en `minimumReleaseAgeExclude`; se instala desde el 1/1/2027 a las 17:32 de Buenos Aires (Federico, vía el Manager, 31/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):

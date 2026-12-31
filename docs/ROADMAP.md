@@ -414,7 +414,7 @@ convence, el elenco no se produce.
   - ✅ 👤 el aspecto: la pista (2026-12-30) y los cuerpos, las formas de correr, las picadas y el combate en el aire (2026-12-31);
   - ✅ los tres ADR, la página de diseño y esta sección (#267);
   - 🟡 👤 la prueba en el iPhone: a 60 cuadros por segundo en dos de tres mediciones (2026-12-31). Falta repetir la tercera;
-  - ⬜ 👤 56 o 64 px;
+  - ✅ 👤 56 px (2026-12-31);
   - ✅ la fábrica de arte, en su repo privado (`falconess-fabrica`, PR 1 y 2). El aspecto nuevo va en su PR 3;
   - ⬜ los pedidos para las hojas de las cuatro alas.
 - 🟡 **E1. Carrera provisoria:** el reloj de presentación, la pista, la cámara, las ocho corredoras y la interfaz, con arte
@@ -439,4 +439,4 @@ convence, el elenco no se produce.
 1. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
 2. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 3. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
-4. En paralelo, el arte de la carrera (§13): cerrar E0 con la prueba en el iPhone, 👤 56 o 64 px.
+4. En paralelo, el arte de la carrera (§13): cerrar E0 con la medición que falta en el iPhone y seguir E1 con Pixi.
