@@ -76,6 +76,26 @@ se dibuja solo donde el registro ya marca un bloqueo o una pasada; qué evento s
 - **La sensación de velocidad** la dan el suelo, los postes y una valla cercana abajo, que pasa más rápido.
 - **Nada que se repite avanza por cuadro más de la mitad de su separación,** o el ojo lo ve ir hacia atrás.
 
+### La pista y la cámara en el código
+
+Está hecha la parte que no depende de Pixi y ninguna pantalla la usa todavía. Vive en `packages/race-view`, junto al reloj
+(ADR-0056, decisión 4), porque sale entera del registro y del instante. Usa senos y raíces, que la guarda del reloj prohíbe:
+el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
+
+- **Una sola función lleva de metros y lugar a lo ancho al mundo:** `trackPoint` (`packages/race-view/src/track-path.ts:170`). La usan
+  el suelo, las vallas, los postes, la cámara y las corredoras.
+- **Las curvas se dibujan más abiertas que en el registro** (`packages/race-view/src/track-path.ts:29`): a su radio real, una de 200 m a 60 gira
+  191° y la pista se cruzaría. Con × 1,83, un radio de 60 da los 330 m dibujados del clip aprobado. El lado hacia el que dobla
+  no está en el registro: lo elige el dibujo, siempre igual, para que no se cruce.
+- **Las lomas se dibujan al 35 % de su pendiente** (`packages/race-view/src/track-path.ts:31`), y la cámara acompaña el suelo.
+- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:209`). La
+  toma aérea sale en la largada y en el primer vuelo largo, con los dos únicos cortes de la carrera; el resto se desliza.
+- **Los 34° son de la línea que va de la cámara a ella.** Como no está en el centro del cuadro, la cámara puede inclinarse más.
+- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:185`). En el clip aprobado seguía con ella.
+- **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
+  dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
+  clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas.
+
 ## 5. La pisada
 
 **El pie apoyado no se corre más de 1 px.** La pose sale de los metros recorridos, nunca de un reloj: si va más rápido, da
