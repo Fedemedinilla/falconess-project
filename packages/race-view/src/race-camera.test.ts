@@ -38,9 +38,8 @@ const content = loadSeasonContent(CURRENT_RULESET.version);
 const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
 const SIZE = { width: 234, height: 507 };
 const DEG = 180 / Math.PI;
-/** She is about 44 px tall. One who runs near the camera may pass by it, but not stay there. */
-const CLOSE = 110;
-const TALLEST = 150;
+/** She is about 44 px tall. Measured: 74 at most in 2160 films, all nine courses. */
+const TALLEST = 90;
 
 /** A race with the recipe of the two of the Demo (carrera-grafica.md §9), set on its course. */
 function race(falconessId: string, courseId: string, n: number) {
@@ -53,6 +52,13 @@ function race(falconessId: string, courseId: string, n: number) {
   return { name, lane: player, model, stage, mesh: trackMesh(log.geometry, path) };
 }
 type Race = ReturnType<typeof race>;
+/** Races where someone who flew on the near side once came up to the lens. */
+const lens = [
+  ["caracara", "ridge", 201],
+  ["caracara", "ridge", 311],
+  ["peregrina", "sprint", 315],
+  ["eleonora", "breakaway", 319],
+] as const;
 
 const demo = [race("peregrina", "sprint", 7100), race("peregrina", "sprint", 19028)];
 const races = [
@@ -203,26 +209,30 @@ describe("the camera", () => {
     }
   });
 
-  it("follows any of the eight as well as the player, and nobody covers the picture", () => {
-    for (const r of races)
+  // one test per race: together they take over 2 s, too near the limit of 5 on a loaded machine
+  const everyone = [...races.map((r) => () => r), ...lens.map((of) => () => race(...of))];
+  for (const [i, load] of everyone.entries())
+    it(`follows any of the eight and nobody covers the picture (race ${i + 1})`, () => {
+      const r = load();
       for (const { lane } of r.model.tracks) {
         const stage = raceStage(r.model, r.stage.path, r.lane, lane);
         const clock = clockOf(r, lane);
-        const shots = film({ ...r, stage }, cameraPlan(stage, { reduced: false }), clock, 20);
-        let close = 0;
-        for (const { row, cam, x, y } of shots) {
+        for (const { row, cam, x, y } of film(
+          { ...r, stage },
+          cameraPlan(stage, { reduced: false }),
+          clock,
+          20,
+        )) {
           if (row > finishOf(r.model, lane)) continue;
           const at = `${r.name} lane ${lane} row ${row}`;
           if (x < 30 || x > 204 || y < 80 || y > 410) expect.fail(`${at}: ${x}, ${y}`);
           for (const o of r.model.tracks) {
             const tall = o.lane === lane ? 0 : heightInPicture(stage, cam, o.lane, row);
             if (tall > TALLEST) expect.fail(`${at}: lane ${o.lane} is ${tall} px tall`);
-            if (tall > CLOSE) close++;
           }
         }
-        expect(close / shots.length, `${r.name} lane ${lane}`).toBeLessThan(0.02);
       }
-  });
+    });
 
   it("has the line in the picture when she crosses it, and stands still after it", () => {
     for (const r of races) {

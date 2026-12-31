@@ -21,10 +21,11 @@ export const BAND_HEIGHT: readonly [number, number, number, number] = [0, 20, 36
 /**
  * Places across the track, near (−) to far (+), of the player and of the others in lane order: the
  * chase of the approved clip, and its home straight, where nobody runs between her and the camera.
- * In the clip the chase has two on the near side; here it lasts two thirds of the race, and the one
- * at −20 covered her whenever they ran side by side, so she runs on the far side.
+ * In the clip the chase has two on the near side; here it lasts two thirds of the race: the one at
+ * −20 covered her whenever they ran side by side, and the one at −26 flew into the lens. So all
+ * seven run on the far side of her.
  */
-const CHASE = { her: -9, others: [1, 14, 44, 38, 26, 8, -26] };
+const CHASE = { her: -9, others: [1, 14, 44, 38, 26, 8, 20] };
 const HOME = { her: -9, others: [11, 0, 27.5, 37, 16.5, 22, 4] };
 /**
  * The camera chases from the near side and is framed for her place: from it, whoever ran between
