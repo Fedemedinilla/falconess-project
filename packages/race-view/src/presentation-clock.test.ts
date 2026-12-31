@@ -8,7 +8,7 @@ import {
   simulateRace,
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
-import { buildField } from "./field.js";
+import { demoRace } from "./demo-race.js";
 import { type SkillMoment, skillMoments, skillTier, stopBetween, stopFor } from "./flight-skill.js";
 import { slowWindows } from "./flight-story.js";
 import { type FlightModel, type FlightTrack, flightModel } from "./flight-view.js";
@@ -25,7 +25,7 @@ import {
 } from "./presentation-clock.js";
 
 const content = loadSeasonContent(CURRENT_RULESET.version);
-const engine = { generateField, freezeEntry, neutralFixtureEntry };
+const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
 
 type Race = {
   name: string;
@@ -35,40 +35,13 @@ type Race = {
   skills: SkillMoment[];
 };
 
-/**
- * A race of the current ruleset with the recipe of the two Demo races (carrera-grafica.md §9): the
- * player with even stats for her week, her unique and the first whites of her repertoire.
- */
+/** A race of the current ruleset with the recipe of the two Demo races (carrera-grafica.md §9). */
 function race(falconessId: string, courseId: string, n: number): Race {
-  const seed = `demo-${courseId}-${n}`;
-  const turn = [12, 24, 36, 48][n % 4] ?? 12;
-  const her = content.getFalconess(falconessId);
-  const unique = [...content.skills.values()].find(
-    (s) => s.uniqueTo === falconessId && s.inheritOf === undefined,
-  );
-  const whites = her.repertoire?.whites ?? [];
-  if (unique === undefined || whites.length === 0) throw new Error(falconessId);
-  const course = content.getCourse(courseId);
-  const entries = buildField(engine, { ruleset: CURRENT_RULESET, content }, course, seed, {
-    kind: "player",
-    falconessId,
-    frameId: "shiden",
-    parts: [],
-    skills: [...new Set([unique.id, ...whites.slice(0, 2 + Math.floor(turn / 8))])],
-    stats: Math.round((75 + 9 * turn) * 1.1),
-    turn,
-    position: her.preferredPosition,
-  });
-  const log = simulateRace(CURRENT_RULESET, entries, course, seed, { detail: "full" });
+  const ctx = { ruleset: CURRENT_RULESET, content };
+  const { name, log, player } = demoRace(engine, ctx, falconessId, courseId, n);
   const model = flightModel(log);
-  if (model === null) throw new Error(seed);
-  return {
-    name: seed,
-    log,
-    model,
-    player: entries.findIndex((e) => e.falconessId !== null),
-    skills: skillMoments(log, (id) => skillTier(content, id)),
-  };
+  if (model === null) throw new Error(name);
+  return { name, log, model, player, skills: skillMoments(log, (id) => skillTier(content, id)) };
 }
 
 const demoWon = race("peregrina", "sprint", 7100);
