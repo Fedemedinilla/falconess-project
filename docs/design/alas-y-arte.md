@@ -163,9 +163,9 @@ trajes de Falcon.
 | Plegada (en tierra) | sin vuelo           | la del gesto (4.2); no pasa de los hombros              | apagada; un brillo mínimo   | destellos de calor en la tobera, líneas de unión visibles                                   |
 | Despliegue          | `takeoff`           | las placas se abren en secuencia, de la raíz a la punta | encendido breve             | un «clac» por placa, vapor en las juntas, polvo del suelo                                   |
 | Crucero             | `bandReached`       | envergadura máxima, flecha suave                        | baja o intermitente         | vórtices finos en las puntas, aire que tiembla tras la tobera                               |
-| Picada              | `diveStart`         | repliegue en flecha o delta, como el halcón             | apagada o mínima            | líneas de velocidad, cono de vapor, partículas estiradas                                    |
+| Picada              | `diveStart`         | repliegue en flecha o delta, como el halcón             | a fondo                     | la estela de su picada (sección 7), líneas de velocidad, cono de vapor                      |
 | Impulso             | `boostMode`         | semiabierta en flecha; la SSR despliega su segunda capa | al máximo                   | cuadro blanco, anillo de choque, estela gruesa, cámara que sigue (Itano)                    |
-| Aterrizaje          | `touchdown`         | abierta y empinada, aerofrenos arriba                   | contraempuje, toberas abajo | polvo radial, chispas en los patines, vapor que se disipa                                   |
+| Aterrizaje          | `touchdown`         | según la pose de su picada (`carrera-grafica.md` §6)    | contraempuje, toberas abajo | el golpe y la marca en el suelo de su picada; sin picada, polvo radial y chispas            |
 | Aire sucio          | `airDirty`          | apenas más cerrada                                      | ahorro                      | la estela de la de adelante se vuelve turbulenta y la de atrás cruza remolinos de ese color |
 
 Para las poses fuera de la carrera **[PROPUESTA]**:
@@ -192,21 +192,29 @@ Cantidad de propulsores: 1 grande, 2 medianos o 3 chicos. Siempre hay al menos u
 
 ## 7. Estelas: cómo se distingue cada una en la carrera
 
-- **Una estela por chorro.** Un propulsor deja una cinta, dos dejan dos líneas paralelas y tres
-  dejan tres hilos trenzados. La cuenta del ala se ve en el aire.
+- **Una estela por chorro,** en crucero y en el impulso. Un propulsor deja una cinta, dos dejan
+  dos líneas paralelas y tres dejan tres hilos trenzados. La cuenta del ala se ve en el aire.
 - **El color es de la Falconess (dueño, 2026-12-02).** Una SR lleva los colores de la escudería
   que representa, como hoy en la carrera (`apps/web/src/mobile/RunView.tsx:709-716`). Una SSR
-  tiene colores propios (tabla de abajo). Cambiar de bastidor no cambia el color.
-- **La forma de la estela es del bastidor:** la cantidad de chorros y la textura de su fabricante
-  (4.1). Peregrina con Hayate deja dos líneas paralelas, pero con sus colores.
+  tiene colores propios (tabla de abajo). Cambiar de bastidor no cambia el color. El fuego que
+  elija la jugadora en el PvP, cuando exista, sí.
+- **En crucero y en el impulso, la forma es del bastidor:** la cantidad de chorros y la textura de
+  su fabricante (4.1). Peregrina con Hayate deja dos líneas paralelas, pero con sus colores.
+- **En la picada y su salida, la forma es de la Falconess (dueño, 2026-12-30).** Lleva la misma con
+  cualquier ala: Cernícala con un ala de un solo chorro conserva sus dos líneas. Las tres que hay
+  están en `docs/design/carrera-grafica.md` §6.
 - **Regla:** dos bastidores del mismo fabricante no repiten la combinación «cantidad de chorros +
   textura». La firma suma un acento propio (4.4).
 
-| SSR       | Color principal                               | Acento                                    | Por qué                                                |
-| --------- | --------------------------------------------- | ----------------------------------------- | ------------------------------------------------------ |
-| Peregrina | ámbar anaranjado #E8892B (sus ojos)           | rayo crema claro #F6E7B8 (su mecha rubia) | se separa del rojo de Kōryū, que es el de Lanaria      |
-| Cernícala | verde azulado #1FA4A8 (sus ojos)              | rufo #B8612E (su pelo)                    | se separa del cian de Altair, que es el de Primilla    |
-| Caracara  | rojo anaranjado #E0552B (la marca de su cara) | ámbar dorado #D9922B (sus ojos)           | se separa del pardo de Boneyard, que es el de Chimanga |
+| SSR       | Color principal          | Acento                               | Por qué                                           |
+| --------- | ------------------------ | ------------------------------------ | ------------------------------------------------- |
+| Peregrina | ámbar #FF9A28 (sus ojos) | crema claro #FFF8D8 (su mecha rubia) | se separa del rojo de Kōryū, que es el de Lanaria |
+| Cernícala | celeste #2C9CF4          | blanco #FFFFFF                       | lo pidió el dueño (2026-12-30): fina y estilizada |
+| Caracara  | verde #10B868            | verde claro #84F490                  | lo pidió el dueño (2026-12-30): recta y de frente |
+
+**A mirar cuando se dibuje a Primilla:** su color es el cian de Altair (#2EC4F1), cerca del celeste de
+Cernícala. En la picada las separa la forma; en crucero, las dos con un Nimbus se confundirían. El
+celeste ya va corrido hacia el azul para eso.
 
 Los colores propios de las SSR necesitan un dato nuevo (de la Falconess, no del fabricante): es un
 cambio de esquema, con su plan antes (CLAUDE.md, flujo de trabajo, punto 1).
@@ -235,7 +243,8 @@ lleva a su posición preferida (la misma regla de `start.ts:172-175`).
 | **Erzherzog**                   | Steinhaus · SSR · Turbina   | trapecios gruesos; 4 placas numeradas                                                                 | 2 turbinas grandes gemelas, compresor visible | 2 llamas blanco azuladas                               | segunda capa: escudos laterales que bajan en el impulso                                                                                                                          |
 | **Falke**                       | Steinhaus · SR · Rampa      | alas rectas largas Bauhaus; 3 placas gruesas, canto plateado                                          | 3 turbinas chicas con postcombustión          | 3 llamas blanco azuladas finas                         | números de serie grandes en las placas                                                                                                                                           |
 
-La columna «Estela» da la forma; el color es de quien lo lleva (sección 7). Desde la regla del ala de
+La columna «Estela» da la forma en crucero y en el impulso; en la picada, la forma es de la
+Falconess, y el color es siempre de quien lo lleva (sección 7). Desde la regla del ala de
 una pieza (sección 2, punto 11), las «láminas», «placas», «paneles» y «pétalos» de estas fichas son
 placas superpuestas de una sola superficie, no piezas separadas, y su número baja a lo de 4.3. Sylphe
 deja de ser «de hada o libélula»: pasa a **biplano**, dos alas cortas y opacas por lado, una sobre
@@ -988,6 +997,12 @@ Cada paso de código va en su propia rama y su PR, con prueba (CLAUDE.md, flujo 
   de verde con `recorte.py key`) y Caracara queda igual. Los originales, con el nombre de cada una,
   están en `docs/design/arte/splash/`. El encuadre de cada splash (`fy`, `cx`, `fx`) se volvió a
   medir en `apps/web/src/mobile/art.ts`.
+- **2026-12-30 (dueño).** Cada Falconess tiene su picada: Peregrina, un rayo ámbar grueso en zigzag;
+  Caracara, una recta verde; Cernícala, dos líneas celestes finas que doblan en ángulo. La forma de
+  la estela pasa a ser de la Falconess en la picada (sección 7) y los colores de Caracara y Cernícala
+  cambian. Aprobadas en movimiento el 2026-12-31.
+- **2026-12-31.** En la picada la propulsión va a fondo (sección 5): es lo que muestran las picadas
+  aprobadas. Antes decía «apagada o mínima», por el vuelo del halcón.
 
 ## 14. Decisiones pendientes del dueño
 
