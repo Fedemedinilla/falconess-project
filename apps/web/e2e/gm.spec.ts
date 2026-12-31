@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, GM_PREFIX, t, test } from "./fixtures";
 import {
@@ -435,6 +436,11 @@ for (const size of [
     );
     expect(copied).toContain(`Pantalla: ${size.width} × ${size.height}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
+    // read by anyone and touched with a thumb; the race itself is not this page's
+    const axe = await new AxeBuilder({ page }).exclude("#fps-vuelo").analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+    for (const id of ["fps-medir", "fps-copiar", "fps-ver-side", "fps-ver-fpv"])
+      expect((await page.locator(`#${id}`).boundingBox())?.height, id).toBeGreaterThanOrEqual(44);
 
     // the page stops without a word, as in the owner's iPhone: that one does not count
     const freeze = () => {
@@ -468,3 +474,87 @@ for (const size of [
     // the page only reads its own files
     expect(asked.filter((r) => !/^GET (127\.0\.0\.1|fonts\.)/.test(r))).toEqual([]);
   });
+
+test("the frame meter: what else spoils a measurement, and what it leaves as it was", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, "4");
+    const lock = { asked: [] as string[], released: 0 };
+    Object.assign(window, { lock });
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        request: async (type: string) => {
+          lock.asked.push(type);
+          return { release: async () => void lock.released++ };
+        },
+      },
+    });
+  }, `${GM_PREFIX}falconess.juego.velocidad`);
+  await page.goto("./?prueba=6#medir");
+  const go = page.locator("#fps-medir");
+  const reason = page.locator("#fps-motivo");
+  const verdict = page.locator("#fps-veredicto");
+  const race = page.locator("#fps-vuelo");
+  const row = async () => Number(await race.getAttribute("data-row"));
+  const lock = () => page.evaluate(() => (window as unknown as { lock: object }).lock);
+  const measuring = async () => {
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+  };
+
+  // at ×1 whatever speed the replays were left at, and they stay at that one
+  await expect(page.locator("#fps-vuelo-x4")).toHaveAttribute("aria-pressed", "true");
+  await measuring();
+  await expect(page.locator("#fps-vuelo-x1")).toHaveAttribute("aria-pressed", "true");
+  expect(await lock()).toEqual({ asked: ["screen"], released: 0 });
+  // at its last rows the race goes back to where it started, and the measurement goes on
+  const from = await row();
+  await page.locator("#fps-tiempo").evaluate((slider: HTMLInputElement) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    set?.call(slider, String(Number(slider.max) - 12));
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect.poll(row).toBeGreaterThan(from + 60);
+  await expect.poll(row).toBeLessThan(from + 30);
+  await expect(verdict).toHaveAttribute("data-veredicto", /^run\.(pass|fail|capped)$/);
+  expect(await lock()).toEqual({ asked: ["screen"], released: 1 });
+  await expect(page.locator("#fps-vuelo-x4")).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await page.evaluate(
+      (key) => localStorage.getItem(key),
+      `${GM_PREFIX}falconess.juego.velocidad`,
+    ),
+  ).toBe("4");
+
+  // out of sight, or standing still
+  await measuring();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(reason).toContainText("fuera de la pantalla");
+  await measuring();
+  await page.locator("#fps-reproducir").evaluate((b: HTMLElement) => b.click());
+  await expect(reason).toContainText("no avanzó");
+
+  // hidden, and the browser says so. The page keeps nine: from the tenth on, what was copied is
+  // still told apart from the new one
+  const title = page.locator("#fps-resultado header");
+  const copy = page.locator("#fps-copiar");
+  for (let n = 4; n <= 11; n++) {
+    await go.click();
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { value: true, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+      Reflect.deleteProperty(document, "hidden");
+    });
+    await expect(title).toContainText(`medición ${n}`);
+    await expect(reason).toContainText("quedó oculta");
+    await expect(copy).toHaveText("Copiar resultado");
+    await copy.click();
+    await expect(copy).toHaveText("Copiado");
+  }
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.match(/^Medición \d+/gm)).toEqual(
+    Array.from({ length: 9 }, (_, i) => `Medición ${i + 3}`),
+  );
+});

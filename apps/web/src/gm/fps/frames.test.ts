@@ -1,5 +1,8 @@
+import { flightModel, positionAt } from "@falconess/race-view";
 import { describe, expect, it } from "vitest";
-import { CUT_MS, FrameLog, figures, type Run, refreshHz, trend, WARM_FRAMES } from "./frames";
+import { REPLAY_TICKS_PER_SECOND } from "../../race/clock";
+import { CUT_MS, FrameLog, figures, PART, type Run, refreshHz, trend, WARM_FRAMES } from "./frames";
+import { theRace } from "./race";
 import TEXT from "./text.json";
 
 /** `n` frames of a screen of `hz`, told in whole milliseconds as Safari does. */
@@ -141,6 +144,34 @@ describe("three in a row", () => {
     expect(trend([of(18), of(17), of(17)], "k").verdict).toBe("fail");
     // the last three: a bad first one is left behind
     expect(trend([of(18), of(17), of(17), of(17)], "k").verdict).toBe("pass");
+  });
+});
+
+describe("the race measured", () => {
+  it("has her dives in one stretch and the rest of her final in the other, as the log tells them", () => {
+    const race = theRace();
+    if (race === undefined) throw new Error("the race cannot be drawn");
+    const { log, parts, rows } = race;
+    const lane = log.entries.findIndex((e) => e.falconessId === "peregrina");
+    const hers = (log.events ?? []).filter((e) => e.lane === lane);
+    // a dive is drawn from the row after it starts to the last row of the surge it gives
+    const dives = hers.flatMap((e) => {
+      const from = hers.filter((d) => d.kind === "diveStart" && d.tick <= e.tick).at(-1)?.tick;
+      return e.kind === "dive" && from !== undefined ? [[from + 1, e.tick + 1 + e.surgeTicks]] : [];
+    });
+    const finish = hers.find((e) => e.kind === "finish")?.tick ?? 0;
+    const her = flightModel(log)?.tracks[lane];
+    if (her === undefined) throw new Error("she is not in the race");
+    const expected = Array.from({ length: rows + 1 }, (_, row) => {
+      if (dives.some(([a = 0, b = 0]) => row >= a && row <= b)) return PART.dive;
+      const straight = positionAt(her, row) >= log.geometry.finalStartMm && row <= finish + 1;
+      return straight ? PART.home : PART.rest;
+    });
+    expect(parts).toEqual(expected);
+    // the minute has all three, and long enough for figures of their own
+    const minute = parts.slice(race.startRow(60_000, REPLAY_TICKS_PER_SECOND));
+    for (const part of [PART.rest, PART.dive, PART.home])
+      expect(minute.filter((p) => p === part).length, `stretch ${part}`).toBeGreaterThan(30);
   });
 });
 

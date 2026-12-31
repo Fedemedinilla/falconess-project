@@ -1,43 +1,20 @@
-import {
-  demoRace,
-  FLIGHT_PHASE,
-  flightModel,
-  positionAt,
-  presentationClock,
-  rowAtTime,
-  skillMoments,
-} from "@falconess/race-view";
-import {
-  CURRENT_RULESET,
-  freezeEntry,
-  generateField,
-  neutralFixtureEntry,
-  simulateRace,
-} from "@falconess/sim";
+import { CURRENT_RULESET } from "@falconess/sim";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { copyOrSelect } from "../../app/copy";
-import { simContext } from "../../content/load";
 import { REPLAY_TICKS_PER_SECOND } from "../../race/clock";
 import { FlightReplay } from "../../race/flight/FlightReplay";
 import { pageLabels } from "../../race/RaceReplay";
+import { rememberSpeed, startSpeed } from "../../race/speed";
 import { interpolate, type TextVars } from "../../text/interpolate";
 import { lang, locale } from "../../text/lang";
 import { Button } from "../../ui/Button";
 import { Panel } from "../../ui/Panel";
 import { reducedMotion } from "../../ui/useMedia";
 import page from "../pvp/Creator.module.css";
-import {
-  type Figures,
-  FrameLog,
-  IN_A_ROW,
-  LIMITS,
-  PART,
-  type Part,
-  type Run,
-  trend,
-} from "./frames";
+import { type Figures, FrameLog, IN_A_ROW, LIMITS, PART, type Run, trend } from "./frames";
 import s from "./Meter.module.css";
+import { type Race, theRace } from "./race";
 import TEXT from "./text.json";
 
 type TextKey = keyof typeof TEXT.es;
@@ -49,52 +26,11 @@ function limitMs(): number {
   const secs = Number(new URLSearchParams(window.location.search).get("prueba"));
   return secs >= 1 && secs < 60 ? secs * 1000 : FULL_MS;
 }
-/** Seconds of race kept after a measurement, so it does not start over in the middle. */
-const SPARE_S = 3;
 /** The race goes back before its last rows: its results would be drawn on the page. */
 const TAIL_ROWS = 6;
 /** How often the page is looked over while it measures, and how long the race may stand still. */
 const LOOK_MS = 250;
 const STILL_MS = 2500;
-
-const engine = { freezeEntry, generateField, neutralFixtureEntry, simulateRace };
-
-/** The race, always the same one: the Demo's that Peregrina wins, `demo-sprint-7100`. */
-function theRace() {
-  const { name, log, player } = demoRace(
-    engine,
-    simContext(CURRENT_RULESET.version),
-    "peregrina",
-    "sprint",
-    7100,
-  );
-  const model = flightModel(log);
-  const her = model?.tracks[player];
-  if (model === null || her === undefined) return undefined;
-  // from the log: her dive with its surge, and the rest of the final up to her finish
-  const parts = Array.from({ length: model.rows + 1 }, (_, row): Part => {
-    const phase = her.phase[row];
-    if (phase === FLIGHT_PHASE.dive || phase === FLIGHT_PHASE.surge) return PART.dive;
-    const final = positionAt(her, row) >= model.finalStartMm && row <= her.finishRow;
-    return final ? PART.home : PART.rest;
-  });
-  /** The row that leaves `ms` of race, and a little more, up to the end. */
-  const startRow = (ms: number, rowsPerSecond: number) => {
-    const clock = presentationClock(model, {
-      lane: player,
-      playerLane: player,
-      skills: skillMoments(log, pageLabels().skillTier),
-      pace: "normal",
-      speed: 1,
-      slow: true,
-      reduced: reducedMotion(),
-      rowsPerSecond,
-    });
-    return Math.floor(rowAtTime(clock, clock.duration - ms / 1000 - SPARE_S));
-  };
-  return { name, log, rows: model.rows, parts, startRow };
-}
-type Race = NonNullable<ReturnType<typeof theRace>>;
 
 /** A race on the page, playing. Read at every frame, so nothing here makes the browser lay out. */
 type Playing = {
@@ -145,7 +81,10 @@ const flight = (cam: "side" | "fpv", label: TextKey): View => ({
       slider.dispatchEvent(new Event("input", { bubbles: true }));
     };
     tap(`vista-${cam}`);
+    // the replay keeps the speed tapped for the next race: the one chosen before stays kept
+    const kept = startSpeed([0.5, 2, 4]);
     tap("vuelo-x1");
+    if (kept !== undefined) rememberSpeed(kept);
     tap("vuelo-salida");
     seek(from);
     const box = find(root, "vuelo", HTMLDivElement);
@@ -161,7 +100,10 @@ const flight = (cam: "side" | "fpv", label: TextKey): View => ({
 
 const VIEWS: readonly View[] = [flight("side", "view.side"), flight("fpv", "view.fpv")];
 
-type Kept = Run & { readonly view: string };
+/** The measurements the page keeps. */
+const KEPT = 9;
+/** `n`: which measurement of this visit it is, also once the first ones are gone. */
+type Kept = Run & { readonly view: string; readonly n: number };
 
 const num = (v: number, digits = 1, signed = false) =>
   new Intl.NumberFormat(locale(), {
@@ -201,13 +143,13 @@ function report(runs: readonly Kept[], race: Race, build: string, ms: number): s
       rows: race.rows,
       from: race.startRow(ms, view?.rowsPerSecond ?? REPLAY_TICKS_PER_SECOND),
     }),
-    ...runs.map((r, i) => {
+    ...runs.map((r) => {
       const verdict = r.bad ? "bad" : r.pass ? "pass" : r.capped ? "capped" : "fail";
       const stretches = (["dive", "home"] as const)
         .filter((k) => r[k].n > 0)
         .map((k) => `${tx(`report.${k}`, { n: r[k].n, ...pair(r[k]) })}.`);
       const line = tx("report.run", {
-        n: i + 1,
+        n: r.n,
         at: utc(r.at).slice(11),
         key: r.key,
         verdict: tx(`report.${verdict}`) + (r.bad ? ` (${badText(r).replace(/\.$/, "")})` : ""),
@@ -332,7 +274,7 @@ export function Meter() {
         tx("report.key", { view: tx(view.label).toLowerCase(), size: first.size || size() }) +
         (reducedMotion() ? `, ${tx("report.reduced")}` : "");
       const run = { ...log.result(key, Date.now()), view: view.id };
-      setRuns((all) => [...all, run].slice(-9));
+      setRuns((all) => [...all, { ...run, n: (all.at(-1)?.n ?? 0) + 1 }].slice(-KEPT));
       setMeasuring(false);
       setMounted((n) => n + 1);
     };
@@ -378,7 +320,7 @@ export function Meter() {
       </header>
       <div className={s.body}>
         <div ref={shown} role="status">
-          {latest && <Outcome key={runs.length} runs={runs} text={report(runs, race, build, ms)} />}
+          {latest && <Outcome key={latest.n} runs={runs} text={report(runs, race, build, ms)} />}
         </div>
         <fieldset className={s.views} disabled={measuring}>
           <legend>{tx("view")}</legend>
@@ -425,7 +367,11 @@ function Outcome({ runs, text }: { runs: readonly Kept[]; text: string }) {
   const tone = (ok: boolean) => (ok ? s.good : s.no);
   const verdict = r.bad ? "run.bad" : r.pass ? "run.pass" : r.capped ? "run.capped" : "run.fail";
   return (
-    <Panel title={tx("result")} meta={tx("result.meta", { n: runs.length })} id="fps-resultado">
+    <Panel
+      title={tx("result")}
+      meta={<span className={s.meta}>{tx("result.meta", { n: r.n })}</span>}
+      id="fps-resultado"
+    >
       <div className={page.stack}>
         <p className={`${s.verdict} ${tone(r.pass)}`} id="fps-veredicto" data-veredicto={verdict}>
           {tx(verdict)}
@@ -464,7 +410,7 @@ function Outcome({ runs, text }: { runs: readonly Kept[]; text: string }) {
             {tx(`three.${t.verdict}`, { n: t.n, worse: pct(t.worse) })}
           </dd>
         </dl>
-        <div className={page.actions}>
+        <div className={`${page.actions} ${s.copy}`}>
           <Button
             id="fps-copiar"
             onClick={async () => setCopied(await copyOrSelect(text, area.current))}
