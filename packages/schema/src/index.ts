@@ -13,6 +13,7 @@ export * from "./gacha.js";
 export * from "./manufacturer.js";
 export * from "./modifiers.js";
 export * from "./race.js";
+export * from "./race-art.js";
 export * from "./season.js";
 export * from "./skill.js";
 export * from "./story.js";
