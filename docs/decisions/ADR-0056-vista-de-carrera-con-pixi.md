@@ -17,7 +17,7 @@ profundidad.
 
 El dibujo tampoco se puede llevar a un instante con seguridad: la cámara lenta, la pausa del impacto, la sacudida y la
 parada de las habilidades se acumulan cuadro a cuadro (`FlightReplay.tsx:516-569`). Los datos sí se leen por instante: posición,
-velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/flight-view.ts:459-528`.
+velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/flight-view.ts:469-538`.
 
 ## Decisión
 
@@ -62,8 +62,9 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   arrancó con una CSP estricta. La página publicada en claude.ai sí permite `eval`, y no deja pedir datos a
   otros sitios, salvo a los de Google Fonts (cabecera leída el 2026-12-31). El módulo se importa igual, por si otro visor
   no lo permite.
-- **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:31` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
-  guarda lee también `presentation-clock.ts` y lo que importa, pero no el resto de `packages/race-view`.
+- **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:35` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
+  guarda lee también `presentation-clock.ts` y, con permiso para senos y raíces, la pista y la cámara de la vista nueva y lo
+  que importan (`tests/repo/purity.test.ts:122`). El resto de `packages/race-view` no lo lee.
 - **14 días de espera** (`pnpm-workspace.yaml:10`). La 8.24.0 se publicó el 2026-12-18 a las 20:32 UTC, así que se puede
   agregar desde el **2027-01-01 a las 17:32 de Buenos Aires**. No se usa la lista de excepciones.
 - **Un corte sin aviso.** En la app de Claude del iPhone, la página se detuvo 11,6 s y no llegó ningún `visibilitychange`
@@ -81,7 +82,7 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 
 ## Cómo se comprueba
 
-- El orden en pantalla es el de `orderAt` (`packages/race-view/src/flight-view.ts:528`) en todo instante. No se exige un evento
+- El orden en pantalla es el de `orderAt` (`packages/race-view/src/flight-view.ts:538`) en todo instante. No se exige un evento
   `pass` por cada pasada: el registro solo lo escribe en el aire o en el impulso de la picada, y si se sostiene 8 ticks
   (`packages/schema/src/race.ts:523-527`).
 - Saltar, reproducir y rebobinar hasta el mismo instante dan la misma imagen, con el mismo Chromium.

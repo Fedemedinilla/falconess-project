@@ -42,8 +42,8 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
 
 El registro no trae todo lo que se dibuja. Esto se decide una sola vez, igual para el mismo instante, y nunca cambia un puesto:
 
-- el lugar de cada corredora a lo ancho cuando corre por el suelo;
-- la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:491`); la muestra usó 20, 36
+- el lugar de cada corredora a lo ancho cuando corre por el suelo, que depende de a quién se sigue (§4);
+- la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:501`); la muestra usó 20, 36
   y 54 m dibujados;
 - la forma de correr de cada una: el largo del paso, los brazos y la postura (§5);
 - la inclinación en el aire y la pose con que cae;
@@ -75,6 +75,32 @@ se dibuja solo donde el registro ya marca un bloqueo o una pasada; qué evento s
   orden de las ocho y su altura.
 - **La sensación de velocidad** la dan el suelo, los postes y una valla cercana abajo, que pasa más rápido.
 - **Nada que se repite avanza por cuadro más de la mitad de su separación,** o el ojo lo ve ir hacia atrás.
+
+### La pista y la cámara en el código
+
+Está hecha la parte que no depende de Pixi, va en un PR anterior al que lo suma y ninguna pantalla la usa todavía. Vive en `packages/race-view`, junto al reloj
+(ADR-0056, decisión 4), porque sale entera del registro y del instante. Usa senos y raíces, que la guarda del reloj prohíbe:
+el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
+
+- **Una sola función lleva de metros y lugar a lo ancho al mundo:** `trackPoint` (`packages/race-view/src/track-path.ts:170`). La usan
+  el suelo, las vallas, los postes, la cámara y las corredoras.
+- **Las curvas se dibujan más abiertas que en el registro** (`packages/race-view/src/track-path.ts:29`): a su radio real, una de 200 m a 60 gira
+  191° y la pista se cruzaría. Con × 1,83, un radio de 60 da los 330 m dibujados del clip aprobado. El lado hacia el que dobla
+  no está en el registro: lo elige el dibujo, siempre igual, para que no se cruce.
+- **La corredora seguida ocupa el lugar a lo ancho de la jugadora, y la jugadora el suyo** (`packages/race-view/src/race-stage.ts:123`).
+  Las otras seis no se mueven. La cámara va siempre del lado de acá y su encuadre es para ese lugar: con cada una en el suyo,
+  al seguir a una rival del fondo otra corría pegada a la lente. Cambiar de seguida tiene que ser un corte. Ningún puesto cambia.
+- **En la persecución nadie corre entre la cámara y la seguida.** Los clips aprobados tenían dos corredoras de ese lado. Acá la
+  persecución dura dos tercios de la carrera, y la que quedaba ahí llegaba a tapar la lente cuando volaba más alto. Las siete
+  van del otro lado (`packages/race-view/src/race-stage.ts:28`).
+- **Las lomas se dibujan al 35 % de su pendiente** (`packages/race-view/src/track-path.ts:31`), y la cámara acompaña el suelo.
+- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:208`). La
+  toma aérea sale en la largada y en el primer vuelo largo, con los dos únicos cortes de la carrera; el resto se desliza.
+- **Los 34° son de la línea que va de la cámara a ella.** Como no está en el centro del cuadro, la cámara puede inclinarse más.
+- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:184`). En el clip aprobado seguía con ella.
+- **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
+  dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
+  clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas.
 
 ## 5. La pisada
 
@@ -109,7 +135,7 @@ Cuando el registro marca que una corredora empuja en el suelo, no da saltitos: h
 avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibuja como un salto bajo
 (`apps/web/src/race/flight/stage.ts:677`); la nueva usa los mismos momentos.
 
-- **Cuándo:** los tramos `hops` de `packages/race-view/src/flight-view.ts:355`, de 9 ticks y separados 12 de comienzo a comienzo
+- **Cuándo:** los tramos `hops` de `packages/race-view/src/flight-view.ts:365`, de 9 ticks y separados 12 de comienzo a comienzo
   (`:47-48`). Aparecen en la largada y, sobre todo, encadenados en la recta final: en `demo-sprint-7100` Peregrina hace cuatro.
 - **Cómo:** apoya y empuja, encienden las toberas, avanza casi horizontal con las alas en flecha, apoya y enciende el siguiente. La
   altura sube y baja poco: no hay parábola.
@@ -228,7 +254,7 @@ otra que pierde por 0,01 s (`demo-sprint-19028`). Los umbrales son [PROPUESTA]. 
 | D5  | Al lado de la vista de hoy, la siente más rápida                                                                                                         | Sí          |
 | D6  | En su iPhone, 60 s con 17 ms de mediana entre cuadros y 20 ms o menos en el 95 %; tres carreras seguidas sin que empeore más de 20 %                     | Sí          |
 | D7  | Vuelve bien después de bloquear el teléfono o cambiar de app                                                                                             | Sí          |
-| D8  | La cinta coincide siempre con `orderAt` (`packages/race-view/src/flight-view.ts:528`), y el mismo instante da la misma imagen al saltar o rebobinar      | Sí          |
+| D8  | La cinta coincide siempre con `orderAt` (`packages/race-view/src/flight-view.ts:538`), y el mismo instante da la misma imagen al saltar o rebobinar      | Sí          |
 | D9  | El arte pesa 1,2 MB o menos, el archivo único compila y no hay piezas sin aprobar, salvo la prueba de Caracara, marcada como provisoria y fuera del peso | Sí          |
 | D10 | Reconoce a Caracara, hecha con los mismos comandos y todavía con arte provisorio                                                                         | Sí          |
 

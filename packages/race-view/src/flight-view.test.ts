@@ -2,8 +2,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadCatalogueCourses, loadContent } from "@falconess/content";
 import { type RaceLog, RaceLog as RaceLogSchema } from "@falconess/schema";
-import { GOLDEN_V3_SCENARIOS, RULESET_V3, simulateRace } from "@falconess/sim";
+import {
+  freezeEntry,
+  GOLDEN_V3_SCENARIOS,
+  generateField,
+  neutralFixtureEntry,
+  RULESET_V1,
+  RULESET_V3,
+  simulateRace,
+} from "@falconess/sim";
 import { describe, expect, it } from "vitest";
+import { buildField } from "./field.js";
 import {
   activeOverlays,
   flightAhead,
@@ -80,6 +89,66 @@ describe("flightModel (the side view of a v3 race, from the log only)", () => {
     }
   });
 
+  it("puts each event's position on the row the log measured it, so nobody stalls and leaps", () => {
+    for (const name of ["v3-01", "v3-04", "v3-08", "v3-12"]) {
+      const { real, dense: d } = dense(name);
+      const m = flightModel(real);
+      if (m === null) throw new Error(name);
+      const far = m.tracks.flatMap((t) => {
+        const col = d.frames?.runners[t.lane]?.posMm ?? [];
+        const seen = new Set(t.events.flatMap((e) => [e.tick, e.tick + 1]));
+        return t.posRows.filter(
+          (row, i) =>
+            seen.has(row) &&
+            row <= t.finishRow &&
+            Math.abs((t.posMm[i] ?? 0) - (col[row] ?? 0)) > 1,
+        );
+      });
+      expect(far, name).toEqual([]);
+    }
+  });
+
+  it("puts the events the goldens lack on their row too: out of time, water, detour, repair", () => {
+    const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
+    // nobody arrives under this cap: every runner ends in a `dnf`
+    const short = { ...RULESET_V3.race, dnfTicksPerMeter: 0, dnfTicksBase: 400 };
+    const seen = new Set<string>();
+    for (const [ruleset, courseId] of [
+      [{ ...RULESET_V3, race: short }, "sprint"],
+      [RULESET_V1, "canyon"],
+      [RULESET_V1, "ridge"],
+      [RULESET_V1, "steps"],
+    ] as const) {
+      const course = courses.get(courseId);
+      if (!course) throw new Error(courseId);
+      const each = { ...ruleset.race, log: { ...ruleset.race.log, sampleEveryTicks: 1 } };
+      const spec = { kind: "neutral", stats: 400 } as const;
+      // Boneyard wings, the only ones that are repaired on the way
+      const entries = buildField(engine, { ruleset, content }, course, "rows", spec).map((e) => ({
+        ...e,
+        rule: "repairable" as const,
+      }));
+      const run = (race: typeof each) =>
+        simulateRace({ ...ruleset, race }, entries, course, "rows", { detail: "full" });
+      const real = run(ruleset.race);
+      const every = run(each);
+      const m = flightModel(real);
+      if (m === null) throw new Error(courseId);
+      for (const t of m.tracks)
+        for (const e of t.events) {
+          if (!["dnf", "waterHit", "detour", "repair"].includes(e.kind)) continue;
+          seen.add(e.kind);
+          // both rows of her tick, where the view has a number for them
+          for (const row of [e.tick, e.tick + 1].filter((r) => t.posRows.includes(r))) {
+            const at = every.frames?.runners[t.lane]?.posMm[row] ?? 0;
+            const off = Math.abs(positionAt(t, row) - at);
+            expect(off, `${courseId} lane ${t.lane} ${e.kind}`).toBeLessThanOrEqual(1);
+          }
+        }
+    }
+    expect([...seen].sort()).toEqual(["detour", "dnf", "repair", "waterHit"]);
+  });
+
   it("draws the takeoff, the bands and the dive as the log dates them", () => {
     for (const [name, log] of goldens) {
       const m = flightModel(log);
@@ -93,6 +162,25 @@ describe("flightModel (the side view of a v3 race, from the log only)", () => {
             expect(t.phase[e.tick + 1]).toBe(FLIGHT_PHASE.dive);
         }
     }
+  });
+
+  it("leaves the ground at the row of the jump, not before, and comes down along its arc", () => {
+    let jumps = 0;
+    for (const [name, log] of goldens)
+      for (const t of flightModel(log)?.tracks ?? [])
+        for (const e of t.events) {
+          if (e.kind !== "jumpOk") continue;
+          jumps++;
+          const from = e.tick + 1;
+          const at = `${name} lane ${t.lane} row ${from}`;
+          for (let row = from - 8; row <= from; row += 0.5)
+            if ((t.band[Math.floor(row) - 1] ?? 0) === 0) expect(altitudeAt(t, row), at).toBe(0);
+          const land = t.jumps.find(([a]) => a === from)?.[1] ?? from + 4;
+          // an arc climbs 0.12 bands a row at most, and a takeoff out of a jump about 0.35
+          for (let row = from; row <= land; row += 0.5)
+            expect(Math.abs(altitudeAt(t, row + 0.5) - altitudeAt(t, row)), at).toBeLessThan(0.2);
+        }
+    expect(jumps).toBeGreaterThan(20);
   });
 
   it("puts ground hops only on boosting ground rows, never closer than 12 ticks", () => {
