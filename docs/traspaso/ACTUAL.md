@@ -193,6 +193,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de desde dónde corre la revisión semanal de paquetes se decidió por: `playtest-ui` como rama por defecto del repo (Federico, card, 29/12/2026).
 - En la pregunta de las ★ de las carreras opcionales se decidió por: mostrar cuán difícil es cada carrera en su lugar (Federico, 30/12/2026).
 - En la pregunta del pronóstico se decidió por: un botón «Pronóstico» antes de correr, con una marca por stat (O bien, − justa, X no alcanza), sin contar las habilidades (Federico, 30/12/2026).
+- En la pregunta del ritmo de la carrera nueva se decidió por: el real del motor, 15 filas por segundo, en la vista nueva; la de hoy sigue en 10 (Federico, 30/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 

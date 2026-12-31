@@ -412,12 +412,14 @@ convence, el elenco no se produce.
 
 - 🟡 **E0. Aspecto, teléfono y fábrica:**
   - ✅ 👤 el aspecto, aprobado con las muestras;
-  - 🟣 los tres ADR, la página de diseño y esta sección (PR 1);
-  - ⬜ la prueba en el iPhone: fluidez, bloqueo y vuelta;
+  - ✅ los tres ADR, la página de diseño y esta sección (#267);
+  - 🟡 👤 la prueba en el iPhone: corre y se ve bien (2026-12-30). Faltan sus números de fluidez, y bloquear y volver;
   - ⬜ 👤 56 o 64 px;
   - ⬜ la fábrica de arte, en su repo privado, y los pedidos para las hojas de las cuatro alas.
-- ⬜ **E1. Carrera provisoria:** el reloj de presentación, la pista, la cámara, las ocho corredoras y la interfaz, con arte
+- 🟡 **E1. Carrera provisoria:** el reloj de presentación, la pista, la cámara, las ocho corredoras y la interfaz, con arte
   provisorio. Acá cambian todos los metros y km/h mostrados (PR 7b, ADR-0058).
+  - ✅ 👤 el ritmo: 15 filas por segundo, el real del motor (2026-12-30);
+  - 🟣 el reloj de presentación, con Ritmo Normal, Rápido y Directo (PR 2). Todavía no lo usa ninguna pantalla.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
 - ⬜ 👤 **E3. Escenario** dentro del juego.
 - ⬜ 👤 **E4. La Gran picada,** con su corte y la versión con movimiento reducido.

@@ -28,8 +28,12 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
 - **Las figuras son más grandes que su escala,** con un mínimo para que se lean de lejos: 20 px las rivales en la toma aérea y
   32 después; Peregrina, 36 y 44 [MUESTRA].
 - **Velocidades** [MUESTRA]: de 190 a 214 km/h de crucero y 314 en la picada.
-- **El ritmo está sin decidir.** El clip corre a 15 ticks por segundo, el tiempo real del motor. El juego muestra 10
-  (`apps/web/src/race/clock.ts:16`), y a ese ritmo todo se ve un tercio más lento. Se elige en E1.
+- **El ritmo es el real del motor: 15 filas por segundo** (dueño, 2026-12-30, después de probar los dos en su iPhone: a 10 «se ve
+  todo como en cámara lenta»). Está en `packages/race-view/src/presentation-clock.ts:35`. La vista de hoy sigue en 10
+  (`apps/web/src/race/clock.ts:16`) y no cambia.
+- **La consecuencia: las carreras duran un tercio menos que hoy.** Hasta que llega la última, con pausas y cámara lenta, las dos
+  de la Demo pasan de 107 a 72 s y de 111 a 75. Así, a ×1, el suelo pasa a la velocidad que dice el cartel. Lo que corre en
+  segundos de pantalla no se acorta: la parada de las habilidades, la pausa del impacto y la sacudida.
 
 ## 3. Lo que se inventa
 
@@ -77,7 +81,7 @@ pasos más rápido. En el apoyo, el dibujo cuelga del punto del suelo donde pis�
 
 Cuando el registro marca que una corredora empuja en el suelo, no da saltitos: hace **un mini vuelo veloz con propulsión, que
 avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibuja como un salto bajo
-(`apps/web/src/race/flight/stage.ts:676`); la nueva usa los mismos momentos.
+(`apps/web/src/race/flight/stage.ts:677`); la nueva usa los mismos momentos.
 
 - **Cuándo:** los tramos `hops` de `packages/race-view/src/flight-view.ts:355`, de 9 ticks y separados 12 de comienzo a comienzo
   (`:47-48`). Aparecen en la largada y, sobre todo, encadenados en la recta final: en `demo-sprint-7100` Peregrina hace cuatro.
@@ -194,9 +198,12 @@ esa parte.
 
 ## 11. Lo que todavía no está probado
 
-- **Nada corrió en un iPhone.** Las medidas son de un navegador en la nube, sin placa de video.
-- **La pista amplia ya corre dentro de Pixi** en una página de prueba, pero solo se vio en un navegador en la nube. Falta medir en el
-  iPhone la fluidez y la memoria de los ángulos y de las 44 imágenes de correr; si no entra, se usan menos ángulos.
+- **En el iPhone del dueño corrió una sola vez,** el 2026-12-30: abrió la página de prueba por el link y dijo que anda y se ve
+  bien. Faltan los números de fluidez (D6), la prueba de bloquear y volver (D7) y elegir 56 o 64 px. Las medidas que hay son de un
+  navegador en la nube, sin placa de video.
+- **Desde el artefacto no le funcionó.** La causa es [SIN VERIFICAR], y hay que encontrarla antes de sumar Pixi al archivo único.
+- **La pista amplia ya corre dentro de Pixi** en esa página de prueba. Falta medir en el iPhone la memoria de los ángulos y de las
+  44 imágenes de correr; si no entra, se usan menos ángulos.
 - **La largada, la recta final y la meta** no están en el clip.
 - **Solo Peregrina** tiene una cara probada a este tamaño.
 - **«Un ala sirve para todos los cuerpos»** se probó con dos cuerpos y un ala.
