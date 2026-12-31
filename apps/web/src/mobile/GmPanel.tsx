@@ -84,10 +84,14 @@ export function GmPanel({
       <summary className={s.heirT}>
         <b>{ui("ui.gm.title")}</b>
       </summary>
-      {/* the PvP tool's page (gm/pvp/main.tsx); its texts stay out of the players' build */}
+      {/* the pages of gm/pvp/main.tsx; their texts stay out of the players' build */}
       <p className={s.heirS}>
         <a id="m-gm-creador" href="#creador">
           PvP
+        </a>{" "}
+        ·{" "}
+        <a id="m-gm-medir" href="#medir">
+          FPS
         </a>
       </p>
       <p className={s.heirS} id="m-gm-energia">

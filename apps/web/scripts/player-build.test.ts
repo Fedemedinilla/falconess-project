@@ -5,20 +5,27 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { carriesPackage, mayShip, readPackage } from "../src/race/art/testing/package";
 
 /**
- * The PvP tool of the game-master build (`src/gm/pvp/`, owner 2026-12-26) adds nothing to the
- * players' builds: with every file of it broken they still build, and give the same files byte by
- * byte. The game-master build does carry it, and breaks with it, so the plugin that breaks it works.
+ * The pages of the game-master build (the PvP tool, `src/gm/pvp/`, owner 2026-12-26; the frame
+ * meter, `src/gm/fps/`, 2026-12-31) add nothing to the players' builds: with every file of them
+ * broken they still build, and give the same files byte by byte. The game-master build does carry
+ * them, and breaks with either, so the plugin that breaks them works.
  * None of the three carries the race art while it is provisional (ADR-0057 §6).
  */
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-const breakTool: Plugin = {
-  name: "break-the-pvp-tool",
+/** The folders of the pages, and an id only the code of each one writes. */
+const PAGES = [
+  ["/src/gm/pvp/", "pvp-importar"],
+  ["/src/gm/fps/", "fps-medir"],
+] as const;
+
+const breakPages = (...folders: string[]): Plugin => ({
+  name: "break-the-game-master-pages",
   enforce: "pre",
   load(id) {
-    if (id.includes("/src/gm/pvp/")) throw new Error(`the build reads ${id}`);
+    if (folders.some((f) => id.includes(f))) throw new Error(`the build reads ${id}`);
   },
-};
+});
 
 async function files(mode: string, plugins: Plugin[] = []): Promise<Map<string, string>> {
   const out = await build({ root, mode, plugins, logLevel: "silent", build: { write: false } });
@@ -30,8 +37,11 @@ async function files(mode: string, plugins: Plugin[] = []): Promise<Map<string, 
   return map;
 }
 
-/** An id only the tool's code writes. */
-const has = (m: Map<string, string>) => [...m.values()].some((c) => c.includes("pvp-importar"));
+/** The pages these files carry (`files` gives a page in base64). */
+const carried = (m: Map<string, string>) =>
+  PAGES.filter(([, id]) =>
+    [...m].some(([name, c]) => (name.endsWith(".html") ? atob(c) : c).includes(id)),
+  ).map(([folder]) => folder);
 
 const artAllowed = mayShip(RaceArtManifest.parse(readPackage("manifest.json")).state);
 /** The built files with race art that may not be published yet; `files` gives a page in base64. */
@@ -52,24 +62,28 @@ afterAll(() => {
 
 describe("the players' build", () => {
   it.each(["production", "artifact"])(
-    "%s: never reads the PvP tool",
+    "%s: never reads the pages of the game master",
     async (mode) => {
-      const [now, without] = await Promise.all([files(mode), files(mode, [breakTool])]);
+      const [now, without] = await Promise.all([
+        files(mode),
+        files(mode, [breakPages(...PAGES.map(([f]) => f))]),
+      ]);
       expect(now.size).toBeGreaterThan(0);
       expect([...now.keys()].sort()).toEqual([...without.keys()].sort());
       // by name: a changed file is not printed whole
       const changed = [...now].filter(([name, code]) => without.get(name) !== code);
       expect(changed.map(([name]) => name)).toEqual([]);
-      expect(has(now)).toBe(false);
+      expect(carried(now)).toEqual([]);
       expect(heldArt(now)).toEqual([]);
     },
     60_000,
   );
 
-  it("the game-master build does carry it", async () => {
+  it("the game-master build does carry them", async () => {
     const gm = await files("gm");
-    expect(has(gm)).toBe(true);
+    expect(carried(gm)).toEqual(PAGES.map(([folder]) => folder));
     expect(heldArt(gm)).toEqual([]);
-    await expect(files("gm", [breakTool])).rejects.toThrow("the build reads");
+    for (const [folder] of PAGES)
+      await expect(files("gm", [breakPages(folder)])).rejects.toThrow("the build reads");
   }, 60_000);
 });

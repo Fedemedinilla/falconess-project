@@ -398,3 +398,73 @@ test("the PvP table: eight race the course many times, and one race is watched (
   await expect(page.locator("#pvp-codigo-carriles li").nth(3)).toHaveText("C4 Rápida");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+])
+  test(`the frame meter measures the race, copies it, and a cut spoils it: ${size.width} × ${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(`${r.method()} ${new URL(r.url()).host}`));
+    // four seconds and not sixty; the report says it is only a test
+    await page.goto("./?prueba=4#medir");
+    const go = page.locator("#fps-medir");
+    const verdict = page.locator("#fps-veredicto");
+    const race = page.locator("#fps-vuelo");
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan [1-4] s$/);
+    // near the end of the race, playing, whole on the screen and out of reach
+    await expect.poll(async () => Number(await race.getAttribute("data-row"))).toBeGreaterThan(900);
+    await expect(page.locator("#fps-vuelo-tarjeta")).toHaveCount(0);
+    await expect(page.locator("#fps-ver-fpv")).toBeDisabled();
+    const box = await page.locator("#fps-vuelo-lienzo").boundingBox();
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
+    // this machine may not pass D6: what matters is that it counts
+    await expect(verdict).toHaveAttribute("data-veredicto", /^run\.(pass|fail|capped)$/);
+    await expect(verdict).toBeInViewport();
+    await page.click("#fps-copiar");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(/PRUEBA de 4 s/);
+    expect(copied).toMatch(/Carrera: demo-sprint-7100, \d+ filas/);
+    expect(copied).toMatch(
+      /Medición 1 \(\d\d:\d\d, vista lateral, lienzo \d+ × \d+\): .*Recta final: \d+ cuadros/,
+    );
+    expect(copied).toContain(`Pantalla: ${size.width} × ${size.height}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
+
+    // the page stops without a word, as in the owner's iPhone: that one does not count
+    const freeze = () => {
+      const from = performance.now();
+      while (performance.now() - from < 1800);
+    };
+    const reason = page.locator("#fps-motivo");
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await page.evaluate(freeze);
+    await expect(verdict).toHaveAttribute("data-veredicto", "run.bad");
+    await expect(reason).toContainText("se detuvo");
+    // nor does one where the view or the size of the race change
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await page.locator("#fps-vista-fpv").evaluate((b: HTMLElement) => b.click());
+    await expect(reason).toContainText("Cambió la vista");
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await page.setViewportSize({ width: size.width - 20, height: size.height });
+    await expect(reason).toContainText("cambió de tamaño");
+    await expect(page.locator("#fps-tres")).toHaveText("van 1 de 3");
+
+    // her own eyes are another view: another series
+    await page.setViewportSize(size);
+    await page.click("#fps-ver-fpv");
+    await expect(go).toHaveText("Medir 4 segundos");
+    await go.click();
+    await expect(page.locator("#fps-visor")).toBeVisible();
+    await expect(page.getByLabel("Resultado completo")).toHaveValue(/vista primera persona/);
+    // the page only reads its own files
+    expect(asked.filter((r) => !/^GET (127\.0\.0\.1|fonts\.)/.test(r))).toEqual([]);
+  });
