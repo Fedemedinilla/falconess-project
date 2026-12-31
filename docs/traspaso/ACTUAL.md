@@ -197,6 +197,9 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de qué cuerpo usan las corredoras se decidió por: el ágil, de 3,3 cabezas (Federico, sobre las muestras, 31/12/2026).
 - En la pregunta de las picadas se decidió por: una propia para cada Falconess, ámbar en zigzag Peregrina, verde y recta Caracara, celeste con dos líneas finas Cernícala (Federico, 30/12/2026; aprobadas el 31/12/2026).
 - En la pregunta de cómo entra el arte de carrera se decidió por: el plan del paquete (Federico, card, 31/12/2026).
+- En la pregunta de cuántos tamaños lleva cada corredora se decidió por: cinco y no diez (Federico, 31/12/2026).
+- En la pregunta de mostrar la carrera nueva antes de terminar el arte se decidió por: sí, como botón de prueba en la demo, al terminar E1 (Federico, 31/12/2026).
+- En la pregunta de cuándo sumar Pixi se decidió por: esperar los 14 días, sin excepciones en `minimumReleaseAgeExclude`; se instala desde el 1/1/2027 a las 17:32 de Buenos Aires (Federico, vía el Manager, 31/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 

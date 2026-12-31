@@ -59,13 +59,22 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   compilar. El control no se afloja. Una prueba prohíbe usar el cargador de Pixi (`Assets.load` y parecidos): las
   texturas llegan como imágenes ya importadas por Vite.
 - **Sin `eval`.** Se importa `pixi.js/unsafe-eval`, el módulo de Pixi para páginas que no lo permiten. Sin él, Pixi no
-  arrancó con una CSP estricta. La CSP real de la página publicada en claude.ai es [SIN VERIFICAR].
+  arrancó con una CSP estricta. La página publicada en claude.ai sí permite `eval`, y no deja pedir datos a
+  otros sitios, salvo a los de Google Fonts (cabecera leída el 2026-12-31). El módulo se importa igual, por si otro visor
+  no lo permite.
 - **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:31` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
   guarda lee también `presentation-clock.ts` y lo que importa, pero no el resto de `packages/race-view`.
 - **14 días de espera** (`pnpm-workspace.yaml:10`). La 8.24.0 se publicó el 2026-12-18 a las 20:32 UTC, así que se puede
   agregar desde el **2027-01-01 a las 17:32 de Buenos Aires**. No se usa la lista de excepciones.
 - **Animaciones y capas.** Los temporizadores siguen a ADR-0017: se frenan con la pestaña oculta. Con movimiento reducido no
   hay destello, sacudida ni cámara lenta.
+
+- **El visor puede abrir la página en un marco sin medida** (2026-12-31). La página de prueba, un solo archivo con Pixi, le
+  anduvo al dueño por el link y no desde el artefacto. La versión siguiente le abrió también en el artefacto del iPhone. En
+  una copia local del visor, la primera daba errores si el marco nacía escondido o con alto cero, aunque en Chromium se recuperaba
+  al mostrarlo. La segunda espera a que tenga medida y no da ninguno. Es la causa más probable y no está probada: del iPhone
+  no hay registro de la falla. La
+  vista nueva espera la medida, y una prueba la abre en un marco escondido y en uno de alto cero.
 
 ## Cómo se comprueba
 
@@ -82,7 +91,8 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   reserva 0,4 MB.
 - El primer dibujo de Pixi tardó de 350 a 560 ms con el CPU ×4. Se prepara mientras se ve la tarjeta previa.
 - Quedan tres vistas para mantener. Lo que se agregue al registro se tiene que ver en las tres o decir por qué no.
-- Todas esas medidas son de un navegador en la nube sin placa de video. En un iPhone no se probó nada.
+- Todas esas medidas son de un navegador en la nube sin placa de video. En el iPhone del dueño la página de prueba abre y anda; la
+  fluidez todavía no se midió ahí.
 
 ## Alternativas descartadas
 

@@ -114,9 +114,9 @@ la fábrica.
 - **Una Falconess con aspecto propio conserva su cuerpo y el ala con que está dibujada,** aunque lleve otro bastidor. El cuerpo y el
   ala son un solo dibujo, y cambiarla por un cuerpo común la volvería irreconocible. `runnerLook`
   (`apps/web/src/race/art/look.ts`) avisa en `standIns` qué no pudo dibujar como se pidió.
-- **Cinco escalones de tamaño y no diez, a confirmar.** Con diez, el conjunto completo pesa 8,9 MB de láminas; con cinco, 4,8. Al
+- **Cinco escalones de tamaño y no diez** (dueño, 2026-12-31). Con diez, el conjunto completo pesa 8,9 MB de láminas; con cinco, 4,8. Al
   cambiar de escalón el salto es de 19 % en vez de 10. En doce segundos de la carrera 7100 se ven 21 cambios de unos 7 píxeles
-  del juego con cinco, y 45 de unos 3 con diez. El dueño todavía no vio esa comparación en movimiento.
+  del juego con cinco, y 45 de unos 3 con diez. Pasar a diez es volver a exportar, y no entra en el tope.
 
 **Qué controla `pnpm test`**
 
@@ -134,6 +134,15 @@ la fábrica.
 
 Los píxeles los controla la fábrica: abrir un WebP desde Node pide una dependencia nueva. Un dibujo que usa un número fuera de su
 paleta, por ejemplo, se frena allá, y la huella prueba que el archivo es el que pasó.
+
+**El botón de prueba** (dueño, 2026-12-31)
+
+Cambia el punto 6. Al terminar E1, la demo puede llevar el arte provisorio, con estas condiciones:
+
+- Se abre solo con un botón que dice que es una prueba. La carrera de siempre sigue por defecto hasta E8.
+- El paquete sigue marcado como provisorio: el botón no aprueba ninguna pieza.
+- Lo habilita el PR que suma el botón, no antes. Hasta ese PR, `PROVISIONAL_ART_IN_APP` queda en no.
+- Ese PR cambia también el control: en vez de dejar pasar cualquier uso, prueba que solo la vista de la prueba lee el paquete.
 
 **Qué falta decidir**
 
