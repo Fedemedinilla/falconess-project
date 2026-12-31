@@ -8,11 +8,13 @@ import {
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { demoRace } from "./field.js";
-import { type FlightModel, flightModel, orderAt, positionAt } from "./flight-view.js";
+import { type FlightModel, flightModel, lineAt, orderAt, positionAt } from "./flight-view.js";
 import {
+  type ClockState,
   clockStateAt,
   type PresentationClock,
   presentationClock,
+  SHAKE_S,
   timeAtRow,
 } from "./presentation-clock.js";
 import {
@@ -53,12 +55,12 @@ function race(falconessId: string, courseId: string, n: number) {
 }
 type Race = ReturnType<typeof race>;
 /** Races where someone who flew on the near side once came up to the lens. */
-const lens = [
+const lens: readonly (readonly [string, string, number])[] = [
   ["caracara", "ridge", 201],
   ["caracara", "ridge", 311],
   ["peregrina", "sprint", 315],
   ["eleonora", "breakaway", 319],
-] as const;
+];
 
 const demo = [race("peregrina", "sprint", 7100), race("peregrina", "sprint", 19028)];
 const races = [
@@ -164,6 +166,38 @@ describe("the runners on the course", () => {
             expect(drawnHeight(stage, t.lane, e.tick + 1)).toBeLessThan(0.01);
   });
 
+  it("fly on the far side when the log has them inside, and on the near side outside", () => {
+    let inside = 0;
+    let outside = 0;
+    for (const { model, stage } of races)
+      for (const t of model.tracks)
+        for (let row = 30; row < t.finishRow; row += 5) {
+          // settled in her line and at her height, and before the places of the home straight
+          const lines = [row - 12, row - 6, row, row + 6, row + 12].map((q) => lineAt(t, q));
+          if (new Set(lines).size > 1 || drawnMetres(stage, t.lane, row) > stage.path.length / 2)
+            continue;
+          if ([row - 12, row, row + 12].some((q) => drawnHeight(stage, t.lane, q) < 20)) continue;
+          const chase = stage.runners[t.lane]?.chase ?? 0;
+          const side = lines[0] === 0 ? 4 : -4;
+          expect(drawnLateral(stage, t.lane, row) - chase).toBeCloseTo(side, 1);
+          if (side > 0) inside++;
+          else outside++;
+        }
+    expect(Math.min(inside, outside)).toBeGreaterThan(20);
+  });
+
+  it("open a gap past the line: who finished later is never on top of the one before her", () => {
+    for (const { name, model, stage } of races) {
+      const order = orderAt(model, model.rows);
+      order.forEach((lane, i) => {
+        const before = order[i - 1];
+        if (before === undefined || finishOf(model, lane) + 5 > model.rows) return;
+        const gap = drawnMetres(stage, before, model.rows) - drawnMetres(stage, lane, model.rows);
+        expect(gap, `${name} place ${i + 1}`).toBeGreaterThan(1.499);
+      });
+    }
+  });
+
   it("go up and come down a jump without a leap", () => {
     let jumps = 0;
     for (const { name, model, stage } of races)
@@ -210,7 +244,14 @@ describe("the camera", () => {
   });
 
   // one test per race: together they take over 2 s, too near the limit of 5 on a loaded machine
-  const everyone = [...races.map((r) => () => r), ...lens.map((of) => () => race(...of))];
+  const everyone = [
+    ...races.map((r) => () => r),
+    ...lens.map(
+      ([id, course, n]) =>
+        () =>
+          race(id, course, n),
+    ),
+  ];
   for (const [i, load] of everyone.entries())
     it(`follows any of the eight and nobody covers the picture (race ${i + 1})`, () => {
       const r = load();
@@ -336,10 +377,131 @@ describe("the camera", () => {
         expect(y).toBeGreaterThan(size.top + 25);
         expect(y).toBeLessThan(size.height - 40);
       }
+    // a wide buffer spreads the frame: she goes 1.35 times as far from its middle
+    const row = 300;
+    const wide = shotOf(r, plan, row, { width: 420, height: SIZE.height });
+    expect(wide[0] - 210).toBeCloseTo((shotOf(r, plan, row)[0] - 117) * 1.35, 0);
+  });
+
+  it("stays over the ground on a hill steeper than any of the courses", () => {
+    for (const { name, stage, lane, model } of races.slice(1, 5)) {
+      const { path } = stage;
+      const z = path.z.map((_, i) => i * path.step * 0.35);
+      const plan = cameraPlan({ ...stage, path: { ...path, z } }, { reduced: false });
+      for (let row = 0; row < finishOf(model, lane); row += 5) {
+        const { origin } = cameraAt(plan, still(row), SIZE);
+        let best = Number.POSITIVE_INFINITY;
+        let ground = 0;
+        path.x.forEach((x, i) => {
+          const d = Math.hypot(x - origin[0], (path.y[i] ?? 0) - origin[1]);
+          if (d >= best) return;
+          best = d;
+          ground = z[i] ?? 0;
+        });
+        expect(origin[2] - ground, `${name} row ${row}`).toBeGreaterThan(3);
+      }
+    }
+  });
+
+  it("opens from afar at the start and in her first long flight, and not with reduced motion", () => {
+    for (const r of demo) {
+      const { plan } = filmed(r);
+      const calm = cameraPlan(r.stage, { reduced: true });
+      const far = (p: CameraPlan, row: number) => distanceTo(r, cameraAt(p, still(row), SIZE), row);
+      expect(far(plan, 0)).toBeGreaterThan(75);
+      expect(far(plan, 30)).toBeLessThan(52);
+      expect(far(calm, 0)).toBeLessThan(52);
+      const [open = -1, end = -1] = plan.cuts;
+      const flight = plan.flights[0];
+      expect(open).toBeGreaterThan(flight?.up ?? Number.POSITIVE_INFINITY);
+      expect(end).toBeLessThan(flight?.fall ?? 0);
+      // it cuts to a camera over her and glides in; the flight itself is seen from below
+      expect(above(r, cameraAt(plan, still(open), SIZE), open)).toBeGreaterThan(30);
+      expect(above(r, cameraAt(plan, still(open - 1), SIZE), open - 1)).toBeLessThan(0);
+      expect(above(r, cameraAt(calm, still(open), SIZE), open)).toBeLessThan(0);
+    }
+  });
+
+  it("gets over her in the dives she plans, not in a fall, and she gets away by her own lag", () => {
+    let falls = 0;
+    for (const r of races)
+      for (const { lane } of r.model.tracks) {
+        const stage = raceStage(r.model, r.stage.path, r.lane, lane);
+        const plan = cameraPlan(stage, { reduced: false, lag: 0 });
+        const lagged = cameraPlan(stage, { reduced: false, lag: 30 });
+        const calm = cameraPlan(stage, { reduced: true, lag: 30 });
+        const seen = { ...r, stage, lane };
+        for (const f of plan.flights) {
+          if (f.height < 50 || f.land - f.fall < 5) continue;
+          const row = f.fall + 1;
+          const at = `${r.name} lane ${lane} row ${row}`;
+          const up = above(seen, cameraAt(plan, still(row), SIZE), row);
+          if (f.planned) {
+            expect(up, at).toBeGreaterThan(15);
+            expect(above(seen, cameraAt(calm, still(row), SIZE), row), at).toBeLessThan(up - 10);
+          } else {
+            falls++;
+            expect(up, at).toBeLessThan(0);
+          }
+          const away = f.land + 9;
+          if (!f.planned || away > finishOf(r.model, lane) - 50) continue;
+          const x = (p: CameraPlan) => shotOf(seen, p, away)[0];
+          expect(x(lagged) - x(plan), at).toBeGreaterThan(25);
+          expect(x(lagged) - x(plan), at).toBeLessThan(31);
+        }
+      }
+    expect(falls).toBeGreaterThan(0);
+  });
+
+  it("pushes with each of her hops: closer, leaning, and she darts ahead in the picture", () => {
+    for (const r of demo) {
+      const { plan } = filmed(r);
+      const calm = cameraPlan(r.stage, { reduced: true });
+      const [hop = 0] = r.model.tracks[r.lane]?.hops.find(([from]) => from > 100) ?? [];
+      const leanAt = (p: CameraPlan, row: number) => cameraAt(p, still(row), SIZE).right[2];
+      expect(leanAt(plan, hop)).toBe(0);
+      expect(Math.abs(leanAt(plan, hop + 2))).toBeGreaterThan(0.02);
+      expect(leanAt(calm, hop + 2)).toBe(0);
+      const near = (row: number) => distanceTo(r, cameraAt(plan, still(row), SIZE), row);
+      expect(near(hop + 2)).toBeLessThan(near(hop) * 0.9);
+      expect(shotOf(r, plan, hop + 6)[0] - shotOf(r, plan, hop)[0]).toBeGreaterThan(4);
+    }
+  });
+
+  it("sways in a flight, and holds her still with reduced motion", () => {
+    for (const r of demo) {
+      const { plan } = filmed(r);
+      const calm = cameraPlan(r.stage, { reduced: true });
+      const from = plan.cuts[1] ?? 0;
+      // px up and down beyond the way from the first to the last
+      const sway = (p: CameraPlan) => {
+        const ys = Array.from({ length: 34 }, (_, i) => shotOf(r, p, from + 6 + i)[1]);
+        const steps = ys.map((y, i) => Math.abs(y - (ys[i - 1] ?? y)));
+        const way = Math.abs((ys.at(-1) ?? 0) - (ys[0] ?? 0));
+        return steps.reduce((sum, q) => sum + q, 0) - way;
+      };
+      expect(sway(plan)).toBeGreaterThan(10);
+      expect(sway(calm)).toBeLessThan(2);
+    }
+  });
+
+  it("shakes and doubles the pixels at an impact, by its strength, and not with reduced motion", () => {
+    const [r] = demo;
+    if (r === undefined) throw new Error("no demo");
+    const { plan } = filmed(r);
+    const calm = cameraPlan(r.stage, { reduced: true });
+    const hit = (shake: number, shakeAmp: number) => ({ ...still(707), shake, shakeAmp });
+    expect(cameraAt(plan, hit(SHAKE_S, 5), SIZE)).toMatchObject({ shake: [-1, 3], punch: true });
+    expect(cameraAt(plan, hit(SHAKE_S - 0.04, 5), SIZE).shake).toEqual([2, -3]);
+    expect(cameraAt(plan, hit(SHAKE_S, 10), SIZE).shake).toEqual([-2, 6]);
+    expect(cameraAt(plan, still(707), SIZE)).toMatchObject({ shake: [0, 0], punch: false });
+    // the clock gives no shake with reduced motion; the camera does not depend on that
+    expect(cameraAt(calm, hit(SHAKE_S, 5), SIZE)).toMatchObject({ shake: [0, 0], punch: false });
   });
 
   it("no post moves more than half its spacing in a frame, unless the camera itself swings", () => {
     let worst = 0;
+    let measured = 0;
     for (const r of demo) {
       const { plan, shots } = filmed(r);
       const { posts } = r.mesh;
@@ -366,9 +528,11 @@ describe("the camera", () => {
             const [f, g] = [a.cam.forward, b.cam.forward];
             const swing = Math.hypot(f[0] - g[0], f[1] - g[1], f[2] - g[2]) * b.cam.focal;
             worst = Math.max(worst, (moved - swing) / spacing);
+            measured++;
           }
       });
     }
+    expect(measured).toBeGreaterThan(20_000);
     expect(worst).toBeLessThan(0.5);
   });
 
@@ -393,6 +557,28 @@ describe("the camera", () => {
     expect(costs[Math.floor(costs.length / 2)]).toBeLessThan(0.5);
   });
 });
+
+/** The state of the clock at a row with nothing going on. */
+function still(row: number): ClockState {
+  return { row, slow: false, skill: null, impact: false, shake: 0, shakeAmp: 0 };
+}
+
+type Seen = { stage: RaceStage; lane: number };
+
+/** Metres from the camera to the runner it follows, and how much higher than her feet it is. */
+function distanceTo({ stage, lane }: Seen, { origin }: RaceCamera, row: number): number {
+  const p = runnerPoint(stage, lane, row);
+  return Math.hypot(origin[0] - p.x, origin[1] - p.y, origin[2] - p.z);
+}
+function above({ stage, lane }: Seen, { origin }: RaceCamera, row: number): number {
+  return origin[2] - runnerPoint(stage, lane, row).z;
+}
+
+/** Where she is in the picture at a row. */
+function shotOf({ stage, lane }: Seen, plan: CameraPlan, row: number, size = SIZE) {
+  const p = runnerPoint(stage, lane, row);
+  return project(cameraAt(plan, still(row), size), p.x, p.y, p.z);
+}
 
 function clockAt(r: Race, row: number) {
   const clock = clockOf(r);
