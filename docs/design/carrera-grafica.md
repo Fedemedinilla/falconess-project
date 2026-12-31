@@ -43,7 +43,7 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
 El registro no trae todo lo que se dibuja. Esto se decide una sola vez, igual para el mismo instante, y nunca cambia un puesto:
 
 - el lugar de cada corredora a lo ancho cuando corre por el suelo;
-- la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:491`); la muestra usó 20, 36
+- la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:501`); la muestra usó 20, 36
   y 54 m dibujados;
 - la forma de correr de cada una: el largo del paso, los brazos y la postura (§5);
 - la inclinación en el aire y la pose con que cae;
@@ -129,7 +129,7 @@ Cuando el registro marca que una corredora empuja en el suelo, no da saltitos: h
 avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibuja como un salto bajo
 (`apps/web/src/race/flight/stage.ts:677`); la nueva usa los mismos momentos.
 
-- **Cuándo:** los tramos `hops` de `packages/race-view/src/flight-view.ts:355`, de 9 ticks y separados 12 de comienzo a comienzo
+- **Cuándo:** los tramos `hops` de `packages/race-view/src/flight-view.ts:365`, de 9 ticks y separados 12 de comienzo a comienzo
   (`:47-48`). Aparecen en la largada y, sobre todo, encadenados en la recta final: en `demo-sprint-7100` Peregrina hace cuatro.
 - **Cómo:** apoya y empuja, encienden las toberas, avanza casi horizontal con las alas en flecha, apoya y enciende el siguiente. La
   altura sube y baja poco: no hay parábola.
@@ -248,7 +248,7 @@ otra que pierde por 0,01 s (`demo-sprint-19028`). Los umbrales son [PROPUESTA]. 
 | D5  | Al lado de la vista de hoy, la siente más rápida                                                                                                         | Sí          |
 | D6  | En su iPhone, 60 s con 17 ms de mediana entre cuadros y 20 ms o menos en el 95 %; tres carreras seguidas sin que empeore más de 20 %                     | Sí          |
 | D7  | Vuelve bien después de bloquear el teléfono o cambiar de app                                                                                             | Sí          |
-| D8  | La cinta coincide siempre con `orderAt` (`packages/race-view/src/flight-view.ts:528`), y el mismo instante da la misma imagen al saltar o rebobinar      | Sí          |
+| D8  | La cinta coincide siempre con `orderAt` (`packages/race-view/src/flight-view.ts:538`), y el mismo instante da la misma imagen al saltar o rebobinar      | Sí          |
 | D9  | El arte pesa 1,2 MB o menos, el archivo único compila y no hay piezas sin aprobar, salvo la prueba de Caracara, marcada como provisoria y fuera del peso | Sí          |
 | D10 | Reconoce a Caracara, hecha con los mismos comandos y todavía con arte provisorio                                                                         | Sí          |
 

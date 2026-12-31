@@ -17,7 +17,7 @@ profundidad.
 
 El dibujo tampoco se puede llevar a un instante con seguridad: la cámara lenta, la pausa del impacto, la sacudida y la
 parada de las habilidades se acumulan cuadro a cuadro (`FlightReplay.tsx:516-569`). Los datos sí se leen por instante: posición,
-velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/flight-view.ts:459-528`.
+velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/flight-view.ts:469-538`.
 
 ## Decisión
 
@@ -81,7 +81,7 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 
 ## Cómo se comprueba
 
-- El orden en pantalla es el de `orderAt` (`packages/race-view/src/flight-view.ts:528`) en todo instante. No se exige un evento
+- El orden en pantalla es el de `orderAt` (`packages/race-view/src/flight-view.ts:538`) en todo instante. No se exige un evento
   `pass` por cada pasada: el registro solo lo escribe en el aire o en el impulso de la picada, y si se sostiene 8 ticks
   (`packages/schema/src/race.ts:523-527`).
 - Saltar, reproducir y rebobinar hasta el mismo instante dan la misma imagen, con el mismo Chromium.

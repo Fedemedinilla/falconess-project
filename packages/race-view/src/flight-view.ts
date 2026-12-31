@@ -273,6 +273,16 @@ export function flightModel(log: RaceLog): FlightModel | null {
     );
     const boosting = boostingOf(fr.tick, col?.boost ?? [], rows);
 
+    // jumps: jumpOk → landing with no takeoff in between (an arc, not a band)
+    const jumps: [number, number][] = [];
+    for (const j of ev) {
+      if (j.kind !== "jumpOk") continue;
+      const land = ev.find((e) => e.kind === "landing" && e.tick > j.tick);
+      if (land === undefined || land.tick - j.tick > 90) continue;
+      if (takeoffs.some((e) => e.tick >= j.tick && e.tick <= land.tick)) continue;
+      jumps.push([j.tick + 1, land.tick + 1]);
+    }
+
     // altitude keyframes: each band change, the transition as long as the log's climb or fall
     const knocks = ev
       .filter((e) => e.kind === "lineChange" && e.cause === "knock")
@@ -285,12 +295,22 @@ export function flightModel(log: RaceLog): FlightModel | null {
       }
       return c;
     };
-    const altKeys: [number, number][] = [[0, band[0] ?? 0]];
+    // she leaves the ground at the row of a jump: its arc is not a band to climb to beforehand
+    const jumped = new Set(ev.filter((e) => e.kind === "jumpOk").map((e) => e.tick + 1));
+    const drawn = (r: number) => (jumps.some(([a, z]) => r >= a && r < z) ? 0 : (band[r] ?? 0));
+    const altKeys: [number, number][] = [[0, drawn(0)]];
     let last = 0;
-    let prev = band[0] ?? 0;
+    let prev = drawn(0);
     for (let r = 1; r <= rows; r++) {
-      const b = band[r] ?? 0;
+      const b = drawn(r);
       if (b === prev) continue;
+      if (prev === 0 && jumped.has(r)) {
+        // a jump that ends in a takeoff: up to the low band from here
+        last = Math.min(rows, r + climbAt(r));
+        altKeys.push([r, 0], [last, b]);
+        prev = b;
+        continue;
+      }
       const up = b > prev;
       let w = up
         ? climbAt(r)
@@ -306,16 +326,6 @@ export function flightModel(log: RaceLog): FlightModel | null {
       prev = b;
     }
     altKeys.push([rows, prev]);
-
-    // jumps: jumpOk → landing with no takeoff in between (an arc, not a band)
-    const jumps: [number, number][] = [];
-    for (const j of ev) {
-      if (j.kind !== "jumpOk") continue;
-      const land = ev.find((e) => e.kind === "landing" && e.tick > j.tick);
-      if (land === undefined || land.tick - j.tick > 90) continue;
-      if (takeoffs.some((e) => e.tick >= j.tick && e.tick <= land.tick)) continue;
-      jumps.push([j.tick + 1, land.tick + 1]);
-    }
 
     // phases
     const P = new Uint8Array(rows + 1);

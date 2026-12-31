@@ -114,6 +114,25 @@ describe("flightModel (the side view of a v3 race, from the log only)", () => {
     }
   });
 
+  it("leaves the ground at the row of the jump, not before, and comes down along its arc", () => {
+    let jumps = 0;
+    for (const [name, log] of goldens)
+      for (const t of flightModel(log)?.tracks ?? [])
+        for (const e of t.events) {
+          if (e.kind !== "jumpOk") continue;
+          jumps++;
+          const from = e.tick + 1;
+          const at = `${name} lane ${t.lane} row ${from}`;
+          for (let row = from - 8; row <= from; row += 0.5)
+            if ((t.band[Math.floor(row) - 1] ?? 0) === 0) expect(altitudeAt(t, row), at).toBe(0);
+          const land = t.jumps.find(([a]) => a === from)?.[1] ?? from + 4;
+          // an arc climbs 0.12 bands a row at most, and a takeoff out of a jump about 0.35
+          for (let row = from; row <= land; row += 0.5)
+            expect(Math.abs(altitudeAt(t, row + 0.5) - altitudeAt(t, row)), at).toBeLessThan(0.2);
+        }
+    expect(jumps).toBeGreaterThan(20);
+  });
+
   it("puts ground hops only on boosting ground rows, never closer than 12 ticks", () => {
     let hops = 0;
     for (const [, log] of goldens) {

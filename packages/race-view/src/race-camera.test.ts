@@ -142,8 +142,23 @@ describe("the runners on the course", () => {
     for (const { model, stage } of races)
       for (const t of model.tracks)
         for (const e of t.events)
-          if (e.kind === "touchdown")
+          if (e.kind === "touchdown" || e.kind === "jumpOk" || e.kind === "landing")
             expect(drawnHeight(stage, t.lane, e.tick + 1)).toBeLessThan(0.01);
+  });
+
+  it("go up and come down a jump without a leap", () => {
+    let jumps = 0;
+    for (const { name, model, stage } of races)
+      for (const { lane, jumps: arcs } of model.tracks)
+        for (const [from, land] of arcs) {
+          jumps++;
+          for (let row = from - 8; row < land + 8; row += 0.5) {
+            const step = drawnHeight(stage, lane, row + 0.5) - drawnHeight(stage, lane, row);
+            // the steepest arc: 20 m in the middle of 35 rows
+            expect(Math.abs(step), `${name} lane ${lane} row ${row}`).toBeLessThan(1.2);
+          }
+        }
+    expect(jumps).toBeGreaterThan(20);
   });
 });
 
