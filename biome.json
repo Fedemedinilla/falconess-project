@@ -8,6 +8,7 @@
       "!**/node_modules",
       "!tests/golden/**/*.json",
       "!apps/cli/src/race/__fixtures__/logs",
+      "!apps/web/src/race/art/demo",
       "!docs/design/prototipo",
       "!apps/web/public/historia/index.html"
     ]
