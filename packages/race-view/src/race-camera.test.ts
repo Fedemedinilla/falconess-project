@@ -233,12 +233,8 @@ describe("the camera", () => {
       const { shots } = filmed(r);
       for (const { row, x, y, depth } of shots) {
         if (row > finishOf(r.model, r.lane)) continue;
-        const at = `${r.name} row ${row}: ${x}, ${y}`;
-        expect(depth, at).toBeGreaterThan(30);
-        expect(x, at).toBeGreaterThan(40);
-        expect(x, at).toBeLessThan(194);
-        expect(y, at).toBeGreaterThan(85);
-        expect(y, at).toBeLessThan(400);
+        if (depth < 30 || x < 40 || x > 194 || y < 85 || y > 400)
+          expect.fail(`${r.name} row ${row}: ${x}, ${y}, ${depth} away`);
       }
     }
   });
@@ -312,16 +308,8 @@ describe("the camera", () => {
   it("never goes under the ground", () => {
     for (const r of races)
       for (const { row, cam } of filmed(r).shots.filter((_, i) => i % 6 === 0)) {
-        const { path } = r.stage;
-        let best = Number.POSITIVE_INFINITY;
-        let ground = 0;
-        path.x.forEach((x, i) => {
-          const d = Math.hypot(x - cam.origin[0], (path.y[i] ?? 0) - cam.origin[1]);
-          if (d >= best) return;
-          best = d;
-          ground = path.z[i] ?? 0;
-        });
-        expect(cam.origin[2] - ground, `${r.name} row ${row}`).toBeGreaterThan(3);
+        const clear = cam.origin[2] - groundUnder(r.stage.path, cam);
+        expect(clear, `${r.name} row ${row}`).toBeGreaterThan(3);
       }
   });
 
@@ -389,16 +377,9 @@ describe("the camera", () => {
       const z = path.z.map((_, i) => i * path.step * 0.35);
       const plan = cameraPlan({ ...stage, path: { ...path, z } }, { reduced: false });
       for (let row = 0; row < finishOf(model, lane); row += 5) {
-        const { origin } = cameraAt(plan, still(row), SIZE);
-        let best = Number.POSITIVE_INFINITY;
-        let ground = 0;
-        path.x.forEach((x, i) => {
-          const d = Math.hypot(x - origin[0], (path.y[i] ?? 0) - origin[1]);
-          if (d >= best) return;
-          best = d;
-          ground = z[i] ?? 0;
-        });
-        expect(origin[2] - ground, `${name} row ${row}`).toBeGreaterThan(3);
+        const cam = cameraAt(plan, still(row), SIZE);
+        const clear = cam.origin[2] - groundUnder(plan.stage.path, cam);
+        expect(clear, `${name} row ${row}`).toBeGreaterThan(3);
       }
     }
   });
@@ -428,8 +409,8 @@ describe("the camera", () => {
       for (const { lane } of r.model.tracks) {
         const stage = raceStage(r.model, r.stage.path, r.lane, lane);
         const plan = cameraPlan(stage, { reduced: false, lag: 0 });
-        const lagged = cameraPlan(stage, { reduced: false, lag: 30 });
-        const calm = cameraPlan(stage, { reduced: true, lag: 30 });
+        const lagged = { ...plan, lag: 30 };
+        const calm = { ...plan, reduced: true };
         const seen = { ...r, stage, lane };
         for (const f of plan.flights) {
           if (f.height < 50 || f.land - f.fall < 5) continue;
@@ -561,6 +542,21 @@ describe("the camera", () => {
 /** The state of the clock at a row with nothing going on. */
 function still(row: number): ClockState {
   return { row, slow: false, skill: null, impact: false, shake: 0, shakeAmp: 0 };
+}
+
+/** The height of the course at the point of its centre line nearest to the camera. */
+function groundUnder(path: RaceStage["path"], { origin }: RaceCamera): number {
+  let best = Number.POSITIVE_INFINITY;
+  let nearest = 0;
+  for (let i = 0; i < path.x.length; i++) {
+    const dx = (path.x[i] ?? 0) - origin[0];
+    const dy = (path.y[i] ?? 0) - origin[1];
+    const d = dx * dx + dy * dy;
+    if (d >= best) continue;
+    best = d;
+    nearest = i;
+  }
+  return path.z[nearest] ?? 0;
 }
 
 type Seen = { stage: RaceStage; lane: number };
