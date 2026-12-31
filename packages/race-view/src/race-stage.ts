@@ -10,7 +10,7 @@ import { DRAWN_SCALE, type Point, type TrackPath, trackPoint } from "./track-pat
 /**
  * Where the eight stand in the pixel view at a row of the race (carrera-grafica.md §3). Metres,
  * band and line come from the log. What the log does not say is made up here, once per race and
- * the same for the same row: the place across the ground, the height inside and between bands, and
+ * followed runner and the same for the same row: the place across the ground, the height inside and between bands, and
  * how they run on past the line. None of it changes a place: along the track they stand in the
  * order of `orderAt` at every instant.
  */
@@ -26,6 +26,13 @@ export const BAND_HEIGHT: readonly [number, number, number, number] = [0, 20, 36
  */
 const CHASE = { her: -9, others: [1, 14, 44, 38, 26, 8, -26] };
 const HOME = { her: -9, others: [11, 0, 27.5, 37, 16.5, 22, 4] };
+/**
+ * The camera chases from the near side and is framed for her place: from it, whoever ran between
+ * the two would cover the picture. So the runner it follows takes the player's place, and the
+ * player hers; the other six stay where they were.
+ */
+type Places = { chase: number; home: number };
+
 /** They change from one to the other over these drawn metres, up to the final straight. */
 const DRIFT = 450;
 /** In the air the line of the log shows: inside is the far side. She takes about 4 rows to move. */
@@ -46,6 +53,8 @@ const FINISH_OPENS = 0.3;
 export type RaceStage = {
   readonly path: TrackPath;
   readonly model: FlightModel;
+  /** The runner the camera follows. */
+  readonly followed: number;
   /** Per lane: places across the track, drawn heights (one per half row) and the coast. */
   readonly runners: readonly StageRunner[];
 };
@@ -109,16 +118,34 @@ function heightsOf(t: FlightTrack, rows: number): Float64Array {
   return out.map((h, i) => h + 0.35 * smoothstep(1, 8, h) * ((soft[i] ?? h) - h));
 }
 
-/** The race set on its course, once per log. `playerLane` runs clear of the others (−1: none). */
-export function raceStage(model: FlightModel, path: TrackPath, playerLane: number): RaceStage {
+/** The places of the eight across the track, by lane, seen by the camera that follows `followed`. */
+function placesOf(model: FlightModel, player: number, followed: number): Places[] {
+  const others = model.tracks.filter((t) => t.lane !== player).map((t) => t.lane);
+  const places = model.tracks.map(({ lane }): Places => {
+    const k = others.indexOf(lane);
+    return { chase: CHASE.others[k] ?? CHASE.her, home: HOME.others[k] ?? HOME.her };
+  });
+  const [hers, theirs] = [places[player], places[followed]];
+  if (hers === undefined || theirs === undefined) throw new RangeError(`no lane ${followed}`);
+  places[player] = theirs;
+  places[followed] = hers;
+  return places;
+}
+
+/** The race set on its course for the runner the camera follows: once per log and followed one. */
+export function raceStage(
+  model: FlightModel,
+  path: TrackPath,
+  player: number,
+  followed: number = player,
+): RaceStage {
   const runners: StageRunner[] = [];
   let ahead: StageRunner | null = null;
-  const others = model.tracks.filter((t) => t.lane !== playerLane).map((t) => t.lane);
+  const places = placesOf(model, player, followed);
   const byFinish = [...model.tracks].sort(
     (a, b) => a.finishRow - b.finishRow || a.place - b.place || a.lane - b.lane,
   );
   for (const track of byFinish) {
-    const k = others.indexOf(track.lane);
     const f = track.finishRow;
     const last = (positionAt(track, f) - positionAt(track, f - 6)) / 6;
     const height = heightsOf(track, model.rows);
@@ -127,8 +154,8 @@ export function raceStage(model: FlightModel, path: TrackPath, playerLane: numbe
     );
     const runner: StageRunner = {
       track,
-      chase: k < 0 ? CHASE.her : (CHASE.others[k] ?? CHASE.her),
-      home: k < 0 ? HOME.her : (HOME.others[k] ?? HOME.her),
+      chase: places[track.lane]?.chase ?? CHASE.her,
+      home: places[track.lane]?.home ?? HOME.her,
       height,
       shift: rounded(shift, LINE_SMOOTH * 2),
       speed: (last * DRAWN_SCALE) / 1000,
@@ -137,7 +164,7 @@ export function raceStage(model: FlightModel, path: TrackPath, playerLane: numbe
     runners[track.lane] = runner;
     ahead = runner;
   }
-  return { path, model, runners };
+  return { path, model, followed, runners };
 }
 
 function metresOf(r: StageRunner, row: number): number {

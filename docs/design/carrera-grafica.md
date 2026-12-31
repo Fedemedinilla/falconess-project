@@ -42,7 +42,7 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
 
 El registro no trae todo lo que se dibuja. Esto se decide una sola vez, igual para el mismo instante, y nunca cambia un puesto:
 
-- el lugar de cada corredora a lo ancho cuando corre por el suelo;
+- el lugar de cada corredora a lo ancho cuando corre por el suelo, que depende de a quién se sigue (§4);
 - la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:501`); la muestra usó 20, 36
   y 54 m dibujados;
 - la forma de correr de cada una: el largo del paso, los brazos y la postura (§5);
@@ -87,11 +87,14 @@ el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
 - **Las curvas se dibujan más abiertas que en el registro** (`packages/race-view/src/track-path.ts:29`): a su radio real, una de 200 m a 60 gira
   191° y la pista se cruzaría. Con × 1,83, un radio de 60 da los 330 m dibujados del clip aprobado. El lado hacia el que dobla
   no está en el registro: lo elige el dibujo, siempre igual, para que no se cruce.
+- **La corredora seguida ocupa el lugar a lo ancho de la jugadora, y la jugadora el suyo** (`packages/race-view/src/race-stage.ts:122`).
+  Las otras seis no se mueven. La cámara va siempre del lado de acá y su encuadre es para ese lugar: con cada una en el suyo,
+  al seguir a una rival del fondo otra corría pegada a la lente. Cambiar de seguida tiene que ser un corte. Ningún puesto cambia.
 - **Las lomas se dibujan al 35 % de su pendiente** (`packages/race-view/src/track-path.ts:31`), y la cámara acompaña el suelo.
-- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:209`). La
+- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:208`). La
   toma aérea sale en la largada y en el primer vuelo largo, con los dos únicos cortes de la carrera; el resto se desliza.
 - **Los 34° son de la línea que va de la cámara a ella.** Como no está en el centro del cuadro, la cámara puede inclinarse más.
-- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:185`). En el clip aprobado seguía con ella.
+- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:184`). En el clip aprobado seguía con ella.
 - **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
   dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
   clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas.

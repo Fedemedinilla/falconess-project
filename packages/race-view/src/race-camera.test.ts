@@ -38,6 +38,9 @@ const content = loadSeasonContent(CURRENT_RULESET.version);
 const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
 const SIZE = { width: 234, height: 507 };
 const DEG = 180 / Math.PI;
+/** She is about 44 px tall. One who runs near the camera may pass by it, but not stay there. */
+const CLOSE = 110;
+const TALLEST = 150;
 
 /** A race with the recipe of the two of the Demo (carrera-grafica.md §9), set on its course. */
 function race(falconessId: string, courseId: string, n: number) {
@@ -78,10 +81,19 @@ function clockOf(r: Race, lane = r.lane, reduced = false): PresentationClock {
 
 type Shot = { row: number; cam: RaceCamera; x: number; y: number; depth: number };
 
-/** Every frame of a race at 60 per second and ×1. */
-function film(r: Race, plan: CameraPlan, clock: PresentationClock): Shot[] {
-  return Array.from({ length: Math.ceil(clock.duration * 60) }, (_, i) => {
-    const state = clockStateAt(clock, i / 60);
+/** Height (px) of a body of 6 drawn metres, 0 when it is out of the picture. */
+function heightInPicture(stage: RaceStage, cam: RaceCamera, lane: number, row: number): number {
+  const p = runnerPoint(stage, lane, row);
+  const [x, y, depth] = project(cam, p.x, p.y, p.z);
+  const h = (6 * cam.focal) / depth;
+  const seen = depth > 1 && x + h / 4 > 0 && x - h / 4 < SIZE.width && y > 44 && y - h < 507;
+  return seen ? h : 0;
+}
+
+/** Every frame of a race at `fps` per second and ×1. */
+function film(r: Race, plan: CameraPlan, clock: PresentationClock, fps = 60): Shot[] {
+  return Array.from({ length: Math.ceil(clock.duration * fps) }, (_, i) => {
+    const state = clockStateAt(clock, i / fps);
     const cam = cameraAt(plan, state, SIZE);
     const p = runnerPoint(r.stage, plan.lane, state.row);
     const [x, y, depth] = project(cam, p.x, p.y, p.z);
@@ -91,7 +103,7 @@ function film(r: Race, plan: CameraPlan, clock: PresentationClock): Shot[] {
 const finishOf = (model: FlightModel, lane: number) => model.tracks[lane]?.finishRow ?? model.rows;
 const filmOf = new Map(
   races.map((r) => {
-    const plan = cameraPlan(r.stage, { lane: r.lane, reduced: false, lag: 30 });
+    const plan = cameraPlan(r.stage, { reduced: false, lag: 30 });
     return [r, { plan, shots: film(r, plan, clockOf(r)) }] as const;
   }),
 );
@@ -191,19 +203,25 @@ describe("the camera", () => {
     }
   });
 
-  it("follows any of the eight as well as the player", () => {
-    const [r] = demo;
-    if (r === undefined) throw new Error("no demo");
-    for (const { lane } of r.model.tracks) {
-      const plan = cameraPlan(r.stage, { lane, reduced: false });
-      for (const { row, x, y } of film(r, plan, clockOf(r, lane))) {
-        if (row > finishOf(r.model, lane)) continue;
-        expect(x, `lane ${lane} row ${row}`).toBeGreaterThan(30);
-        expect(x, `lane ${lane} row ${row}`).toBeLessThan(204);
-        expect(y, `lane ${lane} row ${row}`).toBeGreaterThan(80);
-        expect(y, `lane ${lane} row ${row}`).toBeLessThan(410);
+  it("follows any of the eight as well as the player, and nobody covers the picture", () => {
+    for (const r of races)
+      for (const { lane } of r.model.tracks) {
+        const stage = raceStage(r.model, r.stage.path, r.lane, lane);
+        const clock = clockOf(r, lane);
+        const shots = film({ ...r, stage }, cameraPlan(stage, { reduced: false }), clock, 20);
+        let close = 0;
+        for (const { row, cam, x, y } of shots) {
+          if (row > finishOf(r.model, lane)) continue;
+          const at = `${r.name} lane ${lane} row ${row}`;
+          if (x < 30 || x > 204 || y < 80 || y > 410) expect.fail(`${at}: ${x}, ${y}`);
+          for (const o of r.model.tracks) {
+            const tall = o.lane === lane ? 0 : heightInPicture(stage, cam, o.lane, row);
+            if (tall > TALLEST) expect.fail(`${at}: lane ${o.lane} is ${tall} px tall`);
+            if (tall > CLOSE) close++;
+          }
+        }
+        expect(close / shots.length, `${r.name} lane ${lane}`).toBeLessThan(0.02);
       }
-    }
   });
 
   it("has the line in the picture when she crosses it, and stands still after it", () => {
@@ -277,7 +295,7 @@ describe("the camera", () => {
 
   it("with reduced motion it does not cut, shake, lean or push", () => {
     for (const r of demo) {
-      const plan = cameraPlan(r.stage, { lane: r.lane, reduced: true, lag: 30 });
+      const plan = cameraPlan(r.stage, { reduced: true, lag: 30 });
       expect(plan.cuts).toEqual([]);
       const shots = film(r, plan, clockOf(r, r.lane, true));
       shots.forEach((b, i) => {

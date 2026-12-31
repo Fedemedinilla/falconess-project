@@ -83,6 +83,7 @@ type Flight = { up: number; fall: number; land: number; planned: boolean; height
 
 export type CameraPlan = {
   readonly stage: RaceStage;
+  /** The runner it follows: the stage's. */
   readonly lane: number;
   readonly reduced: boolean;
   /** Px she gets ahead of the camera out of a dive: her own (30 Peregrina, 14, 6). */
@@ -98,8 +99,6 @@ export type CameraPlan = {
 };
 
 export type CameraPlanOptions = {
-  /** The runner it follows. */
-  lane: number;
   /** «Reducir movimiento»: no open shots, no swing in the dives, no push and no shake. */
   reduced: boolean;
   /** Px she gets ahead of the camera out of a dive (carrera-grafica.md §4). */
@@ -155,10 +154,10 @@ function flightsOf(model: FlightModel, lane: number, stage: RaceStage): Flight[]
   return out;
 }
 
-/** What the camera needs to know of the race, once per race, followed runner and setting. */
+/** What the camera needs to know of the race, once per stage and setting. */
 export function cameraPlan(stage: RaceStage, options: CameraPlanOptions): CameraPlan {
-  const { lane, reduced } = options;
-  const { model } = stage;
+  const { reduced } = options;
+  const { model, followed: lane } = stage;
   const n = model.rows * 2 + 1;
   const metres = new Float64Array(n).map((_, i) => drawnMetres(stage, lane, i / 2));
   const last = Math.max(1, model.tracks.length - 1);
