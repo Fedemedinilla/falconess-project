@@ -22,6 +22,7 @@ import {
   phaseAt,
   positionAt,
   rowOf,
+  SHAKE_S,
   speedAt,
   type TakeoffStyle,
 } from "@falconess/race-view";
@@ -1058,7 +1059,7 @@ export class FlightStage {
     let sx = 0;
     let sy = 0;
     if (st.shake > 0 && !RM) {
-      const q = st.shake / 0.15;
+      const q = st.shake / SHAKE_S;
       sx = Math.sin(st.now * 90) * st.shakeAmp * q;
       sy = Math.cos(st.now * 77) * st.shakeAmp * q;
     }

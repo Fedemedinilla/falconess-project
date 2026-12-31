@@ -4,10 +4,10 @@
  * result and the week's effects; Directo goes from a race straight to its result (it can still be
  * watched), skips the transition into the race mode and keeps the result and the effects short.
  */
-import { SKILL_STOP, type SkillStop } from "@falconess/race-view";
+import { PACE_SKILL_STOP, type Pace, type SkillStop } from "@falconess/race-view";
 import { browserStore, readKey, writeKey } from "../game/storage";
 
-export type Pace = "normal" | "fast" | "direct";
+export type { Pace };
 
 const KEY = "falconess.juego.ritmo";
 /** Every pace, in the order «Ajustes» lists them. */
@@ -58,7 +58,5 @@ export function paceScale(p: Pace = getPace()): number {
  * half of it on Rápido, none on Directo.
  */
 export function skillStopOf(p: Pace = getPace()): SkillStop {
-  if (p === "direct") return { skill: 0, unique: 0 };
-  if (p === "fast") return { skill: SKILL_STOP.skill / 2, unique: SKILL_STOP.unique / 2 };
-  return SKILL_STOP;
+  return PACE_SKILL_STOP[p];
 }

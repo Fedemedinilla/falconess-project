@@ -173,8 +173,10 @@ Se suman dos: una del ayudante (1200 m del motor dan «3600 m» y 20 m/s dan «2
 3. **Alturas y viento.** Hoy el juego no muestra ninguno en metros ni en km/h: la altura se dice por banda
    (`race/flight/words.ts:32-37`) y las pistas ya no tienen viento (ADR-0007). El registro no trae la altura en metros. Si la vista nueva
    quiere mostrar una, hace falta decidir de dónde sale.
-4. **El ritmo.** La repetición muestra 10 ticks por segundo y el motor corre 15 (`race/clock.ts:16`). A ×1, el cartel dice
-   216 km/h y el suelo pasa a dos tercios de eso. Se decide en E1, mirando los dos ritmos.
+4. **El ritmo.** Respondida (dueño, 2026-12-30, después de probar los dos en su iPhone): la vista nueva corre a 15 filas por
+   segundo, el tiempo real del motor (`packages/race-view/src/presentation-clock.ts:35`). A ×1, el suelo pasa a la velocidad que
+   dice el cartel. La vista de hoy sigue en 10 (`race/clock.ts:16`): ahí el cartel dirá 216 km/h y el suelo pasará a dos tercios
+   de eso.
 
 ## Consecuencias
 

@@ -156,6 +156,24 @@ export {
   TICK_HZ,
 } from "./log.js";
 export {
+  type ClockState,
+  carryOver,
+  clockStateAt,
+  IMPACT_PAUSE_S,
+  PACE_SKILL_STOP,
+  type Pace,
+  type PresentationClock,
+  type PresentationClockOptions,
+  presentationClock,
+  RACE_ROWS_PER_SECOND,
+  rowAtTime,
+  SHAKE_S,
+  SLOW_BUDGET_S,
+  SLOW_FACTOR,
+  shakeAmpOf,
+  timeAtRow,
+} from "./presentation-clock.js";
+export {
   type ChanceBranch,
   type ResolvedEvent,
   resolveLoggedEvent,

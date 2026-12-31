@@ -10,13 +10,13 @@
 
 ## Contexto
 
-La carrera de hoy tiene dos cámaras, `side` y `fpv` (`apps/web/src/race/flight/FlightReplay.tsx:82`), y las dos se dibujan
-con Canvas 2D sobre el mismo `<canvas>` (`FlightReplay.tsx:500-502`, `stage.ts:215`, `first-person.ts:121`). El dueño aprobó un
+La carrera de hoy tiene dos cámaras, `side` y `fpv` (`apps/web/src/race/flight/FlightReplay.tsx:87`), y las dos se dibujan
+con Canvas 2D sobre el mismo `<canvas>` (`FlightReplay.tsx:505-507`, `stage.ts:216`, `first-person.ts:121`). El dueño aprobó un
 aspecto en píxeles, con una pista de 80 m de ancho y una cámara que gira. Eso pide una malla 3D, sprites con paleta y
 profundidad.
 
 El dibujo tampoco se puede llevar a un instante con seguridad: la cámara lenta, la pausa del impacto, la sacudida y la
-parada de las habilidades se acumulan cuadro a cuadro (`FlightReplay.tsx:511-565`). Los datos sí se leen por instante: posición,
+parada de las habilidades se acumulan cuadro a cuadro (`FlightReplay.tsx:516-569`). Los datos sí se leen por instante: posición,
 velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/flight-view.ts:459-528`.
 
 ## Decisión
@@ -31,9 +31,10 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
    siguiente.
 4. **Un reloj de presentación puro.** Una función de `packages/race-view` lleva del tiempo de pantalla a la fila de la
    carrera, con cámara lenta, pausas y Ritmo adentro. El mismo instante da la misma imagen al reproducir, saltar o
-   rebobinar. El dibujo no lee `performance.now()`: recibe el instante.
+   rebobinar. El dibujo no lee `performance.now()`: recibe el instante. Es `presentationClock`
+   (`packages/race-view/src/presentation-clock.ts:121`).
 5. **Pantalla completa** (dueño, 2026-12-30). Hoy el cuadro mide 1,32 veces su ancho, entre 450 y 560 px
-   (`apps/web/src/race/flight/stage.ts:229`). En escritorio llena la columna del juego.
+   (`apps/web/src/race/flight/stage.ts:230`). En escritorio llena la columna del juego.
 6. **Imagen chica, agrandada por CSS.** El canvas tiene unos 234 px de ancho y se agranda con
    `image-rendering: pixelated`. En la prueba dio casi la misma imagen que agrandar dentro de Pixi, con 5 a 9 veces menos trabajo.
 7. **Respaldo.** Sin WebGL, o si Pixi no arranca, se abre la vista dibujada de hoy, sin error a la vista. Si el contexto
@@ -59,8 +60,8 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   texturas llegan como imágenes ya importadas por Vite.
 - **Sin `eval`.** Se importa `pixi.js/unsafe-eval`, el módulo de Pixi para páginas que no lo permiten. Sin él, Pixi no
   arrancó con una CSP estricta. La CSP real de la página publicada en claude.ai es [SIN VERIFICAR].
-- **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:29` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
-  guarda no mira `packages/race-view`: el PR del reloj trae la suya para ese módulo.
+- **`packages/sim` sigue puro.** `tests/repo/purity.test.ts:31` solo le deja importar lo suyo, `rng`, `schema` y `zod`. Esa
+  guarda lee también `presentation-clock.ts` y lo que importa, pero no el resto de `packages/race-view`.
 - **14 días de espera** (`pnpm-workspace.yaml:10`). La 8.24.0 se publicó el 2026-12-18 a las 20:32 UTC, así que se puede
   agregar desde el **2027-01-01 a las 17:32 de Buenos Aires**. No se usa la lista de excepciones.
 - **Animaciones y capas.** Los temporizadores siguen a ADR-0017: se frenan con la pestaña oculta. Con movimiento reducido no

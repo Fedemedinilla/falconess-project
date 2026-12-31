@@ -15,6 +15,7 @@ import {
   fpvVisor,
   glowingAt,
   hpAt,
+  IMPACT_PAUSE_S,
   type Livery,
   lookMove,
   lookPress,
@@ -27,11 +28,15 @@ import {
   positionAt,
   type RaceLabels,
   rowOf,
+  SHAKE_S,
   SKILL_GOLD,
   SKILL_STOP,
   SKILL_WHITE,
   type SkillMoment,
   type SkillStop,
+  SLOW_BUDGET_S,
+  SLOW_FACTOR,
+  shakeAmpOf,
   skillMoments,
   slowWindows,
   speedAt,
@@ -524,8 +529,8 @@ export function FlightReplay({
         } else {
           let rate = REPLAY_TICKS_PER_SECOND * L.speed;
           const inSlow = L.slow && !reduced && st.slow.some(([a, b]) => L.row >= a && L.row <= b);
-          if (inSlow && L.slowBudget < 4) {
-            rate *= 0.4;
+          if (inSlow && L.slowBudget < SLOW_BUDGET_S) {
+            rate *= SLOW_FACTOR;
             L.slowBudget += dt;
           }
           const prev = L.row;
@@ -535,10 +540,9 @@ export function FlightReplay({
             (e) => e.kind === "dive" && e.tick > prev && e.tick <= L.row,
           );
           if (imp?.kind === "dive" && !reduced) {
-            L.hitstop = 0.08;
-            L.shake = 0.15;
-            L.shakeAmp =
-              (her?.style === "lance" ? 5 : 3.5) * Math.max(0.6, Math.min(1.3, imp.gainMms / 6500));
+            L.hitstop = IMPACT_PAUSE_S;
+            L.shake = SHAKE_S;
+            L.shakeAmp = shakeAmpOf(her?.style, imp.gainMms);
             L.row = imp.tick;
           }
           // F-7d: one of her skills stops the replay a moment, only while the camera follows
