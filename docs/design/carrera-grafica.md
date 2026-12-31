@@ -1,7 +1,8 @@
 # La carrera en píxeles: aspecto, cámara y etapas
 
 Manda en el arte de la vista nueva de la carrera. Se lee entera antes de dibujar una pieza, mover la cámara o tocar esa
-vista. El aspecto lo aprobó el dueño el 2026-12-30, con el clip de la pista amplia.
+vista. El dueño aprobó la pista amplia el 2026-12-30, y los cuerpos, las formas de correr, las picadas y el combate en el aire el
+2026-12-31, con las muestras de la fábrica.
 
 - Cómo se dibuja: `docs/decisions/ADR-0056-vista-de-carrera-con-pixi.md`.
 - Dónde vive el arte y cómo entra: `docs/decisions/ADR-0057-paquete-de-arte-de-carrera.md`.
@@ -9,14 +10,15 @@ vista. El aspecto lo aprobó el dueño el 2026-12-30, con el clip de la pista am
 - Rendimiento de las imágenes: `docs/design/rendimiento-web.md`, y acá la §6, «La carga de las imágenes».
 - Las alas se diseñan con `docs/design/alas-y-arte.md`, y las figuras de corte con `docs/design/prompts-arte.md`.
 
-**[MUESTRA]** marca un número medido en el clip, que se armó con Python fuera del juego. **[PROPUESTA]** espera el sí del
-dueño.
+**[MUESTRA]** marca un número medido en los clips, que se arman con Python fuera del juego. **[PROPUESTA]** espera el sí del
+dueño. Las rutas que empiezan con `fabrica:` son del repo privado `falconess-fabrica`.
 
 ## 1. El aspecto
 
 Píxeles grandes y parejos, de día, con aire de fiesta. Una pista de pasto ancha, con las líneas blancas cruzándola, tribunas
 hechas con fuselajes, ruinas de máquinas hundidas, banderas y mangas de viento con los colores de las escuderías. Las Falconess son
-chibis de cabeza grande que corren hacia la derecha.
+figuras ágiles de 3,3 cabezas que corren hacia la derecha: cabeza grande, piernas largas y cintura a la vista. Con el cuerpo
+anterior, de 2,3 cabezas, se mezclaban entre ellas (dueño, 2026-12-30).
 
 La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con unos 234 px de ancho y el teléfono la agranda.
 
@@ -42,10 +44,16 @@ El registro no trae todo lo que se dibuja. Esto se decide una sola vez, igual pa
 - el lugar de cada corredora a lo ancho cuando corre por el suelo;
 - la altura de vuelo en metros. El registro da la banda, de 0 a 3 (`packages/race-view/src/flight-view.ts:491`); la muestra usó 20, 36
   y 54 m dibujados;
+- la forma de correr de cada una: el largo del paso, los brazos y la postura (§5);
+- la inclinación en el aire y la pose con que cae;
+- lo que pasa después de la raya de llegada;
 - el público, el viento de las mangas y las nubes.
 
 Es una excepción a la regla de ampliar el registro, y vale solo para esta lista (ADR-0056). El puesto, la distancia, la banda, la
 velocidad y la energía salen siempre del registro.
+
+**El combate en el aire no está en esa lista.** En el video aprobado, el duelo y sus dos roces están actuados. En el juego un roce
+se dibuja solo donde el registro ya marca un bloqueo o una pasada; qué evento sirve es [SIN VERIFICAR] y se mira en E1.
 
 ## 4. La cámara
 
@@ -58,6 +66,8 @@ velocidad y la energía salen siempre del registro.
 | Picada e impacto      | Seguimiento corto, y ×2 en el impacto                                                                        |
 | Meta                  | Fijo y sin giro, con foto de llegada si hace falta                                                           |
 | Recta final, desde E7 | Tres cuartos de frente                                                                                       |
+- **Al salir de una picada, ella se adelanta en la pantalla** y la cámara la alcanza. Cuánto se escapa es de cada picada (§6): 30 px
+  Peregrina, 14 Cernícala y 6 Caracara [MUESTRA].
 - **Siempre de izquierda a derecha.** No se espeja: el mechón de Peregrina cambiaría de lado.
 - **En un primer plano, la escena entera** se arma a media resolución y se agranda ×2, para que todos los píxeles midan igual.
 - **La posición exacta la da la cinta,** no los cuerpos: antes del despegue van demasiado juntas para contarlas. Muestra el
@@ -72,10 +82,25 @@ pasos más rápido. En el apoyo, el dibujo cuelga del punto del suelo donde pis�
 
 - El mayor corrimiento entre cuadros fue de 0,71 px y la mayor distancia al punto de apoyo, de 0,93 px [MUESTRA]. Se midió en el
   modelo 3D, no en los píxeles dibujados.
-- La zancada mide 12 m dibujados en crucero y 15,5 m después de la picada, con un tramo en el aire [MUESTRA].
-- El clip usa 44 imágenes por ciclo en cada ángulo.
-- La única excepción es el aterrizaje de la picada, que patina dentro de un surco visible: 20 m Peregrina y 8 las rivales
-  [MUESTRA].
+- La zancada, en metros dibujados, es `(4 + 0,15 × velocidad) × el largo de paso de su forma de correr` (`fabrica:data/clips/run.json`),
+  con un tramo en el aire. Quien da pasos cortos da más, a la misma velocidad.
+- Cada forma de correr usa 44 imágenes por ciclo en cada ángulo.
+- La única excepción es el aterrizaje de la picada, que patina dentro de una marca visible: 20 m la que tira su picada en el plano
+  y 8 las demás [MUESTRA].
+
+### La forma de correr
+
+Cada Falconess corre a su manera (dueño, 2026-12-30). Cambia el dibujo y nada más: metros, puesto y velocidad salen del registro.
+
+| Forma       | Quién                 | Largo de paso | Cómo se ve                                                     |
+| ----------- | --------------------- | ------------- | -------------------------------------------------------------- |
+| `dagger`    | Peregrina             | × 1,0         | tirada adelante, rodilla alta, manos rectas: corre en serio    |
+| `lope`      | Caracara              | × 1,2         | pasos largos, pecho abierto, brazos largos y sueltos           |
+| `metronome` | Cernícala y una rival | × 0,8         | pasos cortos y rápidos, erguida, codos fijos, la cabeza quieta |
+| `piston`    | rivales               | × 0,96        | la técnica de manual                                           |
+| `bulldozer` | rivales               | × 0,86        | encorvada, codos afuera, pegada al pasto                       |
+
+Las manos son muy chicas a este tamaño: la diferencia está en las piernas, los brazos y la espalda.
 
 ### El impulso a ras
 
@@ -92,9 +117,10 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 
 ## 6. El dibujo
 
-- **Tamaño:** 56 px de pie, con unos 24 de cabeza. **Sin decidir:** 56 o 64, en el teléfono del dueño, en E0.
+- **Tamaño:** 56 px de pie, con unos 17 de cabeza (56 / 3,3). **Sin decidir:** 56 o 64, en el teléfono del dueño, en E0.
 - **Cara:** siempre en 2D, girada hacia la cámara y con los dos ojos. Se mueve de a píxeles enteros para que no vibre.
-- **Contorno:** el tono más oscuro de cada material, no negro parejo.
+- **Contorno:** el tono más oscuro de cada material, no negro parejo. La que va adelante lleva además 1 px claro, solo donde tapa a
+  otra, para que no se mezclen.
 - **Color:** 63 como máximo por archivo.
 - **Rivales:** un cuerpo común con casco, pintado con la paleta de su fabricante, sin redibujar.
 
@@ -109,9 +135,40 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 
 ### La estela
 
-El color es de la Falconess y la forma, de su ala (`docs/design/alas-y-arte.md` §7). Aparece solo cuando el registro lo
-justifica: vuelo, impulso o picada. No es un adorno de quien corre por el suelo. Siete Falconess todavía no tienen color propio;
-se eligen en E7.
+El color es de la Falconess. La forma es de su ala en crucero y en el impulso, y **de la Falconess en la picada**
+(`docs/design/alas-y-arte.md` §7). Aparece solo cuando el registro lo justifica: vuelo, impulso o picada. No es un adorno de quien
+corre por el suelo. Las siete Falconess que faltan llevan el color de su escudería y todavía no tienen picada: se elige en E7.
+
+### Las picadas
+
+Cada Falconess tiene la suya (dueño, 2026-12-30; aprobadas en movimiento el 2026-12-31). Los números son [MUESTRA] y están en
+`fabrica:data/dives/`.
+
+|                      | Peregrina, `rayo`                                | Caracara, `recta`                  | Cernícala, `omega`                    |
+| -------------------- | ------------------------------------------------ | ---------------------------------- | ------------------------------------- |
+| Color                | ámbar                                            | verde                              | celeste                               |
+| Estela               | una, gruesa y en zigzag (5 m)                    | una, pareja y recta (4 m)          | dos, finas, que doblan juntas (1,3 m) |
+| Golpe                | estrella de 15 puntas, dos anillos, tiras claras | losas chatas y un anillo           | cuatro agujas y dos anillos finos     |
+| Suelo                | cráter y mucho polvo                             | grietas y polvo bajo               | dos cortes, sin polvo                 |
+| Cómo cae             | zancada baja y larga                             | agachada, con las piernas abiertas | una rodilla abajo y la espalda recta  |
+| Qué tiene que contar | imponente y veloz                                | fuerza sin vueltas                 | estilizada y exacta                   |
+
+**El golpe y la salida de Peregrina son los más fuertes:** es Remate, y esa caída es todo su plan de carrera. La fábrica prueba que
+les gane a las otras dos en el ancho de la estela, lo que se queda quieta la imagen, lo que dura el estallido, el segundo golpe al
+salir y lo que se le escapa a la cámara (`fabrica:tests/test_carrera.py:84`). Una picada nueva se suma a esa prueba.
+
+### Lo que se puede cambiar
+
+Cuerpo, forma de correr, ala, picada y fuego son piezas sueltas: cualquiera se combina con cualquiera y ninguna toca el motor.
+Sirve para el PvP, que todavía no está hecho.
+
+| Pieza           | Qué cuesta una nueva                                                        | Para la jugadora [PROPUESTA]       |
+| --------------- | --------------------------------------------------------------------------- | ---------------------------------- |
+| Fuego           | nada: son cuatro tonos que pintan toberas, impulso, estela, golpe y reflejo | lista abierta, el primero en salir |
+| Forma de correr | 88 dibujos por cuerpo, ala y tamaño                                         | premio, de a pocas                 |
+| Picada          | código y datos, más 3 dibujos por ángulo si trae otra pose de golpe         | no se cambia: es su identidad      |
+
+En el juego, picada, fuego y forma de correr son datos nuevos de la Falconess: cambio de esquema, con su plan y su ADR antes.
 
 ### La carga de las imágenes
 
@@ -204,9 +261,10 @@ esa parte.
 - **Desde el artefacto no le funcionó.** La causa es [SIN VERIFICAR], y hay que encontrarla antes de sumar Pixi al archivo único.
 - **La pista amplia ya corre dentro de Pixi** en esa página de prueba. Falta medir en el iPhone la memoria de los ángulos y de las
   44 imágenes de correr; si no entra, se usan menos ángulos.
-- **La largada, la recta final y la meta** no están en el clip.
-- **Solo Peregrina** tiene una cara probada a este tamaño.
-- **«Un ala sirve para todos los cuerpos»** se probó con dos cuerpos y un ala.
+- **La largada** no está en ningún clip.
+- **Caracara y Cernícala son provisorias:** la cabeza, la paleta y el ala salieron de su ficha y su splash, y falta el sí a cada pieza.
+- **«Un ala sirve para todos los cuerpos»** se ve en los clips con cuatro alas, una por corredora. Ningún ala se cruzó entre las tres
+  Falconess.
 - **Las dos carreras de la Demo** usan niveles y habilidades aproximados.
 
 Fallas a la vista en el clip aprobado:

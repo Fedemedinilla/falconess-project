@@ -213,14 +213,18 @@ describe("the clock against the loop of FlightReplay", () => {
     expect(place(demoLost)).toBe(2);
   });
 
-  it("same rows, stops and shake at every frame, at 15 and at 10 rows per second", () => {
-    for (const r of races)
-      for (const rowsPerSecond of [15, 10])
-        expectParity(r.model, optionsOf(r, { rowsPerSecond }), 1 / 2048, r.name);
-  });
+  // one test per race and rate: all together they pass the 5 s of a test on the slow CI runner
+  const rates = races.flatMap((r) => [15, 10].map((rowsPerSecond) => ({ r, rowsPerSecond })));
+  it.each(rates)(
+    "same rows, stops and shake at every frame: $r.name, $rowsPerSecond rows per second",
+    ({ r, rowsPerSecond }) => {
+      expectParity(r.model, optionsOf(r, { rowsPerSecond }), 1 / 2048, r.name);
+    },
+  );
 
-  it("the same at every speed and pace, following a rival, without slow motion and reduced", () => {
-    for (const r of [demoWon, demoLost]) {
+  it.each([demoWon, demoLost])(
+    "the same at every speed and pace, following a rival, without slow motion and reduced: $name",
+    (r) => {
       const rival = r.model.tracks.find(
         (t) => t.lane !== r.player && t.events.some((e) => e.kind === "dive"),
       );
@@ -237,8 +241,8 @@ describe("the clock against the loop of FlightReplay", () => {
       ];
       for (const over of cases)
         expectParity(r.model, optionsOf(r, over), 1 / 4096, `${r.name} ${JSON.stringify(over)}`);
-    }
-  });
+    },
+  );
 
   it("is the limit of short frames: the loop closes in on it as its frames get shorter", () => {
     const o = optionsOf(demoWon);
