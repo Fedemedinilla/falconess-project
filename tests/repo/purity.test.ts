@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -10,6 +10,8 @@ import { describe, expect, it } from "vitest";
 const SIM_SRC = join(process.cwd(), "packages/sim/src");
 const RNG_SRC = join(process.cwd(), "packages/rng/src");
 const SCHEMA_SRC = join(process.cwd(), "packages/schema/src");
+/** The presentation clock (ADR-0056, decision 4): the same instant gives the same picture. */
+const CLOCK_SRC = join(process.cwd(), "packages/race-view/src/presentation-clock.ts");
 
 const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [
   { re: /\bMath\.random\b/, why: "randomness must come from rng.next*(stream)" },
@@ -72,23 +74,38 @@ function scan(text: string): { line: number; why: string; code: string }[] {
   return found;
 }
 
-function violations(dir: string): string[] {
-  return walk(dir).flatMap((file) =>
+/** A file and every file of its package it reaches by relative imports. */
+function reached(file: string, seen: Set<string> = new Set()): string[] {
+  if (seen.has(file)) return [];
+  seen.add(file);
+  for (const m of readFileSync(file, "utf8").matchAll(/\bfrom\s+["'](\.[^"']*)\.js["']/g))
+    reached(join(dirname(file), `${m[1]}.ts`), seen);
+  return [...seen];
+}
+
+function violations(files: readonly string[]): string[] {
+  return files.flatMap((file) =>
     scan(readFileSync(file, "utf8")).map((v) => `${file}:${v.line}: ${v.why}\n    ${v.code}`),
   );
 }
 
 describe("purity guard", () => {
   it("packages/sim has no nondeterministic or framework code", () => {
-    expect(violations(SIM_SRC)).toEqual([]);
+    expect(violations(walk(SIM_SRC))).toEqual([]);
   });
 
   it("packages/rng has no nondeterministic code", () => {
-    expect(violations(RNG_SRC)).toEqual([]);
+    expect(violations(walk(RNG_SRC))).toEqual([]);
   });
 
   it("packages/schema, which the engine reads its data with, has no nondeterministic code", () => {
-    expect(violations(SCHEMA_SRC)).toEqual([]);
+    expect(violations(walk(SCHEMA_SRC))).toEqual([]);
+  });
+
+  it("the presentation clock and what it imports read no clock, page or chance", () => {
+    const files = reached(CLOCK_SRC);
+    expect(files.map((f) => f.slice(f.lastIndexOf("/") + 1))).toContain("flight-view.ts");
+    expect(violations(files)).toEqual([]);
   });
 
   it("packages/sim declares no third-party dependencies", () => {
@@ -120,6 +137,7 @@ describe("purity guard sees", () => {
     ["any clock of the page", "const a = performance.timeOrigin;"],
     ["a Node module by its old name", 'import fs from "fs";'],
     ["code after a URL in a string", 'const u = "https://x"; const a = Math.random();'],
+    ["the machine's clock", "const t = Date.now();"],
     ["globalThis", "const g = globalThis;"],
     ["state kept between races", "let lastRace = 0;"],
     ["an exported counter", "export let races = 0;"],
