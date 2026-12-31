@@ -115,18 +115,22 @@ la fábrica.
   ala son un solo dibujo, y cambiarla por un cuerpo común la volvería irreconocible. `runnerLook`
   (`apps/web/src/race/art/look.ts`) avisa en `standIns` qué no pudo dibujar como se pidió.
 - **Cinco escalones de tamaño y no diez, a confirmar.** Con diez, el conjunto completo pesa 8,9 MB de láminas; con cinco, 4,8. Al
-  cambiar de escalón el salto es de 19 % en vez de 10. Se comparó en números, no en movimiento.
+  cambiar de escalón el salto es de 19 % en vez de 10. En doce segundos de la carrera 7100 se ven 21 cambios de unos 7 píxeles
+  del juego con cinco, y 45 de unos 3 con diez. El dueño todavía no vio esa comparación en movimiento.
 
 **Qué controla `pnpm test`**
 
 - La forma de los dos JSON, y que todo lo que nombran exista en el paquete y en el juego (`raceArtProblems`).
 - La huella, los bytes y el tamaño de cada lámina contra el manifiesto, un archivo suelto y el tope de 1,2 MB, que se cuenta con los
   cuatro archivos. El de hoy pesa 1,157.
-- Un cuadro fuera de su lámina, un ancla, una pose o una paleta que falta.
+- Un cuadro fuera de su lámina, un ancla lejos de su dibujo, una pose o una paleta que falta. Cada vista tiene su lista de poses,
+  y quien tiene aspecto propio lleva además sus impulsos a ras y su llegada.
+- Los escalones que trae cada cuerpo en cada vista, uno por uno (`SIZES`, en `package.test.ts`).
 - Que las ocho corredoras de `demo-sprint-7100` y `demo-sprint-19028` tengan dibujo.
-- **Que lo provisorio no llegue a una página** (punto 6): ningún módulo de `apps/web` nombra un archivo del paquete, y las tres
-  compilaciones no lo llevan adentro. Lo decide una sola línea, `PROVISIONAL_ART_IN_APP`, en
-  `apps/web/src/race/art/testing/package.ts`. Está en no.
+- **Que lo provisorio no llegue a una página** (punto 6): ningún módulo de `apps/web` nombra con su ruta un archivo del
+  paquete, no hay una copia con otro nombre en `public` ni en `src`, y las tres compilaciones no llevan adentro sus láminas,
+  sus cuadros, su escenario ni sus colores. Una lámina vuelta a comprimir con otro nombre no se detecta. Lo decide una sola
+  línea, `PROVISIONAL_ART_IN_APP`, en `apps/web/src/race/art/testing/package.ts`. Está en no.
 
 Los píxeles los controla la fábrica: abrir un WebP desde Node pide una dependencia nueva. Un dibujo que usa un número fuera de su
 paleta, por ejemplo, se frena allá, y la huella prueba que el archivo es el que pasó.
@@ -139,3 +143,6 @@ paleta, por ejemplo, se frena allá, y la huella prueba que el archivo es el que
   colores o cambiar el tope con otra nota.
 - **Las vistas que no entraron:** los tres cuartos de la recta final (0,32 MB), la recta de frente (0,17) y correr visto desde
   arriba (0,23). Con el tope de 1,2 quedan 43 KB libres.
+- **Los tamaños de la toma aérea.** Las rivales traen ahí uno solo, el más chico, y a Peregrina le falta el más grande. Con la
+  cámara de la página de prueba, 237 de 471 dibujos de rivales piden uno mayor. Sumar dos tamaños a cada rival y ese a
+  Peregrina lleva el paquete a 1,264 MB: pasa el tope por 64 KB.
