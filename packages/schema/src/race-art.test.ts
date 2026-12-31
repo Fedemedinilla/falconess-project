@@ -18,9 +18,13 @@ function good() {
     ...{ cL: [f, f], cR: [f, f], aL: [f], aR: [f], pR: [f], tL: [f] },
     ...{ ign: [f], dash: [f], settle: [f], take: [null, f], low: [f], stoop: [f], pull: [f] },
   };
+  const own = { dashLow: [f], dashWide: [f], finish: [f] };
+  const { cL, cR, aL, aR, take, low, stoop, pull } = poses;
   const views = (body: string, landing: string) => ({
-    [`${body}/low/0`]: { ...poses, [landing]: [f] },
+    [`${body}/low/0`]: { ...poses, [landing]: [f], ...(body === "peregrina" ? own : {}) },
     [`${body}/mid/0`]: { ...poses, [landing]: [f] },
+    [`${body}/intro/1`]: { cL, cR, aL, aR, take, low },
+    [`${body}/under/0`]: { take, low, stoop, pull },
   });
   const body = { wing: "shiden", run: "dagger", tall: 1, feet: [0.5, -0.5] };
   const angle = { azimuth: 0, elevation: 0 };
@@ -30,7 +34,7 @@ function good() {
     size: 56,
     tiers: [1, 0.5],
     views: { intro: angle, low: angle, mid: angle, under: angle },
-    points: { scale: 10, order: ["ground", "spine", "ballL", "ballR", "jet0", "jet1"] },
+    points: { scale: 10, order: ["ground", "spine", "ballL", "ballR", "jet0"] },
     looks: {
       peregrina: {
         ...{ body: "peregrina", wing: "shiden", run: "dagger" },
@@ -147,6 +151,8 @@ describe("the race art package", () => {
     ["a file more", "manifest", ["files", "extra.webp"], { sha256: "a", bytes: 1 }],
     ["a limit over the ADR's", "manifest", ["limitBytes"], RACE_ART_LIMIT_BYTES + 1],
     ["no license", "manifest", ["provenance", "license"], ""],
+    ["points in another order", "sheets", ["points", "order", 2], "ballR"],
+    ["a point that is no jet", "sheets", ["points", "order", 4], "nose"],
     ["another state", "manifest", ["state"], "maybe"],
   ])("refuses %s", (_, file, path, value) => {
     const pack = broken(file, path, value);
@@ -161,10 +167,120 @@ describe("the race art package", () => {
   it.each<[string, "sheets" | "manifest", (string | number)[], unknown, RegExp]>([
     ["sizes that differ", "manifest", ["size"], 64, /size/],
     ["tiers that differ", "manifest", ["tiers"], [1], /tiers/],
+    ["tiers that grow", "sheets", ["tiers"], [0.5, 1], /not from largest/],
+    ["a jet without a name", "sheets", ["drawnWings", "shiden", "jets"], 2, /names 1 jets/],
+    [
+      "a look on a wing nobody draws",
+      "sheets",
+      ["looks", "peregrina", "wing"],
+      "kite",
+      /peregrina wing: "kite" does not/,
+    ],
+    [
+      "a look that is not her body's",
+      "sheets",
+      ["bodies", "peregrina", "run"],
+      "lope",
+      /is drawn with shiden and lope/,
+    ],
+    ["a run that is not there", "sheets", ["runs"], {}, /peregrina run: "dagger" does not/],
+    [
+      "a dive that lands in another way",
+      "sheets",
+      ["dives", "rayo", "landing"],
+      "point",
+      /lands in "point"/,
+    ],
+    [
+      "a look's fire that is not there",
+      "sheets",
+      ["looks", "peregrina", "fire"],
+      "ice",
+      /peregrina fire: "ice" does not/,
+    ],
+    [
+      "a common body that is not there",
+      "sheets",
+      ["rivals", "shiden", "body"],
+      "eagle",
+      /rival shiden body: "eagle"/,
+    ],
+    ["a wing without a common body", "sheets", ["rivals"], {}, /common body for the wing of dive/],
+    [
+      "a look without colours",
+      "sheets",
+      ["palettes", "peregrina"],
+      undefined,
+      /palette: "peregrina" does not/,
+    ],
+    [
+      "a face without colours",
+      "sheets",
+      ["palettes", "face/peregrina"],
+      undefined,
+      /"face.peregrina" does not/,
+    ],
+    ["a piece without colours", "sheets", ["palettes", "tree|0"], undefined, /"tree\|0" does not/],
+    [
+      "a body without a face",
+      "sheets",
+      ["faces", "peregrina"],
+      undefined,
+      /face: "peregrina" does not/,
+    ],
+    [
+      "a face without a body",
+      "sheets",
+      ["faces", "eagle"],
+      [0, 0, 8, 8],
+      /body of a face: "eagle"/,
+    ],
+    [
+      "scenery off the sheet",
+      "sheets",
+      ["scenery", "tree|0", "steps", 0, 1],
+      60,
+      /scenery tree\|0 0: outside/,
+    ],
+    [
+      "a view with fewer drawings",
+      "sheets",
+      [...frame, "cL"],
+      [[0, 0, 10, 12, 50, 120, 50, 60, 30, 120, 70, 120, 20, 60]],
+      /drawings, . elsewhere/,
+    ],
+    [
+      "a foot missing",
+      "sheets",
+      ["bodies", "peregrina", "feet"],
+      [0.5],
+      /feet are not the contacts/,
+    ],
+    ["a contact missing everywhere", "sheets", ["gait", "contacts"], 3, /cL is not 3 long/],
+    ["an air missing everywhere", "sheets", ["gait", "airs"], 2, /aL is not 2 long/],
+    ["an anchor far away", "sheets", [...frame, "low", 0, 4], 99999, /an anchor far/],
+    ["an anchor far below", "sheets", [...frame, "low", 0, 5], 470, /an anchor far/],
+    ["a tier by another name", "sheets", ["frames", "peregrina/low/length"], {}, /not a body/],
+    ["an empty intro", "sheets", ["frames", "peregrina/intro/1"], {}, /intro.1: no "cL"/],
+    ["an empty under", "sheets", ["frames", "rival-mohawk/under/0"], {}, /under.0: no "take"/],
+    ["a look without her finish", "sheets", [...frame, "finish"], undefined, /no "finish"/],
+    [
+      "a piece nobody has",
+      "manifest",
+      ["pieces", "eagle"],
+      { state: "provisional", seal: "a".repeat(64) },
+      /"eagle" is not in the sheets/,
+    ],
     ["a look on nobody", "sheets", ["looks", "peregrina", "body"], "eagle", /"eagle" does not/],
     ["a fire that is not there", "sheets", ["makers", "koryu", "fire"], "ice", /"ice" does not/],
     ["a dive that is not there", "sheets", ["looks", "peregrina", "dive"], "zig", /"zig" does not/],
-    ["a wing nobody draws", "sheets", ["wings", "frames", "kite"], "kite", /"kite" does not/],
+    [
+      "a wing nobody draws",
+      "sheets",
+      ["wings", "frames", "kite"],
+      "kite",
+      /^wing of kite: "kite" does not/m,
+    ],
     ["64 colours", "sheets", ["palettes", "peregrina"], colors(64), /has 64, over 63/],
     [
       "a maker without colours",

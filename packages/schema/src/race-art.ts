@@ -122,15 +122,11 @@ export const RaceArtSheets = z.strictObject({
   views: z.record(RaceArtView, z.strictObject({ azimuth: Num, elevation: Num })),
   points: z.strictObject({
     scale: Count,
-    /** The first two jets; a wing with a third one (falke) adds its point after them. */
-    order: z.tuple([
-      z.literal("ground"),
-      z.literal("spine"),
-      z.literal("ballL"),
-      z.literal("ballR"),
-      z.literal("jet0"),
-      z.literal("jet1"),
-    ]),
+    /** The body's, then the jets of the wing that has most; a wing with fewer leaves the last out. */
+    order: z.tuple(
+      [z.literal("ground"), z.literal("spine"), z.literal("ballL"), z.literal("ballR")],
+      z.string().regex(/^jet\d$/, "expected a jet"),
+    ),
   }),
   looks: z.record(Slug, RaceArtLook),
   /** The common bodies, by drawn wing: rivals, and any Falconess without a look. */
@@ -221,11 +217,19 @@ export type RaceArtManifest = z.infer<typeof RaceArtManifest>;
 
 const RUN = ["cL", "aL", "cR", "aR"] as const;
 const FLIGHT = ["take", "low", "stoop", "pull"] as const;
-/** What every body needs, so that no event of a race is left without a drawing. */
-const NEEDS: Partial<Record<RaceArtView, readonly RaceArtPose[]>> = {
+/** What a view of a body needs, so that no event of a race is left without a drawing. */
+const NEEDS: Record<RaceArtView, readonly RaceArtPose[]> = {
   low: [...RUN, ...FLIGHT, "pR", "tL", "ign", "dash", "settle"],
   mid: [...RUN, ...FLIGHT],
+  intro: [...RUN, "take", "low"],
+  under: FLIGHT,
 };
+/** The views no body goes without, and the ones where she lands. */
+const ALWAYS: readonly RaceArtView[] = ["low", "mid"];
+/** A Falconess with a look bursts and finishes in her own way. */
+const SPECIAL: readonly RaceArtPose[] = ["dashLow", "dashWide", "finish"];
+/** How far outside its drawing a point may fall, as a part of her height: the ground is below. */
+const POINT_SLACK = 0.6;
 
 /** The colours a palette names, without the transparent index and the unused ones. */
 export function raceArtColors(palette: string): number {
@@ -248,6 +252,10 @@ export function raceArtProblems(manifest: RaceArtManifest, sheets: RaceArtSheets
     out.push("tiers: manifest and sheets differ");
   if (sheets.tiers.some((t, i) => i > 0 && t >= (sheets.tiers[i - 1] ?? 0)))
     out.push("tiers: not from largest to smallest");
+  const jets = Math.max(...Object.values(drawnWings).map((w) => w.jets));
+  const named = sheets.points.order.slice(RACE_ART_ANCHORS);
+  if (String(named) !== String(Array.from({ length: jets }, (_, i) => `jet${i}`)))
+    out.push(`points: names ${named.length} jets, and the wing with most has ${jets}`);
 
   // who wears what
   const wears = (what: string, bodyId: string, wing: string, run: string) => {
@@ -307,10 +315,12 @@ export function raceArtProblems(manifest: RaceArtManifest, sheets: RaceArtSheets
   for (const [key, poses] of Object.entries(sheets.frames)) {
     const [bodyId = "", view = "", tier = "", ...rest] = key.split("/");
     const body = bodies[bodyId];
-    if (!body || !Object.hasOwn(sheets.views, view) || !(tier in sheets.tiers) || rest.length > 0) {
+    const part = /^\d$/.test(tier) ? sheets.tiers[Number(tier)] : undefined;
+    if (!body || !Object.hasOwn(sheets.views, view) || part === undefined || rest.length > 0) {
       out.push(`frames ${key}: not a body/view/tier of the package`);
       continue;
     }
+    const slack = POINT_SLACK * sheets.size * part * body.tall;
     const points = RACE_ART_ANCHORS + (drawnWings[body.wing]?.jets ?? 0);
     for (const [pose, frames] of Object.entries(poses)) {
       const what = `frames ${key} ${pose}`;
@@ -325,15 +335,25 @@ export function raceArtProblems(manifest: RaceArtManifest, sheets: RaceArtSheets
         if (f.length !== 4 + 2 * points)
           out.push(`${what} ${i}: ${(f.length - 4) / 2} anchors, expected ${points}`);
         inside("runners.webp", `${what} ${i}`, f);
+        const [, , w = 0, h = 0, ...at] = f;
+        const far = at.some((v, k) => {
+          const px = v / sheets.points.scale;
+          return px < -slack || px > (k % 2 === 0 ? w : h) + slack;
+        });
+        if (far) out.push(`${what} ${i}: an anchor far from the drawing`);
       });
     }
   }
+  const looking = new Set(Object.values(sheets.looks).map((l) => l.body));
   for (const [id, body] of Object.entries(bodies)) {
-    for (const [view, needed] of Object.entries(NEEDS)) {
+    for (const view of RaceArtView.options) {
       const drawn = Object.keys(sheets.frames).filter((k) => k.startsWith(`${id}/${view}/`));
-      if (drawn.length === 0) out.push(`body ${id}: no drawing in view ${view}`);
+      const always = ALWAYS.includes(view);
+      if (always && drawn.length === 0) out.push(`body ${id}: no drawing in view ${view}`);
+      const needed = [...NEEDS[view], ...(always ? [body.landing] : [])];
+      if (view === "low" && looking.has(id)) needed.push(...SPECIAL);
       for (const key of drawn)
-        for (const pose of [...needed, body.landing])
+        for (const pose of needed)
           if (!sheets.frames[key]?.[pose]) out.push(`frames ${key}: no "${pose}"`);
     }
     if (body.feet.length !== sheets.gait.contacts)

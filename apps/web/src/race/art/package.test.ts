@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildField } from "@falconess/race-view";
 import {
   RACE_ART_LIMIT_BYTES,
   RaceArtManifest,
   RaceArtSheets,
+  type RaceArtView,
   raceArtProblems,
 } from "@falconess/schema";
 import { CURRENT_RULESET, freezeEntry, generateField, neutralFixtureEntry } from "@falconess/sim";
@@ -14,11 +16,13 @@ import { runnerLook } from "./look";
 import {
   ART,
   appSources,
+  carriesPackage,
   fileProblems,
   filesOf,
   losslessSize,
   mayShip,
   PACKAGE,
+  packageCopies,
   packageFilesNamed,
   readPackage,
   shown,
@@ -88,7 +92,36 @@ describe("what the package says", () => {
   });
 });
 
+/**
+ * The sizes each body brings in each view: what the Demo was agreed with, `data/packages/demo.json`
+ * in the factory. A size less makes the view stretch another one without telling anybody.
+ */
+const HERS = { low: [0, 1, 2], mid: [0, 1, 2], under: [0, 1], intro: [1, 2] };
+const RIVALS = { low: [0, 1, 2, 3], mid: [1, 2, 3], under: [1, 2], intro: [4] };
+/** They do not race in the Demo: they are here to tell them apart. */
+const GUESTS = { low: [0, 1], mid: [1] };
+const SIZES: Record<string, Partial<Record<RaceArtView, number[]>>> = {
+  peregrina: HERS,
+  caracara: GUESTS,
+  cernicala: GUESTS,
+  "rival-mohawk": RIVALS,
+  "rival-round": RIVALS,
+  "rival-goggle": RIVALS,
+  "rival-beak": RIVALS,
+};
+
 describe("the two races of the Demo", () => {
+  it("every body brings its sizes in every view, and she her bursts and finish from above", () => {
+    const want = Object.entries(SIZES).flatMap(([body, views]) =>
+      Object.entries(views).flatMap(([view, tiers]) => tiers.map((t) => `${body}/${view}/${t}`)),
+    );
+    expect(Object.keys(sheets.frames).sort()).toEqual(want.sort());
+    for (const t of HERS.mid)
+      expect(Object.keys(sheets.frames[`peregrina/mid/${t}`] ?? {})).toEqual(
+        expect.arrayContaining(["dashLow", "dashWide", "finish"]),
+      );
+  });
+
   // the recipe of packages/race-view/src/presentation-clock.test.ts
   it.each([
     [7100, 12],
@@ -139,11 +172,32 @@ describe("provisional art stays out of the pages", () => {
     const carriers = sources.filter(
       (f) => packageFilesNamed(f, readFileSync(f, "utf8"), pack).length > 0,
     );
-    const names = new Set(files.keys());
-    const copies = filesOf(join(WEB, "public")).filter((f) => names.has(f.split("/").at(-1) ?? ""));
+    const others = filesOf(join(WEB, "src")).filter((f) => !f.startsWith(`${PACKAGE}/`));
+    const copies = packageCopies([...filesOf(join(WEB, "public")), ...others]);
     const found = [...carriers, ...copies].map(shown);
     if (!mayShip(manifest.state)) expect(found).toEqual([]);
   });
+
+  it("a copy counts whatever its name, and helpers in other folders are sources too", () => {
+    const dir = mkdtempSync(join(tmpdir(), "race-art-"));
+    try {
+      copyFileSync(join(PACKAGE, "runners.webp"), join(dir, "corredoras.webp"));
+      writeFileSync(join(dir, "runners.webp"), "another drawing");
+      expect(packageCopies(filesOf(dir))).toEqual([join(dir, "corredoras.webp")]);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+    expect(appSources().some((f) => f.includes("/mobile/flow/testing/"))).toBe(true);
+    expect(appSources().some((f) => f.includes("/race/art/testing/"))).toBe(false);
+  });
+
+  it.each(["frames", "scenery", "palettes"] as const)(
+    "a built file with only %s carries the package",
+    (section) => {
+      expect(carriesPackage(`const x=${JSON.stringify(sheets[section])};`)).toBe(true);
+      expect(carriesPackage("const x={frames:{},scenery:{wreck:1}};")).toBe(false);
+    },
+  );
 
   const at = join(WEB, "src/race/art/view.ts");
   it.each([

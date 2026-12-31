@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, matchesGlob, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -40,6 +40,15 @@ export function losslessSize(b: Uint8Array): { width: number; height: number } |
   if (view.getUint32(4, true) + 8 !== b.length || b[20] !== 0x2f) return null;
   const bits = view.getUint32(21, true);
   return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+}
+
+/** The files with the bytes of one of the package, whatever their name. */
+export function packageCopies(files: readonly string[]): string[] {
+  const own = new Map(filesOf(PACKAGE).map((f) => [statSync(f).size, sha256(readFileSync(f))]));
+  return files.filter((f) => {
+    const hash = own.get(statSync(f).size);
+    return hash !== undefined && hash === sha256(readFileSync(f));
+  });
 }
 
 const sha256 = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
@@ -84,23 +93,25 @@ export function packageFilesNamed(file: string, source: string, pack: readonly s
   return pack.filter((f) => paths.some((p) => p === f || (/[*{?[]/.test(p) && matchesGlob(f, p))));
 }
 
-/** Every source the builds can start from: not the tests nor their helpers, which never ship. */
+/** Every source the builds can start from: not the tests nor these helpers, which never ship. */
 export function appSources(): string[] {
   return [...filesOf(join(WEB, "src")), join(WEB, "index.html"), join(WEB, "vite.config.ts")]
     .filter((f) => /\.(?:tsx?|m?js|css|html)$/.test(f))
-    .filter((f) => !/\.test\.tsx?$|\/testing\//.test(f) && existsSync(f));
+    .filter((f) => !/\.test\.tsx?$/.test(f) && !f.startsWith(`${ART}/testing/`) && existsSync(f));
 }
 
 export const shown = (file: string) => relative(WEB, file).replaceAll("\\", "/");
 
 /**
  * Does a built file carry the package? By how each of its files starts in base64 (a file apart, or
- * inlined in the page) and by two strings of the JSON, which an import turns into code.
+ * inlined in the page) and by strings of the JSON, which an import turns into code. The builder
+ * drops the sections nobody uses, so each of the large ones has its own: drawings, scenery, colours.
  */
 export function carriesPackage(built: string): boolean {
   const starts = filesOf(PACKAGE).map((f) => readFileSync(f).subarray(0, 300).toString("base64"));
-  const { palettes } = RaceArtSheets.parse(readPackage("sheets.json"));
+  const { palettes, frames, scenery } = RaceArtSheets.parse(readPackage("sheets.json"));
   const { provenance } = RaceArtManifest.parse(readPackage("manifest.json"));
-  const [colors = ""] = Object.values(palettes);
-  return [...starts, colors, provenance.sourceKey].some((s) => built.includes(s));
+  const names = [...Object.keys(frames), ...Object.keys(scenery).filter((k) => k.includes("|"))];
+  const marks = [...starts, ...Object.values(palettes), ...names, provenance.sourceKey];
+  return marks.some((s) => built.includes(s));
 }
