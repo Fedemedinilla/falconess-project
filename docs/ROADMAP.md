@@ -413,7 +413,7 @@ convence, el elenco no se produce.
 - 🟡 **E0. Aspecto, teléfono y fábrica:**
   - ✅ 👤 el aspecto: la pista (2026-12-30) y los cuerpos, las formas de correr, las picadas y el combate en el aire (2026-12-31);
   - ✅ los tres ADR, la página de diseño y esta sección (#267);
-  - 🟡 👤 la prueba en el iPhone: corre y se ve bien (2026-12-30). Faltan sus números de fluidez, y bloquear y volver;
+  - 🟡 👤 la prueba en el iPhone: a 60 cuadros por segundo en dos de tres mediciones (2026-12-31). Falta repetir la tercera;
   - ⬜ 👤 56 o 64 px;
   - ✅ la fábrica de arte, en su repo privado (`falconess-fabrica`, PR 1 y 2). El aspecto nuevo va en su PR 3;
   - ⬜ los pedidos para las hojas de las cuatro alas.

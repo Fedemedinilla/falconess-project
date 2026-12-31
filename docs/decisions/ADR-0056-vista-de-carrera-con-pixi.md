@@ -66,6 +66,9 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   guarda lee también `presentation-clock.ts` y lo que importa, pero no el resto de `packages/race-view`.
 - **14 días de espera** (`pnpm-workspace.yaml:10`). La 8.24.0 se publicó el 2026-12-18 a las 20:32 UTC, así que se puede
   agregar desde el **2027-01-01 a las 17:32 de Buenos Aires**. No se usa la lista de excepciones.
+- **Un corte sin aviso.** En la app de Claude del iPhone, la página se detuvo 11,6 s y no llegó ningún `visibilitychange`
+  (2026-12-31). La vista nueva también toma como pausa un salto largo entre dos cuadros: sigue desde la fila en que estaba y no
+  adelanta la carrera.
 - **Animaciones y capas.** Los temporizadores siguen a ADR-0017: se frenan con la pestaña oculta. Con movimiento reducido no
   hay destello, sacudida ni cámara lenta.
 
@@ -91,8 +94,8 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
   reserva 0,4 MB.
 - El primer dibujo de Pixi tardó de 350 a 560 ms con el CPU ×4. Se prepara mientras se ve la tarjeta previa.
 - Quedan tres vistas para mantener. Lo que se agregue al registro se tiene que ver en las tres o decir por qué no.
-- Todas esas medidas son de un navegador en la nube sin placa de video. En el iPhone del dueño la página de prueba abre y anda; la
-  fluidez todavía no se midió ahí.
+- Todas esas medidas son de un navegador en la nube sin placa de video. En el iPhone del dueño, la página de prueba dio 17 ms de
+  mediana y 18 en el 95 % (2026-12-31, `carrera-grafica.md` §11).
 
 ## Alternativas descartadas
 

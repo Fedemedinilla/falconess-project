@@ -255,12 +255,13 @@ esa parte.
 
 ## 11. Lo que todavía no está probado
 
-- **En el iPhone del dueño corrió una sola vez,** el 2026-12-30: abrió la página de prueba por el link y dijo que anda y se ve
-  bien. Faltan los números de fluidez (D6), la prueba de bloquear y volver (D7) y elegir 56 o 64 px. Las medidas que hay son de un
-  navegador en la nube, sin placa de video.
-- **Desde el artefacto no le funcionó.** La causa es [SIN VERIFICAR], y hay que encontrarla antes de sumar Pixi al archivo único.
-- **La pista amplia ya corre dentro de Pixi** en esa página de prueba. Falta medir en el iPhone la memoria de los ángulos y de las
-  44 imágenes de correr; si no entra, se usan menos ángulos.
+- **La fluidez en el iPhone del dueño (D6) va bien y le falta una medición.** El 2026-12-31, en la app de Claude y a 56 px, dos de
+  60 s dieron 17 ms de mediana y 18 en el 95 %, también en la picada y en la recta final; se perdió cerca del 1,5 % de los cuadros. La tercera no
+  vale, porque la página se detuvo 11,6 s en el medio.
+- **Bloquear y volver (D7):** la imagen volvió, se movía y no se perdió el contexto gráfico. La app no avisó que la página quedaba
+  oculta, así que la prueba no lo dio por hecho. La vista nueva no puede confiar solo en ese aviso (ADR-0056).
+- **Sin medir:** 64 px, y cualquier teléfono con Android. La página de prueba usa 15,1 MB en la placa; no es todavía la carrera
+  del juego.
 - **La largada** no está en ningún clip.
 - **Caracara y Cernícala son provisorias:** la cabeza, la paleta y el ala salieron de su ficha y su splash, y falta el sí a cada pieza.
 - **«Un ala sirve para todos los cuerpos»** se ve en los clips con cuatro alas, una por corredora. Ningún ala se cruzó entre las tres
