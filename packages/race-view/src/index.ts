@@ -157,6 +157,7 @@ export {
 } from "./log.js";
 export {
   type ClockState,
+  carryOver,
   clockStateAt,
   IMPACT_PAUSE_S,
   PACE_SKILL_STOP,

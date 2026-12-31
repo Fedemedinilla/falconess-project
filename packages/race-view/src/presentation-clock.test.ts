@@ -13,12 +13,14 @@ import { type SkillMoment, skillMoments, skillTier, stopBetween, stopFor } from 
 import { slowWindows } from "./flight-story.js";
 import { type FlightModel, type FlightTrack, flightModel } from "./flight-view.js";
 import {
+  carryOver,
   clockStateAt,
   PACE_SKILL_STOP,
   type PresentationClockOptions,
   presentationClock,
   RACE_ROWS_PER_SECOND,
   rowAtTime,
+  shakeAmpOf,
   timeAtRow,
 } from "./presentation-clock.js";
 
@@ -322,7 +324,7 @@ describe("any instant, any order", () => {
       for (let row = 0; row <= r.model.rows; row += 0.25) {
         const t = timeAtRow(clock, row);
         worst = Math.max(worst, Math.abs(rowAtTime(clock, t) - row));
-        const moved = timeAtRow(other, rowAtTime(clock, t));
+        const moved = carryOver(clock, other, t);
         worst = Math.max(worst, Math.abs(rowAtTime(other, moved) - row));
       }
       expect(worst).toBeLessThan(1e-9);
@@ -330,7 +332,114 @@ describe("any instant, any order", () => {
   });
 });
 
+describe("whole rows", () => {
+  it("a seek to a whole row lands on that row, never a hair before it", () => {
+    // the readers of the log floor the row: 122.99999999999999 would draw row 122
+    let seeks = 0;
+    const missed: string[] = [];
+    for (const r of races)
+      for (const speed of [1, 2, 4, 8])
+        for (const slow of [true, false]) {
+          const c = presentationClock(r.model, optionsOf(r, { speed, slow }));
+          for (let row = 0; row <= r.model.rows; row++) {
+            seeks++;
+            const got = rowAtTime(c, timeAtRow(c, row));
+            if (got !== row) missed.push(`${r.name} ×${speed}: ${row} → ${got}`);
+          }
+        }
+    expect(seeks).toBeGreaterThan(50_000);
+    expect(missed.length, missed.slice(0, 3).join("; ")).toBe(0);
+  });
+});
+
+describe("changing the clock in mid-race", () => {
+  const skills = [skill(0, "unique"), skill(150, "unique")];
+  const clockOf = (over: Partial<PresentationClockOptions> = {}) =>
+    presentationClock(toy([]), toyOptions({ skills, ...over }));
+
+  it("a stop goes on from where it was, at row 0 as at any other", () => {
+    for (const row of [0, 150]) {
+      const prev = clockOf();
+      const next = clockOf({ speed: 2 });
+      const start = timeAtRow(prev, row) - (row === 0 ? 0 : 1);
+      const t = carryOver(prev, next, start + 0.9);
+      expect(clockStateAt(next, t)).toMatchObject({ row, skill: { tick: row } });
+      expect(clockStateAt(next, t + 0.09).row).toBe(row);
+      expect(rowAtTime(next, t + 0.2)).toBeCloseTo(row + 3, 9);
+    }
+  });
+
+  it("pressing again and again never makes a stop longer", () => {
+    let clock = clockOf();
+    let t = 0;
+    for (let k = 1; k <= 10; k++) {
+      t += 0.099;
+      const next = clockOf({ speed: k % 2 === 0 ? 1 : 2 });
+      t = carryOver(clock, next, t);
+      clock = next;
+    }
+    expect(rowAtTime(clock, t)).toBe(0);
+    expect(rowAtTime(clock, t + 0.02)).toBeGreaterThan(0);
+  });
+
+  it("a stop that is shorter or gone in the new clock ends there, without a second one", () => {
+    const prev = clockOf();
+    const fast = clockOf({ pace: "fast" });
+    expect(clockStateAt(fast, carryOver(prev, fast, 0.3)).skill).toBe(skills[0]);
+    expect(carryOver(prev, fast, 0.3)).toBeCloseTo(0.3, 9);
+    expect(carryOver(prev, fast, 0.7)).toBeCloseTo(0.5, 9);
+    for (const gone of [clockOf({ pace: "direct" }), clockOf({ playerLane: -1 })]) {
+      const t = carryOver(prev, gone, 0.3);
+      expect(clockStateAt(gone, t)).toMatchObject({ row: 0, skill: null });
+      expect(rowAtTime(gone, t + 0.1)).toBeCloseTo(1.5, 9);
+    }
+    // a pace without stops passed row 150 already: going back to Normal does not stop on it
+    const direct = clockOf({ pace: "direct" });
+    expect(clockStateAt(prev, carryOver(direct, prev, 10)).skill).toBeNull();
+  });
+
+  it("an impact inside a skill's stop does not shake twice", () => {
+    const both = [skill(120, "white")];
+    const at = 8;
+    const prev = presentationClock(toy([dive(120)]), toyOptions({ skills: both }));
+    const next = presentationClock(toy([dive(120)]), toyOptions({ skills: both, pace: "fast" }));
+    const t = carryOver(prev, next, at + 0.2);
+    expect(clockStateAt(next, t)).toMatchObject({ row: 120, impact: false, shake: 0 });
+  });
+
+  it("before the start and after the end it stays there", () => {
+    const prev = clockOf({ pace: "direct" });
+    const next = clockOf();
+    expect(carryOver(prev, next, 0)).toBe(0);
+    expect(carryOver(prev, next, -1)).toBe(0);
+    expect(carryOver(prev, next, prev.duration + 3)).toBe(next.duration);
+  });
+});
+
 describe("what stops and slows the race", () => {
+  it("an impact shakes harder from a lance and with a bigger gain, between two limits", () => {
+    expect(shakeAmpOf("lance", 6500)).toBe(5);
+    expect(shakeAmpOf("column", 6500)).toBe(3.5);
+    expect(shakeAmpOf(undefined, 6500)).toBe(3.5);
+    expect(shakeAmpOf("lance", 100)).toBeCloseTo(3, 9);
+    expect(shakeAmpOf("column", 0)).toBeCloseTo(2.1, 9);
+    expect(shakeAmpOf("lance", 50_000)).toBeCloseTo(6.5, 9);
+    expect(shakeAmpOf("column", 50_000)).toBeCloseTo(4.55, 9);
+  });
+
+  it("a pause on the first or the last row of a slow window belongs to it", () => {
+    const at = [59, 60, 72, 73];
+    const skills = at.map((tick) => skill(tick, "white"));
+    const c = presentationClock(toy(grand(60, 69)), toyOptions({ skills }));
+    const stops = c.stretches.filter((s) => s.skill !== null);
+    expect(stops.map((s) => [s.row, s.slow])).toEqual([
+      [59, false],
+      [60, true],
+      [72, true],
+      [73, false],
+    ]);
+  });
+
   it("without events the race is its rows over its rate", () => {
     const c = presentationClock(toy([]), toyOptions());
     expect(c.duration).toBe(20);

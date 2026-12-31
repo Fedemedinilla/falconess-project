@@ -116,9 +116,7 @@ export type ClockState = {
 
 /**
  * Cuts the race into stretches, once per race, followed runner and options. To change the speed,
- * the pace or the runner in mid-race, build another one and go on from the same row:
- * `timeAtRow(next, rowAtTime(prev, t))`. If the race was paused, the rest of that pause is
- * dropped, as when seeking.
+ * the pace or the runner in mid-race, build another one and go on from `carryOver(prev, next, t)`.
  */
 export function presentationClock(
   model: FlightModel,
@@ -132,6 +130,7 @@ export function presentationClock(
   const her = model.tracks[lane];
   const windows = options.slow && !reduced ? slowWindows(model, lane) : [];
   const amps = new Map<number, number>();
+  const hers = lane === playerLane ? skills.filter((m) => m.lane === lane) : [];
   const stops = new Set<number>();
   if (!reduced) {
     // an impact at row 0 or at the last one pauses nothing
@@ -140,9 +139,7 @@ export function presentationClock(
         amps.set(e.tick, shakeAmpOf(her?.style, e.gainMms));
         stops.add(e.tick);
       }
-    if (lane === playerLane)
-      for (const m of skills)
-        if (m.lane === lane && m.tick >= 0 && m.tick < rows) stops.add(m.tick);
+    for (const m of hers) if (m.tick >= 0 && m.tick < rows) stops.add(m.tick);
   }
 
   const stretches: Stretch[] = [];
@@ -173,12 +170,13 @@ export function presentationClock(
 
   for (const at of [...stops].sort((a, b) => a - b)) {
     runTo(at);
-    const m = lane === playerLane ? stopBetween(skills, lane, at - 1, at, skillStop) : null;
+    const m = stopBetween(hers, lane, at - 1, at, skillStop);
     const secs = m === null ? 0 : stopFor(m, skillStop);
     const amp = amps.get(at);
     if (amp !== undefined) impacts.push({ t, amp });
     const pause = Math.max(secs, amp === undefined ? 0 : IMPACT_PAUSE_S);
     if (pause <= 0) continue;
+    // a pause on either end of a window is part of it: she comes into it, or out of it, slowed
     const slow = budget > 0 && windows.some(([a, b]) => at >= a && at <= b);
     stretches.push({ t, row, to: row, rate: 0, slow, skill: secs > 0 ? m : null });
     t += pause;
@@ -200,11 +198,27 @@ function lastAt<T>(items: readonly T[], key: (item: T) => number, at: number): T
   return items[lo - 1];
 }
 
-/** The row on the screen at `t` seconds (before the start: row 0; after the end: the last row). */
+/** How far from a whole row the arithmetic of a seek can land; no picture tells it apart. */
+const ROW_EPSILON = 1e-9;
+
+/**
+ * The row on the screen at `t` seconds (before the start: row 0; after the end: the last row). A
+ * hair from a whole row it is that row: the readers of the log floor it, so 122.99999999999999
+ * would draw row 122 after a seek to 123.
+ */
 export function rowAtTime(clock: PresentationClock, t: number): number {
   if (t >= clock.duration) return clock.rows;
   const s = lastAt(clock.stretches, (x) => x.t, t);
-  return s === undefined ? 0 : Math.min(s.to, s.row + (t - s.t) * s.rate);
+  if (s === undefined) return 0;
+  const row = Math.min(s.to, s.row + (t - s.t) * s.rate);
+  const whole = Math.round(row);
+  return Math.abs(row - whole) < ROW_EPSILON ? whole : row;
+}
+
+/** The second the race moves on from `row`: after the pause, if it has one there. */
+function leaves(clock: PresentationClock, row: number): number {
+  const s = lastAt(clock.stretches, (x) => x.row, row);
+  return s === undefined ? 0 : s.t + (row - s.row) / s.rate;
 }
 
 /**
@@ -215,8 +229,26 @@ export function rowAtTime(clock: PresentationClock, t: number): number {
 export function timeAtRow(clock: PresentationClock, row: number): number {
   if (row <= 0) return 0;
   if (row >= clock.rows) return clock.duration;
-  const s = lastAt(clock.stretches, (x) => x.row, row);
-  return s === undefined ? 0 : s.t + (row - s.row) / s.rate;
+  return leaves(clock, row);
+}
+
+/** The second the pause on `row` starts (the one the race moves on from it, if it has none). */
+function arrives(clock: PresentationClock, row: number): number {
+  return clock.stretches.find((s) => s.rate === 0 && s.row === row)?.t ?? leaves(clock, row);
+}
+
+/**
+ * The second of `next` that goes on from second `t` of `prev`: same race, another speed, pace,
+ * runner or slow motion. The row is the same, and a pause goes on from where it was: what was
+ * already waited is not waited again, and a pause that is shorter or gone in `next` ends.
+ */
+export function carryOver(prev: PresentationClock, next: PresentationClock, t: number): number {
+  if (t <= 0) return 0;
+  const row = rowAtTime(prev, t);
+  if (row >= next.rows) return next.duration;
+  const end = leaves(next, row);
+  if (t >= leaves(prev, row)) return end;
+  return Math.min(end, arrives(next, row) + Math.max(0, t - arrives(prev, row)));
 }
 
 /** Everything the drawing needs at `t` seconds. */
