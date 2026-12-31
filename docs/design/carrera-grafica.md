@@ -8,6 +8,7 @@ vista. El dueño aprobó la pista amplia el 2026-12-30, y los cuerpos, las forma
 - Dónde vive el arte y cómo entra: `docs/decisions/ADR-0057-paquete-de-arte-de-carrera.md`.
 - Metros y km/h en pantalla: `docs/decisions/ADR-0058-escala-mostrada-por-tres.md`.
 - Rendimiento de las imágenes: `docs/design/rendimiento-web.md`, y acá la §6, «La carga de las imágenes».
+- Cuadros por segundo en el teléfono (D6): `docs/design/medir-fluidez.md`.
 - Las alas se diseñan con `docs/design/alas-y-arte.md`, y las figuras de corte con `docs/design/prompts-arte.md`.
 
 **[MUESTRA]** marca un número medido en los clips, que se arman con Python fuera del juego. **[PROPUESTA]** espera el sí del
@@ -117,7 +118,7 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 
 ## 6. El dibujo
 
-- **Tamaño:** 56 px de pie, con unos 17 de cabeza (56 / 3,3). **Sin decidir:** 56 o 64, en el teléfono del dueño, en E0.
+- **Tamaño:** 56 px de pie, con unos 17 de cabeza (56 / 3,3). Lo eligió el dueño el 2026-12-31, después de medirlo en su iPhone; a 64 el paquete no entra en el tope.
 - **Cara:** siempre en 2D, girada hacia la cámara y con los dos ojos. Se mueve de a píxeles enteros para que no vibre.
 - **Contorno:** el tono más oscuro de cada material, no negro parejo. La que va adelante lleva además 1 px claro, solo donde tapa a
   otra, para que no se mezclen.
@@ -255,12 +256,13 @@ esa parte.
 
 ## 11. Lo que todavía no está probado
 
-- **En el iPhone del dueño corrió una sola vez,** el 2026-12-30: abrió la página de prueba por el link y dijo que anda y se ve
-  bien. Faltan los números de fluidez (D6), la prueba de bloquear y volver (D7) y elegir 56 o 64 px. Las medidas que hay son de un
-  navegador en la nube, sin placa de video.
-- **Desde el artefacto no le funcionó.** La causa es [SIN VERIFICAR], y hay que encontrarla antes de sumar Pixi al archivo único.
-- **La pista amplia ya corre dentro de Pixi** en esa página de prueba. Falta medir en el iPhone la memoria de los ángulos y de las
-  44 imágenes de correr; si no entra, se usan menos ángulos.
+- **La fluidez en el iPhone del dueño (D6) va bien y le falta una medición.** El 2026-12-31, en la app de Claude y a 56 px, dos de
+  60 s dieron 17 ms de mediana y 18 en el 95 %, también en la picada y en la recta final; se perdió cerca del 1,5 % de los cuadros. La tercera no
+  vale, porque la página se detuvo 11,6 s en el medio.
+- **Bloquear y volver (D7):** la imagen volvió, se movía y no se perdió el contexto gráfico. La app no avisó que la página quedaba
+  oculta, así que la prueba no lo dio por hecho. La vista nueva no puede confiar solo en ese aviso (ADR-0056).
+- **Sin medir:** cualquier teléfono con Android. La página de prueba usa 15,1 MB en la placa; no es todavía la carrera
+  del juego.
 - **La largada** no está en ningún clip.
 - **Caracara y Cernícala son provisorias:** la cabeza, la paleta y el ala salieron de su ficha y su splash, y falta el sí a cada pieza.
 - **«Un ala sirve para todos los cuerpos»** se ve en los clips con cuatro alas, una por corredora. Ningún ala se cruzó entre las tres

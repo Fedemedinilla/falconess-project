@@ -33,6 +33,8 @@ export {
 } from "./events.js";
 export {
   buildField,
+  type DemoRace,
+  demoRace,
   FIELD_LIMITS,
   FieldError,
   type FieldSpec,

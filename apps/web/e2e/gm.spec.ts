@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, GM_PREFIX, t, test } from "./fixtures";
 import {
@@ -397,4 +398,163 @@ test("the PvP table: eight race the course many times, and one race is watched (
   await page.click("#pvp-carrera-leer");
   await expect(page.locator("#pvp-codigo-carriles li").nth(3)).toHaveText("C4 Rápida");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+])
+  test(`the frame meter measures the race, copies it, and a cut spoils it: ${size.width} × ${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(`${r.method()} ${new URL(r.url()).host}`));
+    // four seconds and not sixty; the report says it is only a test
+    await page.goto("./?prueba=4#medir");
+    const go = page.locator("#fps-medir");
+    const verdict = page.locator("#fps-veredicto");
+    const race = page.locator("#fps-vuelo");
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan [1-4] s$/);
+    // near the end of the race, playing, whole on the screen and out of reach
+    await expect.poll(async () => Number(await race.getAttribute("data-row"))).toBeGreaterThan(900);
+    await expect(page.locator("#fps-vuelo-tarjeta")).toHaveCount(0);
+    await expect(page.locator("#fps-ver-fpv")).toBeDisabled();
+    const box = await page.locator("#fps-vuelo-lienzo").boundingBox();
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
+    // this machine may not pass D6: what matters is that it counts
+    await expect(verdict).toHaveAttribute("data-veredicto", /^run\.(pass|fail|capped)$/);
+    await expect(verdict).toBeInViewport();
+    await page.click("#fps-copiar");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(/PRUEBA de 4 s/);
+    expect(copied).toMatch(/Carrera: demo-sprint-7100, \d+ filas/);
+    expect(copied).toMatch(
+      /Medición 1 \(\d\d:\d\d, vista lateral, lienzo \d+ × \d+\): .*Recta final: \d+ cuadros/,
+    );
+    expect(copied).toContain(`Pantalla: ${size.width} × ${size.height}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
+    // read by anyone and touched with a thumb; the race itself is not this page's
+    const axe = await new AxeBuilder({ page }).exclude("#fps-vuelo").analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+    for (const id of ["fps-medir", "fps-copiar", "fps-ver-side", "fps-ver-fpv"])
+      expect((await page.locator(`#${id}`).boundingBox())?.height, id).toBeGreaterThanOrEqual(44);
+
+    // the page stops without a word, as in the owner's iPhone: that one does not count
+    const freeze = () => {
+      const from = performance.now();
+      while (performance.now() - from < 1800);
+    };
+    const reason = page.locator("#fps-motivo");
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await page.evaluate(freeze);
+    await expect(verdict).toHaveAttribute("data-veredicto", "run.bad");
+    await expect(reason).toContainText("se detuvo");
+    // nor does one where the view or the size of the race change
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await page.locator("#fps-vista-fpv").evaluate((b: HTMLElement) => b.click());
+    await expect(reason).toContainText("Cambió la vista");
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await page.setViewportSize({ width: size.width - 20, height: size.height });
+    await expect(reason).toContainText("cambió de tamaño");
+    await expect(page.locator("#fps-tres")).toHaveText("van 1 de 3");
+
+    // her own eyes are another view: another series
+    await page.setViewportSize(size);
+    await page.click("#fps-ver-fpv");
+    await expect(go).toHaveText("Medir 4 segundos");
+    await go.click();
+    await expect(page.locator("#fps-visor")).toBeVisible();
+    await expect(page.getByLabel("Resultado completo")).toHaveValue(/vista primera persona/);
+    // the page only reads its own files
+    expect(asked.filter((r) => !/^GET (127\.0\.0\.1|fonts\.)/.test(r))).toEqual([]);
+  });
+
+test("the frame meter: what else spoils a measurement, and what it leaves as it was", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, "4");
+    const lock = { asked: [] as string[], released: 0 };
+    Object.assign(window, { lock });
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        request: async (type: string) => {
+          lock.asked.push(type);
+          return { release: async () => void lock.released++ };
+        },
+      },
+    });
+  }, `${GM_PREFIX}falconess.juego.velocidad`);
+  await page.goto("./?prueba=6#medir");
+  const go = page.locator("#fps-medir");
+  const reason = page.locator("#fps-motivo");
+  const verdict = page.locator("#fps-veredicto");
+  const race = page.locator("#fps-vuelo");
+  const row = async () => Number(await race.getAttribute("data-row"));
+  const lock = () => page.evaluate(() => (window as unknown as { lock: object }).lock);
+  const measuring = async () => {
+    await go.click();
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+  };
+
+  // at ×1 whatever speed the replays were left at, and they stay at that one
+  await expect(page.locator("#fps-vuelo-x4")).toHaveAttribute("aria-pressed", "true");
+  await measuring();
+  await expect(page.locator("#fps-vuelo-x1")).toHaveAttribute("aria-pressed", "true");
+  expect(await lock()).toEqual({ asked: ["screen"], released: 0 });
+  // at its last rows the race goes back to where it started, and the measurement goes on
+  const from = await row();
+  await page.locator("#fps-tiempo").evaluate((slider: HTMLInputElement) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    set?.call(slider, String(Number(slider.max) - 12));
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect.poll(row).toBeGreaterThan(from + 60);
+  await expect.poll(row).toBeLessThan(from + 30);
+  await expect(verdict).toHaveAttribute("data-veredicto", /^run\.(pass|fail|capped)$/);
+  expect(await lock()).toEqual({ asked: ["screen"], released: 1 });
+  await expect(page.locator("#fps-vuelo-x4")).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await page.evaluate(
+      (key) => localStorage.getItem(key),
+      `${GM_PREFIX}falconess.juego.velocidad`,
+    ),
+  ).toBe("4");
+
+  // out of sight, or standing still
+  await measuring();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(reason).toContainText("fuera de la pantalla");
+  await measuring();
+  await page.locator("#fps-reproducir").evaluate((b: HTMLElement) => b.click());
+  await expect(reason).toContainText("no avanzó");
+
+  // hidden, and the browser says so. The page keeps nine: from the tenth on, what was copied is
+  // still told apart from the new one
+  const title = page.locator("#fps-resultado header");
+  const copy = page.locator("#fps-copiar");
+  for (let n = 4; n <= 11; n++) {
+    await go.click();
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { value: true, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+      Reflect.deleteProperty(document, "hidden");
+    });
+    await expect(title).toContainText(`medición ${n}`);
+    await expect(reason).toContainText("quedó oculta");
+    await expect(copy).toHaveText("Copiar resultado");
+    await copy.click();
+    await expect(copy).toHaveText("Copiado");
+  }
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.match(/^Medición \d+/gm)).toEqual(
+    Array.from({ length: 9 }, (_, i) => `Medición ${i + 3}`),
+  );
 });
