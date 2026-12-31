@@ -78,8 +78,8 @@ node apps/web/scripts/trace-motion.mjs http://127.0.0.1:4319/
   de un celular: lo que confirma es probarlo en el iPhone.
 - Se sirve el build con `vite preview --port 4319`: el 4317 es el de los e2e.
 
-Los cuadros por segundo de la carrera en un teléfono se miden con `/gm/#medir`: `docs/design/medir-fluidez.md`. Es obligatorio antes de
-aprobar un cambio grande de sus gráficos.
+Los cuadros por segundo de la carrera en un teléfono se miden con `/gm/#medir`: `docs/design/medir-fluidez.md`. Es la medición
+estándar cada vez que se revisa ese rendimiento (dueño, 2026-12-31).
 
 ## 5. Lista de control
 

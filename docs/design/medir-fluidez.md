@@ -8,8 +8,10 @@ GM. La demo no la lleva ni cambia por ella (`apps/web/scripts/player-build.test.
 
 ## 1. Cuándo se mide
 
-- Antes de aprobar cada cambio grande de los gráficos de la carrera: una vista nueva, un escenario, más efectos o más corredoras.
-- Contra la versión publicada, en el mismo teléfono, el mismo día y con la misma vista.
+- Cada vez que se quiera revisar el rendimiento de la carrera en cuadros por segundo (dueño, 2026-12-31).
+- **[PROPUESTA]** También antes de aprobar un cambio grande de sus gráficos: una vista nueva, un escenario, más efectos o más
+  corredoras. El dueño todavía no lo decidió.
+- Para comparar dos versiones, en el mismo teléfono, el mismo día y con la misma vista.
 - No reemplaza a `apps/web/scripts/trace-motion.mjs`, que dice qué parte cuesta (`docs/design/rendimiento-web.md` §4). Esta dice
   si en el teléfono se nota.
 
@@ -19,11 +21,11 @@ GM. La demo no la lleva ni cambia por ella (`apps/web/scripts/player-build.test.
   (`packages/race-view/src/field.ts:175`), y la página la corre con las reglas del día. Un cambio de balance puede cambiarla: si dos
   informes no traen la misma cantidad de filas, no se comparan.
 - **El último minuto,** que trae lo más pesado: el vuelo, la Gran picada y la recta final. Si la carrera se acaba antes, vuelve al
-  mismo punto de partida.
+  mismo punto de partida. Qué filas son la picada y cuáles la recta final sale del registro (`apps/web/src/gm/fps/race.ts:43`).
 - **El dibujo del juego,** `FlightReplay`, a ×1 y con cámara lenta. No sabe que lo miden: la página usa sus botones
-  (`apps/web/src/gm/fps/Meter.tsx:128`).
+  (`apps/web/src/gm/fps/Meter.tsx:68`).
 - **Cada vista por separado:** la lateral y la primera persona. La vista nueva se suma como una entrada más de `VIEWS`
-  (`apps/web/src/gm/fps/Meter.tsx:162`).
+  (`apps/web/src/gm/fps/Meter.tsx:101`).
 
 ## 3. Los pasos
 
@@ -35,7 +37,7 @@ GM. La demo no la lleva ni cambia por ella (`apps/web/scripts/player-build.test.
 3. Elegir la vista y tocar «Medir 60 segundos». No tocar la pantalla hasta que termine.
 4. Tocar «Medir otra vez» hasta completar tres, sin descansos largos: la tercera muestra si el teléfono se calienta y afloja.
 5. Tocar «Copiar resultado» y pegarlo en el hilo. Si el navegador no deja copiar, el texto queda marcado para copiarlo a mano. La
-   página no manda nada. Recargarla borra las mediciones, así que conviene copiar antes.
+   página no manda nada. Recargarla borra las mediciones, así que conviene copiar antes. Guarda las últimas nueve.
 
 ## 4. Cuándo pasa
 
@@ -62,7 +64,7 @@ Una medición que no vale no suma ni vuelve la cuenta a cero. Hay que repetirla.
 - **Un salto de más de 1,5 s entre dos cuadros** (`apps/web/src/gm/fps/frames.ts:10`), aunque el navegador no avise. Pasó en la app de
   Claude del iPhone: 11,6 s sin aviso.
 - **Que la página quede oculta:** otra app adelante o el teléfono bloqueado. La página pide que la pantalla no se apague
-  (`apps/web/src/gm/fps/Meter.tsx:344`); si el teléfono no lo permite, hay que alargar el bloqueo automático.
+  (`apps/web/src/gm/fps/Meter.tsx:286`); si el teléfono no lo permite, hay que alargar el bloqueo automático.
 - **Que cambie el tamaño de la carrera,** por ejemplo al girar el teléfono, **o la vista.**
 - **Que la carrera salga de la pantalla o no avance.**
 
