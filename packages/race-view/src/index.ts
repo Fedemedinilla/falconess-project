@@ -176,6 +176,25 @@ export {
   timeAtRow,
 } from "./presentation-clock.js";
 export {
+  type CameraPlan,
+  type CameraPlanOptions,
+  cameraAt,
+  cameraPlan,
+  ELEVATION_MAX_DEG,
+  type FrameSize,
+  project,
+  type RaceCamera,
+} from "./race-camera.js";
+export {
+  BAND_HEIGHT,
+  drawnHeight,
+  drawnLateral,
+  drawnMetres,
+  type RaceStage,
+  raceStage,
+  runnerPoint,
+} from "./race-stage.js";
+export {
   type ChanceBranch,
   type ResolvedEvent,
   resolveLoggedEvent,
@@ -189,6 +208,17 @@ export {
   timelineCells,
   timelineColumns,
 } from "./timeline.js";
+export {
+  MATERIAL,
+  PATTERN,
+  POST_STRIDE,
+  POSTS,
+  type Stretch,
+  type TrackMesh,
+  trackMesh,
+  visibleStretches,
+} from "./track-mesh.js";
+export { DRAWN_SCALE, type TrackPath, trackPath, trackPoint } from "./track-path.js";
 export {
   boostModes,
   type Compressed,

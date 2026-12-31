@@ -12,6 +12,10 @@ const RNG_SRC = join(process.cwd(), "packages/rng/src");
 const SCHEMA_SRC = join(process.cwd(), "packages/schema/src");
 /** The presentation clock (ADR-0056, decision 4): the same instant gives the same picture. */
 const CLOCK_SRC = join(process.cwd(), "packages/race-view/src/presentation-clock.ts");
+/** The course, the places and the camera of the pixel view: they draw, so they may turn angles. */
+const PIXEL_VIEW_SRC = ["race-camera.ts", "track-mesh.ts"].map((f) =>
+  join(process.cwd(), "packages/race-view/src", f),
+);
 
 const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [
   { re: /\bMath\.random\b/, why: "randomness must come from rng.next*(stream)" },
@@ -58,7 +62,7 @@ function walk(dir: string, out: string[] = []): string[] {
 const STRING_OR_COMMENT = /(["'`])(?:\\.|(?!\1).)*\1|\/\/.*$/g;
 
 /** The rules broken by one source text, each with its line. */
-function scan(text: string): { line: number; why: string; code: string }[] {
+function scan(text: string, rules = FORBIDDEN): { line: number; why: string; code: string }[] {
   const found: { line: number; why: string; code: string }[] = [];
   text.split("\n").forEach((line, i) => {
     if (DIRECTIVE.test(line))
@@ -68,7 +72,7 @@ function scan(text: string): { line: number; why: string; code: string }[] {
   const source = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
   source.split("\n").forEach((line, i) => {
     const code = line.replace(STRING_OR_COMMENT, (m) => (m.startsWith("//") ? "" : m));
-    for (const { re, why } of FORBIDDEN)
+    for (const { re, why } of rules)
       if (re.test(code)) found.push({ line: i + 1, why, code: line.trim() });
   });
   return found;
@@ -88,9 +92,11 @@ function reached(file: string, seen: Set<string> = new Set()): string[] {
   return [...seen];
 }
 
-function violations(files: readonly string[]): string[] {
+function violations(files: readonly string[], rules = FORBIDDEN): string[] {
   return files.flatMap((file) =>
-    scan(readFileSync(file, "utf8")).map((v) => `${file}:${v.line}: ${v.why}\n    ${v.code}`),
+    scan(readFileSync(file, "utf8"), rules).map(
+      (v) => `${file}:${v.line}: ${v.why}\n    ${v.code}`,
+    ),
   );
 }
 
@@ -111,6 +117,17 @@ describe("purity guard", () => {
     const files = reached(CLOCK_SRC);
     expect(files.map((f) => f.slice(f.lastIndexOf("/") + 1))).toContain("flight-view.ts");
     expect(violations(files)).toEqual([]);
+  });
+
+  it("the course and the camera of the pixel view read no clock, page or chance", () => {
+    const files = [...new Set(PIXEL_VIEW_SRC.flatMap((f) => reached(f)))];
+    const names = files.map((f) => f.slice(f.lastIndexOf("/") + 1));
+    expect(names).toContain("track-path.ts");
+    expect(names).toContain("race-stage.ts");
+    // sines and roots, whose last bit may differ between engines, cannot reach a result from here
+    const drawing = FORBIDDEN.filter(({ why }) => !/exact Math|exponent/.test(why));
+    expect(drawing.length).toBe(FORBIDDEN.length - 2);
+    expect(violations(files, drawing)).toEqual([]);
   });
 
   it("packages/sim declares no third-party dependencies", () => {
