@@ -78,7 +78,7 @@ se dibuja solo donde el registro ya marca un bloqueo o una pasada; qué evento s
 
 ### La pista y la cámara en el código
 
-Está hecha la parte que no depende de Pixi y ninguna pantalla la usa todavía. Vive en `packages/race-view`, junto al reloj
+Está hecha la parte que no depende de Pixi, va en un PR anterior al que lo suma y ninguna pantalla la usa todavía. Vive en `packages/race-view`, junto al reloj
 (ADR-0056, decisión 4), porque sale entera del registro y del instante. Usa senos y raíces, que la guarda del reloj prohíbe:
 el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
 
@@ -87,9 +87,12 @@ el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
 - **Las curvas se dibujan más abiertas que en el registro** (`packages/race-view/src/track-path.ts:29`): a su radio real, una de 200 m a 60 gira
   191° y la pista se cruzaría. Con × 1,83, un radio de 60 da los 330 m dibujados del clip aprobado. El lado hacia el que dobla
   no está en el registro: lo elige el dibujo, siempre igual, para que no se cruce.
-- **La corredora seguida ocupa el lugar a lo ancho de la jugadora, y la jugadora el suyo** (`packages/race-view/src/race-stage.ts:122`).
+- **La corredora seguida ocupa el lugar a lo ancho de la jugadora, y la jugadora el suyo** (`packages/race-view/src/race-stage.ts:123`).
   Las otras seis no se mueven. La cámara va siempre del lado de acá y su encuadre es para ese lugar: con cada una en el suyo,
   al seguir a una rival del fondo otra corría pegada a la lente. Cambiar de seguida tiene que ser un corte. Ningún puesto cambia.
+- **En la persecución nadie corre entre la cámara y la seguida.** Los clips aprobados tenían dos corredoras de ese lado. Acá la
+  persecución dura dos tercios de la carrera, y la que quedaba ahí llegaba a tapar la lente cuando volaba más alto. Las siete
+  van del otro lado (`packages/race-view/src/race-stage.ts:28`).
 - **Las lomas se dibujan al 35 % de su pendiente** (`packages/race-view/src/track-path.ts:31`), y la cámara acompaña el suelo.
 - **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:208`). La
   toma aérea sale en la largada y en el primer vuelo largo, con los dos únicos cortes de la carrera; el resto se desliza.

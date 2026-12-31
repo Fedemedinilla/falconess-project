@@ -423,8 +423,10 @@ convence, el elenco no se produce.
   - ✅ el reloj de presentación, con Ritmo Normal, Rápido y Directo (#268). Todavía no lo usa ninguna pantalla.
   - ✅ el paquete de arte de las dos carreras de la Demo, provisorio y con sus controles (#270, ADR-0057, nota del 2026-12-31).
     Ninguna pantalla lo usa. Entra al dibujo con Pixi, en otro PR.
+  - 🟡 la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (`docs/design/carrera-grafica.md` §4). Va antes del
+    PR de Pixi, que es el que las dibuja. Ninguna pantalla las usa. Falta el merge.
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
-  - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`). Falta el merge y medir la carrera en un teléfono;
+  - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ⬜ 👤 el tope de 63 colores, que Peregrina, Caracara y Cernícala pasan.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
@@ -440,4 +442,4 @@ convence, el elenco no se produce.
 1. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
 2. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 3. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
-4. En paralelo, el arte de la carrera (§13): cerrar E0 con la medición que falta en el iPhone y seguir E1 con Pixi.
+4. En paralelo, el arte de la carrera (§13): cerrar E0 con la medición que falta en el iPhone y seguir E1: primero la pista y la cámara, después Pixi.
