@@ -93,3 +93,56 @@ bucle que cierra) corren en la fábrica, antes de que la pieza llegue al dueño.
 - **Todo en este repo, en `tools/art`:** publica los scripts de Blender y los borradores.
 - **Solo los archivos finales, sin sello:** nadie podría saber si lo que se ve es lo que se aprobó.
 - **Hornear en la CI:** el paquete de Blender para Python pesa 428 MB y la imagen podría cambiar con la versión.
+
+## Nota del 2026-12-31: el contrato del paquete
+
+El dueño aprobó el plan de cómo entra el arte al juego (card del 2026-12-31). Donde esta nota y lo de arriba difieren, vale esta
+nota. El esquema es `packages/schema/src/race-art.ts`, y el paquete está en `apps/web/src/race/art/demo/`, copiado byte por byte de
+la fábrica.
+
+**Qué cambia**
+
+- **Un paquete y no un JSON por atlas** (puntos 2 y 3). Son cuatro archivos: `runners.webp` y `scenery.webp`, `sheets.json` con los
+  cuadros y los colores, y `manifest.json` con la huella, los bytes, la procedencia y el estado de cada pieza.
+- **Las láminas son índices.** Cada WebP va sin pérdida y en gris: el gris es el número de color en la paleta y el 0 es
+  transparente. Así una rival cambia de colores sin otro dibujo.
+- **El aspecto vive en el paquete.** `looks` dice con qué cuerpo, ala, forma de correr, picada y fuego va cada Falconess. Ningún
+  esquema del juego cambió. `packages/content`, `packages/sim` y las partidas no se enteran.
+- **Si falta un ala, se dibuja la de su gesto** (punto 4), con un ala entera y no con una silueta: Shiden en picada, Nimbus en
+  suspensión, Falke en planeo y Mule en el suelo. Los 13 bastidores tienen dibujo.
+- **Si falta una Falconess, corre un cuerpo común** con la paleta y el fuego del fabricante de su bastidor.
+- **Una Falconess con aspecto propio conserva su cuerpo y el ala con que está dibujada,** aunque lleve otro bastidor. El cuerpo y el
+  ala son un solo dibujo, y cambiarla por un cuerpo común la volvería irreconocible. `runnerLook`
+  (`apps/web/src/race/art/look.ts`) avisa en `standIns` qué no pudo dibujar como se pidió.
+- **Cinco escalones de tamaño y no diez, a confirmar.** Con diez, el conjunto completo pesa 8,9 MB de láminas; con cinco, 4,8. Al
+  cambiar de escalón el salto es de 19 % en vez de 10. En doce segundos de la carrera 7100 se ven 21 cambios de unos 7 píxeles
+  del juego con cinco, y 45 de unos 3 con diez. El dueño todavía no vio esa comparación en movimiento.
+
+**Qué controla `pnpm test`**
+
+- La forma de los dos JSON, y que todo lo que nombran exista en el paquete y en el juego (`raceArtProblems`).
+- La huella, los bytes y el tamaño de cada lámina contra el manifiesto, un archivo suelto y el tope de 1,2 MB, que se cuenta con los
+  cuatro archivos. El de hoy pesa 1,157.
+- Un cuadro fuera de su lámina, un ancla lejos de su dibujo, una pose o una paleta que falta. Cada vista tiene su lista de poses,
+  y quien tiene aspecto propio lleva además sus impulsos a ras y su llegada.
+- Los escalones que trae cada cuerpo en cada vista, uno por uno (`SIZES`, en `package.test.ts`).
+- Que las ocho corredoras de `demo-sprint-7100` y `demo-sprint-19028` tengan dibujo.
+- **Que lo provisorio no llegue a una página** (punto 6): ningún módulo de `apps/web` nombra con su ruta un archivo del
+  paquete, no hay una copia con otro nombre en `public` ni en `src`, y las tres compilaciones no llevan adentro sus láminas,
+  sus cuadros, su escenario ni sus colores. Una lámina vuelta a comprimir con otro nombre no se detecta. Lo decide una sola
+  línea, `PROVISIONAL_ART_IN_APP`, en `apps/web/src/race/art/testing/package.ts`. Está en no.
+
+Los píxeles los controla la fábrica: abrir un WebP desde Node pide una dependencia nueva. Un dibujo que usa un número fuera de su
+paleta, por ejemplo, se frena allá, y la huella prueba que el archivo es el que pasó.
+
+**Qué falta decidir**
+
+- **El tope de 63 colores.** Las cinco paletas de cada rival lo cumplen (de 48 a 63). Las de Peregrina (124), Caracara (119) y
+  Cernícala (103) no; sus dibujos usan 97, 100 y 84 colores distintos. El tope no se movió: las tres están anotadas en `PENDING`
+  (`apps/web/src/race/art/package.test.ts`), que vale solo mientras el paquete sea provisorio. Para aprobarlo hay que bajar
+  colores o cambiar el tope con otra nota.
+- **Las vistas que no entraron:** los tres cuartos de la recta final (0,32 MB), la recta de frente (0,17) y correr visto desde
+  arriba (0,23). Con el tope de 1,2 quedan 43 KB libres.
+- **Los tamaños de la toma aérea.** Las rivales traen ahí uno solo, el más chico, y a Peregrina le falta el más grande. Con la
+  cámara de la página de prueba, 237 de 471 dibujos de rivales piden uno mayor. Sumar dos tamaños a cada rival y ese a
+  Peregrina lleva el paquete a 1,264 MB: pasa el tope por 64 KB.

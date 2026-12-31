@@ -196,6 +196,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta del ritmo de la carrera nueva se decidió por: el real del motor, 15 filas por segundo, en la vista nueva; la de hoy sigue en 10 (Federico, 30/12/2026).
 - En la pregunta de qué cuerpo usan las corredoras se decidió por: el ágil, de 3,3 cabezas (Federico, sobre las muestras, 31/12/2026).
 - En la pregunta de las picadas se decidió por: una propia para cada Falconess, ámbar en zigzag Peregrina, verde y recta Caracara, celeste con dos líneas finas Cernícala (Federico, 30/12/2026; aprobadas el 31/12/2026).
+- En la pregunta de cómo entra el arte de carrera se decidió por: el plan del paquete (Federico, card, 31/12/2026).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 

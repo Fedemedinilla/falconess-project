@@ -1,0 +1,77 @@
+{
+ "format": 1,
+ "id": "paquete-demo-56",
+ "size": 56,
+ "tiers": [
+  1,
+  0.81,
+  0.66,
+  0.53,
+  0.43
+ ],
+ "state": "provisional",
+ "limitBytes": 1200000,
+ "files": {
+  "runners.webp": {
+   "sha256": "a37d7ef982b5fe33ea534abc5924ecfe40522c45855258b16d447c9299b1776c",
+   "bytes": 826286,
+   "width": 4080,
+   "height": 1348,
+   "pixels": "9e30ba8d3025ce54e59bf44ea8899da6da900dd278b3d7c6ad40fb8fed3f4fa6"
+  },
+  "scenery.webp": {
+   "sha256": "f63a9d39efa7d53ff78ae41d5c0dea2a11ff93fd69687b9e8203ee3fce9b6df2",
+   "bytes": 60360,
+   "width": 4080,
+   "height": 800,
+   "pixels": "1ce68a434df76a7a6d3ec92f9df84a8a0aeca3720a5d6f3ad876b2c1e9c1b652"
+  },
+  "sheets.json": {
+   "sha256": "e49d2528b65a00d2fe8c06bbed703542783bf9d01800d8fb8758bfa650e38d64",
+   "bytes": 268079
+  }
+ },
+ "pieces": {
+  "peregrina": {
+   "state": "provisional",
+   "seal": "fea896a11cb5d790f4d2fcb4ecddafc299355e6014d465fd86883a8f5b8a87d0"
+  },
+  "caracara": {
+   "state": "provisional",
+   "seal": "e0e2612a7484398f2908d10491ee262e35f0f8da4b65bf1c2b99f1a2bb70d99e"
+  },
+  "cernicala": {
+   "state": "provisional",
+   "seal": "d863cb1a9d1a0a2bb751578abe241250f8786d9f413fd8df4544fe7aabe683a4"
+  },
+  "rival-mohawk": {
+   "state": "provisional",
+   "seal": "99a270dd785581396bf5bcaeddbcd782229e431d1ed726af04cb7a25441b46f5"
+  },
+  "rival-round": {
+   "state": "provisional",
+   "seal": "c6b2e06b3f2518f428f3a60e89d2887fedaedea0cdd0f96b8326d132ec45294c"
+  },
+  "rival-goggle": {
+   "state": "provisional",
+   "seal": "310bf0f4978076cd239e70e7de0974f7cf88f6b8a32e4b091bf07e2c8e096a6b"
+  },
+  "rival-beak": {
+   "state": "provisional",
+   "seal": "e43b6a8d39fbde6cc167b43a2f086290bd80896729834e0a063895231d65653b"
+  },
+  "scenery": {
+   "state": "provisional",
+   "seal": "f5caf0672f7e79ae601ecd199d32e26a21133d821f309f0d48b46dddd7e18fb6"
+  }
+ },
+ "provenance": {
+  "method": "modelo 3D por script, reducido a índices de paleta por votación de material",
+  "tool": "Blender (bpy) + fabrica",
+  "version": "bpy 5.3.1, fabrica 0.1.0",
+  "date": "2026-12-31",
+  "license": "Obra propia de Falconess. Hecha con scripts propios en Blender, sin imágenes de IA generativa. blender.org/about/license: lo que se crea con Blender es de quien lo crea.",
+  "generativeAi": false,
+  "sourceKey": "14cd8a11a0338eed361acd28f40cb0626afd0bf381e565c007e077f172299f97"
+ }
+}
