@@ -202,6 +202,15 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de 56 o 64 px se decidió por: 56 (Federico, card, 31/12/2026).
 - En la pregunta de cómo se mide la fluidez se decidió por: la medición de la página del iPhone como estándar (Federico, 31/12/2026).
 - En la pregunta de cuándo sumar Pixi se decidió por: esperar los 14 días, sin excepciones en `minimumReleaseAgeExclude`; se instala desde el 1/1/2027 a las 17:32 de Buenos Aires (Federico, vía el Manager, 31/12/2026).
+- En la pregunta de la interfaz de la carrera se decidió por: la propuesta: la cara sube en la cinta, «Saltar» se esconde a los 4 s y la clasificación va plegada en el resultado (Federico, card, 1/1/2027).
+- En la pregunta del ala plegada se decidió por: la Navaja (Federico, card, 1/1/2027).
+- En la pregunta del color de Shiden se decidió por: pizarra con borde amarillo (Federico, card, 1/1/2027).
+- En la pregunta de la cabeza de Peregrina se decidió por: la nueva, con dos colas largas (Federico, card, 1/1/2027).
+- En la pregunta del público de la carrera se decidió por: el nuevo, con personas (Federico, card, 1/1/2027).
+- En la pregunta de un archivo por corredora se decidió por: recién desde E7; la Demo sigue con un solo paquete (Federico, card, 1/1/2027).
+- En la pregunta del tope de colores por paleta se decidió por: 128 (Federico, card, 1/1/2027).
+- En la pregunta de los tamaños de la toma aérea se decidió por: sumarlos y sacar el 0,53 de las rivales en `low` y `mid`, con 37 px de mínimo para una rival (Federico, card, 1/1/2027).
+- En la pregunta del tamaño de la rival que se sigue se decidió por: 45 px (Federico, card, 1/1/2027).
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
 

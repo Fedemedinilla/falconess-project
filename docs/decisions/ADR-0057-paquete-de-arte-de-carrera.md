@@ -73,7 +73,7 @@ dueño en E6, con los pesos reales. Hasta entonces manda el tope de la Demo.
 Frena el PR si:
 
 - la huella de un archivo no es la del manifiesto, o hay un atlas sin manifiesto;
-- falta un ancla, un cuadro se sale del atlas o una paleta pasa de 63 colores;
+- falta un ancla, un cuadro se sale del atlas o una paleta pasa de 128 colores (eran 63 hasta la nota del 2027-01-01);
 - un ala o un evento de las carreras de la Demo no tiene su clip;
 - el paquete pasa su tope;
 - hay arte provisorio en lo que se publica.
@@ -144,14 +144,29 @@ Cambia el punto 6. Al terminar E1, la demo puede llevar el arte provisorio, con 
 - Lo habilita el PR que suma el botón, no antes. Hasta ese PR, `PROVISIONAL_ART_IN_APP` queda en no.
 - Ese PR cambia también el control: en vez de dejar pasar cualquier uso, prueba que solo la vista de la prueba lee el paquete.
 
-**Qué falta decidir**
+**Qué faltaba decidir**
 
-- **El tope de 63 colores.** Las cinco paletas de cada rival lo cumplen (de 48 a 63). Las de Peregrina (124), Caracara (119) y
-  Cernícala (103) no; sus dibujos usan 97, 100 y 84 colores distintos. El tope no se movió: las tres están anotadas en `PENDING`
-  (`apps/web/src/race/art/package.test.ts`), que vale solo mientras el paquete sea provisorio. Para aprobarlo hay que bajar
-  colores o cambiar el tope con otra nota.
+- **El tope de 63 colores y los tamaños de la toma aérea.** Se decidieron el 2027-01-01: la nota que sigue.
 - **Las vistas que no entraron:** los tres cuartos de la recta final (0,32 MB), la recta de frente (0,17) y correr visto desde
-  arriba (0,23). Con el tope de 1,2 quedan 43 KB libres.
-- **Los tamaños de la toma aérea.** Las rivales traen ahí uno solo, el más chico, y a Peregrina le falta el más grande. Con la
-  cámara de la página de prueba, 237 de 471 dibujos de rivales piden uno mayor. Sumar dos tamaños a cada rival y ese a
-  Peregrina lleva el paquete a 1,264 MB: pasa el tope por 64 KB.
+  arriba (0,23). Con el tope de 1,2 MB quedan 49 KB libres.
+
+## Nota del 2027-01-01: 128 colores, los tamaños y el arte nuevo
+
+El dueño aprobó estas decisiones (card del 2027-01-01). Donde difieren de lo de arriba, valen estas. El paquete se volvió a copiar
+de la fábrica: pesa 1 151 317 bytes de 1 200 000, sigue en el formato 1 y sigue provisorio.
+
+- **Hasta 128 colores por paleta,** en lugar de 63 (`RACE_ART_MAX_COLORS`, `packages/schema/src/race-art.ts`). No cuentan el
+  transparente ni los índices sin color. Peregrina usa 122, Caracara 112 y Cernícala 96; las rivales siguen entre 48 y 63. Achicar las
+  paletas no ahorra peso (con 63 el paquete subía de 1,157 a 1,177 MB) y junta en un color partes distintas, como la bota y el
+  guante: después no se puede cambiar una sin la otra. La lista de excepciones de `package.test.ts` ya no existe.
+- **La toma aérea tiene sus tamaños.** Cada rival trae ahí tres (37, 30 y 24 px) y Peregrina suma el de 56.
+- **Las rivales ya no traen el escalón 0,53 (30 px) en `low` ni en `mid`.** Fuera de la toma aérea ninguna baja de 37 px
+  (`RUNNER_PX`, `packages/race-view/src/race-draws.ts`), y a 37 el escalón más cercano es 0,66. La que sigue la cámara va a 45. Una
+  prueba exige que a menos del 1 % de los dibujos le falte su tamaño, en cinco carreras y siguiendo a dos corredoras en cada una.
+- **Un archivo por corredora, recién desde E7.** La Demo sigue con un solo paquete. El formato se cierra en E6 y se cambia antes de
+  la primera Falconess de E7. Con el elenco entero, el arte se estima en 3,9 MB: no entra en la página de un solo archivo, que se
+  queda con la Demo. El tope de 1,8 MB de «Pesos» se pensó para esa página. Cuál va por carrera es [PROPUESTA]: 1,8 MB.
+- **El arte nuevo que trae:** Shiden plegada con el diseño Navaja, en pizarra con borde amarillo, y la cabeza y las colas nuevas de
+  Peregrina. El público nuevo **no** viaja en el paquete: está en los videos de la fábrica y el juego tendrá que dibujar el suyo.
+
+Que el dueño haya elegido estos diseños no aprueba las piezas: eso es `art approve`, en la fábrica. `PROVISIONAL_ART_IN_APP` sigue en no.
