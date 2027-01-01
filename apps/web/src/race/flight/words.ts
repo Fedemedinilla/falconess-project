@@ -13,23 +13,20 @@ import type {
 import type { RaceEvent, RaceLog } from "@falconess/schema";
 import { formatFixed, formatSeconds } from "../../text/format";
 import { locale } from "../../text/lang";
+import { kmh, metres, mps, wholeMetres } from "../../text/shown";
 import { gameText, ui } from "../../text/ui";
 import { POS_COLOR, type StageWords } from "./stage";
 
 const upper = (s: string) => s.toLocaleUpperCase(locale());
 
-/** mm/s as whole km/h. */
-export const kmh = (mms: number) => Math.round((mms * 3.6) / 1000);
 /** mm as metres with one decimal. */
-const m1 = (mm: number) => formatFixed(mm, 1000, 1);
-/** m/s with one decimal from mm/s. */
-const ms1 = (mms: number) => formatFixed(mms, 1000, 1);
+const m1 = (mm: number) => metres(mm, 1);
 /** me as whole energy units. */
 const me = (v: number) => Math.round(v / 1000);
 /** ‰ as a percent with one decimal. */
 const pct1 = (pm: number) => formatFixed(Math.abs(pm), 10, 1);
 
-export { bandLow };
+export { bandLow, kmh };
 
 export function bandName(b: number): string {
   return ui(`ui.flight.band.${Math.max(0, Math.min(3, b))}`);
@@ -44,8 +41,8 @@ export function styleName(s: TakeoffStyle): string {
 /** «frena 1,2 m/s al salir», «sale empujada», «conserva la velocidad». */
 function launchSpeed(e: Extract<RaceEvent, { kind: "takeoff" }>): string {
   const dv = e.vMms - e.vAfterMms;
-  if (dv > 0) return ui("ui.flight.cap.speed.lose", { v: ms1(dv) });
-  if (dv < 0) return ui("ui.flight.cap.speed.gain", { v: ms1(-dv) });
+  if (dv > 0) return ui("ui.flight.cap.speed.lose", { v: mps(dv) });
+  if (dv < 0) return ui("ui.flight.cap.speed.gain", { v: mps(-dv) });
   return ui("ui.flight.cap.speed.keep");
 }
 
@@ -65,7 +62,7 @@ export function overlayText(o: FlightOverlay): string {
       if (id === "takeoffCost") {
         const dv = e.vMms - e.vAfterMms;
         const speed =
-          dv > 0 ? `−${ms1(dv)} m/s` : dv < 0 ? `+${ms1(-dv)} m/s` : `${kmh(e.vAfterMms)} km/h`;
+          dv > 0 ? `−${mps(dv)} m/s` : dv < 0 ? `+${mps(-dv)} m/s` : `${kmh(e.vAfterMms)} km/h`;
         return ui("ui.flight.ov.takeoffCost", { cost: me(e.cost), speed });
       }
       if (id === "airClean" || id === "airRough")
@@ -238,16 +235,16 @@ function placesText(n: number, surgeMm: number): string {
   return n === 1 ? ui("ui.flight.mom.places.one") : ui("ui.flight.mom.places.other", { n });
 }
 
-export function countdownText(a: FlightAhead, metres: number): string {
+export function countdownText(a: FlightAhead, leftMm: number): string {
   return a.event.kind === "noLift"
     ? ui("ui.flight.countdown.noLift")
-    : ui("ui.flight.countdown", { m: metres });
+    : ui("ui.flight.countdown", { m: wholeMetres(leftMm) });
 }
 
-export function countdownCaption(a: FlightAhead, metres: number): string {
+export function countdownCaption(a: FlightAhead, leftMm: number): string {
   return a.event.kind === "takeoff"
     ? ui("ui.flight.cap.countdown", {
-        m: metres,
+        m: wholeMetres(leftMm),
         band: bandLow(a.event.band),
         style: styleName(a.event.style),
       })
@@ -341,7 +338,7 @@ export function stageWords(
     finishLine: ui("ui.flight.finishLine"),
     sideBySide: ui("ui.flight.sideBySide"),
     wingToWing: ui("ui.flight.wingToWing"),
-    gap: (m) => ui("ui.flight.gap", { m }),
+    gap: (mm) => ui("ui.flight.gap", { m: m1(mm) }),
     ahead: (tag) => ui("ui.flight.ahead", { tag }),
     inset: (band) => ui("ui.flight.inset", { band }),
     tag: (lane) =>

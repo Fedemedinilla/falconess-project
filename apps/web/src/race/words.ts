@@ -19,6 +19,7 @@ import type { RaceEntry, RaceLog, RaceResult } from "@falconess/schema";
 import { MIRROR_RUNNER_ID, NAMED_RUNNER_PREFIX } from "@falconess/sim";
 import { formatFixed, formatInt } from "../text/format";
 import { locale, perLang } from "../text/lang";
+import { metres, mps } from "../text/shown";
 import { type TextVars, ui } from "../text/ui";
 import { type IconName, segmentIcon } from "../ui/icons";
 
@@ -26,10 +27,8 @@ import { type IconName, segmentIcon } from "../ui/icons";
 
 const TICK_HZ = 15;
 
-/** mm as metres: metres(1234567) = "1.235", metres(1234, 2) = "1,23". */
-export const metres = (mm: number, decimals = 0) => formatFixed(mm, 1000, decimals);
-/** mm/s as m/s. */
-export const mps = (mms: number, decimals = 1) => formatFixed(mms, 1000, decimals);
+/** Metres and m/s come from the one place that knows the shown scale (ADR-0058). */
+export { metres, mps };
 /** Ticks as seconds. */
 export const secs = (ticks: number, decimals = 1) => formatFixed(ticks, TICK_HZ, decimals);
 /** Milli-ticks as seconds. */

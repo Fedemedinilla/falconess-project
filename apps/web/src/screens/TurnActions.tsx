@@ -5,6 +5,7 @@ import { useGlobalDetail } from "../app/explain";
 import { uiAt } from "../text/brief";
 import { formatInt, formatSeconds, formatSigned } from "../text/format";
 import { locale, perLang } from "../text/lang";
+import { wholeMetres } from "../text/shown";
 import { gameText, ui, uiCount } from "../text/ui";
 import { Button } from "../ui/Button";
 import { cx } from "../ui/cx";
@@ -283,7 +284,7 @@ function RaceDistanceNote({
         <span>
           {ui("ui.position.race", {
             distance: ui(`ui.flight.distance.${d.distance}`),
-            m: Math.round(d.lengthMm / 1000),
+            m: wholeMetres(d.lengthMm),
           })}
         </span>
         <Letter letter={d.letter} />

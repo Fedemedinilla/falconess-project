@@ -1,5 +1,6 @@
 import type { StatName, TrackDemand } from "@falconess/schema";
 import type { MouseEvent } from "react";
+import { toShown } from "../text/shown";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { useModalDialog } from "../ui/useModalDialog";
@@ -249,7 +250,7 @@ export function TrackSheet({
           <p className={s.tsDistance} id="m-pista-distancia" data-distance={view.distance}>
             {ui("ui.m.track.distance", {
               distance: ui(`ui.flight.distance.${view.distance}`),
-              m: view.lengthM,
+              m: toShown(view.lengthM),
             })}
           </p>
         )}
