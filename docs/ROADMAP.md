@@ -425,6 +425,8 @@ convence, el elenco no se produce.
     Ninguna pantalla lo usa. Entra al dibujo con Pixi, en otro PR.
   - 🟡 la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (`docs/design/carrera-grafica.md` §4). Va antes del
     PR de Pixi, que es el que las dibuja. Ninguna pantalla las usa. Falta el merge.
+  - 🟡 qué dibujo lleva cada corredora en cada cuadro, sin Pixi (`docs/design/carrera-grafica.md` §5). Ninguna pantalla lo usa.
+    Falta el merge;
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
   - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
   - 🟡 un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (PR 7a, ADR-0058). La pantalla no cambia.
