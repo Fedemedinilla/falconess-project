@@ -33,6 +33,12 @@ function executablePath(): string | undefined {
 
 const proxyServer = process.env.HTTPS_PROXY ?? process.env.https_proxy;
 const path = executablePath();
+const launchOptions = {
+  ...(path ? { executablePath: path } : {}),
+  ...(proxyServer ? { proxy: { server: proxyServer, bypass: "127.0.0.1,localhost" } } : {}),
+};
+/** The pixel race needs WebGL 2 where there is no video card: Chromium's own, always the same one. */
+const WEBGL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 
 export default defineConfig({
   testDir: "e2e",
@@ -53,10 +59,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
     // the agent proxy re-signs TLS with its own CA, which Chromium does not trust
     ignoreHTTPSErrors: proxyServer !== undefined,
-    launchOptions: {
-      ...(path ? { executablePath: path } : {}),
-      ...(proxyServer ? { proxy: { server: proxyServer, bypass: "127.0.0.1,localhost" } } : {}),
-    },
+    launchOptions,
   },
   projects: [
     {
@@ -66,7 +69,15 @@ export default defineConfig({
     },
     { name: "artifact", testMatch: /artifact\.spec\.ts$/ },
     // the game-master build (dist-gm/, `vite build --mode gm`) on the next port
-    ...(dev ? [] : [{ name: "gm", testMatch: /(^|[/.])gm\.spec\.ts$/, use: { baseURL: GM_URL } }]),
+    ...(dev
+      ? []
+      : [
+          {
+            name: "gm",
+            testMatch: /(^|[/.])gm\.spec\.ts$/,
+            use: { baseURL: GM_URL, launchOptions: { ...launchOptions, args: WEBGL } },
+          },
+        ]),
     ...(shots ? [{ name: "shots", testMatch: /shots\.spec\.ts$/ }] : []),
   ],
   webServer: [
