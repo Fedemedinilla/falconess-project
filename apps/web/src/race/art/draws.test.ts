@@ -377,16 +377,22 @@ describe("the runners of the pixel view", () => {
   });
 
   it("takes the sizes the package brings, not the ones of today", () => {
-    // the open shot of the real one lacks sizes: with them, nobody goes without
+    // the real one lacks a few on purpose, one in a hundred at most: with all, nobody goes without
     const whole = film(sprint, sprint.player, sprint.kits, everySize());
     let missing = 0;
-    let lacked = 0;
     for (const { draws } of frames(whole)) missing += draws.missing;
-    for (const { draws } of frames(film(sprint))) lacked += draws.missing;
     expect(missing).toBe(0);
-    expect(lacked).toBeGreaterThan(0);
+    for (const r of races)
+      for (const followed of [r.player, (r.player + 1) % 8]) {
+        let [lacked, shown] = [0, 0];
+        for (const { draws } of frames(film(r, followed))) {
+          lacked += draws.missing;
+          shown += draws.list.filter((d) => d.shown).length;
+        }
+        expect(lacked / shown, `${r.name} after ${followed}`).toBeLessThan(0.01);
+      }
 
-    // other sizes, without the 0.53 the rivals do not use, and a name of its own for each
+    // other sizes, without the 0.53 that is only for the open shot, and a name of its own for each
     const keep = [0, 1, 2, 4];
     const fewer = Object.entries(sheets.frames).flatMap(([key, v]) => {
       const [body, view, tier] = key.split("/");
@@ -462,6 +468,8 @@ describe("the runners of the pixel view", () => {
       expect(shots.open).toBeGreaterThan(0);
       const out = runnerDraws(f.plan);
       let small = 0;
+      const rivals = new Set<number>();
+      const mine: number[] = [];
       for (const from of [0, shots.open])
         for (let row = from; row <= from + 12; row += 0.5) {
           const { list } = drawRunners(f.plan, cameraAt(shots, { ...STILL, row }, SIZE), row, out);
@@ -469,12 +477,15 @@ describe("the runners of the pixel view", () => {
             // her way down has no drawing from there
             if (!d.shown || d.pose === "stoop" || d.pose === "pull") continue;
             if (d.view !== "intro") expect.fail(`${r.name} ${row} lane ${d.lane}: ${d.view}`);
-            // the package of today has one size of a rival from there
-            expect(d.size, `lane ${d.lane}`).toBeLessThan(d.lane === r.player ? 56 : 25);
+            // everyone opens the shot small and leaves it growing to her usual size
+            if (d.lane !== r.player) rivals.add(Math.round(d.size));
+            else mine.push(Math.round(d.size));
             small++;
           }
         }
       expect(small).toBeGreaterThan(200);
+      expect([...rivals].sort()).toEqual([24, 30, 37]);
+      expect([mine[0], [...new Set(mine)].sort()]).toEqual([45, [45, 56]]);
     }
     // at the start, with every size in the package: 41 px and 23, or the nearest to them
     const { list } = film(sprint, sprint.player, sprint.kits, everySize()).at(0).draws;
@@ -485,6 +496,36 @@ describe("the runners of the pixel view", () => {
     const [x, , z] = film(sprint).at(0).cam.forward;
     expect(x).toBeLessThan(0);
     expect(z).toBeLessThan(0);
+  });
+
+  it("a wing that folds opens and closes by halves: in a flight and in a hop, also in the open shot", () => {
+    const running = /^(?:[ac][LR]|pR|tL)$/;
+    let halves = 0;
+    let opened = 0;
+    for (const r of races) {
+      // the seven rivals with Shiden, the one wing that runs folded; the player keeps hers
+      const kits = r.kits.map((k, i) =>
+        i === r.player ? k : { ...k, body: "rival-mohawk", wing: "shiden" },
+      );
+      const was: string[] = [];
+      for (const { row, draws } of frames(film(r, r.player, kits), 60))
+        for (const d of draws.list) {
+          const before = was[d.lane] ?? "";
+          was[d.lane] = d.shown ? d.pose : "";
+          if (!d.shown) continue;
+          const what = `${r.name} ${row} lane ${d.lane}: ${before} to ${d.pose}`;
+          if (d.pose === "low" && running.test(before)) expect.fail(what);
+          if (before === "low" && running.test(d.pose)) expect.fail(what);
+          if (d.pose === "take" && before !== "take") {
+            // the other one is not in the package
+            expect(d.index, what).toBe(1);
+            halves++;
+            if (d.view === "intro" && d.effect === "hop") opened++;
+          }
+        }
+    }
+    expect(halves).toBeGreaterThan(40);
+    expect(opened).toBeGreaterThan(10);
   });
 
   it("who loses her nerve at the end of a dive dives too, without the push", () => {

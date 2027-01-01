@@ -13,52 +13,52 @@
  "limitBytes": 1200000,
  "files": {
   "runners.webp": {
-   "sha256": "a37d7ef982b5fe33ea534abc5924ecfe40522c45855258b16d447c9299b1776c",
-   "bytes": 826286,
+   "sha256": "6198b23384c82cbff2a5e29eb9c4d605e8779db202b13552d72bd0ad9b69105c",
+   "bytes": 829848,
    "width": 4080,
-   "height": 1348,
-   "pixels": "9e30ba8d3025ce54e59bf44ea8899da6da900dd278b3d7c6ad40fb8fed3f4fa6"
+   "height": 1308,
+   "pixels": "83c6879d18ca4964c2f027dbee23276e30e482b990f036bf3df5d9feda54d1ef"
   },
   "scenery.webp": {
-   "sha256": "f63a9d39efa7d53ff78ae41d5c0dea2a11ff93fd69687b9e8203ee3fce9b6df2",
-   "bytes": 60360,
+   "sha256": "0c1f3c8d8d93936af336afc2effa51102960674bba0aeac3c47e212bf8c796c6",
+   "bytes": 60346,
    "width": 4080,
    "height": 800,
-   "pixels": "1ce68a434df76a7a6d3ec92f9df84a8a0aeca3720a5d6f3ad876b2c1e9c1b652"
+   "pixels": "fe3240b5117517fe43adee826c8210792169144de7a6cbc9625f4bed2c6246a3"
   },
   "sheets.json": {
-   "sha256": "e49d2528b65a00d2fe8c06bbed703542783bf9d01800d8fb8758bfa650e38d64",
-   "bytes": 268079
+   "sha256": "51855afc9f7590fe05600e86bddcad923cd0f0f4db2d1ac1ac4d288a81f3e715",
+   "bytes": 258795
   }
  },
  "pieces": {
   "peregrina": {
    "state": "provisional",
-   "seal": "fea896a11cb5d790f4d2fcb4ecddafc299355e6014d465fd86883a8f5b8a87d0"
+   "seal": "af05481eda3060e57ee930d7020753f0ddb684899278c397e484dcf924a2549d"
   },
   "caracara": {
    "state": "provisional",
-   "seal": "e0e2612a7484398f2908d10491ee262e35f0f8da4b65bf1c2b99f1a2bb70d99e"
+   "seal": "02c4a6c0befdbeddbb3644de8d9051da8e3dbbe5bb3bab54399fe43bac053d7d"
   },
   "cernicala": {
    "state": "provisional",
-   "seal": "d863cb1a9d1a0a2bb751578abe241250f8786d9f413fd8df4544fe7aabe683a4"
+   "seal": "998ad35da9e5cf6ac9aa5cc2ee881ba0aedcd12ce7cb7922b8980d1a69eb5699"
   },
   "rival-mohawk": {
    "state": "provisional",
-   "seal": "99a270dd785581396bf5bcaeddbcd782229e431d1ed726af04cb7a25441b46f5"
+   "seal": "1e3949e78fe8db2404e07619c3125af4bf0bbf1c611e4f519aa0e4af4595de8c"
   },
   "rival-round": {
    "state": "provisional",
-   "seal": "c6b2e06b3f2518f428f3a60e89d2887fedaedea0cdd0f96b8326d132ec45294c"
+   "seal": "ac8cb4f1927ef52ecaa2bb10f275aa058a51806d39d4d5083eae65ff67b7b6f2"
   },
   "rival-goggle": {
    "state": "provisional",
-   "seal": "310bf0f4978076cd239e70e7de0974f7cf88f6b8a32e4b091bf07e2c8e096a6b"
+   "seal": "2134073d02092b330c4ac5f94270aca1fe3cbd6a3b8a3af8a487fddbd4717c34"
   },
   "rival-beak": {
    "state": "provisional",
-   "seal": "e43b6a8d39fbde6cc167b43a2f086290bd80896729834e0a063895231d65653b"
+   "seal": "7f63609a92d4ee431234d3581454d7f9ae5143d4d886589e103b75e4e0a7f114"
   },
   "scenery": {
    "state": "provisional",
@@ -69,9 +69,9 @@
   "method": "modelo 3D por script, reducido a índices de paleta por votación de material",
   "tool": "Blender (bpy) + fabrica",
   "version": "bpy 5.3.1, fabrica 0.1.0",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "license": "Obra propia de Falconess. Hecha con scripts propios en Blender, sin imágenes de IA generativa. blender.org/about/license: lo que se crea con Blender es de quien lo crea.",
   "generativeAi": false,
-  "sourceKey": "14cd8a11a0338eed361acd28f40cb0626afd0bf381e565c007e077f172299f97"
+  "sourceKey": "ed34ab732124904ba8f5eeb28b00a6da5ac7eaf8ed193f2dfdb7df4ab75b8477"
  }
 }

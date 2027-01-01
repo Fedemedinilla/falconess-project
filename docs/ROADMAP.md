@@ -432,13 +432,18 @@ convence, el elenco no se produce.
   - 🟡 un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (PR 7a, ADR-0058). La pantalla no cambia.
     Falta el merge;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
-  - ⬜ 👤 el tope de 63 colores, que Peregrina, Caracara y Cernícala pasan.
+  - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
+  - ✅ 👤 los tamaños de la toma aérea, con 37 px de mínimo para una rival fuera de ella y 45 para la que se sigue (2027-01-01);
+  - ✅ 👤 la interfaz propuesta (2027-01-01; `docs/design/carrera-grafica.md` §8);
+  - 🟡 el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
+    Sigue provisorio y ninguna pantalla lo usa. Falta el merge;
+  - ⬜ el público nuevo, aprobado el 2027-01-01, dibujado en el juego: no viaja en el paquete.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
 - ⬜ 👤 **E3. Escenario** dentro del juego.
 - ⬜ 👤 **E4. La Gran picada,** con su corte y la versión con movimiento reducido.
 - ⬜ **E5. Demo Gráfica:** dos carreras Sprint completas, con rivales, cuatro alas, efectos y sonido.
 - ⬜ 👤 **E6. Veredicto** con los criterios D1 a D10. Recién acá se estima el resto.
-- ⬜ **E7. Producción del final,** en cuatro tandas.
+- ⬜ **E7. Producción del final,** en cuatro tandas. Desde acá, un archivo por corredora (dueño, 2027-01-01).
 - ⬜ 👤 **E8. Cambio de vista:** pasa a ser la de siempre cuando lo diga el dueño.
 
 ## Próximos pasos, en orden

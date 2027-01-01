@@ -493,11 +493,11 @@ function wantedPx(plan: RunnersPlan, lane: number, truePx: number, open: number)
 }
 
 /**
- * A view without the poses of a hop gives the plain ones: the same foot, a stride in the air for the
- * push and the legs to land, and the flight for the way between.
+ * A view without the poses of a hop gives the plain ones: the same foot, the flight for the way
+ * between, and the take-off for the push and to land, or a wing that runs folded would open at once.
  */
 const PLAIN: Partial<Record<RaceArtPose, RaceArtPose>> = {
-  ...{ pR: "cR", tL: "cL", ign: "aR", settle: "aL" },
+  ...{ pR: "cR", tL: "cL", ign: "take", settle: "take" },
   ...{ dash: "low", dashLow: "low", dashWide: "low" },
 };
 const standIn = (view: ViewSheet, pose: RaceArtPose): RaceArtPose =>
@@ -832,7 +832,8 @@ function drawOne(
   d.size = plan.tiers[size.tier] ?? PACKAGE_PX;
   d.sizeMissing = size.tier !== ideal;
   d.pose = standIn(view, st.pose);
-  d.index = st.index % (size.poses[d.pose]?.length ?? 1);
+  // of the take-off only the second drawing travels, whatever pose it stands for
+  d.index = d.pose === "take" ? 1 : st.index % (size.poses[d.pose]?.length ?? 1);
   d.frame = frameOf(size, d.pose, d.index) ?? NOTHING;
   d.foot = st.mode === "foot" ? (isRight(st.k) ? 1 : -1) : 0;
   d.step = st.k;

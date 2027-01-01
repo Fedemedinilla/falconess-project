@@ -36,17 +36,6 @@ const files = new Map(
 );
 const ctx = simContext(CURRENT_RULESET.version);
 
-/**
- * Over the 63 colours of ADR-0057 since the package first came in. The owner has not chosen yet
- * between fewer colours and another limit. Only while the package is provisional: an approved one
- * may not have any, and a new number fails here.
- */
-const PENDING = [
-  "colors: peregrina has 124, over 63",
-  "colors: caracara has 119, over 63",
-  "colors: cernicala has 103, over 63",
-];
-
 describe("the files of the package", () => {
   it("are the ones of the manifest, under the limit", () => {
     expect(fileProblems(files)).toEqual([]);
@@ -76,9 +65,8 @@ describe("the files of the package", () => {
 });
 
 describe("what the package says", () => {
-  it("holds together, but for what waits for the owner", () => {
-    const found = raceArtProblems(manifest, sheets);
-    expect(found).toEqual(manifest.state === "provisional" ? PENDING : []);
+  it("holds together", () => {
+    expect(raceArtProblems(manifest, sheets)).toEqual([]);
   });
 
   it("names Falconess, frames and makers of the game, and every maker has its colours", () => {
@@ -96,8 +84,9 @@ describe("what the package says", () => {
  * The sizes each body brings in each view: what the Demo was agreed with, `data/packages/demo.json`
  * in the factory. A size less makes the view stretch another one without telling anybody.
  */
-const HERS = { low: [0, 1, 2], mid: [0, 1, 2], under: [0, 1], intro: [1, 2] };
-const RIVALS = { low: [0, 1, 2, 3], mid: [1, 2, 3], under: [1, 2], intro: [4] };
+const HERS = { low: [0, 1, 2], mid: [0, 1, 2], under: [0, 1], intro: [0, 1, 2] };
+/** Out of the open shot they never stand under 37 px (`RUNNER_PX`): no 0.53 there. */
+const RIVALS = { low: [0, 1, 2], mid: [1, 2], under: [1, 2], intro: [2, 3, 4] };
 /** They do not race in the Demo: they are here to tell them apart. */
 const GUESTS = { low: [0, 1], mid: [1] };
 const SIZES: Record<string, Partial<Record<RaceArtView, number[]>>> = {
