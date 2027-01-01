@@ -435,8 +435,8 @@ convence, el elenco no se produce.
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
   - ✅ 👤 los tamaños de la toma aérea, con 37 px de mínimo para una rival fuera de ella y 45 para la que se sigue (2027-01-01);
   - ✅ 👤 la interfaz propuesta (2027-01-01; `docs/design/carrera-grafica.md` §8);
-  - 🟡 el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
-    Sigue provisorio y ninguna pantalla lo usa. Falta el merge;
+  - ✅ el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
+    Sigue provisorio y ninguna pantalla lo usa (#275);
   - ⬜ el público nuevo, aprobado el 2027-01-01, dibujado en el juego: no viaja en el paquete.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
 - ⬜ 👤 **E3. Escenario** dentro del juego.
