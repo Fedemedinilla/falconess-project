@@ -797,6 +797,8 @@
   "ui.race.full.race": "Carrera a pantalla completa",
   "ui.race.full.result": "Resultado de la carrera",
   "ui.race.full.preparing": "Preparando la pista…",
+  "ui.race.full.cam.follow": "Seguimiento",
+  "ui.race.full.cam.tv": "Televisiva",
   "ui.race.full.controls": "Controles de la carrera",
   "ui.race.full.controls.open": "Abrir los controles",
   "ui.race.full.controls.close": "Cerrar los controles",

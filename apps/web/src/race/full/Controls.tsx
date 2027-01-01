@@ -1,4 +1,4 @@
-import type { FlightModel, FlightMoment, FlightTrack } from "@falconess/race-view";
+import type { CameraMode, FlightModel, FlightMoment, FlightTrack } from "@falconess/race-view";
 import type { RaceLog } from "@falconess/schema";
 import {
   type KeyboardEvent,
@@ -71,6 +71,14 @@ export function Marks({
 
 const clockText = (row: number) => ui("ui.flight.clock", { s: formatSeconds(row) });
 
+/** The cameras of the race and her own eyes. */
+export type View = CameraMode | "fpv";
+const VIEW: Readonly<Record<View, { id: string; text: string }>> = {
+  follow: { id: "camara-seguimiento", text: "ui.race.full.cam.follow" },
+  tv: { id: "camara-televisiva", text: "ui.race.full.cam.tv" },
+  fpv: { id: "vista-fpv", text: "ui.flight.cam.fpv" },
+};
+
 type ControlsProps = {
   log: RaceLog;
   model: FlightModel;
@@ -85,7 +93,9 @@ type ControlsProps = {
   speed: ReplaySpeed;
   /** Undefined under reduced motion: there is no slow motion to choose. */
   slow: boolean | undefined;
-  firstPerson: boolean;
+  camera: View;
+  /** The ones to choose from. */
+  cameras: readonly View[];
   /** The sentence that explains the moment, for «Datos». */
   caption: string;
   sheet: RefObject<HTMLElement | null>;
@@ -102,7 +112,7 @@ type ControlsProps = {
   onHold: (on: boolean) => void;
   onSpeed: (speed: ReplaySpeed) => void;
   onSlow: () => void;
-  onCamera: () => void;
+  onCamera: (view: View) => void;
   onRestart: () => void;
   onSkip: () => void;
   onMoment: (m: FlightMoment) => void;
@@ -286,6 +296,21 @@ function RacePage(p: ControlsProps) {
           ))}
         </fieldset>
       </div>
+      <fieldset className={cx(s.seg, s.cams)}>
+        <legend className="visually-hidden">{ui("ui.flight.cam")}</legend>
+        {p.cameras.map((v) => (
+          <button
+            key={v}
+            type="button"
+            className={s.bt}
+            aria-pressed={p.camera === v}
+            id={`${idPrefix}-${VIEW[v].id}`}
+            onClick={() => p.onCamera(v)}
+          >
+            {ui(VIEW[v].text)}
+          </button>
+        ))}
+      </fieldset>
       <div className={s.line}>
         {p.slow !== undefined && (
           <button
@@ -298,15 +323,6 @@ function RacePage(p: ControlsProps) {
             {ui("ui.flight.slow")}
           </button>
         )}
-        <button
-          type="button"
-          className={s.bt}
-          aria-pressed={p.firstPerson}
-          id={`${idPrefix}-vista-fpv`}
-          onClick={p.onCamera}
-        >
-          {ui("ui.flight.cam.fpv")}
-        </button>
         <button
           type="button"
           className={cx(s.bt, s.go)}

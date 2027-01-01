@@ -62,7 +62,7 @@ const OVER_AFTER = 1.5;
 const SLIDE_CHASE = 58;
 const SLIDE_HOME = 54;
 /** How far past the line the finish shot stands, and how softly the camera stops there. */
-const LINE_PAST = 10;
+export const LINE_PAST = 10;
 const LINE_SOFT = 30;
 /** Px the picture jumps by, a beat every 1/30 s, at the hardest impact. */
 const SHAKES = [
@@ -198,7 +198,7 @@ export function cameraPlan(stage: RaceStage, options: CameraPlanOptions): Camera
 }
 
 /** Follows her up to the line and stops softly just past it. */
-function stopAt(metres: number, end: number): number {
+export function stopAt(metres: number, end: number): number {
   const over = metres - (end - LINE_SOFT);
   if (over <= 0) return metres;
   if (over >= 2 * LINE_SOFT) return end;
@@ -389,17 +389,33 @@ export function cameraAt(plan: CameraPlan, state: ClockState, size: FrameSize): 
   const limit = ELEVATION_MAX_DEG * RAD;
   const pitch = Math.min(limit, Math.max(-limit, lowest, elevation * RAD));
 
+  const cam = lookAt({ ...size, top }, target, { distance, yaw, pitch, focal, x: sx, y: sy });
+  if (kick > 0) lean(cam, target, sx, sy, 1.7 * kick * RAD);
+  return reduced ? cam : shaken(cam, state);
+}
+
+/** Where a camera stands from what it looks at (radians), and where in the picture that goes (px). */
+export type Sight = {
+  distance: number;
+  yaw: number;
+  pitch: number;
+  focal: number;
+  x: number;
+  y: number;
+};
+
+/** A camera without roll at `distance` from `target`, turned until it is at its place in the frame. */
+export function lookAt(size: FrameSize, target: Vec3, sight: Sight): RaceCamera {
+  const { distance, yaw, pitch, focal, x: sx, y: sy } = sight;
   const cam: RaceCamera = {
-    width,
-    height: size.height,
-    top,
+    ...size,
     origin: [0, 0, 0],
     right: [1, 0, 0],
     up: [0, 0, 1],
     forward: [0, 1, 0],
     focal,
     shake: [0, 0],
-    punch: !reduced && state.shake > 0,
+    punch: false,
   };
   aim(cam, yaw, -pitch);
   const f = cam.forward;
@@ -408,7 +424,7 @@ export function cameraAt(plan: CameraPlan, state: ClockState, size: FrameSize): 
     target[1] - distance * f[1],
     target[2] - distance * f[2],
   ];
-  // turn until she is at her place in the frame; it settles in three or four rounds
+  // it settles in three or four rounds
   let turn = yaw;
   let tilt = -pitch;
   for (let i = 0; i < 6; i++) {
@@ -417,8 +433,13 @@ export function cameraAt(plan: CameraPlan, state: ClockState, size: FrameSize): 
     tilt -= Math.atan((y - sy) / focal);
     aim(cam, turn, tilt);
   }
-  if (kick > 0) lean(cam, target, sx, sy, 1.7 * kick * RAD);
-  if (state.shake > 0 && !reduced) {
+  return cam;
+}
+
+/** The camera with the impact of the instant: its jumps, and the pixels twice as big. */
+export function shaken(cam: RaceCamera, state: ClockState): RaceCamera {
+  if (state.shake > 0) {
+    cam.punch = true;
     const beat = Math.floor((SHAKE_S - state.shake) * 30);
     const [x, y] = SHAKES[beat % SHAKES.length] ?? [0, 0];
     cam.shake = [Math.round((x * state.shakeAmp) / 5), Math.round((y * state.shakeAmp) / 5)];

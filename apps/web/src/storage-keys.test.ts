@@ -37,6 +37,7 @@ describe("the browser's storage keys", () => {
         "falconess.juego.ajustes",
         "falconess.juego.cajas",
         "falconess.juego.cajas-nuevas",
+        "falconess.juego.camara",
         "falconess.juego.chat",
         "falconess.juego.creadas",
         "falconess.juego.cuenta",
@@ -79,6 +80,7 @@ describe("the browser's storage keys", () => {
     // a setting or a mark the game can lose (its default comes back), the copy itself and the probe
     const other = [
       "falconess.juego.ajustes",
+      "falconess.juego.camara",
       "falconess.juego.guia",
       "falconess.juego.ilegible",
       "falconess.juego.musica",

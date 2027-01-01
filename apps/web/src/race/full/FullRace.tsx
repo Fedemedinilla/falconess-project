@@ -1,4 +1,5 @@
 import {
+  type CameraMode,
   type FlightModel,
   type FlightMoment,
   flightAhead,
@@ -35,6 +36,7 @@ import { cx } from "../../ui/cx";
 import { useFlowTimer } from "../../ui/flowTimer";
 import { isRepeatTap } from "../../ui/tap";
 import { useReducedMotion } from "../../ui/useMedia";
+import { rememberCamera, startCamera } from "../camera";
 import { Visor } from "../flight/parts";
 import {
   energyPct,
@@ -149,6 +151,9 @@ function Race({
     () => startSpeed(REPLAY_SPEEDS, pace === "fast" ? 2 : undefined) ?? 1,
   );
   const [slow, setSlow] = useState(true);
+  const [chosen, setCamera] = useState<CameraMode>(startCamera);
+  // the television cuts: not under reduced motion
+  const camera = reduced ? "follow" : chosen;
   const [firstPerson, setFirstPerson] = useState(false);
   const [started, setStarted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -346,7 +351,7 @@ function Race({
         const y = Math.max(top + 56, Math.min(feet.y + 8, size.h - bottom - (open ? 52 : 90)));
         el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
       }),
-    [clock, focus, size, top, bottom, right, open, firstPerson, racing, wide],
+    [clock, focus, camera, size, top, bottom, right, open, firstPerson, racing, wide],
   );
 
   const her = model.tracks[focus] ?? model.tracks[0];
@@ -401,6 +406,7 @@ function Race({
             labels={labels}
             clock={clock}
             focus={focus}
+            camera={camera}
             reduced={reduced}
             top={top}
             bottom={bottom}
@@ -560,7 +566,8 @@ function Race({
           tab={tab}
           speed={speed}
           slow={reduced ? undefined : slow}
-          firstPerson={firstPerson}
+          camera={firstPerson ? "fpv" : camera}
+          cameras={reduced ? ["follow", "fpv"] : ["follow", "tv", "fpv"]}
           caption={notice?.caption ?? ""}
           sheet={sheet}
           attach={onSheet}
@@ -583,7 +590,13 @@ function Race({
             rememberSpeed(v);
           }}
           onSlow={() => setSlow(!slow)}
-          onCamera={() => setFirstPerson(!firstPerson)}
+          onCamera={(to) => {
+            setFirstPerson(to === "fpv");
+            if (to === "fpv" || to === camera) return;
+            setCamera(to);
+            rememberCamera(to);
+            if (!firstPerson) cut();
+          }}
           onRestart={restart}
           onSkip={onSkip}
           onMoment={toMoment}

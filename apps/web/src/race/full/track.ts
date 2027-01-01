@@ -1,4 +1,4 @@
-import type { FlightModel, RaceLabels } from "@falconess/race-view";
+import type { CameraMode, FlightModel, RaceLabels } from "@falconess/race-view";
 import type { RaceLog } from "@falconess/schema";
 import type { ComponentType, ReactNode, Ref } from "react";
 import type { RaceClock } from "./clock";
@@ -24,6 +24,8 @@ export type TrackProps = {
   readonly clock: RaceClock;
   /** The runner it follows. Changing her is a cut. */
   readonly focus: number;
+  /** The camera she chose. Changing it is a cut. */
+  readonly camera: CameraMode;
   readonly reduced: boolean;
   /** Px the strip covers above and the controls below, or on the right: she is framed clear of them. */
   readonly top: number;
