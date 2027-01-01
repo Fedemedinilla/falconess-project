@@ -55,7 +55,7 @@ export function RacePage() {
           track={SimpleTrack}
           face={face}
           ready={!params.has("espera")}
-          pace={pace === "fast" ? "fast" : "normal"}
+          pace={pace}
           stage={stage}
           onEnd={() => setStage("finish")}
           onSkip={() => setStage("result")}

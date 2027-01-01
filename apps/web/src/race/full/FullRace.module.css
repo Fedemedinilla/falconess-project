@@ -677,7 +677,7 @@
 }
 .moments {
   list-style: none;
-  height: min(212px, 30vh);
+  height: min(212px, 30cqh);
   margin: 6px -4px 0;
   padding: 0;
   overflow-y: auto;
@@ -1032,11 +1032,11 @@
 
 /* a wide screen (a phone on its side too): the controls on the right, and the cards no wider than
    they need */
-@container (min-width: 700px) {
+@container (min-width: 700px) or ((max-height: 480px) and (orientation: landscape)) {
   .sheet {
     left: auto;
     right: max(8px, var(--right));
-    width: 430px;
+    width: min(430px, 56%);
     padding-right: 10px;
     padding-left: 10px;
     border: 2px solid var(--gold);
@@ -1054,48 +1054,7 @@
     height: 110px;
   }
 }
-@container (max-height: 480px) and (min-width: 700px) {
-  .notice {
-    right: auto;
-    width: 42%;
-  }
-}
-
-/* ---- the dive: only the speed shows ---- */
-.dive .fast {
-  opacity: 1;
-}
-.dive .info,
-.dive .tag,
-.dive .thin,
-.race.dive .skip {
-  opacity: 0;
-}
-.race.dive .skip {
-  pointer-events: none;
-}
-.race.dive .round:not(.gold) {
-  opacity: 0.45;
-}
-
-/* a phone on its side: the controls on the right, and the cards no wider than they need */
 @container (max-height: 480px) and (orientation: landscape) {
-  .sheet {
-    left: auto;
-    right: max(8px, var(--right));
-    width: min(430px, 56%);
-    padding-left: 10px;
-    border-left: 2px solid var(--gold);
-  }
-  .moments {
-    height: 110px;
-  }
-  .card,
-  .before .foot,
-  .result > * {
-    width: min(560px, 100%);
-    align-self: center;
-  }
   .notice {
     right: auto;
     width: 42%;

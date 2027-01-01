@@ -469,7 +469,7 @@ function DataPage({
         <Tile
           label="ui.flight.hud.hp"
           value={ui("ui.flight.hud.hp.pct", { pct: Math.round(hp.pct) })}
-          note={hp.tone === "bad" ? hp.note : ""}
+          note={hp.told ? hp.note : ""}
           tone={hp.tone}
           bar={[hp.pct, hp.pct < HP_LOW_PCT ? s.low : s.body]}
         />

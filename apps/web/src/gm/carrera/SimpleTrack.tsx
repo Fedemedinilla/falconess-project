@@ -28,7 +28,7 @@ type Spot = { lane: number; x: number; y: number; r: number; depth: number };
  * drawn with the camera and the stage of race-view. No art of the game: only the harness uses it.
  */
 export function SimpleTrack(props: TrackProps) {
-  const { log, model, labels, clock, focus, reduced, top, bottom, handle } = props;
+  const { log, model, labels, clock, focus, reduced, top, bottom, right, handle } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const spots = useRef<Spot[]>([]);
   const path = useMemo(() => trackPath(log.geometry), [log]);
@@ -68,10 +68,11 @@ export function SimpleTrack(props: TrackProps) {
         cv.height = Math.round(h * dpr);
       }
       const free = Math.max(160, h - bottom);
-      const k = Math.max(w / 480, Math.min(w / FRAME.width, free / FRAME.height));
-      const cam = cameraAt(plan, state, { width: w / k, height: free / k, top: top / k });
+      const wide = Math.max(160, w - right);
+      const k = Math.max(wide / 480, Math.min(wide / FRAME.width, free / FRAME.height));
+      const cam = cameraAt(plan, state, { width: wide / k, height: free / k, top: top / k });
       g.setTransform(dpr * k, 0, 0, dpr * k, cam.shake[0] * dpr * k, cam.shake[1] * dpr * k);
-      ground(g, cam, path, h / k);
+      ground(g, cam, path, w / k, h / k);
       spots.current = [];
       const seen: Spot[] = [];
       for (const { lane } of model.tracks) {
@@ -107,7 +108,7 @@ export function SimpleTrack(props: TrackProps) {
       off();
       sized.disconnect();
     };
-  }, [clock, plan, path, model, log, labels, focus, top, bottom]);
+  }, [clock, plan, path, model, log, labels, focus, top, bottom, right]);
   return (
     <canvas ref={canvas} data-pista="pista-simple" style={{ width: "100%", height: "100%" }} />
   );
@@ -117,10 +118,11 @@ function ground(
   g: CanvasRenderingContext2D,
   cam: RaceCamera,
   path: ReturnType<typeof trackPath>,
+  width: number,
   height: number,
 ) {
   g.fillStyle = "#9cc4ea";
-  g.fillRect(-20, -20, cam.width + 40, height + 40);
+  g.fillRect(-20, -20, width + 40, height + 40);
   // where the camera stands along the course: the nearest sample of the centre line
   let near = 0;
   let best = Number.POSITIVE_INFINITY;

@@ -25,9 +25,10 @@ export type TrackProps = {
   /** The runner it follows. Changing her is a cut. */
   readonly focus: number;
   readonly reduced: boolean;
-  /** Px the strip covers above and the controls below: she is framed between them. */
+  /** Px the strip covers above and the controls below, or on the right: she is framed clear of them. */
   readonly top: number;
   readonly bottom: number;
+  readonly right: number;
   readonly handle: Ref<TrackHandle>;
 };
 export type Track = ComponentType<TrackProps>;

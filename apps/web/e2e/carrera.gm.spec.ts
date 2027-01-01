@@ -64,6 +64,7 @@ const SIZES = [
   [375, 634],
   [390, 844],
   [360, 640],
+  [667, 375],
   [844, 390],
   [1280, 800],
 ] as const;
@@ -107,6 +108,12 @@ for (const [width, height] of SIZES)
       const strip = await page.locator("#c7-cinta").boundingBox();
       expect(sheet?.y ?? 0).toBeGreaterThanOrEqual((strip?.height ?? 0) - 1);
       expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThanOrEqual(height + 1);
+      // and never over her bars, under it or beside it
+      const bars = await page.locator("#c7-barras").boundingBox();
+      if (sheet && bars)
+        expect(bars.y + bars.height <= sheet.y + 1 || bars.x + bars.width <= sheet.x + 1).toBe(
+          true,
+        );
       // the longest notice, over the track
       await page.click("#c7-cerrar");
       await expect(page.locator("#c7-aviso")).toBeVisible();
@@ -278,6 +285,60 @@ test("the keys and the screen reader go through it all", async ({ page }) => {
   await page.waitForTimeout(5000);
   await expect(controls(page)).toHaveAttribute("data-open", "true");
 });
+
+test("«Datos» says she came in exhausted, and «Saltar» leaves without dropping the focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 634 });
+  await page.goto("./#carrera");
+  await page.click("#c7-vuelo-salida");
+  await page.locator("#c7-saltar-suelto").focus();
+  await expect(page.locator("#c7-saltar-suelto")).toHaveAttribute("inert", "", { timeout: 7000 });
+  await expect(page.locator("#c7-pausa")).toBeFocused();
+  // Rival 2, the last one in, has nothing left at the line
+  await openPaused(page);
+  await page.click("#c7-seguir-c2");
+  await page.click("#c7-hoja-datos");
+  await expect(page.locator("#c7-vuelo-hud")).not.toContainText(t("ui.flight.hud.hp.exhausted"));
+  await seek(page, 1041);
+  await expect(page.locator("#c7-vuelo-hud")).toContainText(t("ui.flight.hud.hp.exhausted"));
+  // dragging to the line does not end the race by itself
+  await expect(race(page)).toHaveAttribute("data-mode", "race");
+});
+
+for (const [pace, stop, speed] of [
+  ["normal", "clean-start-v5", "x1"],
+  ["fast", "clean-start-v5", "x2"],
+  ["direct", "", "x1"],
+] as const)
+  test(`«Ritmo» ${pace}: her skill at the start ${stop ? "stops the race" : "does not stop it"}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+      `${GM_PREFIX}falconess.juego.ritmo`,
+      pace,
+    ] as const);
+    // this seed opens on a skill of hers, at row 0
+    await page.goto("./?carrera=19028#carrera");
+    await page.evaluate(() => {
+      const seen = new Set<string>();
+      Object.assign(window, { stops: seen });
+      const root = document.querySelector("#c7-vuelo");
+      const read = () => {
+        if (root?.getAttribute("data-playing") === "true")
+          seen.add(root.getAttribute("data-skill-stop") ?? "");
+      };
+      if (root) new MutationObserver(read).observe(root, { attributes: true });
+    });
+    await page.click("#c7-vuelo-salida");
+    await expect.poll(() => rowOf(page)).toBeGreaterThan(6);
+    const stops = await page.evaluate(() => [
+      ...(window as unknown as { stops: Set<string> }).stops,
+    ]);
+    expect(stops.filter((v) => v !== "")).toEqual(stop === "" ? [] : [stop]);
+    await openPaused(page);
+    await expect(page.locator(`#c7-vuelo-${speed}`)).toHaveAttribute("aria-pressed", "true");
+  });
 
 test("a double tap decides once, and a page that stood still goes on from its row", async ({
   page,

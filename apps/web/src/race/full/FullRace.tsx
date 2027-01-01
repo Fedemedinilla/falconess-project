@@ -187,6 +187,7 @@ function Race({
   const tag = useRef<HTMLDivElement>(null);
   const trackBox = useRef<TrackHandle>(null);
   const pauseButton = useRef<HTMLButtonElement>(null);
+  const skipButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
   const finishButton = useRef<HTMLButtonElement>(null);
   const resultBox = useRef<HTMLElement>(null);
@@ -217,7 +218,15 @@ function Race({
     setFirstPerson(false);
   }, [stage, clock, model.rows]);
 
-  useFlowTimer(tip ? START_MS : undefined, () => setTip(false), "tip");
+  useFlowTimer(
+    tip ? START_MS : undefined,
+    () => {
+      // «Saltar» does not leave with the focus
+      if (document.activeElement === skipButton.current) pauseButton.current?.focus();
+      setTip(false);
+    },
+    "tip",
+  );
   useFlowTimer(
     label === null ? undefined : label === "start" ? START_MS : FOLLOW_MS,
     () => setLabel(null),
@@ -319,7 +328,9 @@ function Race({
   // her two bars go with her, frame by frame
   const top = strip.h;
   // on a wide screen they stand beside her, not under
-  const bottom = open && sheetSize.w >= size.w ? sheetSize.h : 0;
+  const beside = sheetSize.w < size.w;
+  const bottom = open && !beside ? sheetSize.h : 0;
+  const right = open && beside ? sheetSize.w + 8 : 0;
   const wide = racing && (label !== null || open || !playing);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another track answers through the ref
   useLayoutEffect(
@@ -331,11 +342,11 @@ function Race({
         el.dataset.out = String(feet === null);
         if (feet === null) return;
         const half = el.offsetWidth / 2 + 2;
-        const x = Math.max(half, Math.min(size.w - half, feet.x));
+        const x = Math.max(half, Math.min(size.w - right - half, feet.x));
         const y = Math.max(top + 56, Math.min(feet.y + 8, size.h - bottom - (open ? 52 : 90)));
         el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
       }),
-    [clock, focus, size, top, bottom, open, firstPerson, racing, wide],
+    [clock, focus, size, top, bottom, right, open, firstPerson, racing, wide],
   );
 
   const her = model.tracks[focus] ?? model.tracks[0];
@@ -393,6 +404,7 @@ function Race({
             reduced={reduced}
             top={top}
             bottom={bottom}
+            right={right}
             handle={trackBox}
           />
         )}
@@ -483,6 +495,7 @@ function Race({
                   <Mark name={playing ? "pause" : "play"} />
                 </button>
                 <button
+                  ref={skipButton}
                   type="button"
                   className={cx(s.skip, (!tip || open) && s.off)}
                   id={`${idPrefix}-saltar-suelto`}
