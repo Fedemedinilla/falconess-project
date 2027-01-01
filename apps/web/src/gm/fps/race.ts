@@ -1,5 +1,4 @@
 import {
-  demoRace,
   FLIGHT_PHASE,
   flightModel,
   positionAt,
@@ -7,32 +6,17 @@ import {
   rowAtTime,
   skillMoments,
 } from "@falconess/race-view";
-import {
-  CURRENT_RULESET,
-  freezeEntry,
-  generateField,
-  neutralFixtureEntry,
-  simulateRace,
-} from "@falconess/sim";
-import { simContext } from "../../content/load";
 import { pageLabels } from "../../race/RaceReplay";
 import { reducedMotion } from "../../ui/useMedia";
+import { sprintDemo } from "../demo";
 import { PART, type Part } from "./frames";
 
 /** Seconds of race kept after a measurement, so it does not start over in the middle. */
 const SPARE_S = 3;
 
-const engine = { freezeEntry, generateField, neutralFixtureEntry, simulateRace };
-
 /** The race, always the same one: the Demo's that Peregrina wins, `demo-sprint-7100`. */
 export function theRace() {
-  const { name, log, player } = demoRace(
-    engine,
-    simContext(CURRENT_RULESET.version),
-    "peregrina",
-    "sprint",
-    7100,
-  );
+  const { name, log, player } = sprintDemo();
   const model = flightModel(log);
   const her = model?.tracks[player];
   if (model === null || her === undefined) return undefined;
