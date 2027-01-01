@@ -33,6 +33,13 @@ como tres, y el Sprint de 1200 m se ve de 3600 m. Si el cartel dijera 72 km/h, n
    | 7b  | Sube el factor a 3 y corrige los textos escritos a mano y las pruebas    | Todo por tres     |
    | 7c  | La interfaz a pantalla completa (el PR 7 del plan)                       | La interfaz nueva |
 
+   **Nota del 2027-01-01, con el 7a hecho.** El inventario se volvió a mirar sobre `dbd1e298`: está completo; lo que entró
+   después (la medición de fluidez, el reloj y la cámara nuevos) no muestra metros ni velocidades. El ayudante tiene dos
+   funciones más que las de la decisión 3: `wholeMetres`, metros enteros para las cuentas que cambian en cada cuadro, y
+   `toShown`, para lo que ya viene en metros o en m/s. Los números de línea de abajo son los de `0cba950`. La guarda está en
+   `tests/repo/shown-scale.test.ts`. El 7b además pasa por `metres` los dos números pelados de «Los cinco dígitos», que en el
+   7a siguen igual para no cambiar la pantalla en inglés.
+
 ## Por qué ahí
 
 - **Todos juntos,** porque la tarjeta de la pista, la tarjeta previa y la vista hablan de la misma carrera. Si cambiara solo

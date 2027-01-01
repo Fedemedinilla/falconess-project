@@ -27,6 +27,7 @@ import {
   type TakeoffStyle,
 } from "@falconess/race-view";
 import type { Position, RaceLog, SegmentType, Style } from "@falconess/schema";
+import { toShown } from "../../text/shown";
 
 const PI = Math.PI;
 const TAU = PI * 2;
@@ -130,13 +131,14 @@ export type StageWords = {
   readonly finishLine: string;
   readonly sideBySide: string;
   readonly wingToWing: string;
-  gap(m: string): string;
+  /** «A 12,4 m»: how far ahead she is, in engine metres. */
+  gap(m: number): string;
   ahead(tag: string): string;
   inset(band: string): string;
   /** Her tag over her head: "▲ C3 · LANZA". */
   tag(lane: number): string;
   overlay(o: FlightOverlay): string;
-  countdown(a: FlightAhead, metres: number): string;
+  countdown(a: FlightAhead, leftMm: number): string;
 };
 
 type Pose = {
@@ -1273,10 +1275,7 @@ export class FlightStage {
     c.lineTo(x - 6, y2);
     c.stroke();
     c.font = FONT(800, 11);
-    const txt =
-      ah.gap < 1.5
-        ? this.#w.wingToWing
-        : this.#w.gap((Math.round(ah.gap * 10) / 10).toFixed(1).replace(".", ","));
+    const txt = ah.gap < 1.5 ? this.#w.wingToWing : this.#w.gap(ah.gap);
     const sub = this.#w.ahead(`${P.glyph}${ah.lane + 1}`);
     c.textAlign = "left";
     c.textBaseline = "middle";
@@ -1784,7 +1783,7 @@ export class FlightStage {
     // the countdown to her next takeoff (3 s before) beats every chip
     const nx = st.ahead.find((a) => a.tick > st.row && a.tick - st.row <= 45);
     if (nx) {
-      chipText = this.#w.countdown(nx, Math.max(0, Math.round((nx.atMm - fm) / 1000)));
+      chipText = this.#w.countdown(nx, Math.max(0, nx.atMm - fm));
       chipCol =
         nx.event.kind === "noLift" ? ["#ff5468", "#fff"] : [STYLE_COLOR[nx.event.style], "#0a0e16"];
     }
@@ -1876,7 +1875,7 @@ export class FlightStage {
       sides[x > this.#W ? "r" : "l"].push({
         i: t.lane,
         y: clamp(this.#yOf(t, a) - this.#figS(t) * 0.5, TOP + 6, this.#gy - 6),
-        d: Math.round(this.#posM(t) - fm),
+        d: this.#posM(t) - fm,
       });
     }
     for (const k of ["l", "r"] as const) {
@@ -1908,7 +1907,8 @@ export class FlightStage {
         }
         c.closePath();
         c.fill();
-        const txt = `${P.glyph}${o.i + 1} ${o.d > 0 ? "+" : ""}${o.d} m`;
+        const d = Math.round(toShown(o.d));
+        const txt = `${P.glyph}${o.i + 1} ${d > 0 ? "+" : ""}${d} m`;
         c.font = FONT(700, 11);
         const w = c.measureText(txt).width + 8;
         c.fillStyle = "rgba(6,8,14,.6)";

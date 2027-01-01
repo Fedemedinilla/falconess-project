@@ -47,6 +47,7 @@ import type { RaceLog } from "@falconess/schema";
 import { distanceOfLength, flightOf, getRuleset } from "@falconess/sim";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { formatFixed, formatSeconds } from "../../text/format";
+import { kmh, mps, wholeMetres } from "../../text/shown";
 import { gameText, ui } from "../../text/ui";
 import { cx } from "../../ui/cx";
 import { useReducedMotion } from "../../ui/useMedia";
@@ -62,7 +63,6 @@ import {
   bandLow,
   bandName,
   countdownCaption,
-  kmh,
   momentText,
   overlayCaption,
   stageWords,
@@ -136,7 +136,7 @@ function Hud({
   else if (ph === PH.surge) [vx, vTone] = [ui("ui.flight.hud.speed.surge"), f.good ?? ""];
   else if (ph === PH.climb && tk?.kind === "takeoff" && tk.vAfterMms < tk.vMms)
     [vx, vTone] = [
-      ui("ui.flight.hud.speed.launch", { v: formatFixed(tk.vMms - tk.vAfterMms, 1000, 1) }),
+      ui("ui.flight.hud.speed.launch", { v: mps(tk.vMms - tk.vAfterMms) }),
       f.bad ?? "",
     ];
   else if (ph === PH.stumble) [vx, vTone] = [ui("ui.flight.hud.speed.noDive"), f.bad ?? ""];
@@ -278,16 +278,16 @@ function Hud({
 /** Her visor in first person: speed, band, and her body and kick, small (log numbers only). */
 function Visor({
   model,
-  lane,
+  t,
   row,
   idPrefix,
 }: {
   model: FlightModel;
-  lane: number;
+  t: FlightTrack;
   row: number;
   idPrefix: string;
 }) {
-  const v = fpvVisor(model, lane, row);
+  const v = fpvVisor(model, t.lane, row);
   return (
     <div
       className={f.visor}
@@ -297,7 +297,7 @@ function Visor({
       data-phase={v.phase}
     >
       <div className={f.vSpeed}>
-        <b>{v.kmh}</b>
+        <b>{kmh(speedAt(t, row))}</b>
         <small className={f.vUnit}>{ui("ui.flight.hud.kmh")}</small>
         <span>{v.jump ? ui("ui.flight.hud.alt.jump") : bandName(v.band)}</span>
       </div>
@@ -685,7 +685,7 @@ export function FlightReplay({
   const entry = log.entries[her.lane];
   const runner = view.runners.find((r) => r.lane === her.lane);
   const done = her.finishRow <= row;
-  const left = Math.max(0, Math.round((model.lengthMm - positionAt(her, row)) / 1000));
+  const left = wholeMetres(Math.max(0, model.lengthMm - positionAt(her, row)));
   const inSlow = slowOn && !reduced && playing && slow.some(([a, b]) => row >= a && row <= b);
   const act = activeOverlays(overlays, row);
   const nx = ahead.find((a) => a.tick > row && a.tick - row <= 45);
@@ -693,13 +693,12 @@ export function FlightReplay({
     .filter((o): o is FlightOverlay => o !== null && overlayCaption(o) !== "")
     .sort((a, b) => b.t0 - a.t0)[0];
   const caption = nx
-    ? countdownCaption(nx, Math.max(0, Math.round((nx.atMm - positionAt(her, row)) / 1000)))
+    ? countdownCaption(nx, Math.max(0, nx.atMm - positionAt(her, row)))
     : capFrom
       ? overlayCaption(capFrom)
       : "";
   const distance = distanceOf(log);
   const course = labels.courseName(log.courseId);
-  const lengthM = Math.round(model.lengthMm / 1000);
   const plan = log.derived[her.lane]?.flightPlan ?? [];
   const shownMoments = moments.filter((m) => cat === "all" || m.cat === cat);
   const posName = (lane: number) => labels.positionName(log.entries[lane]?.position ?? "pack");
@@ -786,9 +785,7 @@ export function FlightReplay({
             <span className={f.pill}>{ui("ui.flight.clock", { s: formatSeconds(row) })}</span>
           </div>
         </div>
-        {cam === "fpv" && !preOpen && (
-          <Visor model={model} lane={her.lane} row={row} idPrefix={idPrefix} />
-        )}
+        {cam === "fpv" && !preOpen && <Visor model={model} t={her} row={row} idPrefix={idPrefix} />}
         {preOpen && (
           <section
             className={f.pre}
@@ -797,7 +794,7 @@ export function FlightReplay({
           >
             <p className={f.kicker}>{ui("ui.flight.pre.kicker")}</p>
             <h3 className={f.preTitle} id={`${idPrefix}-vuelo-previa`}>
-              {ui("ui.flight.pre.title", { course, m: lengthM })}
+              {ui("ui.flight.pre.title", { course, m: wholeMetres(model.lengthMm) })}
             </h3>
             <Profile log={log} model={model} focus={her.lane} />
             <dl className={f.her}>
@@ -839,8 +836,8 @@ export function FlightReplay({
                   : plan
                       .map((p) =>
                         ui(p.cornisa ? "ui.flight.pre.plan.cornisa" : "ui.flight.pre.plan.item", {
-                          a: Math.round(p.aMm / 1000),
-                          b: Math.round(p.bMm / 1000),
+                          a: wholeMetres(p.aMm),
+                          b: wholeMetres(p.bMm),
                           band: bandLow(p.band),
                         }),
                       )

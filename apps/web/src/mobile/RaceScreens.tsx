@@ -19,6 +19,7 @@ import { Letter } from "../screens/shared/Letter";
 import { PositionPicker } from "../screens/shared/PositionPicker";
 import { useGoalRaceLog } from "../screens/shared/useGoalRaceLog";
 import { formatSeconds } from "../text/format";
+import { wholeMetres } from "../text/shown";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { useFlowTimer } from "../ui/flowTimer";
@@ -124,7 +125,7 @@ export function PreRaceScreen({
               <span>
                 {ui("ui.position.race", {
                   distance: ui(`ui.flight.distance.${d.distance}`),
-                  m: Math.round(d.lengthMm / 1000),
+                  m: wholeMetres(d.lengthMm),
                 })}
               </span>
               <Letter letter={d.letter} />

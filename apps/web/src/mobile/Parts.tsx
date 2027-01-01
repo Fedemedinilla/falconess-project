@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { Letter } from "../screens/shared/Letter";
 import { formatSigned } from "../text/format";
+import { wholeMetres } from "../text/shown";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
 import { useFlowTimer } from "../ui/flowTimer";
@@ -89,7 +90,7 @@ function GoalPill({ goal, content }: { goal: GoalCard | undefined; content: Cont
           className={s.goalD}
           title={ui("ui.position.race", {
             distance: ui(`ui.flight.distance.${d.distance}`),
-            m: Math.round(d.lengthMm / 1000),
+            m: wholeMetres(d.lengthMm),
           })}
           id="m-meta-distancia"
           data-distance={d.distance}
@@ -97,7 +98,7 @@ function GoalPill({ goal, content }: { goal: GoalCard | undefined; content: Cont
           <span className={s.goalDk}>
             {ui(`ui.flight.distance.${d.distance}`)}
             <br />
-            {ui("ui.m.meters", { m: Math.round(d.lengthMm / 1000) })}
+            {ui("ui.m.meters", { m: wholeMetres(d.lengthMm) })}
           </span>
           <Letter letter={d.letter} className={s.goalL} />
         </span>

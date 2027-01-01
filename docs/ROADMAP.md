@@ -427,6 +427,8 @@ convence, el elenco no se produce.
     PR de Pixi, que es el que las dibuja. Ninguna pantalla las usa. Falta el merge.
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
   - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
+  - 🟡 un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (PR 7a, ADR-0058). La pantalla no cambia.
+    Falta el merge;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ⬜ 👤 el tope de 63 colores, que Peregrina, Caracara y Cernícala pasan.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
