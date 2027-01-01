@@ -108,3 +108,19 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 - **Pista falsa por franjas:** 0,6 KB menos que la malla y más lenta por cuadro. Solo sirve para mirar a lo largo de la pista.
 - **Canvas 2D para todo:** queda como plan si el iPhone no llega a D6.
 - **Aflojar el control de `fetch(`:** protege a la página de cargar cosas de afuera, y alcanza con un plugin.
+
+## Nota del 2027-01-01: cómo quedó con Pixi puesto
+
+La pista se dibuja con Pixi en `/gm/#carrera` (`apps/web/src/race/pixel/`). Lo que cambió respecto de lo escrito arriba:
+
+- **Un solo lienzo y un solo renderer por sesión** (`apps/web/src/race/pixel/gpu.ts:53`). La carrera lo pone y lo saca; no lo cierra. En WebKitGTK,
+  abrir y cerrar 15 le sacó el contexto a otro lienzo vivo, y con uno solo reusado 40 veces no pasó.
+- **El contexto WebGL 2 lo crea el juego y no Pixi** (`apps/web/src/race/pixel/gpu.ts:57`): Pixi puede seguir con WebGL 1 sin avisar.
+- **Pixi 8.24.0 lleva un parche** (`patches/pixi.js@8.24.0.patch`) por dos fallas con el contexto perdido: `init()` no termina nunca si ya está
+  perdido, y si se pierde mientras se compilan los programas la imagen vuelve negra. Al cambiar de versión hay que volver a mirar las dos.
+- **El respaldo, con tiempos.** Un contexto perdido tiene 3 s para volver, contados con la página a la vista. Después se prueba con un
+  lienzo más, y si tampoco, la vista dibujada. Un píxel testigo dice si la primera imagen, y la que sigue a cada vuelta, salió vacía
+  (`apps/web/src/race/pixel/scene.ts:241`).
+- **El reloj interno de Pixi queda parado** (`apps/web/src/race/pixel/gpu.ts:81`): pedía un cuadro todo el tiempo, también sin carrera.
+- **La última imagen se dibuja dos veces** (`apps/web/src/race/pixel/PixelTrack.tsx:87`). En WebKitGTK, con la carrera en pausa quedaba a la vista la anterior.
+- **El código de red de Pixi se saca al compilar** (`apps/web/scripts/pixi-plugin.ts`), y `apps/web/scripts/player-build.test.ts` lo comprueba.
