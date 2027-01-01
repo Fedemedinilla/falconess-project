@@ -7,6 +7,7 @@ import { simContext } from "../../content/load";
 import { pageLabels, Replay } from "../../race/RaceReplay";
 import { metres } from "../../race/words";
 import { locale } from "../../text/lang";
+import { toShown } from "../../text/shown";
 import { gameText } from "../../text/ui";
 import { Button } from "../../ui/Button";
 import { Panel } from "../../ui/Panel";
@@ -262,9 +263,11 @@ function Outcome({ shown }: { shown: Shown }) {
                 </span>,
                 num(r.place, 2),
                 <span key="m" className={s.cell}>
-                  {r.metres === null ? "–" : num(r.metres, 1, true)}
+                  {r.metres === null ? "–" : num(toShown(r.metres), 1, true)}
                   <small>
-                    {r.out > 0 ? tx("result.out", { n: r.out }) : `± ${num(r.metresHalf, 1)}`}
+                    {r.out > 0
+                      ? tx("result.out", { n: r.out })
+                      : `± ${num(toShown(r.metresHalf), 1)}`}
                   </small>
                 </span>,
               ],

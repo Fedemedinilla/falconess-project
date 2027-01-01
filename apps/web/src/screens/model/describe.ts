@@ -21,6 +21,7 @@ import { type SimContext, STAT_ORDER } from "@falconess/sim";
 import { getContent } from "../../content/load";
 import { formatFixed, formatInt, formatPermille, formatSigned } from "../../text/format";
 import { locale, perLang } from "../../text/lang";
+import { toShown } from "../../text/shown";
 import { gameText, ui, uiCount } from "../../text/ui";
 import { type IconName, statIcon } from "../../ui/icons";
 
@@ -78,7 +79,7 @@ export function describeModifier(m: RaceModifier): string {
     case "heat-penalty-immunity":
       return m.untilMeters === undefined
         ? ui("ui.mod.heat-penalty-immunity")
-        : ui("ui.mod.heat-penalty-immunity.until", { meters: m.untilMeters });
+        : ui("ui.mod.heat-penalty-immunity.until", { meters: toShown(m.untilMeters) });
     case "obstacle-armor":
       return ui("ui.mod.obstacle-armor", { seconds: formatTicksAsSeconds(m.extraTicks) });
     case "regen":
@@ -175,8 +176,10 @@ export function describeTrigger(trigger: SkillTrigger): string {
 export function describeSkillEffect(skill: ActiveSkill): string {
   const e = skill.effect;
   const parts: string[] = [];
-  if (e.speed !== 0) parts.push(ui("ui.skill.effect.speed", { v: formatSignedDecimal(e.speed) }));
-  if (e.accel !== 0) parts.push(ui("ui.skill.effect.accel", { v: formatSignedDecimal(e.accel) }));
+  if (e.speed !== 0)
+    parts.push(ui("ui.skill.effect.speed", { v: formatSignedDecimal(toShown(e.speed)) }));
+  if (e.accel !== 0)
+    parts.push(ui("ui.skill.effect.accel", { v: formatSignedDecimal(toShown(e.accel)) }));
   if (e.energyRefund !== 0) parts.push(ui("ui.skill.effect.energy", { n: e.energyRefund }));
   if (e.heatCool !== 0) parts.push(ui("ui.skill.effect.heat", { n: e.heatCool }));
   if (e.durabilityGuard) parts.push(ui("ui.skill.effect.guard"));

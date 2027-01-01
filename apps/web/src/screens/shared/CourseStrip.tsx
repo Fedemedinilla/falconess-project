@@ -1,6 +1,7 @@
 import { type Course, courseLength, SEGMENT_TYPES } from "@falconess/schema";
 import type { Detail } from "../../text/brief";
 import { formatInt } from "../../text/format";
+import { toShown } from "../../text/shown";
 import { gameText, ui } from "../../text/ui";
 import s from "./CourseStrip.module.css";
 
@@ -20,10 +21,13 @@ export function CourseStrip({ course, legend }: CourseStripProps) {
   const types = SEGMENT_TYPES.filter((t) => course.segments.some((seg) => seg.type === t));
   const label = ui("ui.course.strip", {
     course: gameText(course.textKey),
-    meters: total,
+    meters: toShown(total),
     segments: course.segments
       .map((seg) =>
-        ui("ui.course.segment", { segment: gameText(`segment.${seg.type}`), meters: seg.length }),
+        ui("ui.course.segment", {
+          segment: gameText(`segment.${seg.type}`),
+          meters: toShown(seg.length),
+        }),
       )
       .join(", "),
   });
@@ -39,7 +43,7 @@ export function CourseStrip({ course, legend }: CourseStripProps) {
             style={{ flexGrow: seg.length, background: `var(--seg-${seg.type})` }}
             title={ui("ui.course.segment", {
               segment: gameText(`segment.${seg.type}`),
-              meters: seg.length,
+              meters: toShown(seg.length),
             })}
           />
         ))}
@@ -53,15 +57,19 @@ export function CourseStrip({ course, legend }: CourseStripProps) {
                 ? ui("ui.course.segment", {
                     segment: gameText(`segment.${t}`),
                     meters: formatInt(
-                      course.segments
-                        .filter((seg) => seg.type === t)
-                        .reduce((sum, seg) => sum + seg.length, 0),
+                      toShown(
+                        course.segments
+                          .filter((seg) => seg.type === t)
+                          .reduce((sum, seg) => sum + seg.length, 0),
+                      ),
                     ),
                   })
                 : gameText(`segment.${t}`)}
             </li>
           ))}
-          <li className={s.total}>{ui("ui.course.meters", { meters: formatInt(total) })}</li>
+          <li className={s.total}>
+            {ui("ui.course.meters", { meters: formatInt(toShown(total)) })}
+          </li>
         </ul>
       )}
     </div>
