@@ -166,12 +166,20 @@ export function groundZ(path: TrackPath, s: number): number {
   return sample(path, path.z, s);
 }
 
-/** From metres run and a place across the track to the world, `up` metres over the ground. */
-export function trackPoint(path: TrackPath, s: number, v: number, up = 0): Point {
+/**
+ * From metres run and a place across the track to the world, `up` metres over the ground. It
+ * writes into `out` when given one, for who asks many times per frame.
+ */
+export function trackPoint(
+  path: TrackPath,
+  s: number,
+  v: number,
+  up = 0,
+  out: Point = { x: 0, y: 0, z: 0 },
+): Point {
   const h = headingAt(path, s);
-  return {
-    x: sample(path, path.x, s) - Math.sin(h) * v,
-    y: sample(path, path.y, s) + Math.cos(h) * v,
-    z: groundZ(path, s) + up,
-  };
+  out.x = sample(path, path.x, s) - Math.sin(h) * v;
+  out.y = sample(path, path.y, s) + Math.cos(h) * v;
+  out.z = groundZ(path, s) + up;
+  return out;
 }

@@ -79,7 +79,15 @@ const SHAKES = [
 const CAMERA_CLEAR = 5;
 const CAMERA_CLEAR_AIR = 18;
 
-type Flight = { up: number; fall: number; land: number; planned: boolean; height: number };
+/** Rows she takes off, starts to fall and lands (`up` −1: unknown), and rows of push after it. */
+export type Flight = {
+  up: number;
+  fall: number;
+  land: number;
+  planned: boolean;
+  height: number;
+  surge: number;
+};
 
 export type CameraPlan = {
   readonly stage: RaceStage;
@@ -132,12 +140,14 @@ const blend = (a: Rig, b: Rig, t: number): Rig => [
   mix(a[5], b[5], t),
 ];
 
-function flightsOf(model: FlightModel, lane: number, stage: RaceStage): Flight[] {
+/** Her flights, from the log: the jumps without a takeoff are not here. */
+export function flightsOf(model: FlightModel, lane: number, stage: RaceStage): Flight[] {
   const out: Flight[] = [];
   let up = -1;
   let fall = -1;
   let planned = false;
-  for (const e of model.tracks[lane]?.events ?? []) {
+  const events = model.tracks[lane]?.events ?? [];
+  for (const e of events) {
     const row = e.tick + 1;
     if (e.kind === "takeoff") up = row;
     else if (e.kind === "diveStart") {
@@ -145,7 +155,10 @@ function flightsOf(model: FlightModel, lane: number, stage: RaceStage): Flight[]
       planned = e.cause === "plan";
     } else if (e.kind === "touchdown") {
       if (fall < 0) fall = row;
-      out.push({ up, fall, land: row, planned, height: drawnHeight(stage, lane, fall) });
+      const height = drawnHeight(stage, lane, fall);
+      const push = events.find((q) => q.kind === "dive" && q.tick === e.tick);
+      const surge = push?.kind === "dive" ? push.surgeTicks : 0;
+      out.push({ up, fall, land: row, planned, height, surge });
       up = -1;
       fall = -1;
       planned = false;
@@ -317,21 +330,25 @@ function lean(cam: RaceCamera, target: Vec3, sx: number, sy: number, roll: numbe
 /**
  * A point of the world on the buffer: px from the left, px from the top and the depth in drawn
  * metres (≤ 0: behind the camera, and its px mean nothing). `focal / depth` is px per metre there.
+ * It writes into `out` when given one, for who asks many times per frame.
  */
 export function project(
   cam: RaceCamera,
   x: number,
   y: number,
   z: number,
+  out: [number, number, number] = [0, 0, 0],
 ): [number, number, number] {
-  const q: Vec3 = [x - cam.origin[0], y - cam.origin[1], z - cam.origin[2]];
-  const depth = dot(q, cam.forward);
+  const { origin: o, forward: f, right: r, up: u } = cam;
+  const a = x - o[0];
+  const b = y - o[1];
+  const c = z - o[2];
+  const depth = a * f[0] + b * f[1] + c * f[2];
   const d = Math.abs(depth) < 1e-6 ? 1e-6 : depth;
-  return [
-    cam.width / 2 + (cam.focal * dot(q, cam.right)) / d,
-    cam.height / 2 - (cam.focal * dot(q, cam.up)) / d,
-    depth,
-  ];
+  out[0] = cam.width / 2 + (cam.focal * (a * r[0] + b * r[1] + c * r[2])) / d;
+  out[1] = cam.height / 2 - (cam.focal * (a * u[0] + b * u[1] + c * u[2])) / d;
+  out[2] = depth;
+  return out;
 }
 
 /** The camera at an instant: the same state of the clock gives the same picture. */
