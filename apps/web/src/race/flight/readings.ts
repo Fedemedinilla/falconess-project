@@ -109,8 +109,11 @@ export type Readings = {
   /** 0 to 100, unrounded. */
   readonly energy: number;
   readonly air: Reading & { readonly text: string };
-  /** `hit`: what the hit of the last second took off the bar, shrinking. */
-  readonly hp: Reading & { readonly pct: number; readonly hit: number };
+  /**
+   * `hit`: what the hit of the last second took off the bar, shrinking. `told`: the note is about
+   * her, not what the bar means.
+   */
+  readonly hp: Reading & { readonly pct: number; readonly hit: number; readonly told: boolean };
   readonly kick: Reading & { readonly text: string; readonly pct: number; readonly told: boolean };
 };
 
@@ -204,7 +207,13 @@ export function readingsAt(log: RaceLog, t: FlightTrack, row: number): Readings 
   const hit = before.find((e) => e.kind === "hpHit" && e.tick <= row && row - e.tick <= 30);
   const hpMax = Math.max(1, log.derived[t.lane]?.hpMax ?? 1);
   const exhausted = log.results.find((r) => r.lane === t.lane)?.exhausted === true;
-  let hp: Readings["hp"] = { pct, note: ui("ui.flight.hud.hp.idle"), tone: "", hit: 0 };
+  let hp: Readings["hp"] = {
+    pct,
+    note: ui("ui.flight.hud.hp.idle"),
+    tone: "",
+    hit: 0,
+    told: false,
+  };
   if (hit?.kind === "hpHit")
     hp = {
       pct,
@@ -214,9 +223,11 @@ export function readingsAt(log: RaceLog, t: FlightTrack, row: number): Readings 
       }),
       tone: "bad",
       hit: ((100 * hit.hp) / hpMax) * (1 - (row - hit.tick) / 30),
+      told: true,
     };
-  else if (t.finishRow <= row && exhausted) hp = { ...hp, note: ui("ui.flight.hud.hp.exhausted") };
-  else if (pct <= 0) hp = { ...hp, note: ui("ui.flight.hud.hp.empty"), tone: "bad" };
+  else if (t.finishRow <= row && exhausted)
+    hp = { ...hp, note: ui("ui.flight.hud.hp.exhausted"), told: true };
+  else if (pct <= 0) hp = { ...hp, note: ui("ui.flight.hud.hp.empty"), tone: "bad", told: true };
 
   // the kick on low hp: her last sprintPlan
   const kp = before.find((e) => e.kind === "sprintPlan" && e.tick <= row);
