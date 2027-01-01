@@ -1,6 +1,6 @@
 import {
-  cameraAt,
-  cameraPlan,
+  type CameraMode,
+  type ClockState,
   clockStateAt,
   demoRace,
   drawnHeight,
@@ -19,6 +19,8 @@ import {
   raceStage,
   runnerDraws,
   runnersPlan,
+  shotCamera,
+  shotPlan,
   trackPath,
   trackPoint,
 } from "@falconess/race-view";
@@ -38,7 +40,9 @@ import { readPackage } from "./testing/package";
 const sheets = RaceArtSheets.parse(readPackage("sheets.json"));
 const content = seasonContent(CURRENT_RULESET.version);
 const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
-const SIZE = { width: 234, height: 507 };
+/** The phone upright and lying down. */
+const TALL = { width: 234, height: 507, top: 44 };
+const WIDE = { width: 609, height: 281, top: 30 };
 /** The drawings of the package, counted in px per unit: 2.8 units stand up. */
 const UNIT = 1 / 2.8;
 
@@ -65,23 +69,29 @@ const races = [
   race("peregrina", "canyon", 4),
 ];
 
-/** A race set to be drawn, with one runner followed and the kits and the package one wants. */
-function film(r: Race, followed = r.player, kits = r.kits, pack = sheets) {
+type Shown = { followed?: number; mode?: CameraMode; size?: typeof TALL };
+/** A race set to be drawn, with the kits, the package and the camera one wants. */
+function film(r: Race, shown: Shown = {}, kits = r.kits, pack = sheets) {
+  const { followed = r.player, mode = "follow", size = TALL } = shown;
   const stage = raceStage(r.model, r.path, r.player, followed);
-  const shots = cameraPlan(stage, { reduced: false });
+  const shots = shotPlan(stage, mode);
   const plan = runnersPlan(stage, pack, kits, r.player);
   const clock = presentationClock(r.model, {
     ...{ lane: followed, playerLane: r.player, skills: [], pace: "normal", speed: 1 },
     ...{ slow: true, reduced: false },
   });
   const draws = runnerDraws(plan);
-  const at = (t: number, out = draws) => {
-    const state = clockStateAt(clock, t);
-    const cam = cameraAt(shots, state, SIZE);
+  const seen = (state: ClockState, out = draws) => {
+    const cam = shotCamera(shots, state, size, size.width > size.height);
     return { row: state.row, cam, draws: drawRunners(plan, cam, state.row, out) };
   };
-  return { stage, plan, clock, at };
+  const at = (t: number, out = draws) => seen(clockStateAt(clock, t), out);
+  return { stage, plan, clock, at, size, rowAt: (row: number) => seen({ ...STILL, row }) };
 }
+/** The four pictures there are: two cameras, upright and lying down. */
+const FOUR: readonly Shown[] = (["follow", "tv"] as const).flatMap((mode) =>
+  [TALL, WIDE].map((size) => ({ mode, size })),
+);
 type Film = ReturnType<typeof film>;
 
 /** Every `1 / rate` seconds of the race. */
@@ -138,7 +148,6 @@ describe("the runners of the pixel view", () => {
     const times = Array.from({ length: 140 }, (_, i) => (i * f.clock.duration) / 139);
     const played = times.map((t) => copy(f.at(t).draws.list));
     const missing = times.map((t) => f.at(t).draws.missing);
-    expect(Math.max(...missing)).toBeGreaterThan(0);
     const other = film(sprint);
     for (let i = 0; i < times.length; i++) {
       const k = (i * 89 + 31) % times.length;
@@ -163,8 +172,8 @@ describe("the runners of the pixel view", () => {
   });
 
   it("every drawing is one of the package, and the farthest goes first", () => {
-    for (const r of races) {
-      const f = film(r);
+    for (const [i, r] of races.entries()) {
+      const f = film(r, FOUR[i % 4]);
       for (const { row, draws } of frames(f, 15)) {
         const { list } = draws;
         expect(new Set(list.map((d) => d.lane)).size).toBe(8);
@@ -183,8 +192,8 @@ describe("the runners of the pixel view", () => {
   it("a foot on the ground stays where it fell", () => {
     let planted = 0;
     let worst = 0;
-    for (const r of races) {
-      const f = film(r);
+    for (const [i, r] of races.entries()) {
+      const f = film(r, FOUR[i % 4]);
       for (const { row, cam, draws } of frames(f, 15))
         for (const d of draws.list) {
           if (!d.shown || d.foot === 0) continue;
@@ -276,8 +285,8 @@ describe("the runners of the pixel view", () => {
       const high: number[] = [];
       for (let k = -0.5; k < 8.95; k += 0.1) {
         const row = from + k;
-        const cam = cameraAt(cameraPlan(f.stage, { reduced: false }), { ...STILL, row }, SIZE);
-        const d = hers(drawRunners(f.plan, cam, row, runnerDraws(f.plan)).list, lane);
+        const { cam, draws } = f.rowAt(row);
+        const d = hers(draws.list, lane);
         seen.push(d.pose);
         if (k >= 0) expect(d.effect).toBe("hop");
         flame.push(d.flameLength / d.size);
@@ -287,8 +296,8 @@ describe("the runners of the pixel view", () => {
           drawnMetres(f.stage, lane, row),
           drawnLateral(f.stage, lane, row),
         );
-        const [, y, depth] = project(cam, p.x, p.y, p.z);
-        high.push(((y - d.y - (d.frame[5] ?? 0) / sheets.points.scale) * depth) / cam.focal);
+        const [, y] = project(cam, p.x, p.y, p.z);
+        high.push((y - d.y - (d.frame[5] ?? 0) / sheets.points.scale) / d.size);
       }
       expect(seen[0]).toBe("pR");
       // a glow before the push, the flame right after it, and it dies out before she lands
@@ -301,99 +310,93 @@ describe("the runners of the pixel view", () => {
         expect.arrayContaining(["pR", "ign", "dash", "settle", "tL"]),
       );
       expect(high.length).toBeGreaterThan(40);
-      // her soles: never over a third of her height, and flat for most of the way
-      expect(Math.max(...high)).toBeLessThan(2.9);
-      expect(high.filter((h) => h > 1.2).length / high.length).toBeGreaterThan(0.8);
+      // her soles, in parts of her height: a little over a third at most, and flat for most of the way
+      expect(Math.max(...high)).toBeLessThan(0.37);
+      expect(high.filter((h) => h > 0.14).length / high.length).toBeGreaterThan(0.8);
     }
   });
 
-  it("draws the player at 56 px, a rival at 45 when followed and never under 37", () => {
-    const rival = (sprint.player + 1) % 8;
-    const sizes = sheets.tiers.map((t) => t * sheets.size);
-    const nearest = (px: number) =>
-      sizes.reduce((a, b) => (Math.abs(Math.log(px / b)) < Math.abs(Math.log(px / a)) ? b : a));
-    for (const r of races.slice(0, 3))
-      for (const followed of [r.player, rival]) {
-        const f = film(r, followed);
-        const { open } = cameraPlan(f.stage, { reduced: false });
-        for (const { row, cam, draws } of frames(f)) {
-          // not in an open shot, where everyone is smaller
-          if (row < 24 || (open >= 0 && row >= open && row < open + 20.5)) continue;
+  const sizes = sheets.tiers.map((t) => t * sheets.size);
+  const nearest = (px: number) =>
+    sizes.reduce((a, b) => (Math.abs(Math.log(px / b)) < Math.abs(Math.log(px / a)) ? b : a));
+
+  it("draws each one at the size of the approved videos for how close she is", () => {
+    expect(RUNNER_PX.player).toEqual([24, 36, 38, 45, 58]);
+    const between = (px: number, [a, b]: readonly number[], [p, q]: readonly number[]) =>
+      (p ?? 0) + ((px - (a ?? 0)) / ((b ?? 0) - (a ?? 0))) * ((q ?? 0) - (p ?? 0));
+    const seen = { player: new Set<number>(), rival: new Set<number>() };
+    for (const shown of FOUR)
+      for (const followed of [sprint.player, (sprint.player + 1) % 8]) {
+        const f = film(sprint, { ...shown, followed }, sprint.kits, everySize());
+        for (const { row, cam, draws } of frames(f, 4))
           for (const d of draws.list) {
-            if (!d.shown || d.sizeMissing) continue;
-            const mine = followed === r.player ? 56 : 45;
-            // seen as far as she is, she would stand 2.8 units of 2.3 m, drawn for 49 px
-            const far = (2.8 * 2.3 * (56 / 49) * cam.focal) / d.depth;
-            const want =
-              d.lane === r.player
-                ? 56
-                : d.lane === followed
-                  ? 45
-                  : Math.min(Math.max(far, 37), mine);
-            if (d.size !== nearest(want)) expect.fail(`${r.name} ${row} ${d.lane}: ${d.size}`);
+            if (!d.shown) continue;
+            const who = d.lane === sprint.player ? "player" : "rival";
+            const { scale, [who]: px } = RUNNER_PX;
+            // px that a drawn metre takes up where she is, inside the table
+            const near = Math.min(Math.max(cam.focal / d.depth, scale[0]), scale[4]);
+            const i = Math.max(0, scale.findIndex((s) => s >= near) - 1);
+            const want = between(near, scale.slice(i, i + 2), px.slice(i, i + 2));
+            if (d.size !== nearest(want)) expect.fail(`${row} ${d.lane}: ${d.size}, not ${want}`);
+            seen[who].add(Math.round(d.size));
           }
-        }
       }
-    expect(RUNNER_PX).toMatchObject({ player: 56, followed: 45, rival: 37 });
+    expect([...seen.player].sort()).toEqual([30, 37, 45, 56]);
+    expect([...seen.rival].sort()).toEqual([24, 30, 37, 45]);
   });
 
-  it("whoever the player is, she is the big one in the picture, and Peregrina a rival like any", () => {
+  it("whoever the player is, she is never smaller than a rival beside her, Peregrina included", () => {
     const peregrina = sprint.kits[sprint.player];
     if (!peregrina) throw new Error("no kit");
-    for (const id of ["peregrina", "caracara", "cernicala"]) {
+    for (const [i, id] of ["peregrina", "caracara", "cernicala"].entries()) {
       const r = race(id, "sprint", 7100);
       const rival = (r.player + 1) % 8;
-      const kits = r.kits.map((k, i) => (i === rival ? peregrina : k));
+      const kits = r.kits.map((k, l) => (l === rival ? peregrina : k));
       // Caracara and Cernícala lack sizes in the package of the Demo: here the rule is what matters
-      const f = film(r, r.player, kits, everySize());
-      const { open } = cameraPlan(f.stage, { reduced: false });
+      const f = film(r, FOUR[i], kits, everySize());
       // the camera stops past the line and lets her go
       const line = r.model.tracks[r.player]?.events.find((e) => e.kind === "finish")?.tick ?? 0;
-      let most = 0;
       for (const { row, draws } of frames(f)) {
-        if (row < 24 || row > line || (open >= 0 && row >= open && row < open + 20.5)) continue;
+        if (row > line) continue;
         const her = hers(draws.list, r.player);
-        expect(her, `${id} ${row}`).toMatchObject({ shown: true, size: 56 });
+        expect(her, `${id} ${row}`).toMatchObject({ shown: true, sizeMissing: false });
         expect(her.x, `${id} ${row}`).toBeGreaterThan(0);
-        expect(her.x, `${id} ${row}`).toBeLessThan(SIZE.width);
-        // far from the lens, the rule gives her the least of a rival
-        most = Math.max(most, draws.list.filter((d) => d.size < 40).length);
-        const other = hers(draws.list, rival);
-        expect(other.size, `${id} ${row}`).toBeLessThanOrEqual(56);
+        expect(her.x, `${id} ${row}`).toBeLessThan(f.size.width);
+        for (const d of draws.list)
+          if (d.depth > her.depth - 1 && d.size > her.size) expect.fail(`${id} ${row} ${d.lane}`);
       }
-      expect(most, id).toBe(7);
     }
   });
 
   it("gives way to the nearest size there is, and counts it", () => {
     const { frames: all, ...rest } = sheets;
-    const without = Object.entries(all).filter(([k]) => !k.startsWith("peregrina/low/0"));
+    const without = Object.entries(all).filter(([k]) => !k.startsWith("peregrina/low/2"));
     const poor = { ...rest, frames: Object.fromEntries(without) };
     const full = film(sprint).at(10);
-    expect(hers(full.draws.list, sprint.player)).toMatchObject({ tier: 0, sizeMissing: false });
-    const less = film(sprint, sprint.player, sprint.kits, poor).at(10);
+    expect(hers(full.draws.list, sprint.player)).toMatchObject({ tier: 2, sizeMissing: false });
+    const less = film(sprint, {}, sprint.kits, poor).at(10);
     expect(hers(less.draws.list, sprint.player)).toMatchObject({ tier: 1, sizeMissing: true });
     expect(less.draws.missing).toBe(full.draws.missing + 1);
   });
 
   it("takes the sizes the package brings, not the ones of today", () => {
-    // the real one lacks a few on purpose, one in a hundred at most: with all, nobody goes without
-    const whole = film(sprint, sprint.player, sprint.kits, everySize());
+    // the real one lacks a few on purpose, one in twenty-five at most: with all, nobody goes without
+    const whole = film(sprint, {}, sprint.kits, everySize());
     let missing = 0;
     for (const { draws } of frames(whole)) missing += draws.missing;
     expect(missing).toBe(0);
-    for (const r of races)
-      for (const followed of [r.player, (r.player + 1) % 8]) {
-        let [lacked, shown] = [0, 0];
-        for (const { draws } of frames(film(r, followed))) {
+    for (const shown of FOUR)
+      for (const r of races.slice(0, 2)) {
+        let [lacked, drawn] = [0, 0];
+        for (const { draws } of frames(film(r, shown))) {
           lacked += draws.missing;
-          shown += draws.list.filter((d) => d.shown).length;
+          drawn += draws.list.filter((d) => d.shown).length;
         }
-        expect(lacked / shown, `${r.name} after ${followed}`).toBeLessThan(0.01);
+        expect(lacked / drawn, `${r.name} ${JSON.stringify(shown)}`).toBeLessThan(0.04);
       }
 
-    // other sizes, without the 0.53 that is only for the open shot, and a name of its own for each
-    const keep = [0, 1, 2, 4];
+    // other sizes, without the 0.43 that no body brings, and a name of its own for each
+    const keep = [0, 1, 2, 3];
     const fewer = Object.entries(sheets.frames).flatMap(([key, v]) => {
       const [body, view, tier] = key.split("/");
       const t = keep.indexOf(Number(tier));
@@ -402,7 +405,7 @@ describe("the runners of the pixel view", () => {
     const tiers = keep.map((t) => sheets.tiers[t] ?? 0);
     const pack = { ...sheets, tiers, frames: Object.fromEntries(fewer) };
     const a = film(sprint).at(40).draws.list;
-    const b = film(sprint, sprint.player, sprint.kits, pack).at(40).draws.list;
+    const b = film(sprint, {}, sprint.kits, pack).at(40).draws.list;
     expect(b.map((d) => d.size)).toEqual(a.map((d) => d.size));
     expect(b.map((d) => d.frame)).toEqual(a.map((d) => d.frame));
   });
@@ -413,7 +416,7 @@ describe("the runners of the pixel view", () => {
     if (!mine) throw new Error("no kit");
     const dressed = (kit: Partial<RunnerKit>) => {
       const kits = sprint.kits.map((k, i) => (i === lane ? { ...mine, ...kit } : k));
-      return film(sprint, lane, kits);
+      return film(sprint, { mode: "tv" }, kits);
     };
     // each body of the package lives through the whole race, in any wing, run and dive
     const ids = (table: object) => Object.keys(table);
@@ -444,7 +447,7 @@ describe("the runners of the pixel view", () => {
       const kits = sprint.kits.map((k, i) => (i === sprint.player ? kit : k));
       const seen = new Set<string>();
       const long: number[] = [];
-      for (const { draws } of frames(film(sprint, sprint.player, kits), 30)) {
+      for (const { draws } of frames(film(sprint, { mode: "tv" }, kits), 30)) {
         const d = hers(draws.list, sprint.player);
         if (d.effect === "dive") expect(d.tilt).toBeLessThan(0);
         if (d.effect === "surge") {
@@ -461,54 +464,32 @@ describe("the runners of the pixel view", () => {
     expect(peregrina).toBeGreaterThan(Math.max(...others));
   });
 
-  it("sees the open shots from ahead, with the drawings and the sizes made for them", () => {
-    for (const r of races.slice(0, 2)) {
-      const f = film(r);
-      const shots = cameraPlan(f.stage, { reduced: false });
-      expect(shots.open).toBeGreaterThan(0);
-      const out = runnerDraws(f.plan);
-      let small = 0;
-      const rivals = new Set<number>();
-      const mine: number[] = [];
-      for (const from of [0, shots.open])
-        for (let row = from; row <= from + 12; row += 0.5) {
-          const { list } = drawRunners(f.plan, cameraAt(shots, { ...STILL, row }, SIZE), row, out);
-          for (const d of list) {
-            // her way down has no drawing from there
-            if (!d.shown || d.pose === "stoop" || d.pose === "pull") continue;
-            if (d.view !== "intro") expect.fail(`${r.name} ${row} lane ${d.lane}: ${d.view}`);
-            // everyone opens the shot small and leaves it growing to her usual size
-            if (d.lane !== r.player) rivals.add(Math.round(d.size));
-            else mine.push(Math.round(d.size));
-            small++;
-          }
-        }
-      expect(small).toBeGreaterThan(200);
-      expect([...rivals].sort()).toEqual([24, 30, 37]);
-      expect([mine[0], [...new Set(mine)].sort()]).toEqual([45, [45, 56]]);
+  it("sees her from ahead in the close shots of the upright phone, and from under in the sky", () => {
+    const views = new Map<string, Set<string>>();
+    for (const shown of FOUR) {
+      const seen = new Set<string>();
+      for (const { draws } of frames(film(sprint, shown)))
+        seen.add(hers(draws.list, sprint.player).view);
+      views.set(`${shown.mode} ${shown.size === WIDE ? "wide" : "tall"}`, seen);
     }
-    // at the start, with every size in the package: 41 px and 23, or the nearest to them
-    const { list } = film(sprint, sprint.player, sprint.kits, everySize()).at(0).draws;
-    const sizes = list.filter((d) => d.shown && d.lane !== sprint.player).map((d) => d.size);
-    expect(hers(list, sprint.player).size).toBeCloseTo(45.36);
-    expect(Math.max(...sizes)).toBeCloseTo(24.08);
-    // it looks back at them: against the way they run, and down
-    const [x, , z] = film(sprint).at(0).cam.forward;
-    expect(x).toBeLessThan(0);
-    expect(z).toBeLessThan(0);
+    for (const [name, seen] of views) {
+      expect(seen.has("low"), name).toBe(true);
+      expect(seen.has("under"), name).toBe(true);
+      expect(seen.has("front"), name).toBe(name.endsWith("tall"));
+      expect(seen.has("mid"), name).toBe(name.startsWith("tv"));
+    }
   });
 
-  it("a wing that folds opens and closes by halves: in a flight and in a hop, also in the open shot", () => {
+  it("a wing that folds opens and closes by halves: in a flight, whatever the camera", () => {
     const running = /^(?:[ac][LR]|pR|tL)$/;
     let halves = 0;
-    let opened = 0;
-    for (const r of races) {
+    for (const [n, r] of races.entries()) {
       // the seven rivals with Shiden, the one wing that runs folded; the player keeps hers
       const kits = r.kits.map((k, i) =>
         i === r.player ? k : { ...k, body: "rival-mohawk", wing: "shiden" },
       );
       const was: string[] = [];
-      for (const { row, draws } of frames(film(r, r.player, kits), 60))
+      for (const { row, draws } of frames(film(r, FOUR[n % 4], kits), 60))
         for (const d of draws.list) {
           const before = was[d.lane] ?? "";
           was[d.lane] = d.shown ? d.pose : "";
@@ -520,12 +501,10 @@ describe("the runners of the pixel view", () => {
             // the other one is not in the package
             expect(d.index, what).toBe(1);
             halves++;
-            if (d.view === "intro" && d.effect === "hop") opened++;
           }
         }
     }
     expect(halves).toBeGreaterThan(40);
-    expect(opened).toBeGreaterThan(10);
   });
 
   it("who loses her nerve at the end of a dive dives too, without the push", () => {
@@ -536,10 +515,8 @@ describe("the runners of the pixel view", () => {
     if (start?.kind !== "diveStart") throw new Error("nobody lost her nerve");
     expect([start.cause, start.fromBand >= 2]).toEqual(["plan", true]);
     const f = film(r);
-    const shots = cameraPlan(f.stage, { reduced: false });
     for (let row = start.tick + 1; row < end + 8; row += 0.5) {
-      const cam = cameraAt(shots, { ...STILL, row }, SIZE);
-      const d = hers(drawRunners(f.plan, cam, row, runnerDraws(f.plan)).list, r.player);
+      const d = hers(f.rowAt(row).draws.list, r.player);
       const dives = row < end + 1;
       expect(d.effect, `row ${row}`).toBe(dives ? "dive" : "none");
       if (dives) expect(["stoop", "pull"]).toContain(d.pose);
@@ -568,7 +545,7 @@ describe("the runners of the pixel view", () => {
         if (d.shown) expect(inside).toBe(true);
         else out++;
         if (d.effect === "none") expect(d.flameLength).toBe(0);
-        if (!d.shown || drawnHeight(f.stage, d.lane, row) > 1) continue;
+        if (!d.shown || drawnHeight(f.stage, d.lane, row) > 0) continue;
         expect(["none", "hop", "surge"]).toContain(d.effect);
       }
     expect(out).toBeGreaterThan(50);

@@ -30,7 +30,7 @@ const Rect = z.tuple([Whole, Whole, Count, Count]);
 
 export const RaceArtState = z.enum(["approved", "provisional"]);
 export type RaceArtState = z.infer<typeof RaceArtState>;
-export const RaceArtView = z.enum(["intro", "low", "mid", "under"]);
+export const RaceArtView = z.enum(["front", "low", "mid", "under"]);
 export type RaceArtView = z.infer<typeof RaceArtView>;
 
 /** Pose groups: the run (contact and air of each foot), steps, burst, special, air, dive, landing. */
@@ -221,7 +221,7 @@ const FLIGHT = ["take", "low", "stoop", "pull"] as const;
 const NEEDS: Record<RaceArtView, readonly RaceArtPose[]> = {
   low: [...RUN, ...FLIGHT, "pR", "tL", "ign", "dash", "settle"],
   mid: [...RUN, ...FLIGHT],
-  intro: [...RUN, "take", "low"],
+  front: [...RUN, ...FLIGHT],
   under: FLIGHT,
 };
 /** The views no body goes without, and the ones where she lands. */

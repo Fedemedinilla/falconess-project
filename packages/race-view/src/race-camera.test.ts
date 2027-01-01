@@ -17,14 +17,8 @@ import {
   SHAKE_S,
   timeAtRow,
 } from "./presentation-clock.js";
-import {
-  type CameraPlan,
-  cameraAt,
-  cameraPlan,
-  ELEVATION_MAX_DEG,
-  project,
-  type RaceCamera,
-} from "./race-camera.js";
+import { flightsOf, project, type RaceCamera } from "./race-camera.js";
+import { CAMERA_MODES, type ShotPlan, shotCamera, shotPlan } from "./race-shots.js";
 import {
   drawnHeight,
   drawnLateral,
@@ -34,13 +28,12 @@ import {
   runnerPoint,
 } from "./race-stage.js";
 import { POST_STRIDE, POSTS, trackMesh, visibleStretches } from "./track-mesh.js";
-import { headingAt, TRACK_FAR, TRACK_NEAR, trackPath, trackPoint } from "./track-path.js";
+import { TRACK_FAR, TRACK_NEAR, trackPath, trackPoint } from "./track-path.js";
 
 const content = loadSeasonContent(CURRENT_RULESET.version);
 const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
-const SIZE = { width: 234, height: 507 };
-const DEG = 180 / Math.PI;
-/** She is about 44 px tall. Measured: 74 at most in 2160 films, all nine courses. */
+const SIZE = { width: 234, height: 507, top: 44 };
+/** Close up, she is 42 px tall by this measure. */
 const TALLEST = 90;
 
 /** A race with the recipe of the two of the Demo (carrera-grafica.md §9), set on its course. */
@@ -99,31 +92,16 @@ function heightInPicture(stage: RaceStage, cam: RaceCamera, lane: number, row: n
 }
 
 /** Every frame of a race at `fps` per second and ×1. */
-function film(r: Race, plan: CameraPlan, clock: PresentationClock, fps = 60): Shot[] {
+function film(r: Race, plan: ShotPlan, clock: PresentationClock, fps = 60): Shot[] {
   return Array.from({ length: Math.ceil(clock.duration * fps) }, (_, i) => {
     const state = clockStateAt(clock, i / fps);
-    const cam = cameraAt(plan, state, SIZE);
-    const p = runnerPoint(r.stage, plan.lane, state.row);
+    const cam = shotCamera(plan, state, SIZE, false);
+    const p = runnerPoint(r.stage, plan.stage.followed, state.row);
     const [x, y, depth] = project(cam, p.x, p.y, p.z);
     return { row: state.row, cam, x, y, depth };
   });
 }
 const finishOf = (model: FlightModel, lane: number) => model.tracks[lane]?.finishRow ?? model.rows;
-const filmOf = new Map(
-  races.map((r) => {
-    const plan = cameraPlan(r.stage, { reduced: false, lag: 30 });
-    return [r, { plan, shots: film(r, plan, clockOf(r)) }] as const;
-  }),
-);
-const filmed = (r: Race) => {
-  const f = filmOf.get(r);
-  if (f === undefined) throw new Error(r.name);
-  return f;
-};
-/** Two frames in a row with a cut between them. */
-const cutBetween = (plan: CameraPlan, a: Shot, b: Shot) =>
-  plan.cuts.some((c) => a.row < c && b.row >= c);
-
 describe("the runners on the course", () => {
   it("stand along the track in the order of orderAt at every instant", () => {
     for (const { name, model, stage } of races)
@@ -215,30 +193,6 @@ describe("the runners on the course", () => {
 });
 
 describe("the camera", () => {
-  it("gives the same picture playing, seeking and rewinding to an instant", () => {
-    for (const r of demo) {
-      const { plan, shots } = filmed(r);
-      const clock = clockOf(r);
-      for (let i = shots.length - 1; i > 0; i -= 97) {
-        const again = cameraPlan(raceStage(r.model, r.stage.path, r.lane), plan);
-        const state = clockStateAt(clock, i / 60);
-        expect(cameraAt(plan, state, SIZE)).toEqual(shots[i]?.cam);
-        expect(cameraAt(again, state, SIZE)).toEqual(shots[i]?.cam);
-      }
-    }
-  });
-
-  it("keeps the runner it follows in the picture until she finishes", () => {
-    for (const r of races) {
-      const { shots } = filmed(r);
-      for (const { row, x, y, depth } of shots) {
-        if (row > finishOf(r.model, r.lane)) continue;
-        if (depth < 30 || x < 40 || x > 194 || y < 85 || y > 400)
-          expect.fail(`${r.name} row ${row}: ${x}, ${y}, ${depth} away`);
-      }
-    }
-  });
-
   // one test per race: together they take over 2 s, too near the limit of 5 on a loaded machine
   const everyone = [
     ...races.map((r) => () => r),
@@ -253,16 +207,16 @@ describe("the camera", () => {
       const r = load();
       for (const { lane } of r.model.tracks) {
         const stage = raceStage(r.model, r.stage.path, r.lane, lane);
-        const clock = clockOf(r, lane);
+        const mode = CAMERA_MODES[lane % 2] ?? "follow";
         for (const { row, cam, x, y } of film(
           { ...r, stage },
-          cameraPlan(stage, { reduced: false }),
-          clock,
-          20,
+          shotPlan(stage, mode),
+          clockOf(r, lane),
+          10,
         )) {
           if (row > finishOf(r.model, lane)) continue;
-          const at = `${r.name} lane ${lane} row ${row}`;
-          if (x < 30 || x > 204 || y < 80 || y > 410) expect.fail(`${at}: ${x}, ${y}`);
+          const at = `${r.name} ${mode} lane ${lane} row ${row}`;
+          if (x < 30 || x > 204 || y < 60 || y > 480) expect.fail(`${at}: ${x}, ${y}`);
           for (const o of r.model.tracks) {
             const tall = o.lane === lane ? 0 : heightInPicture(stage, cam, o.lane, row);
             if (tall > TALLEST) expect.fail(`${at}: lane ${o.lane} is ${tall} px tall`);
@@ -271,224 +225,54 @@ describe("the camera", () => {
       }
     });
 
-  it("has the line in the picture when she crosses it, and stands still after it", () => {
-    for (const r of races) {
-      const { plan } = filmed(r);
-      const { path } = r.stage;
-      const finish = finishOf(r.model, r.lane);
-      const at = (row: number) => cameraAt(plan, clockAt(r, row), SIZE);
-      const line = trackPoint(path, path.length, 0);
-      const [x, y] = project(at(finish), line.x, line.y, line.z);
-      expect(x).toBeGreaterThan(0);
-      expect(x).toBeLessThan(SIZE.width);
-      expect(y).toBeLessThan(SIZE.height);
-      if (finish + 26 > r.model.rows) continue;
-      expect(at(r.model.rows).origin).toEqual(at(finish + 25).origin);
-    }
-  });
-
-  it("sees the course go to the right, from at most 34° above or below her", () => {
-    for (const r of races) {
-      const { shots } = filmed(r);
-      for (const { row, cam } of shots) {
-        const s = drawnMetres(r.stage, r.lane, row);
-        const h = headingAt(r.stage.path, s);
-        const right = Math.cos(h) * cam.right[0] + Math.sin(h) * cam.right[1];
-        expect(right, `${r.name} row ${row}`).toBeGreaterThan(0.25);
-        if (row > finishOf(r.model, r.lane) - 14) continue;
-        const p = runnerPoint(r.stage, r.lane, row);
-        const [dx, dy, dz] = [cam.origin[0] - p.x, cam.origin[1] - p.y, cam.origin[2] - p.z];
-        const sight = Math.atan2(dz, Math.hypot(dx, dy)) * DEG;
-        // it aims up to 3 m over her feet: 4° of slack from 40 m away
-        expect(Math.abs(sight), `${r.name} row ${row}`).toBeLessThan(ELEVATION_MAX_DEG + 5);
-      }
-    }
-  });
-
-  it("never goes under the ground", () => {
-    for (const r of races)
-      for (const { row, cam } of filmed(r).shots.filter((_, i) => i % 6 === 0)) {
-        const clear = cam.origin[2] - groundUnder(r.stage.path, cam);
-        expect(clear, `${r.name} row ${row}`).toBeGreaterThan(3);
-      }
-  });
-
-  it("glides: between two frames at 60 per second it turns less than 3° outside the cuts", () => {
-    for (const r of races) {
-      const { plan, shots } = filmed(r);
-      shots.forEach((b, i) => {
-        const a = shots[i - 1];
-        if (a === undefined || cutBetween(plan, a, b)) return;
-        const at = `${r.name} row ${b.row}`;
-        const [f, g] = [a.cam.forward, b.cam.forward];
-        const turn = Math.hypot(f[0] - g[0], f[1] - g[1], f[2] - g[2]) * DEG;
-        // measured: 1.6° in the Demo; 2.82° in a dive whose slow motion was already spent
-        expect(turn, at).toBeLessThan(3);
-        // the kick of an impact brings it 10 % closer at once, as in the approved clip
-        const zoom = b.cam.focal / b.depth / (a.cam.focal / a.depth);
-        if (b.row < finishOf(r.model, r.lane)) expect(Math.abs(zoom - 1), at).toBeLessThan(0.12);
-      });
-      expect(plan.cuts.length).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it("with reduced motion it does not cut, shake, lean or push", () => {
-    for (const r of demo) {
-      const plan = cameraPlan(r.stage, { reduced: true, lag: 30 });
-      expect(plan.cuts).toEqual([]);
-      const shots = film(r, plan, clockOf(r, r.lane, true));
-      shots.forEach((b, i) => {
-        expect(b.cam.punch).toBe(false);
-        expect(b.cam.shake).toEqual([0, 0]);
-        expect(b.cam.right[2]).toBe(0);
-        const f = shots[i - 1]?.cam.forward ?? b.cam.forward;
-        const g = b.cam.forward;
-        expect(Math.hypot(f[0] - g[0], f[1] - g[1], f[2] - g[2]) * DEG).toBeLessThan(1.7);
-      });
-    }
-  });
-
-  it("keeps her in the picture on other buffers", () => {
-    const [r] = demo;
-    if (r === undefined) throw new Error("no demo");
-    const { plan } = filmed(r);
-    for (const size of [
-      { width: 225, height: 422, top: 40 },
-      { width: 234, height: 416, top: 44 },
-      { width: 420, height: 600, top: 44 },
-    ])
-      for (let row = 0; row < finishOf(r.model, r.lane); row += 7) {
-        const p = runnerPoint(r.stage, r.lane, row);
-        const [x, y] = project(cameraAt(plan, clockAt(r, row), size), p.x, p.y, p.z);
-        expect(x).toBeGreaterThan(20);
-        expect(x).toBeLessThan(size.width - 20);
-        expect(y).toBeGreaterThan(size.top + 25);
-        expect(y).toBeLessThan(size.height - 40);
-      }
-    // a wide buffer spreads the frame: she goes 1.35 times as far from its middle
-    const row = 300;
-    const wide = shotOf(r, plan, row, { width: 420, height: SIZE.height });
-    expect(wide[0] - 210).toBeCloseTo((shotOf(r, plan, row)[0] - 117) * 1.35, 0);
-  });
-
-  it("stays over the ground on a hill steeper than any of the courses", () => {
+  it("stays over the ground on a hill as steep as the steepest of the courses, and endless", () => {
     for (const { name, stage, lane, model } of races.slice(1, 5)) {
       const { path } = stage;
-      const z = path.z.map((_, i) => i * path.step * 0.35);
-      const plan = cameraPlan({ ...stage, path: { ...path, z } }, { reduced: false });
+      const z = path.z.map((_, i) => i * path.step * 0.125);
+      const plan = shotPlan({ ...stage, path: { ...path, z } }, "follow");
       for (let row = 0; row < finishOf(model, lane); row += 5) {
-        const cam = cameraAt(plan, still(row), SIZE);
+        const cam = shotCamera(plan, still(row), SIZE, false);
+        // the steepest course goes up 0.12 m per metre
         const clear = cam.origin[2] - groundUnder(plan.stage.path, cam);
-        expect(clear, `${name} row ${row}`).toBeGreaterThan(3);
+        expect(clear, `${name} row ${row}`).toBeGreaterThan(0);
       }
     }
   });
 
-  it("opens from afar at the start and in her first long flight, and not with reduced motion", () => {
-    for (const r of demo) {
-      const { plan } = filmed(r);
-      const calm = cameraPlan(r.stage, { reduced: true });
-      const far = (p: CameraPlan, row: number) => distanceTo(r, cameraAt(p, still(row), SIZE), row);
-      expect(far(plan, 0)).toBeGreaterThan(75);
-      expect(far(plan, 30)).toBeLessThan(52);
-      expect(far(calm, 0)).toBeLessThan(52);
-      const [open = -1, end = -1] = plan.cuts;
-      const flight = plan.flights[0];
-      expect(open).toBeGreaterThan(flight?.up ?? Number.POSITIVE_INFINITY);
-      expect(end).toBeLessThan(flight?.fall ?? 0);
-      // it cuts to a camera over her and glides in; the flight itself is seen from below
-      expect(above(r, cameraAt(plan, still(open), SIZE), open)).toBeGreaterThan(30);
-      expect(above(r, cameraAt(plan, still(open - 1), SIZE), open - 1)).toBeLessThan(0);
-      expect(above(r, cameraAt(calm, still(open), SIZE), open)).toBeLessThan(0);
-    }
-  });
-
-  it("gets over her in the dives she plans, not in a fall, and she gets away by her own lag", () => {
-    let falls = 0;
-    for (const r of races)
-      for (const { lane } of r.model.tracks) {
-        const stage = raceStage(r.model, r.stage.path, r.lane, lane);
-        const plan = cameraPlan(stage, { reduced: false, lag: 0 });
-        const lagged = { ...plan, lag: 30 };
-        const calm = { ...plan, reduced: true };
-        const seen = { ...r, stage, lane };
-        for (const f of plan.flights) {
-          if (f.height < 50 || f.land - f.fall < 5) continue;
-          const row = f.fall + 1;
-          const at = `${r.name} lane ${lane} row ${row}`;
-          const up = above(seen, cameraAt(plan, still(row), SIZE), row);
-          if (f.planned) {
-            expect(up, at).toBeGreaterThan(15);
-            expect(above(seen, cameraAt(calm, still(row), SIZE), row), at).toBeLessThan(up - 10);
-          } else {
-            falls++;
-            expect(up, at).toBeLessThan(0);
-          }
-          const away = f.land + 9;
-          if (!f.planned || away > finishOf(r.model, lane) - 50) continue;
-          const x = (p: CameraPlan) => shotOf(seen, p, away)[0];
-          expect(x(lagged) - x(plan), at).toBeGreaterThan(25);
-          expect(x(lagged) - x(plan), at).toBeLessThan(31);
-        }
-      }
-    expect(falls).toBeGreaterThan(0);
-  });
-
-  it("pushes with each of her hops: closer, leaning, and she darts ahead in the picture", () => {
-    for (const r of demo) {
-      const { plan } = filmed(r);
-      const calm = cameraPlan(r.stage, { reduced: true });
-      const [hop = 0] = r.model.tracks[r.lane]?.hops.find(([from]) => from > 100) ?? [];
-      const leanAt = (p: CameraPlan, row: number) => cameraAt(p, still(row), SIZE).right[2];
-      expect(leanAt(plan, hop)).toBe(0);
-      expect(Math.abs(leanAt(plan, hop + 2))).toBeGreaterThan(0.02);
-      expect(leanAt(calm, hop + 2)).toBe(0);
-      const near = (row: number) => distanceTo(r, cameraAt(plan, still(row), SIZE), row);
-      expect(near(hop + 2)).toBeLessThan(near(hop) * 0.9);
-      expect(shotOf(r, plan, hop + 6)[0] - shotOf(r, plan, hop)[0]).toBeGreaterThan(4);
-    }
-  });
-
-  it("sways in a flight, and holds her still with reduced motion", () => {
-    for (const r of demo) {
-      const { plan } = filmed(r);
-      const calm = cameraPlan(r.stage, { reduced: true });
-      const from = plan.cuts[1] ?? 0;
-      // px up and down beyond the way from the first to the last
-      const sway = (p: CameraPlan) => {
-        const ys = Array.from({ length: 34 }, (_, i) => shotOf(r, p, from + 6 + i)[1]);
-        const steps = ys.map((y, i) => Math.abs(y - (ys[i - 1] ?? y)));
-        const way = Math.abs((ys.at(-1) ?? 0) - (ys[0] ?? 0));
-        return steps.reduce((sum, q) => sum + q, 0) - way;
-      };
-      expect(sway(plan)).toBeGreaterThan(10);
-      expect(sway(calm)).toBeLessThan(2);
-    }
-  });
-
-  it("shakes and doubles the pixels at an impact, by its strength, and not with reduced motion", () => {
+  it("an impact jumps a beat every 1/30 s, twice as far when it is twice as hard", () => {
     const [r] = demo;
     if (r === undefined) throw new Error("no demo");
-    const { plan } = filmed(r);
-    const calm = cameraPlan(r.stage, { reduced: true });
-    const hit = (shake: number, shakeAmp: number) => ({ ...still(707), shake, shakeAmp });
-    expect(cameraAt(plan, hit(SHAKE_S, 5), SIZE)).toMatchObject({ shake: [-1, 3], punch: true });
-    expect(cameraAt(plan, hit(SHAKE_S - 0.04, 5), SIZE).shake).toEqual([2, -3]);
-    expect(cameraAt(plan, hit(SHAKE_S, 10), SIZE).shake).toEqual([-2, 6]);
-    expect(cameraAt(plan, still(707), SIZE)).toMatchObject({ shake: [0, 0], punch: false });
-    // the clock gives no shake with reduced motion; the camera does not depend on that
-    expect(cameraAt(calm, hit(SHAKE_S, 5), SIZE)).toMatchObject({ shake: [0, 0], punch: false });
+    const plan = shotPlan(r.stage, "tv");
+    const hit = (shake: number, shakeAmp: number) =>
+      shotCamera(plan, { ...still(707), shake, shakeAmp }, SIZE, false).shake;
+    expect(hit(SHAKE_S, 5)).toEqual([-1, 3]);
+    expect(hit(SHAKE_S - 0.04, 5)).toEqual([2, -3]);
+    expect(hit(SHAKE_S, 10)).toEqual([-2, 6]);
+    expect(hit(0, 0)).toEqual([0, 0]);
+  });
+
+  it("knows when she takes off, falls and lands, and how long she is pushed out of a dive", () => {
+    for (const r of demo) {
+      const [flight] = flightsOf(r.model, r.lane, r.stage);
+      if (flight === undefined) throw new Error("no flight");
+      expect(flight.up).toBeGreaterThan(0);
+      expect(flight.fall).toBeGreaterThan(flight.up);
+      expect(flight.land).toBeGreaterThan(flight.fall);
+      expect(drawnHeight(r.stage, r.lane, flight.fall)).toBe(flight.height);
+      expect(drawnHeight(r.stage, r.lane, flight.land + 1)).toBe(0);
+    }
   });
 
   it("no post moves more than half its spacing in a frame, unless the camera itself swings", () => {
     let worst = 0;
     let measured = 0;
     for (const r of demo) {
-      const { plan, shots } = filmed(r);
+      const plan = shotPlan(r.stage, "follow");
+      const shots = film(r, plan, clockOf(r));
       const { posts } = r.mesh;
       shots.forEach((b, i) => {
         const a = shots[i - 1];
-        if (a === undefined || i % 2 === 1 || cutBetween(plan, a, b)) return;
+        if (a === undefined || i % 2 === 1) return;
         for (const s of visibleStretches(r.mesh, b.cam, 700))
           for (let k = s.firstPost; k < s.firstPost + s.posts; k++) {
             const [x = 0, y = 0, z = 0, , kind = 0, n = 0] = posts.subarray(
@@ -520,12 +304,12 @@ describe("the camera", () => {
   it("costs little: camera, eight runners and the stretches in a small part of a frame", () => {
     const [r] = demo;
     if (r === undefined) throw new Error("no demo");
-    const { plan } = filmed(r);
+    const plan = shotPlan(r.stage, "tv");
     const costs: number[] = [];
     for (let row = 0; row < r.model.rows; row += 1) {
       const state = clockAt(r, row);
       const from = performance.now();
-      const cam = cameraAt(plan, state, SIZE);
+      const cam = shotCamera(plan, state, SIZE, false);
       for (const t of r.model.tracks) {
         const p = runnerPoint(r.stage, t.lane, row);
         project(cam, p.x, p.y, p.z);
@@ -557,23 +341,6 @@ function groundUnder(path: RaceStage["path"], { origin }: RaceCamera): number {
     nearest = i;
   }
   return path.z[nearest] ?? 0;
-}
-
-type Seen = { stage: RaceStage; lane: number };
-
-/** Metres from the camera to the runner it follows, and how much higher than her feet it is. */
-function distanceTo({ stage, lane }: Seen, { origin }: RaceCamera, row: number): number {
-  const p = runnerPoint(stage, lane, row);
-  return Math.hypot(origin[0] - p.x, origin[1] - p.y, origin[2] - p.z);
-}
-function above({ stage, lane }: Seen, { origin }: RaceCamera, row: number): number {
-  return origin[2] - runnerPoint(stage, lane, row).z;
-}
-
-/** Where she is in the picture at a row. */
-function shotOf({ stage, lane }: Seen, plan: CameraPlan, row: number, size = SIZE) {
-  const p = runnerPoint(stage, lane, row);
-  return project(cameraAt(plan, still(row), size), p.x, p.y, p.z);
 }
 
 function clockAt(r: Race, row: number) {

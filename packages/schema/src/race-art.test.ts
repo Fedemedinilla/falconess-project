@@ -23,7 +23,7 @@ function good() {
   const views = (body: string, landing: string) => ({
     [`${body}/low/0`]: { ...poses, [landing]: [f], ...(body === "peregrina" ? own : {}) },
     [`${body}/mid/0`]: { ...poses, [landing]: [f] },
-    [`${body}/intro/1`]: { cL, cR, aL, aR, take, low },
+    [`${body}/front/1`]: { cL, cR, aL, aR, take, low, stoop, pull },
     [`${body}/under/0`]: { take, low, stoop, pull },
   });
   const body = { wing: "shiden", run: "dagger", tall: 1, feet: [0.5, -0.5] };
@@ -33,7 +33,7 @@ function good() {
     format: 1,
     size: 56,
     tiers: [1, 0.5],
-    views: { intro: angle, low: angle, mid: angle, under: angle },
+    views: { front: angle, low: angle, mid: angle, under: angle },
     points: { scale: 10, order: ["ground", "spine", "ballL", "ballR", "jet0"] },
     looks: {
       peregrina: {
@@ -261,7 +261,7 @@ describe("the race art package", () => {
     ["an anchor far away", "sheets", [...frame, "low", 0, 4], 99999, /an anchor far/],
     ["an anchor far below", "sheets", [...frame, "low", 0, 5], 470, /an anchor far/],
     ["a tier by another name", "sheets", ["frames", "peregrina/low/length"], {}, /not a body/],
-    ["an empty intro", "sheets", ["frames", "peregrina/intro/1"], {}, /intro.1: no "cL"/],
+    ["an empty front", "sheets", ["frames", "peregrina/front/1"], {}, /front.1: no "cL"/],
     ["an empty under", "sheets", ["frames", "rival-mohawk/under/0"], {}, /under.0: no "take"/],
     ["a look without her finish", "sheets", [...frame, "finish"], undefined, /no "finish"/],
     [

@@ -84,11 +84,11 @@ describe("what the package says", () => {
  * The sizes each body brings in each view: what the Demo was agreed with, `data/packages/demo.json`
  * in the factory. A size less makes the view stretch another one without telling anybody.
  */
-const HERS = { low: [0, 1, 2], mid: [0, 1, 2], under: [0, 1], intro: [0, 1, 2] };
-/** Out of the open shot they never stand under 37 px (`RUNNER_PX`): no 0.53 there. */
-const RIVALS = { low: [0, 1, 2], mid: [1, 2], under: [1, 2], intro: [2, 3, 4] };
+const HERS = { low: [0, 1, 2, 3], mid: [1, 2, 3], under: [1, 2, 3], front: [0, 1, 2] };
+/** From 30 px at the far side to 45 beside her (`RUNNER_PX`): no 1 and no 0.43. */
+const RIVALS = { low: [1, 2, 3], mid: [2, 3], under: [1, 2, 3], front: [2, 3] };
 /** They do not race in the Demo: they are here to tell them apart. */
-const GUESTS = { low: [0, 1], mid: [1] };
+const GUESTS = { low: [0, 1, 2], mid: [2] };
 const SIZES: Record<string, Partial<Record<RaceArtView, number[]>>> = {
   peregrina: HERS,
   caracara: GUESTS,
@@ -100,14 +100,16 @@ const SIZES: Record<string, Partial<Record<RaceArtView, number[]>>> = {
 };
 
 describe("the two races of the Demo", () => {
-  it("every body brings its sizes in every view, and she her bursts and finish from above", () => {
+  it("every body brings its sizes in every view, and she her bursts from ahead and her finish", () => {
     const want = Object.entries(SIZES).flatMap(([body, views]) =>
       Object.entries(views).flatMap(([view, tiers]) => tiers.map((t) => `${body}/${view}/${t}`)),
     );
     expect(Object.keys(sheets.frames).sort()).toEqual(want.sort());
-    for (const t of HERS.mid)
-      expect(Object.keys(sheets.frames[`peregrina/mid/${t}`] ?? {})).toEqual(
-        expect.arrayContaining(["dashLow", "dashWide", "finish"]),
+    const poses = (key: string) => Object.keys(sheets.frames[`peregrina/${key}`] ?? {});
+    for (const t of HERS.mid) expect(poses(`mid/${t}`)).toContain("finish");
+    for (const t of HERS.front)
+      expect(poses(`front/${t}`)).toEqual(
+        expect.arrayContaining(["ign", "dash", "dashLow", "dashWide", "settle", "finish"]),
       );
   });
 
@@ -145,7 +147,7 @@ describe("the two races of the Demo", () => {
       const views = Object.keys(sheets.frames)
         .filter((k) => k.startsWith(`${look.body}/`))
         .map((k) => k.split("/")[1]);
-      expect([...new Set(views)].sort(), e.runnerId).toEqual(["intro", "low", "mid", "under"]);
+      expect([...new Set(views)].sort(), e.runnerId).toEqual(["front", "low", "mid", "under"]);
       expect(look.standIns, e.runnerId).not.toContain("body");
       if (e.falconessId === "peregrina") expect(look.standIns).toEqual([]);
     }
