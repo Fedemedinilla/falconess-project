@@ -28,8 +28,9 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
 - **Un metro del motor se dibuja como tres,** a lo largo y a lo ancho. El Sprint de 1200 m se ve de 3600 m.
 - **La pista tiene 80 m dibujados de ancho.**
 - **Un solo factor para todo:** suelo, valla, público, meta y corredoras. Así ninguna posición miente.
-- **Las figuras son más grandes que su escala,** con un mínimo para que se lean de lejos: 20 px las rivales en la toma aérea y
-  32 después; Peregrina, 36 y 44 [MUESTRA].
+- **Las figuras son más grandes que su escala,** con un mínimo para que se lean de lejos (dueño, 2027-01-01): una rival, 23 px en la
+  toma aérea y 37 después; la jugadora, 41 y 56. La rival que sigue la cámara va a 45. Antes acá decía 20, 32, 36 y 44: eran de la
+  figura de 49 px de los clips, no de la de 56.
 - **Velocidades** [MUESTRA]: de 190 a 214 km/h de crucero y 314 en la picada.
 - **El ritmo es el real del motor: 15 filas por segundo** (dueño, 2026-12-30, después de probar los dos en su iPhone: a 10 «se ve
   todo como en cámara lenta»). Está en `packages/race-view/src/presentation-clock.ts:35`. La vista de hoy sigue en 10
@@ -145,7 +146,7 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 ### Las corredoras en el código
 
 La parte que no depende de Pixi está en `packages/race-view`: los pasos en `race-gait.ts` y la lista de dibujos en
-`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:862`) recibe la fila que
+`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:863`) recibe la fila que
 da el reloj y la cámara, y llena una lista con las ocho, de la más lejana a la más cercana: qué dibujo del paquete, en qué píxel,
 con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no se agranda, no se gira ni se espeja.
 
@@ -155,12 +156,12 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
 - **Los pasos se acomodan a lo que marca el registro** (`packages/race-view/src/race-gait.ts:110`): empuja cada impulso con el pie
   derecho en su primera fila, cae con el izquierdo en la última, sale del patinazo sobre un pie y cruza la raya en una zancada larga.
 - **Tamaños** (`packages/race-view/src/race-draws.ts:53`; dueño, 2026-12-31 y 2027-01-01), sobre el paquete de 56 px: la jugadora 56,
-  la rival seguida 45 y las demás entre 37 y 56, según lo lejos que estén. En la toma aérea, 41, 37 y 23 como mínimo. Reemplazan
-  a los de §2, que se midieron sobre una figura de 49.
-- **El tamaño que no está en el paquete se cambia por el más cercano y se cuenta** en `missing`. Los tamaños y las vistas se leen del
-  paquete: si trae otros, esto no cambia.
+  la rival seguida 45 y las demás entre 37 y 56, según lo lejos que estén. En la toma aérea, 41 la jugadora, 37 la seguida y 23 las
+  demás, como mínimo. Son los de §2.
+- **El tamaño que no está en el paquete se cambia por el más cercano y se cuenta** en `missing`: menos del 1 % de los dibujos. Los
+  tamaños y las vistas se leen del paquete: si trae otros, esto no cambia.
 - **En la toma aérea las ocho usan su vista,** que las muestra más de frente (`packages/race-view/src/race-draws.ts:442`). Esa vista no
-  trae las poses del impulso: ahí van las parecidas, la zancada en el aire y el vuelo.
+  trae las poses del impulso: ahí van las parecidas, el vuelo y, al empujar y al caer, el despegue (`take1`).
 - **Cuerpo, ala, forma de correr, picada, fuego y paleta llegan sueltos,** una fila por corredora.
 - **Picada es la que ella decide desde la segunda banda para arriba** (`packages/race-view/src/race-gait.ts:59`), la misma cuenta
   que hacen hoy los carteles. Si al final le falla el coraje, igual se ve la picada, pero sale sin empuje. Quien baja planeando
@@ -172,7 +173,7 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
 - **Cara:** siempre en 2D, girada hacia la cámara y con los dos ojos. Se mueve de a píxeles enteros para que no vibre.
 - **Contorno:** el tono más oscuro de cada material, no negro parejo. La que va adelante lleva además 1 px claro, solo donde tapa a
   otra, para que no se mezclen.
-- **Color:** 63 como máximo por archivo.
+- **Color:** 128 como máximo por paleta (dueño, 2027-01-01; ADR-0057). Eran 63.
 - **Rivales:** un cuerpo común con casco, pintado con la paleta de su fabricante, sin redibujar.
 
 ### Las alas
@@ -182,7 +183,12 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
   (`apps/web/src/screens/model/new-season.ts:14`), y en la v5 el taller es solo de habilidades
   (`packages/sim/src/rulesets/v5/constants.ts:63`).
 - La misma ala tiene que encajar en todos los cuerpos.
-- El color de Shiden, pizarra con borde amarillo o rojo como en su ficha, se decide en E2.
+- **Shiden es pizarra con borde amarillo** (dueño, 2027-01-01).
+- **Shiden plegada es la Navaja** (dueño, 2027-01-01): un brazo de metal, el codo y la hoja doblada sobre la mochila. Así corre, y se
+  abre al empujar. Al despegar hay un solo dibujo en el medio (`take1`): toda corredora que la lleve pasa por él antes de volar, y
+  también al empujar y al caer de un impulso en la toma aérea, o el ala cambia de golpe. Lo cuida `apps/web/src/race/art/draws.test.ts`.
+- **Peregrina lleva la cabeza nueva** (dueño, 2027-01-01): melena corta, mechón de una sola franja, broche en diagonal y dos colas
+  largas.
 
 ### La estela
 
@@ -247,7 +253,9 @@ La referencia es Umamusume: Party Dash. Se toma la idea de una carrera en píxel
 
 ## 8. La interfaz que se conserva
 
-La vista nueva no pierde nada de lo que hoy da `apps/web/src/race/flight/FlightReplay.tsx`.
+La vista nueva no pierde nada de lo que hoy da `apps/web/src/race/flight/FlightReplay.tsx`. El dueño aprobó la propuesta el
+2027-01-01: en la cinta, la altura se ve porque sube la cara; «Saltar» se esconde a los 4 s de la salida y queda en los controles;
+y el resultado suma la clasificación, plegada.
 
 | Hoy                                         | En la vista nueva                                         |
 | ------------------------------------------- | --------------------------------------------------------- |
@@ -319,7 +327,8 @@ esa parte.
   Falconess.
 - **Las dos carreras de la Demo** usan niveles y habilidades aproximados.
 
-Fallas a la vista en el clip aprobado:
+Fallas a la vista en el clip aprobado. El 2027-01-01 el dueño aprobó el arreglo de dos: el público nuevo, que son personas y todavía
+hay que dibujar en el juego, y el ala plegada, que ya viene en el paquete.
 
 - la toma aérea arranca lenta;
 - el público se lee como franjas de color, no como gente;
