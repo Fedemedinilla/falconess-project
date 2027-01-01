@@ -206,19 +206,21 @@ describe("the runners of the pixel view", () => {
     for (const r of [sprint, races[3]]) {
       if (!r) throw new Error("no race");
       const f = film(r);
-      let was: { x: number; y: number; size: number; view: string; run: boolean } | null = null;
+      let was: { x: number; y: number; size: number; view: string; lands: boolean } | null = null;
       for (const { row, cam, draws } of frames(f, 60)) {
         const d = hers(draws.list, r.player);
         const [sx, sy] = spot(f, cam, r.player, row);
         const x = d.x + (d.frame[6] ?? 0) / sheets.points.scale - sx;
         const y = d.y + (d.frame[7] ?? 0) / sheets.points.scale - sy;
         const run = /^[ac][LR]$/.test(d.pose);
-        const now = { x, y, size: d.size, view: d.view, run };
+        // only into and out of a landing: there are no drawings between the two
+        const lands = /^(stoop|pull|lunge|point)$/.test(d.pose);
+        const now = { x, y, size: d.size, view: d.view, lands };
         const what: string = `${r.name} ${row} ${d.pose}${d.index}: ${x} ${y}`;
         if (Math.abs(x) > d.size / 2 || Math.abs(y) > d.size) expect.fail(what);
         if (was?.size === now.size && was.view === now.view) {
           const jump = Math.sqrt((x - was.x) ** 2 + (y - was.y) ** 2);
-          if (jump > (run && was.run ? 8 : 14)) expect.fail(`${jump} px, ${what}`);
+          if (jump > (lands || was.lands ? 14 : 8)) expect.fail(`${jump} px, ${what}`);
         }
         was = now;
         if (run) strides.set(d.pose, (strides.get(d.pose) ?? new Set()).add(d.index));
