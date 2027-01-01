@@ -131,8 +131,8 @@ export type StageWords = {
   readonly finishLine: string;
   readonly sideBySide: string;
   readonly wingToWing: string;
-  /** «A 12,4 m»: how far ahead she is, in mm. */
-  gap(mm: number): string;
+  /** «A 12,4 m»: how far ahead she is, in engine metres. */
+  gap(m: number): string;
   ahead(tag: string): string;
   inset(band: string): string;
   /** Her tag over her head: "▲ C3 · LANZA". */
@@ -1275,7 +1275,7 @@ export class FlightStage {
     c.lineTo(x - 6, y2);
     c.stroke();
     c.font = FONT(800, 11);
-    const txt = ah.gap < 1.5 ? this.#w.wingToWing : this.#w.gap(ah.gap * 1000);
+    const txt = ah.gap < 1.5 ? this.#w.wingToWing : this.#w.gap(ah.gap);
     const sub = this.#w.ahead(`${P.glyph}${ah.lane + 1}`);
     c.textAlign = "left";
     c.textBaseline = "middle";

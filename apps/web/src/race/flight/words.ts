@@ -13,7 +13,7 @@ import type {
 import type { RaceEvent, RaceLog } from "@falconess/schema";
 import { formatFixed, formatSeconds } from "../../text/format";
 import { locale } from "../../text/lang";
-import { kmh, metres, mps, wholeMetres } from "../../text/shown";
+import { kmh, metres, mps, toShown, wholeMetres } from "../../text/shown";
 import { gameText, ui } from "../../text/ui";
 import { POS_COLOR, type StageWords } from "./stage";
 
@@ -338,7 +338,8 @@ export function stageWords(
     finishLine: ui("ui.flight.finishLine"),
     sideBySide: ui("ui.flight.sideBySide"),
     wingToWing: ui("ui.flight.wingToWing"),
-    gap: (mm) => ui("ui.flight.gap", { m: m1(mm) }),
+    // rounded in metres, as the stage measures it: through mm a tie (6,45 m) could fall the other way
+    gap: (m) => ui("ui.flight.gap", { m: formatFixed(Math.round(toShown(m) * 10), 10, 1) }),
     ahead: (tag) => ui("ui.flight.ahead", { tag }),
     inset: (band) => ui("ui.flight.inset", { band }),
     tag: (lane) =>
