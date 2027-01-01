@@ -146,7 +146,7 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 ### Las corredoras en el código
 
 La parte que no depende de Pixi está en `packages/race-view`: los pasos en `race-gait.ts` y la lista de dibujos en
-`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:862`) recibe la fila que
+`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:863`) recibe la fila que
 da el reloj y la cámara, y llena una lista con las ocho, de la más lejana a la más cercana: qué dibujo del paquete, en qué píxel,
 con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no se agranda, no se gira ni se espeja.
 
@@ -156,12 +156,12 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
 - **Los pasos se acomodan a lo que marca el registro** (`packages/race-view/src/race-gait.ts:110`): empuja cada impulso con el pie
   derecho en su primera fila, cae con el izquierdo en la última, sale del patinazo sobre un pie y cruza la raya en una zancada larga.
 - **Tamaños** (`packages/race-view/src/race-draws.ts:53`; dueño, 2026-12-31 y 2027-01-01), sobre el paquete de 56 px: la jugadora 56,
-  la rival seguida 45 y las demás entre 37 y 56, según lo lejos que estén. En la toma aérea, 41 la
-  jugadora, 37 la seguida y 23 las demás como mínimo. Son los de §2.
+  la rival seguida 45 y las demás entre 37 y 56, según lo lejos que estén. En la toma aérea, 41 la jugadora, 37 la seguida y 23 las
+  demás, como mínimo. Son los de §2.
 - **El tamaño que no está en el paquete se cambia por el más cercano y se cuenta** en `missing`: menos del 1 % de los dibujos. Los
   tamaños y las vistas se leen del paquete: si trae otros, esto no cambia.
 - **En la toma aérea las ocho usan su vista,** que las muestra más de frente (`packages/race-view/src/race-draws.ts:442`). Esa vista no
-  trae las poses del impulso: ahí van las parecidas, la zancada en el aire y el vuelo.
+  trae las poses del impulso: ahí van las parecidas, el vuelo y, al empujar y al caer, el despegue (`take1`).
 - **Cuerpo, ala, forma de correr, picada, fuego y paleta llegan sueltos,** una fila por corredora.
 - **Picada es la que ella decide desde la segunda banda para arriba** (`packages/race-view/src/race-gait.ts:59`), la misma cuenta
   que hacen hoy los carteles. Si al final le falla el coraje, igual se ve la picada, pero sale sin empuje. Quien baja planeando
@@ -185,8 +185,8 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
 - La misma ala tiene que encajar en todos los cuerpos.
 - **Shiden es pizarra con borde amarillo** (dueño, 2027-01-01).
 - **Shiden plegada es la Navaja** (dueño, 2027-01-01): un brazo de metal, el codo y la hoja doblada sobre la mochila. Así corre, y se
-  abre al empujar. Al despegar hay un solo dibujo en el medio (`take1`): toda corredora que la lleve pasa por él antes de volar, o
-  el ala cambia de golpe. Lo cuida `apps/web/src/race/art/draws.test.ts`.
+  abre al empujar. Al despegar hay un solo dibujo en el medio (`take1`): toda corredora que la lleve pasa por él antes de volar, y
+  también al empujar y al caer de un impulso en la toma aérea, o el ala cambia de golpe. Lo cuida `apps/web/src/race/art/draws.test.ts`.
 - **Peregrina lleva la cabeza nueva** (dueño, 2027-01-01): melena corta, mechón de una sola franja, broche en diagonal y dos colas
   largas.
 

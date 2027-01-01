@@ -469,6 +469,7 @@ describe("the runners of the pixel view", () => {
       const out = runnerDraws(f.plan);
       let small = 0;
       const rivals = new Set<number>();
+      const mine: number[] = [];
       for (const from of [0, shots.open])
         for (let row = from; row <= from + 12; row += 0.5) {
           const { list } = drawRunners(f.plan, cameraAt(shots, { ...STILL, row }, SIZE), row, out);
@@ -476,14 +477,15 @@ describe("the runners of the pixel view", () => {
             // her way down has no drawing from there
             if (!d.shown || d.pose === "stoop" || d.pose === "pull") continue;
             if (d.view !== "intro") expect.fail(`${r.name} ${row} lane ${d.lane}: ${d.view}`);
-            // she opens the shot at 41 px and leaves it growing to her 56, the rivals to their 37
-            expect(d.size, `lane ${d.lane}`).toBeLessThan(d.lane === r.player ? 57 : 38);
+            // everyone opens the shot small and leaves it growing to her usual size
             if (d.lane !== r.player) rivals.add(Math.round(d.size));
+            else mine.push(Math.round(d.size));
             small++;
           }
         }
       expect(small).toBeGreaterThan(200);
       expect([...rivals].sort()).toEqual([24, 30, 37]);
+      expect([mine[0], [...new Set(mine)].sort()]).toEqual([45, [45, 56]]);
     }
     // at the start, with every size in the package: 41 px and 23, or the nearest to them
     const { list } = film(sprint, sprint.player, sprint.kits, everySize()).at(0).draws;
@@ -496,26 +498,34 @@ describe("the runners of the pixel view", () => {
     expect(z).toBeLessThan(0);
   });
 
-  it("a wing that folds opens on the way up: nobody goes from the ground to her flight at once", () => {
-    let climbs = 0;
+  it("a wing that folds opens and closes by halves: in a flight and in a hop, also in the open shot", () => {
+    const running = /^(?:[ac][LR]|pR|tL)$/;
+    let halves = 0;
+    let opened = 0;
     for (const r of races) {
-      // all eight with Shiden, the one wing that runs folded
+      // the seven rivals with Shiden, the one wing that runs folded; the player keeps hers
       const kits = r.kits.map((k, i) =>
         i === r.player ? k : { ...k, body: "rival-mohawk", wing: "shiden" },
       );
-      const up: boolean[] = [];
+      const was: string[] = [];
       for (const { row, draws } of frames(film(r, r.player, kits), 60))
         for (const d of draws.list) {
-          const flies = d.effect !== "hop" && d.pose === "low";
-          if (d.pose === "take") {
-            expect(d.index, `${r.name} ${row} lane ${d.lane}`).toBe(1);
-            climbs += up[d.lane] ? 0 : 1;
-            up[d.lane] = true;
-          } else if (flies && !up[d.lane]) expect.fail(`${r.name} ${row} lane ${d.lane}`);
-          else if (!flies) up[d.lane] = false;
+          const before = was[d.lane] ?? "";
+          was[d.lane] = d.shown ? d.pose : "";
+          if (!d.shown) continue;
+          const what = `${r.name} ${row} lane ${d.lane}: ${before} to ${d.pose}`;
+          if (d.pose === "low" && running.test(before)) expect.fail(what);
+          if (before === "low" && running.test(d.pose)) expect.fail(what);
+          if (d.pose === "take" && before !== "take") {
+            // the other one is not in the package
+            expect(d.index, what).toBe(1);
+            halves++;
+            if (d.view === "intro" && d.effect === "hop") opened++;
+          }
         }
     }
-    expect(climbs).toBeGreaterThan(40);
+    expect(halves).toBeGreaterThan(40);
+    expect(opened).toBeGreaterThan(10);
   });
 
   it("who loses her nerve at the end of a dive dives too, without the push", () => {
