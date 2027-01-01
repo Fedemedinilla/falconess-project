@@ -84,8 +84,9 @@ describe("what the package says", () => {
  * The sizes each body brings in each view: what the Demo was agreed with, `data/packages/demo.json`
  * in the factory. A size less makes the view stretch another one without telling anybody.
  */
-const HERS = { low: [0, 1, 2], mid: [0, 1, 2], under: [0, 1], intro: [1, 2] };
-const RIVALS = { low: [0, 1, 2, 3], mid: [1, 2, 3], under: [1, 2], intro: [4] };
+const HERS = { low: [0, 1, 2], mid: [0, 1, 2], under: [0, 1], intro: [0, 1, 2] };
+/** Out of the open shot they never stand under 37 px (`RUNNER_PX`): no 0.53 there. */
+const RIVALS = { low: [0, 1, 2], mid: [1, 2], under: [1, 2], intro: [2, 3, 4] };
 /** They do not race in the Demo: they are here to tell them apart. */
 const GUESTS = { low: [0, 1], mid: [1] };
 const SIZES: Record<string, Partial<Record<RaceArtView, number[]>>> = {

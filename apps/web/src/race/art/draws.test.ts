@@ -377,16 +377,22 @@ describe("the runners of the pixel view", () => {
   });
 
   it("takes the sizes the package brings, not the ones of today", () => {
-    // the open shot of the real one lacks sizes: with them, nobody goes without
+    // the real one lacks a few on purpose, one in a hundred at most: with all, nobody goes without
     const whole = film(sprint, sprint.player, sprint.kits, everySize());
     let missing = 0;
-    let lacked = 0;
     for (const { draws } of frames(whole)) missing += draws.missing;
-    for (const { draws } of frames(film(sprint))) lacked += draws.missing;
     expect(missing).toBe(0);
-    expect(lacked).toBeGreaterThan(0);
+    for (const r of races)
+      for (const followed of [r.player, (r.player + 1) % 8]) {
+        let [lacked, shown] = [0, 0];
+        for (const { draws } of frames(film(r, followed))) {
+          lacked += draws.missing;
+          shown += draws.list.filter((d) => d.shown).length;
+        }
+        expect(lacked / shown, `${r.name} after ${followed}`).toBeLessThan(0.01);
+      }
 
-    // other sizes, without the 0.53 the rivals do not use, and a name of its own for each
+    // other sizes, without the 0.53 that is only for the open shot, and a name of its own for each
     const keep = [0, 1, 2, 4];
     const fewer = Object.entries(sheets.frames).flatMap(([key, v]) => {
       const [body, view, tier] = key.split("/");
@@ -462,6 +468,7 @@ describe("the runners of the pixel view", () => {
       expect(shots.open).toBeGreaterThan(0);
       const out = runnerDraws(f.plan);
       let small = 0;
+      const rivals = new Set<number>();
       for (const from of [0, shots.open])
         for (let row = from; row <= from + 12; row += 0.5) {
           const { list } = drawRunners(f.plan, cameraAt(shots, { ...STILL, row }, SIZE), row, out);
@@ -469,12 +476,14 @@ describe("the runners of the pixel view", () => {
             // her way down has no drawing from there
             if (!d.shown || d.pose === "stoop" || d.pose === "pull") continue;
             if (d.view !== "intro") expect.fail(`${r.name} ${row} lane ${d.lane}: ${d.view}`);
-            // the package of today has one size of a rival from there
-            expect(d.size, `lane ${d.lane}`).toBeLessThan(d.lane === r.player ? 56 : 25);
+            // she opens the shot at 41 px and leaves it growing to her 56, the rivals to their 37
+            expect(d.size, `lane ${d.lane}`).toBeLessThan(d.lane === r.player ? 57 : 38);
+            if (d.lane !== r.player) rivals.add(Math.round(d.size));
             small++;
           }
         }
       expect(small).toBeGreaterThan(200);
+      expect([...rivals].sort()).toEqual([24, 30, 37]);
     }
     // at the start, with every size in the package: 41 px and 23, or the nearest to them
     const { list } = film(sprint, sprint.player, sprint.kits, everySize()).at(0).draws;
@@ -485,6 +494,28 @@ describe("the runners of the pixel view", () => {
     const [x, , z] = film(sprint).at(0).cam.forward;
     expect(x).toBeLessThan(0);
     expect(z).toBeLessThan(0);
+  });
+
+  it("a wing that folds opens on the way up: nobody goes from the ground to her flight at once", () => {
+    let climbs = 0;
+    for (const r of races) {
+      // all eight with Shiden, the one wing that runs folded
+      const kits = r.kits.map((k, i) =>
+        i === r.player ? k : { ...k, body: "rival-mohawk", wing: "shiden" },
+      );
+      const up: boolean[] = [];
+      for (const { row, draws } of frames(film(r, r.player, kits), 60))
+        for (const d of draws.list) {
+          const flies = d.effect !== "hop" && d.pose === "low";
+          if (d.pose === "take") {
+            expect(d.index, `${r.name} ${row} lane ${d.lane}`).toBe(1);
+            climbs += up[d.lane] ? 0 : 1;
+            up[d.lane] = true;
+          } else if (flies && !up[d.lane]) expect.fail(`${r.name} ${row} lane ${d.lane}`);
+          else if (!flies) up[d.lane] = false;
+        }
+    }
+    expect(climbs).toBeGreaterThan(40);
   });
 
   it("who loses her nerve at the end of a dive dives too, without the push", () => {
