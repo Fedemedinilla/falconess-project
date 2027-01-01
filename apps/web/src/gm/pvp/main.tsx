@@ -1,8 +1,8 @@
 /**
  * The entry of the game-master build (`vite.config.ts` puts it in place of `src/main.tsx`): the
  * creator of Falconess at `#creador`, their race table at `#mesa`, the frame meter at `#medir`, the
- * game anywhere else. The players' build never reads this folder nor `gm/fps/`, so nothing in them
- * can change a byte of it (`scripts/player-build.test.ts`).
+ * full-screen race at `#carrera`, the game anywhere else. The players' build never reads this folder
+ * nor `gm/fps/` and `gm/carrera/`, so nothing in them can change a byte of it (`scripts/player-build.test.ts`).
  */
 import "../../styles/tokens.css";
 import "../../styles/global.css";
@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { CrashBoundary } from "../../app/CrashBoundary";
 import { restoreTheme } from "../../app/theme";
 import { lang } from "../../text/lang";
+import { RacePage } from "../carrera/Page";
 import { Meter } from "../fps/Meter";
 import { Creator } from "./Creator";
 import { RaceTable } from "./Table";
@@ -19,6 +20,7 @@ const PAGES = new Map([
   ["#creador", Creator],
   ["#mesa", RaceTable],
   ["#medir", Meter],
+  ["#carrera", RacePage],
 ]);
 const pageAt = () => PAGES.get(window.location.hash);
 const Page = pageAt();

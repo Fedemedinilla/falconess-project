@@ -25,7 +25,7 @@ export type FrameScheduler = {
   cancel(handle: number): void;
 };
 
-const browserScheduler: FrameScheduler = {
+export const browserScheduler: FrameScheduler = {
   now: () => performance.now(),
   request: (callback) => requestAnimationFrame(callback),
   cancel: (handle) => cancelAnimationFrame(handle),

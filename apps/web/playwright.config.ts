@@ -66,7 +66,7 @@ export default defineConfig({
     },
     { name: "artifact", testMatch: /artifact\.spec\.ts$/ },
     // the game-master build (dist-gm/, `vite build --mode gm`) on the next port
-    ...(dev ? [] : [{ name: "gm", testMatch: /(^|\/)gm\.spec\.ts$/, use: { baseURL: GM_URL } }]),
+    ...(dev ? [] : [{ name: "gm", testMatch: /(^|[/.])gm\.spec\.ts$/, use: { baseURL: GM_URL } }]),
     ...(shots ? [{ name: "shots", testMatch: /shots\.spec\.ts$/ }] : []),
   ],
   webServer: [

@@ -1,30 +1,16 @@
 import {
   activeOverlays,
-  altitudeAt,
-  energyAt,
-  type FlightModel,
   type FlightMoment,
   type FlightOverlay,
   type FlightTrack,
-  FPV_LOOK_REST,
-  type FpvLookState,
   flightAhead,
   flightModel,
   flightMoments,
   flightOverlays,
-  fpvVisor,
   glowingAt,
-  hpAt,
   IMPACT_PAUSE_S,
-  type Livery,
-  lookMove,
-  lookPress,
-  lookRelease,
-  lookTick,
   type MomentCat,
   orderAt,
-  FLIGHT_PHASE as PH,
-  phaseAt,
   positionAt,
   type RaceLabels,
   rowOf,
@@ -39,15 +25,13 @@ import {
   shakeAmpOf,
   skillMoments,
   slowWindows,
-  speedAt,
   stopBetween,
   stopFor,
 } from "@falconess/race-view";
 import type { RaceLog } from "@falconess/schema";
-import { distanceOfLength, flightOf, getRuleset } from "@falconess/sim";
-import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { formatFixed, formatSeconds } from "../../text/format";
-import { kmh, mps, wholeMetres } from "../../text/shown";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { formatSeconds } from "../../text/format";
+import { wholeMetres } from "../../text/shown";
 import { gameText, ui } from "../../text/ui";
 import { cx } from "../../ui/cx";
 import { useReducedMotion } from "../../ui/useMedia";
@@ -58,9 +42,24 @@ import { rememberSpeed, startSpeed } from "../speed";
 import { raceView } from "../view";
 import f from "./FlightReplay.module.css";
 import { FirstPersonStage } from "./first-person";
+import { useHeadLook } from "./look";
+import { Profile, rich, Visor } from "./parts";
+import {
+  countdownAt,
+  distanceText,
+  HP_LOW_PCT,
+  MOMENT_CATS,
+  MOMENT_COLOR,
+  planText,
+  REPLAY_SPEEDS,
+  type ReplaySpeed,
+  readingsAt,
+  speedText,
+  type Tone,
+  uniqueColorsOf,
+} from "./readings";
 import { FlightStage, POS_COLOR, type StageState } from "./stage";
 import {
-  bandLow,
   bandName,
   countdownCaption,
   momentText,
@@ -69,299 +68,77 @@ import {
   styleName,
 } from "./words";
 
-/** `<b>` of an es.json caption as bold, the rest as text (no HTML from strings). */
-export function rich(text: string): ReactNode {
-  return text.split(/(<b>.*?<\/b>)/g).map((part, k) =>
-    part.startsWith("<b>") ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string
-      <b key={k}>{part.slice(3, -4)}</b>
-    ) : (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string
-      <Fragment key={k}>{part}</Fragment>
-    ),
-  );
-}
-
-const SPEEDS = [0.5, 1, 2, 4] as const;
 /** The cameras: the side view (the default) and her own eyes. */
 const CAMS = ["side", "fpv"] as const;
 type Cam = (typeof CAMS)[number];
-const CATS: MomentCat[] = ["all", "tk", "fi", "dv", "pa"];
-const MOMENT_COLOR: Record<MomentCat, string> = {
-  all: "#ffc83d",
-  tk: "#35e0ff",
-  fi: "#ff5468",
-  dv: "#b48cff",
-  pa: "#78e6ff",
-};
-
-/** The race's distance on its ruleset (v3: Sprint, Milla, Media, Larga), or null. */
-function distanceOf(log: RaceLog): string | null {
-  try {
-    const F = flightOf(getRuleset(log.rulesetVersion));
-    return F === null ? null : distanceOfLength(F, log.geometry.lengthMm);
-  } catch {
-    return null;
-  }
-}
 
 /** The HUD of the runner she follows at `row` (log numbers only). */
 function Hud({
   log,
-  model,
   t,
   row,
   idPrefix,
 }: {
   log: RaceLog;
-  model: FlightModel;
   t: FlightTrack;
   row: number;
   idPrefix: string;
 }) {
-  const v = kmh(speedAt(t, row));
-  const b = rowOf(t.band, row);
-  const ph = phaseAt(t, row);
-  const boosting = rowOf(t.boosting, row) !== 0;
-  const tk = [...t.events].reverse().find((e) => e.kind === "takeoff" && e.tick <= row);
-  let vx = ui(
-    b > 0 || ph === PH.jump
-      ? "ui.flight.hud.speed.air"
-      : boosting
-        ? "ui.flight.hud.speed.boost"
-        : "ui.flight.hud.speed.ground",
-  );
-  let vTone = "";
-  if (ph === PH.dive) [vx, vTone] = [ui("ui.flight.hud.speed.dive"), f.good ?? ""];
-  else if (ph === PH.surge) [vx, vTone] = [ui("ui.flight.hud.speed.surge"), f.good ?? ""];
-  else if (ph === PH.climb && tk?.kind === "takeoff" && tk.vAfterMms < tk.vMms)
-    [vx, vTone] = [
-      ui("ui.flight.hud.speed.launch", { v: mps(tk.vMms - tk.vAfterMms) }),
-      f.bad ?? "",
-    ];
-  else if (ph === PH.stumble) [vx, vTone] = [ui("ui.flight.hud.speed.noDive"), f.bad ?? ""];
-  const alt = altitudeAt(t, row);
-  const altText =
-    ph === PH.jump
-      ? ui("ui.flight.hud.alt.jump")
-      : bandName(Math.round(Math.max(0, Math.min(3, alt))));
-  const altX =
-    ph === PH.climb
-      ? ui("ui.flight.hud.alt.climb")
-      : ph === PH.dive
-        ? ui("ui.flight.hud.alt.dive")
-        : ph === PH.falling
-          ? ui("ui.flight.hud.alt.falling")
-          : ph === PH.knocked
-            ? ui("ui.flight.hud.alt.knocked")
-            : b > 0
-              ? ui("ui.flight.hud.alt.line", { line: ui(`ui.flight.line.${rowOf(t.line, row)}`) })
-              : ph === PH.jump
-                ? ui("ui.flight.hud.alt.inJump")
-                : ui("ui.flight.hud.alt.none");
-  const energyMax = Math.max(1, (log.entries[t.lane]?.energy ?? 100) * 1000);
-  const en = Math.max(0, Math.min(100, (100 * energyAt(t, row)) / energyMax));
-  // air
-  let air = "—";
-  let airX = ui(ph === PH.jump ? "ui.flight.hud.air.jump" : "ui.flight.hud.air.ground");
-  let airTone = "";
-  if (b > 0 || ph === PH.dive) {
-    if (rowOf(t.dirty, row))
-      [air, airX, airTone] = [
-        ui("ui.flight.hud.air.dirty"),
-        ui("ui.flight.hud.air.dirty.x"),
-        f.bad ?? "",
-      ];
-    else if (rowOf(t.drafting, row))
-      [air, airX] = [ui("ui.flight.hud.air.tow"), ui("ui.flight.hud.air.tow.x")];
-    else if (tk?.kind === "takeoff") {
-      air = ui("ui.flight.hud.air.pct", {
-        sign: tk.airPm >= 0 ? "+" : "−",
-        pct: formatFixed(Math.abs(tk.airPm), 10, 1),
-      });
-      airX = ui(tk.airPm >= 0 ? "ui.flight.hud.air.clean" : "ui.flight.hud.air.rough");
-      airTone = (tk.airPm >= 0 ? f.good : f.bad) ?? "";
-    }
-  }
-  // body: the hit of the last second, else what the bar means
-  const hp = Math.max(0, Math.min(100, hpAt(t, row) / 10));
-  const hit = [...t.events]
-    .reverse()
-    .find((e) => e.kind === "hpHit" && e.tick <= row && row - e.tick <= 30);
-  const hpMax = Math.max(1, log.derived[t.lane]?.hpMax ?? 1);
-  const exhausted = log.results.find((r) => r.lane === t.lane)?.exhausted === true;
-  let hpX = ui("ui.flight.hud.hp.idle");
-  let hpTone = "";
-  let hitW = 0;
-  if (hit?.kind === "hpHit") {
-    hpX = ui("ui.flight.hud.hp.hit", {
-      hp: Math.max(1, Math.round(hit.hp / 1000)),
-      cause: ui(`ui.flight.hit.${hit.cause}`),
-    });
-    hpTone = f.bad ?? "";
-    hitW = ((100 * hit.hp) / hpMax) * (1 - (row - hit.tick) / 30);
-  } else if (t.finishRow <= row && exhausted) hpX = ui("ui.flight.hud.hp.exhausted");
-  else if (hp <= 0) [hpX, hpTone] = [ui("ui.flight.hud.hp.empty"), f.bad ?? ""];
-  // the kick on low hp: her last sprintPlan
-  const kp = [...t.events].reverse().find((e) => e.kind === "sprintPlan" && e.tick <= row);
-  let kick = ui("ui.flight.hud.kick.none");
-  let kickX = ui("ui.flight.hud.kick.wait");
-  let kickW = 100;
-  let kickTone = "";
-  if (kp?.kind === "sprintPlan") {
-    const k = kp.kickPm ?? 1000;
-    kickW = Math.min(100, k / 10);
-    kick =
-      k >= 1000
-        ? ui("ui.flight.hud.kick.full")
-        : ui("ui.flight.hud.kick.pct", { pct: Math.round(k / 10) });
-    kickX =
-      k >= 1000
-        ? ui("ui.flight.hud.kick.full.x")
-        : k === 0
-          ? ui("ui.flight.hud.kick.zero.x")
-          : ui("ui.flight.hud.kick.short.x", { pct: Math.round((100 * kp.hp) / hpMax) });
-    kickTone = (k >= 1000 ? f.good : f.bad) ?? "";
-  }
-  void model;
+  const { speed, alt, energy, air, hp, kick } = readingsAt(log, t, row);
+  const tone = (v: Tone) => (v === "" ? "" : f[v]);
   return (
     <section className={f.hud} aria-label={ui("ui.flight.hud.aria")} id={`${idPrefix}-vuelo-hud`}>
       <div>
         <b>{ui("ui.flight.hud.speed")}</b>
         <span>
-          {v}
+          {speed.value}
           <small className={f.unit}>{ui("ui.flight.hud.kmh")}</small>
         </span>
-        <em className={vTone}>{vx}</em>
+        <em className={tone(speed.tone)}>{speed.note}</em>
       </div>
       <div>
         <b>{ui("ui.flight.hud.alt")}</b>
-        <span data-alt={b}>{altText}</span>
-        <em>{altX}</em>
+        <span data-alt={alt.band}>{alt.text}</span>
+        <em>{alt.note}</em>
       </div>
       <div>
         <b>{ui("ui.flight.hud.energy")}</b>
-        <span>{Math.round(en)}</span>
+        <span>{Math.round(energy)}</span>
         <div className={f.bar}>
-          <i style={{ width: `${en}%` }} />
+          <i style={{ width: `${energy}%` }} />
         </div>
       </div>
       <div>
         <b>{ui("ui.flight.hud.air")}</b>
-        <span>{air}</span>
-        <em className={airTone}>{airX}</em>
+        <span>{air.text}</span>
+        <em className={tone(air.tone)}>{air.note}</em>
       </div>
       <div className={f.hp}>
         <b>{ui("ui.flight.hud.hp")}</b>
         <div className={f.bar} aria-hidden="true">
-          <u style={{ left: `${hp}%`, width: `${Math.max(0, Math.min(100 - hp, hitW))}%` }} />
-          <i className={cx(hp < 15 && f.low)} style={{ width: `${hp}%` }} />
+          <u
+            style={{
+              left: `${hp.pct}%`,
+              width: `${Math.max(0, Math.min(100 - hp.pct, hp.hit))}%`,
+            }}
+          />
+          <i className={cx(hp.pct < HP_LOW_PCT && f.low)} style={{ width: `${hp.pct}%` }} />
         </div>
-        <span>{ui("ui.flight.hud.hp.pct", { pct: Math.round(hp) })}</span>
-        <em className={hpTone} id={`${idPrefix}-vuelo-fisico`}>
-          {hpX}
+        <span>{ui("ui.flight.hud.hp.pct", { pct: Math.round(hp.pct) })}</span>
+        <em className={tone(hp.tone)} id={`${idPrefix}-vuelo-fisico`}>
+          {hp.note}
         </em>
       </div>
       <div className={f.kick}>
         <b>{ui("ui.flight.hud.kick")}</b>
-        <div className={cx(f.bar, kickW >= 100 && f.full)} aria-hidden="true">
-          <i style={{ width: `${kickW}%` }} />
+        <div className={cx(f.bar, kick.pct >= 100 && f.full)} aria-hidden="true">
+          <i style={{ width: `${kick.pct}%` }} />
           <s />
         </div>
-        <span id={`${idPrefix}-vuelo-remate`}>{kick}</span>
-        <em className={kickTone}>{kickX}</em>
+        <span id={`${idPrefix}-vuelo-remate`}>{kick.text}</span>
+        <em className={tone(kick.tone)}>{kick.note}</em>
       </div>
     </section>
-  );
-}
-
-/** Her visor in first person: speed, band, and her body and kick, small (log numbers only). */
-function Visor({
-  model,
-  t,
-  row,
-  idPrefix,
-}: {
-  model: FlightModel;
-  t: FlightTrack;
-  row: number;
-  idPrefix: string;
-}) {
-  const v = fpvVisor(model, t.lane, row);
-  return (
-    <div
-      className={f.visor}
-      id={`${idPrefix}-visor`}
-      aria-hidden="true"
-      data-band={v.band}
-      data-phase={v.phase}
-    >
-      <div className={f.vSpeed}>
-        <b>{kmh(speedAt(t, row))}</b>
-        <small className={f.vUnit}>{ui("ui.flight.hud.kmh")}</small>
-        <span>{v.jump ? ui("ui.flight.hud.alt.jump") : bandName(v.band)}</span>
-      </div>
-      <div className={f.vBars}>
-        <span>{ui("ui.flight.hud.hp")}</span>
-        <div className={f.bar}>
-          <i className={cx(v.hpPct < 15 && f.low)} style={{ width: `${v.hpPct}%` }} />
-        </div>
-        <span>{ui("ui.flight.hud.kick")}</span>
-        <div className={f.bar}>
-          <i style={{ width: `${v.kickPct ?? 0}%` }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The track's profile with the field's flight plans (hers bold), for the pre-race card. */
-function Profile({ log, model, focus }: { log: RaceLog; model: FlightModel; focus: number }) {
-  const len = model.lengthMm;
-  const w = 320;
-  const hgt = 86;
-  const gy = 62;
-  const xAt = (mm: number) => 4 + ((w - 8) * mm) / len;
-  const fin = xAt(model.finalStartMm);
-  const planPath = (lane: number, mine: boolean) =>
-    (log.derived[lane]?.flightPlan ?? []).map((p) => {
-      const a = xAt(p.aMm);
-      const b = xAt(p.bMm);
-      const yb = gy - p.band * 14;
-      return (
-        <path
-          key={`${lane}-${p.aMm}`}
-          d={`M${a} ${gy} L${a + (mine ? 6 : 4)} ${yb} L${b - 4} ${yb} L${b} ${gy}`}
-          fill="none"
-          stroke={POS_COLOR[log.entries[lane]?.position ?? "pack"].c}
-          strokeOpacity={mine ? 1 : 0.38}
-          strokeWidth={mine ? 3 : 1.2}
-          strokeLinejoin="round"
-        />
-      );
-    });
-  return (
-    <svg
-      className={f.profile}
-      viewBox={`0 0 ${w} ${hgt}`}
-      preserveAspectRatio="none"
-      role="img"
-      aria-label={ui("ui.flight.pre.profile")}
-    >
-      {log.geometry.segments.map((sg) => (
-        <rect
-          key={sg.startMm}
-          x={xAt(sg.startMm)}
-          y={gy}
-          width={Math.max(1, xAt(sg.endMm) - xAt(sg.startMm))}
-          height={9}
-          style={{ fill: `var(--seg-${sg.type})` }}
-        />
-      ))}
-      <line x1={fin} y1={10} x2={fin} y2={gy + 9} stroke="#ffc83d" strokeDasharray="3 3" />
-      {model.tracks.filter((t) => t.lane !== focus).map((t) => planPath(t.lane, false))}
-      {planPath(focus, true)}
-    </svg>
   );
 }
 
@@ -375,17 +152,6 @@ export type FlightReplayProps = {
   /** How long her skills stop the replay (F-7d; the phone's «Ritmo»); normal pace by default. */
   skillStop?: SkillStop | undefined;
 };
-
-/**
- * Her escudería's color for her unique's glow: the livery's primary, or its secondary when the
- * primary is too dark to show on the dark stage.
- */
-function brightOf(l: Livery | undefined): string {
-  if (l === undefined) return SKILL_WHITE;
-  const n = Number.parseInt(l.primary.slice(1, 7), 16);
-  const lum = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
-  return lum >= 90 ? l.primary : l.secondary;
-}
 
 /** The color a skill glows in: white, gold, or her escudería's for a unique (inherited too). */
 function glowColor(m: SkillMoment, uniqueColors: readonly string[]): string {
@@ -432,9 +198,7 @@ export function FlightReplay({
   const [playing, setPlaying] = useState(false);
   const [preOpen, setPreOpen] = useState(true);
   // the speed chosen last time, at least `minSpeed` («Ritmo» Rápido on the phone, owner 2026-11-14)
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(
-    () => startSpeed(SPEEDS, minSpeed) ?? 1,
-  );
+  const [speed, setSpeed] = useState<ReplaySpeed>(() => startSpeed(REPLAY_SPEEDS, minSpeed) ?? 1);
   const [slowOn, setSlowOn] = useState(!reduced);
   const [cat, setCat] = useState<MomentCat>("all");
   const [row, setRow] = useState(0);
@@ -445,10 +209,8 @@ export function FlightReplay({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<FlightStage | null>(null);
   const fpvRef = useRef<FirstPersonStage | null>(null);
-  /** Where the player turned her head in first person (dragging on the view), and whether the
-   * last press was a drag (then it is not a tap on a rival). */
-  const lookRef = useRef<FpvLookState>(FPV_LOOK_REST);
-  const dragRef = useRef({ id: -1, x: 0, y: 0, moved: false });
+  const head = useHeadLook(reduced);
+  const { tick: lookAround } = head;
   const live = useRef({
     row: 0,
     playing: false,
@@ -467,13 +229,7 @@ export function FlightReplay({
 
   // her skills (F-7d): every activation, the color each runner's unique glows in, and her lane
   const skills = useMemo(() => skillMoments(log, labels.skillTier), [log, labels]);
-  const uniqueColors = useMemo(
-    () =>
-      log.entries.map((e) =>
-        brightOf(e.falconessId === null ? undefined : labels.sponsorLivery(e.falconessId)),
-      ),
-    [log, labels],
-  );
+  const uniqueColors = useMemo(() => uniqueColorsOf(log, labels), [log, labels]);
   const playerLane = view.player?.lane ?? -1;
   const overlays = useMemo<FlightOverlay[]>(
     () =>
@@ -582,8 +338,7 @@ export function FlightReplay({
         glows: glowsAt(st.skills, st.uniqueColors, L.row),
       };
       if (L.cam === "fpv") {
-        const lk = lookTick(lookRef.current, performance.now(), dt, reduced);
-        lookRef.current = lk;
+        const lk = lookAround(dt, reduced);
         const yaw = Math.round(lk.yaw);
         if (cv.dataset.yaw !== String(yaw)) cv.dataset.yaw = String(yaw);
         fpv.draw(
@@ -644,7 +399,7 @@ export function FlightReplay({
       stageRef.current = null;
       fpvRef.current = null;
     };
-  }, [log, model, words, reduced, playerLane]);
+  }, [log, model, words, reduced, playerLane, lookAround]);
 
   if (!model) return null;
   const her = model.tracks[focus] ?? model.tracks[0];
@@ -688,7 +443,7 @@ export function FlightReplay({
   const left = wholeMetres(Math.max(0, model.lengthMm - positionAt(her, row)));
   const inSlow = slowOn && !reduced && playing && slow.some(([a, b]) => row >= a && row <= b);
   const act = activeOverlays(overlays, row);
-  const nx = ahead.find((a) => a.tick > row && a.tick - row <= 45);
+  const nx = countdownAt(ahead, row);
   const capFrom = [act.banner, act.chip]
     .filter((o): o is FlightOverlay => o !== null && overlayCaption(o) !== "")
     .sort((a, b) => b.t0 - a.t0)[0];
@@ -697,9 +452,8 @@ export function FlightReplay({
     : capFrom
       ? overlayCaption(capFrom)
       : "";
-  const distance = distanceOf(log);
+  const distance = distanceText(log, her.lane);
   const course = labels.courseName(log.courseId);
-  const plan = log.derived[her.lane]?.flightPlan ?? [];
   const shownMoments = moments.filter((m) => cat === "all" || m.cat === cat);
   const posName = (lane: number) => labels.positionName(log.entries[lane]?.position ?? "pack");
 
@@ -726,40 +480,9 @@ export function FlightReplay({
             band: bandName(rowOf(her.band, row)),
           })}
           data-yaw="0"
-          onPointerDown={(e) => {
-            if (cam !== "fpv" || (e.pointerType === "mouse" && e.button !== 0)) return;
-            dragRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-            lookRef.current = lookPress(lookRef.current, e.clientX, e.clientY, performance.now());
-          }}
-          onPointerMove={(e) => {
-            const d = dragRef.current;
-            if (cam !== "fpv" || d.id !== e.pointerId || lookRef.current.drag === null) return;
-            if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) d.moved = true;
-            lookRef.current = lookMove(
-              lookRef.current,
-              e.clientX,
-              e.clientY,
-              performance.now(),
-              e.currentTarget.getBoundingClientRect().width,
-            );
-          }}
-          onPointerUp={(e) => {
-            if (dragRef.current.id !== e.pointerId) return;
-            dragRef.current.id = -1;
-            lookRef.current = lookRelease(lookRef.current, performance.now(), reduced);
-          }}
-          onPointerCancel={(e) => {
-            // the page took the gesture (a vertical scroll): her head stays where it was
-            if (dragRef.current.id !== e.pointerId) return;
-            dragRef.current.id = -1;
-            lookRef.current = lookRelease(lookRef.current, performance.now(), true);
-          }}
+          {...(cam === "fpv" ? head.handlers : {})}
           onClick={(e) => {
-            if (dragRef.current.moved) {
-              dragRef.current.moved = false;
-              return;
-            }
+            if (head.dragged()) return;
             const r = e.currentTarget.getBoundingClientRect();
             const px = e.clientX - r.left;
             const py = e.clientY - r.top;
@@ -811,16 +534,7 @@ export function FlightReplay({
               {distance && (
                 <>
                   <dt>{ui("ui.flight.pre.distance")}</dt>
-                  <dd>
-                    {entry?.distanceAptitude
-                      ? ui("ui.flight.pre.distance.value", {
-                          distance: ui(`ui.flight.distance.${distance}`),
-                          letter: entry.distanceAptitude,
-                        })
-                      : ui("ui.flight.pre.distance.none", {
-                          distance: ui(`ui.flight.distance.${distance}`),
-                        })}
-                  </dd>
+                  <dd>{distance}</dd>
                 </>
               )}
               {entry?.passive && (
@@ -830,19 +544,7 @@ export function FlightReplay({
                 </>
               )}
               <dt>{ui("ui.flight.pre.plan")}</dt>
-              <dd>
-                {plan.length === 0
-                  ? ui("ui.flight.pre.plan.none")
-                  : plan
-                      .map((p) =>
-                        ui(p.cornisa ? "ui.flight.pre.plan.cornisa" : "ui.flight.pre.plan.item", {
-                          a: wholeMetres(p.aMm),
-                          b: wholeMetres(p.bMm),
-                          band: bandLow(p.band),
-                        }),
-                      )
-                      .join("; ")}
-              </dd>
+              <dd>{planText(log, her.lane)}</dd>
             </dl>
             <fieldset className={f.field}>
               <legend className="visually-hidden">{ui("ui.flight.pre.pick")}</legend>
@@ -893,7 +595,7 @@ export function FlightReplay({
             onClick={() => {
               setCam(c);
               live.current.cam = c;
-              lookRef.current = FPV_LOOK_REST;
+              head.reset();
               const cv = canvasRef.current;
               if (cv) cv.dataset.yaw = "0";
             }}
@@ -970,7 +672,7 @@ export function FlightReplay({
       <div className={f.row2}>
         <fieldset className={f.seg}>
           <legend className="visually-hidden">{ui("ui.flight.speed")}</legend>
-          {SPEEDS.map((v) => (
+          {REPLAY_SPEEDS.map((v) => (
             <button
               key={v}
               type="button"
@@ -982,7 +684,7 @@ export function FlightReplay({
                 rememberSpeed(v);
               }}
             >
-              {ui("ui.flight.speed.n", { n: formatFixed(v * 10, 10, v < 1 ? 1 : 0) })}
+              {speedText(v)}
             </button>
           ))}
         </fieldset>
@@ -1006,7 +708,7 @@ export function FlightReplay({
         {rich(caption)}
       </p>
 
-      <Hud log={log} model={model} t={her} row={row} idPrefix={idPrefix} />
+      <Hud log={log} t={her} row={row} idPrefix={idPrefix} />
 
       <h3 className={f.h}>{ui("ui.flight.follow")}</h3>
       <fieldset className={f.foc}>
@@ -1051,7 +753,7 @@ export function FlightReplay({
       <h3 className={f.h}>{ui("ui.flight.mom.title")}</h3>
       <fieldset className={cx(f.seg, f.cats)}>
         <legend className="visually-hidden">{ui("ui.flight.mom.filter")}</legend>
-        {CATS.map((c) => (
+        {MOMENT_CATS.map((c) => (
           <button
             key={c}
             type="button"
