@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  * or a WAAPI `finished` can stall. This scans the phone game, the shared UI and the flight replay.
  */
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DIRS = ["mobile", "ui", "race/flight"];
+const DIRS = ["mobile", "ui", "race/flight", "race/full"];
 
 const RULES: readonly { readonly name: string; readonly re: RegExp }[] = [
   // onAnimationEnd, onTransitionEnd, "animationend", "transitioncancel", el.onanimationend…
