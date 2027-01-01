@@ -425,7 +425,7 @@ convence, el elenco no se produce.
     Ninguna pantalla lo usa. Entra al dibujo con Pixi, en otro PR.
   - ✅ la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (#272, `docs/design/carrera-grafica.md` §4), y las cámaras
     de Seguimiento y Televisiva (#278);
-  - 🟡 la pista dibujada con Pixi en `/gm/#carrera`, con bolos en lugar de corredoras (ADR-0056, nota del 2027-01-01). Falta el merge;
+  - ✅ la pista dibujada con Pixi en `/gm/#carrera`, con bolos en lugar de corredoras (#279; ADR-0056, nota del 2027-01-01);
   - ⬜ las corredoras con su arte, dibujadas con Pixi;
   - ✅ qué dibujo lleva cada corredora en cada cuadro, sin Pixi (#274, `docs/design/carrera-grafica.md` §5). Ninguna pantalla lo usa;
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
@@ -434,7 +434,7 @@ convence, el elenco no se produce.
   - ✅ la interfaz a pantalla completa, sin usarla en el juego: se ve en `/gm/#carrera` (#276 y #277, `carrera-grafica.md` §8);
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
-  - ✅ 👤 los tamaños de la toma aérea, con 37 px de mínimo para una rival fuera de ella y 45 para la que se sigue (2027-01-01);
+  - 🟡 los tamaños y las vistas de las tres cámaras en el dibujo y en el paquete (ADR-0057, segunda nota del 2027-01-01). Falta el merge;
   - ✅ 👤 la interfaz propuesta (2027-01-01; `docs/design/carrera-grafica.md` §8);
   - ✅ el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
     Sigue provisorio y ninguna pantalla lo usa (#275);

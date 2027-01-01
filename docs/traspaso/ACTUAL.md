@@ -209,7 +209,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta del público de la carrera se decidió por: el nuevo, con personas (Federico, card, 1/1/2027).
 - En la pregunta de un archivo por corredora se decidió por: recién desde E7; la Demo sigue con un solo paquete (Federico, card, 1/1/2027).
 - En la pregunta del tope de colores por paleta se decidió por: 128 (Federico, card, 1/1/2027).
-- En la pregunta de los tamaños de la toma aérea se decidió por: sumarlos y sacar el 0,53 de las rivales en `low` y `mid`, con 37 px de mínimo para una rival (Federico, card, 1/1/2027).
+- En la pregunta de los tamaños de la toma aérea se decidió por: sumarlos y sacar el 0,53 de las rivales en `low` y `mid`, con 37 px de mínimo para una rival (Federico, card, 1/1/2027). Lo reemplaza la elección de las tres cámaras, del mismo día: la toma aérea ya no existe y los tamaños son los de sus videos.
 - En la pregunta del tamaño de la rival que se sigue se decidió por: 45 px (Federico, card, 1/1/2027).
 - En la pregunta de la cámara de la carrera se decidió por: tres que se adaptan y siguen a la elegida, Seguimiento (con una toma para el teléfono parado y otra acostado) y Televisiva, sin anunciar nunca lo que viene (Federico, 1/1/2027).
 - En la pregunta del corte de la Televisiva a los 10 s se decidió por: un movimiento en lugar del corte; el resto queda como en los videos (Federico, 1/1/2027).

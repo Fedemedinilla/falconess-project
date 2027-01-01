@@ -28,9 +28,8 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
 - **Un metro del motor se dibuja como tres,** a lo largo y a lo ancho. El Sprint de 1200 m se ve de 3600 m.
 - **La pista tiene 80 m dibujados de ancho.**
 - **Un solo factor para todo:** suelo, valla, público, meta y corredoras. Así ninguna posición miente.
-- **Las figuras son más grandes que su escala,** con un mínimo para que se lean de lejos (dueño, 2027-01-01): una rival, 23 px en la
-  toma aérea y 37 después; la jugadora, 41 y 56. La rival que sigue la cámara va a 45. Antes acá decía 20, 32, 36 y 44: eran de la
-  figura de 49 px de los clips, no de la de 56.
+- **Las figuras son más grandes que su escala,** para que se lean de lejos. Los tamaños son los de los videos de las tres cámaras
+  (dueño, 2027-01-01): la jugadora mide de 30 px, con la cámara lejos, a 56, en su picada, y una rival de 30 a 45 (§5).
 - **Velocidades** [MUESTRA]: de 190 a 214 km/h de crucero y 314 en la picada.
 - **El ritmo es el real del motor: 15 filas por segundo** (dueño, 2026-12-30, después de probar los dos en su iPhone: a 10 «se ve
   todo como en cámara lenta»). Está en `packages/race-view/src/presentation-clock.ts:35`. La vista de hoy sigue en 10
@@ -109,9 +108,6 @@ el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
   atrasa cada picada de ella cuatro segundos y pide que hasta ese momento el cuadro sea el mismo.
 - **Cada movimiento sale de lo que ya pasó:** es un promedio de las filas anteriores, así que arranca y termina quieto.
 - **La pantalla entera decide la toma** (`frameOf`), no el lugar que dejan los controles: abrirlos no cambia de cámara.
-- **La cámara anterior, la de los primeros clips, sigue en `race-camera.ts`** (`cameraPlan`) y ya no la usa ninguna pantalla. Se
-  adelantaba 0,8 s a la picada. La necesitan las pruebas del dibujo de las corredoras, que supone 56 px fijos; sale cuando ese dibujo
-  pase a las tomas nuevas, donde ella mide entre 36 y 58 px.
 - **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta.
 - **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
   dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
@@ -163,7 +159,7 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 ### Las corredoras en el código
 
 La parte que no depende de Pixi está en `packages/race-view`: los pasos en `race-gait.ts` y la lista de dibujos en
-`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:863`) recibe la fila que
+`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:833`) recibe la fila que
 da el reloj y la cámara, y llena una lista con las ocho, de la más lejana a la más cercana: qué dibujo del paquete, en qué píxel,
 con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no se agranda, no se gira ni se espeja.
 
@@ -172,13 +168,15 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
   anterior; acá no se puede, porque el mismo instante dejaría de dar la misma imagen.
 - **Los pasos se acomodan a lo que marca el registro** (`packages/race-view/src/race-gait.ts:110`): empuja cada impulso con el pie
   derecho en su primera fila, cae con el izquierdo en la última, sale del patinazo sobre un pie y cruza la raya en una zancada larga.
-- **Tamaños** (`packages/race-view/src/race-draws.ts:53`; dueño, 2026-12-31 y 2027-01-01), sobre el paquete de 56 px: la jugadora 56,
-  la rival seguida 45 y las demás entre 37 y 56, según lo lejos que estén. En la toma aérea, 41 la jugadora, 37 la seguida y 23 las
-  demás, como mínimo. Son los de §2.
-- **El tamaño que no está en el paquete se cambia por el más cercano y se cuenta** en `missing`: menos del 1 % de los dibujos. Los
+- **Tamaños** (`packages/race-view/src/race-draws.ts:54`), sobre el paquete de 56 px: salen de una tabla según lo cerca que esté la
+  toma, la misma con que se hicieron los videos de las cámaras (dueño, 2027-01-01). A la misma distancia, la jugadora es siempre un
+  poco más grande que una rival. Reemplaza a los tamaños fijos (56 la jugadora, 45 la rival seguida y 37 de mínimo), que eran de la
+  cámara anterior.
+- **El tamaño que no está en el paquete se cambia por el más cercano y se cuenta** en `missing`: menos del 4 % de los dibujos. Los
   tamaños y las vistas se leen del paquete: si trae otros, esto no cambia.
-- **En la toma aérea las ocho usan su vista,** que las muestra más de frente (`packages/race-view/src/race-draws.ts:442`). Esa vista no
-  trae las poses del impulso: ahí van las parecidas, el vuelo y, al empujar y al caer, el despegue (`take1`).
+- **La vista es la más parecida a cómo la ve la cámara** (`packages/race-view/src/race-draws.ts:434`), de las cuatro del paquete: de
+  costado, desde el dron, desde el pasto y de frente, que es la de su picada y la recta final con el teléfono parado. Si esa vista
+  no trae la pose (las del impulso, por ejemplo), va la siguiente más parecida.
 - **Cuerpo, ala, forma de correr, picada, fuego y paleta llegan sueltos,** una fila por corredora.
 - **Picada es la que ella decide desde la segunda banda para arriba** (`packages/race-view/src/race-gait.ts:59`), la misma cuenta
   que hacen hoy los carteles. Si al final le falla el coraje, igual se ve la picada, pero sale sin empuje. Quien baja planeando
@@ -202,8 +200,8 @@ con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no
 - La misma ala tiene que encajar en todos los cuerpos.
 - **Shiden es pizarra con borde amarillo** (dueño, 2027-01-01).
 - **Shiden plegada es la Navaja** (dueño, 2027-01-01): un brazo de metal, el codo y la hoja doblada sobre la mochila. Así corre, y se
-  abre al empujar. Al despegar hay un solo dibujo en el medio (`take1`): toda corredora que la lleve pasa por él antes de volar, y
-  también al empujar y al caer de un impulso en la toma aérea, o el ala cambia de golpe. Lo cuida `apps/web/src/race/art/draws.test.ts`.
+  abre al empujar. Al despegar hay un solo dibujo en el medio (`take1`): toda corredora que la lleve pasa por él antes de volar,
+  o el ala cambia de golpe. Lo cuida `apps/web/src/race/art/draws.test.ts`.
 - **Peregrina lleva la cabeza nueva** (dueño, 2027-01-01): melena corta, mechón de una sola franja, broche en diagonal y dos colas
   largas.
 
