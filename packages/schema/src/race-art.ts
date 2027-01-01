@@ -10,8 +10,8 @@ import { Slug, Style } from "./core.js";
 export const RACE_ART_FORMAT = 1;
 /** The whole package, manifest included (ADR-0057, «Pesos»: the Demo). */
 export const RACE_ART_LIMIT_BYTES = 1_200_000;
-/** Colours a runner's palette may name, without the transparent index (ADR-0057). */
-export const RACE_ART_MAX_COLORS = 63;
+/** Colours a runner's palette may name, without the transparent index (ADR-0057, 2027-01-01). */
+export const RACE_ART_MAX_COLORS = 128;
 /** An index no drawing uses. */
 export const RACE_ART_NO_COLOR = "ff00ff";
 

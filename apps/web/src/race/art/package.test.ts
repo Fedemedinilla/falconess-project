@@ -36,17 +36,6 @@ const files = new Map(
 );
 const ctx = simContext(CURRENT_RULESET.version);
 
-/**
- * Over the 63 colours of ADR-0057 since the package first came in. The owner has not chosen yet
- * between fewer colours and another limit. Only while the package is provisional: an approved one
- * may not have any, and a new number fails here.
- */
-const PENDING = [
-  "colors: peregrina has 124, over 63",
-  "colors: caracara has 119, over 63",
-  "colors: cernicala has 103, over 63",
-];
-
 describe("the files of the package", () => {
   it("are the ones of the manifest, under the limit", () => {
     expect(fileProblems(files)).toEqual([]);
@@ -76,9 +65,8 @@ describe("the files of the package", () => {
 });
 
 describe("what the package says", () => {
-  it("holds together, but for what waits for the owner", () => {
-    const found = raceArtProblems(manifest, sheets);
-    expect(found).toEqual(manifest.state === "provisional" ? PENDING : []);
+  it("holds together", () => {
+    expect(raceArtProblems(manifest, sheets)).toEqual([]);
   });
 
   it("names Falconess, frames and makers of the game, and every maker has its colours", () => {

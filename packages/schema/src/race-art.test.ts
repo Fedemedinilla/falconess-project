@@ -281,7 +281,7 @@ describe("the race art package", () => {
       "kite",
       /^wing of kite: "kite" does not/m,
     ],
-    ["64 colours", "sheets", ["palettes", "peregrina"], colors(64), /has 64, over 63/],
+    ["129 colours", "sheets", ["palettes", "peregrina"], colors(129), /has 129, over 128/],
     [
       "a maker without colours",
       "sheets",
@@ -327,6 +327,6 @@ describe("the race art package", () => {
 
   it("counts colours without the transparent index and the unused ones, each once", () => {
     expect(raceArtColors("000000a04a40ff00ffa04a40e08a66")).toBe(2);
-    expect(raceArtColors(colors(63))).toBe(63);
+    expect(raceArtColors(colors(128))).toBe(128);
   });
 });
