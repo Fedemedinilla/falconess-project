@@ -423,14 +423,12 @@ convence, el elenco no se produce.
   - ✅ el reloj de presentación, con Ritmo Normal, Rápido y Directo (#268). Todavía no lo usa ninguna pantalla.
   - ✅ el paquete de arte de las dos carreras de la Demo, provisorio y con sus controles (#270, ADR-0057, nota del 2026-12-31).
     Ninguna pantalla lo usa. Entra al dibujo con Pixi, en otro PR.
-  - 🟡 la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (`docs/design/carrera-grafica.md` §4). Va antes del
-    PR de Pixi, que es el que las dibuja. Ninguna pantalla las usa. Falta el merge.
-  - 🟡 qué dibujo lleva cada corredora en cada cuadro, sin Pixi (`docs/design/carrera-grafica.md` §5). Ninguna pantalla lo usa.
-    Falta el merge;
+  - ✅ la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (#272, `docs/design/carrera-grafica.md` §4). Las dibuja
+    el PR de Pixi; ninguna pantalla las usa todavía;
+  - ✅ qué dibujo lleva cada corredora en cada cuadro, sin Pixi (#274, `docs/design/carrera-grafica.md` §5). Ninguna pantalla lo usa;
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
   - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
-  - 🟡 un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (PR 7a, ADR-0058). La pantalla no cambia.
-    Falta el merge;
+  - ✅ un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (#273, ADR-0058). La pantalla no cambia;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
   - ✅ 👤 los tamaños de la toma aérea, con 37 px de mínimo para una rival fuera de ella y 45 para la que se sigue (2027-01-01);
