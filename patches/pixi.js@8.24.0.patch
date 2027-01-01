@@ -1,0 +1,50 @@
+diff --git a/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.js b/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.js
+index 6d539bd83f3c84239bbad1b88ed0cf892d5610e4..9383a0f85760b4a7bc593aa7acd431583bbb97c5 100644
+--- a/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.js
++++ b/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.js
+@@ -33,6 +33,7 @@ function checkMaxIfStatementsInShader(maxIfs, gl) {
+       gl.compileShader(shader);
+       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+         maxIfs = maxIfs / 2 | 0;
++        if (maxIfs === 0) break;
+       } else {
+         break;
+       }
+diff --git a/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs b/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs
+index e5bf0aa39f7197961e2e045de406a10f7c13b54e..11be34cfe3d95049aa87fc90a713ed0d9ec42cad 100644
+--- a/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs
++++ b/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs
+@@ -31,6 +31,7 @@ function checkMaxIfStatementsInShader(maxIfs, gl) {
+       gl.compileShader(shader);
+       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+         maxIfs = maxIfs / 2 | 0;
++        if (maxIfs === 0) break;
+       } else {
+         break;
+       }
+diff --git a/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.js b/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.js
+index c8a75c08eb1274ebfbd3839b6d1f13caddde0bbd..50e1e836468468074c070851c504d59030fc05ca 100644
+--- a/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.js
++++ b/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.js
+@@ -16,6 +16,8 @@ class GlUniformGroupSystem {
+   }
+   contextChange(gl) {
+     this.gl = gl;
++    this._cache = {};
++    this._uniformGroupSyncHash = {};
+   }
+   /**
+    * Uploads the uniforms values to the currently bound shader.
+diff --git a/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.mjs b/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.mjs
+index d5ab77c501cd63feaf8379bde3307d7df0dcba09..d9d14de9b01d68b6639245078fbe616e6150c6c1 100644
+--- a/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.mjs
++++ b/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.mjs
+@@ -14,6 +14,8 @@ class GlUniformGroupSystem {
+   }
+   contextChange(gl) {
+     this.gl = gl;
++    this._cache = {};
++    this._uniformGroupSyncHash = {};
+   }
+   /**
+    * Uploads the uniforms values to the currently bound shader.

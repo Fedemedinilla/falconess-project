@@ -8,3 +8,8 @@ packages:
 # what the lockfile says, whatever its age. For an urgent security fix, name the exact version in
 # `minimumReleaseAgeExclude`, and any dependency of its own that is as new, until the 14 days pass.
 minimumReleaseAge: 20160
+
+# Two holes of Pixi 8.24.0 when WebGL loses its context (ADR-0056): `init()` never ends if it is
+# already lost, and the first picture after a loss comes out black. A new version needs a look at both.
+patchedDependencies:
+  pixi.js@8.24.0: patches/pixi.js@8.24.0.patch
