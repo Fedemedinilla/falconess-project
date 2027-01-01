@@ -103,8 +103,12 @@ const startPaused = async (page: Page) => {
 const at = async (page: Page, row: number): Promise<Picture> => {
   await page.locator("#c7-tiempo").evaluate((bar: HTMLInputElement, to) => {
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    set?.call(bar, String(to));
-    bar.dispatchEvent(new Event("input", { bubbles: true }));
+    // by way of another row: the bar says nothing if it is moved to where it already is, and a
+    // race stopped between two rows would stay there
+    for (const value of [to + 1, to]) {
+      set?.call(bar, String(value));
+      bar.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   }, row);
   await expect.poll(async () => (await last(page))?.row).toBe(row);
   // the last one of that row, once the page has nothing more to draw
@@ -121,7 +125,9 @@ test("the same instant is the same picture: by the bar, backwards and after play
   await open(page);
   await startPaused(page);
   const first = [];
-  for (const row of [20, 300, 706, 900]) first.push(await at(page, row));
+  // the row it stopped on, too: it stops between two
+  const stopped = (await last(page))?.row ?? 0;
+  for (const row of [stopped, 300, 706, 900]) first.push(await at(page, row));
   expect(new Set(first.map((p) => p.hash)).size).toBe(4);
   for (const p of first) expect(p.colors).toBeGreaterThan(40);
   await page.click("#c7-reproducir");
