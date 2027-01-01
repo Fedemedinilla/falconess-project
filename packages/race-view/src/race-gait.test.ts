@@ -29,6 +29,8 @@ const STRIDE: Stride = { share: 1, base: 4, perSpeed: 0.15, leaps: true };
 const courses = [
   ["peregrina", "sprint", 7100],
   ["peregrina", "sprint", 19028],
+  // she loses her nerve at the end of her dive: no push, and a short slide
+  ["peregrina", "sprint", 5],
   ["cernicala", "ridge", 2],
   ["caracara", "open-sky", 1],
 ] as const;
@@ -82,7 +84,7 @@ describe("the steps of a runner", () => {
           landings++;
           const end = l.metres + l.slide;
           const hop = model.tracks[g.lane]?.hops.find(([a]) => a >= l.row);
-          const most = g.lane === player && isDive(l.flight) ? 20 : 8;
+          const most = g.lane === player && isDive(l.flight) && l.flight.surge > 0 ? 20 : 8;
           if (hop === undefined || drawnMetres(stage, g.lane, hop[0]) > l.metres + most)
             expect(l.slide, name).toBe(most);
           if (drawnHeight(stage, g.lane, footRow(g, phaseAtMetres(g, end))) >= 1) continue;
@@ -90,6 +92,9 @@ describe("the steps of a runner", () => {
           expect(Math.abs(phase - Math.round(phase)), `${name} ${g.lane}`).toBeLessThan(0.02);
         }
     expect(landings).toBeGreaterThan(25);
+    const scared = races[2];
+    const slides = scared?.gaits[scared.player]?.landings.filter((l) => isDive(l.flight));
+    expect(slides?.map((l) => [l.flight.surge, l.slide])).toContainEqual([0, 8]);
   });
 
   it("cross the line in one leap, unless a hop is taking her over it", () => {

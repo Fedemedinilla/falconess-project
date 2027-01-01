@@ -52,10 +52,13 @@ const PER_ROW = 4;
 const TAIL = 4;
 export const NO_STEP = -(2 ** 30);
 
-/** A dive of the log: planned, and with a push after it. From the lowest band she only comes down. */
-export const isDive = (f: Flight): boolean => f.planned && f.surge > 0;
+/**
+ * A dive of the log: planned, and from over the lowest band, whence she only comes down. She dives
+ * the same when her nerve fails at the end and no push comes out of it (`nerve`, ≈ 1 in 9).
+ */
+export const isDive = (f: Flight): boolean => f.planned && f.band >= 2;
 
-/** Drawn metres of slide of the one the camera follows out of a dive, and of any other landing. */
+/** Drawn metres of slide of the one the camera follows out of a dive with its push, and of any other landing. */
 const SLIDE_HERS = 20;
 const SLIDE = 8;
 /** The leap over the line, in rows before and after it. */
@@ -145,7 +148,7 @@ export function gaitOf(
       pins.push({ row: runs, foot: "any" });
   };
   for (const f of flights)
-    comesDown(f.land, isDive(f) && lane === stage.followed ? SLIDE_HERS : SLIDE, f);
+    comesDown(f.land, isDive(f) && f.surge > 0 && lane === stage.followed ? SLIDE_HERS : SLIDE, f);
   for (const [, to] of track.jumps) comesDown(to, 0, null);
   const from = track.finishRow - LEAP_BEFORE;
   const to = track.finishRow + LEAP_AFTER;

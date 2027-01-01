@@ -79,13 +79,17 @@ const SHAKES = [
 const CAMERA_CLEAR = 5;
 const CAMERA_CLEAR_AIR = 18;
 
-/** Rows she takes off, starts to fall and lands (`up` −1: unknown), and rows of push after it. */
+/**
+ * Rows she takes off, starts to fall and lands (`up` −1: unknown), the band she falls from and the
+ * rows of push after it (0: none).
+ */
 export type Flight = {
   up: number;
   fall: number;
   land: number;
   planned: boolean;
   height: number;
+  band: number;
   surge: number;
 };
 
@@ -158,7 +162,7 @@ export function flightsOf(model: FlightModel, lane: number, stage: RaceStage): F
       const height = drawnHeight(stage, lane, fall);
       const push = events.find((q) => q.kind === "dive" && q.tick === e.tick);
       const surge = push?.kind === "dive" ? push.surgeTicks : 0;
-      out.push({ up, fall, land: row, planned, height, surge });
+      out.push({ up, fall, land: row, planned, height, band: e.fromBand, surge });
       up = -1;
       fall = -1;
       planned = false;

@@ -6,6 +6,7 @@ import {
   footRow,
   type Gait,
   gaitOf,
+  HOP_LOAD,
   hopRows,
   isDive,
   type Landing,
@@ -60,9 +61,11 @@ const PACKAGE_PX = 56;
 /** The model of the factory stands 2.8 units; the clips drew its unit 2.3 m long for 49 px. */
 const UNITS_TALL = 2.8;
 const CLIP_PX = 49;
-/** An open shot looks from high and from behind: degrees from the side, and over the ground. */
+/** An open shot looks back from high: degrees from the side to the face, and over the ground. */
 const OPEN_TURN = [40, 52] as const;
 const OPEN_HIGH = [16, 24] as const;
+/** From this part of an open shot on, the eight are drawn in its view. */
+const OPEN_VIEW = 0.02;
 
 /** Nearer than this (drawn metres) nobody is drawn: she would fill the picture. */
 const NEAR = 8;
@@ -134,6 +137,8 @@ type Runner = {
   readonly kit: RunnerKit;
   readonly gait: Gait;
   readonly views: readonly ViewSheet[];
+  /** Her view for the open shot, if her body has it. */
+  readonly opened: ViewSheet | null;
   readonly feet: readonly number[];
   readonly tall: number;
   readonly landing: RaceArtPose;
@@ -156,6 +161,8 @@ export type RunnersPlan = {
   readonly metresPerUnit: number;
   readonly clipMetresPerUnit: number;
   readonly footLateral: number;
+  /** Drawings of a step in the air. */
+  readonly airs: number;
 };
 
 const own = <T>(table: Readonly<Record<string, T>>, id: string, what: string): T => {
@@ -211,6 +218,7 @@ export function runnersPlan(
         leaps: has("finish"),
       }),
       views,
+      opened: views.find((v) => v.view === "intro") ?? null,
       feet: body.feet,
       tall: body.tall,
       landing: body.landing,
@@ -230,6 +238,7 @@ export function runnersPlan(
     metresPerUnit: gait.metresPerUnit,
     clipMetresPerUnit: (gait.metresPerUnit * size) / CLIP_PX,
     footLateral: gait.footLateral,
+    airs: gait.airs,
   };
 }
 
@@ -422,12 +431,23 @@ function stanceAt(plan: RunnersPlan, lane: number, w: Scratch): void {
   } else {
     out.mode = "step";
     out.pose = isRight(before) ? "aR" : "aL";
-    out.index = Math.floor(q * 10);
+    out.index = Math.floor(q * plan.airs);
   }
 }
 
-/** The view nearest to how the camera sees her, of those of her body with the pose. */
-function viewFor(r: Runner, pose: RaceArtPose, turn: number, elevation: number): ViewSheet {
+/**
+ * The view nearest to how the camera sees her, of those of her body with the pose. An open shot has
+ * its own, for all eight: if each took hers, some would be seen from the side and some from ahead.
+ */
+function viewFor(
+  r: Runner,
+  pose: RaceArtPose,
+  turn: number,
+  elevation: number,
+  open: number,
+): ViewSheet {
+  const { opened } = r;
+  if (open > OPEN_VIEW && opened !== null && opened.has.has(standIn(opened, pose))) return opened;
   let best: ViewSheet | undefined;
   let high = 0;
   let side = 0;
@@ -472,10 +492,19 @@ function wantedPx(plan: RunnersPlan, lane: number, truePx: number, open: number)
   return clamp(truePx, k * mix(RUNNER_PX.rival, small.rival, open), k * most);
 }
 
-/** A drawing of hers; a view without the steps of a hop gives the plain ones of the same foot. */
+/**
+ * A view without the poses of a hop gives the plain ones: the same foot, a stride in the air for the
+ * push and the legs to land, and the flight for the way between.
+ */
+const PLAIN: Partial<Record<RaceArtPose, RaceArtPose>> = {
+  ...{ pR: "cR", tL: "cL", ign: "aR", settle: "aL" },
+  ...{ dash: "low", dashLow: "low", dashWide: "low" },
+};
+const standIn = (view: ViewSheet, pose: RaceArtPose): RaceArtPose =>
+  view.has.has(pose) ? pose : (PLAIN[pose] ?? pose);
+
 function frameOf(size: SizeSheet, pose: RaceArtPose, index: number): RaceArtFrame | null {
-  const set =
-    size.poses[pose] ?? (pose === "pR" ? size.poses.cR : pose === "tL" ? size.poses.cL : undefined);
+  const set = size.poses[pose] ?? size.poses[PLAIN[pose] ?? pose];
   return set?.[index % set.length] ?? null;
 }
 
@@ -492,7 +521,7 @@ type Scratch = {
   sole: [number, number, number];
   floor: [number, number, number];
   other: [number, number, number];
-  /** How the camera sees someone: degrees from her side, and over the ground. */
+  /** How the camera sees someone: degrees from her side towards her face, and over the ground. */
   turn: number;
   high: number;
   stance: Stance;
@@ -539,7 +568,7 @@ function look(plan: RunnersPlan, cam: RaceCamera, w: Scratch, s: number, v: numb
   const heading = headingAt(plan.stage.path, s);
   const c = Math.cos(heading);
   const n = Math.sin(heading);
-  w.turn = Math.atan2(x * c + y * n, y * c - x * n) * DEG;
+  w.turn = Math.atan2(-x * c - y * n, y * c - x * n) * DEG;
   w.high = Math.atan2(cam.origin[2] - p.z, Math.sqrt(x * x + y * y)) * DEG;
 }
 
@@ -637,7 +666,7 @@ function place(
         const start = floor[1] + ay + backOf(plan, frameOf(size, footPose(r.gait, st.k), last));
         to = mix(start, end, st.q) - 4 * st.q * (1 - st.q) * 0.27 * d.size;
       } else if (st.mode === "coil") {
-        const air = frameOf(size, isRight(st.k) ? "aR" : "aL", 4);
+        const air = frameOf(size, isRight(st.k) ? "aR" : "aL", (plan.airs >> 1) - 1);
         const start = floor[1] + mix(ay, by, 0.5) + backOf(plan, air);
         to = mix(start, end, 2 * st.q - 1);
       }
@@ -666,7 +695,7 @@ function effectAt(plan: RunnersPlan, r: Runner, w: Scratch, d: RunnerDraw): void
     d.effectRows = HOP_TICKS;
     // a glow while she loads, a short fat flare, a long flame, and it dies out
     if (t < 0) {
-      const q = 1 + t / 1.6;
+      const q = 1 + t / HOP_LOAD;
       long = 0.12 * q;
       wide = 0.55 * q;
       heat = 0.6 * q;
@@ -792,7 +821,7 @@ function drawOne(
   let size = view.sizes[0] as SizeSheet;
   for (let round = 0; round < 2; round++) {
     stanceAt(plan, lane, w);
-    view = viewFor(r, w.stance.pose, turn, high);
+    view = viewFor(r, w.stance.pose, turn, high, open);
     size = view.sizes[tierFor(plan, view.sizes, want)] as SizeSheet;
     if (size.tier === ideal) break;
     w.hm = perUnit(plan.tiers[size.tier] ?? PACKAGE_PX);
@@ -802,9 +831,9 @@ function drawOne(
   d.tier = size.tier;
   d.size = plan.tiers[size.tier] ?? PACKAGE_PX;
   d.sizeMissing = size.tier !== ideal;
-  d.pose = st.pose;
-  d.index = st.index % (size.poses[st.pose]?.length ?? 1);
-  d.frame = frameOf(size, st.pose, st.index) ?? NOTHING;
+  d.pose = standIn(view, st.pose);
+  d.index = st.index % (size.poses[d.pose]?.length ?? 1);
+  d.frame = frameOf(size, d.pose, d.index) ?? NOTHING;
   d.foot = st.mode === "foot" ? (isRight(st.k) ? 1 : -1) : 0;
   d.step = st.k;
   place(plan, cam, w, r, size, d);
