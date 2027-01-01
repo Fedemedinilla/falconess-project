@@ -429,6 +429,8 @@ convence, el elenco no se produce.
   - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
   - 🟡 un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (PR 7a, ADR-0058). La pantalla no cambia.
     Falta el merge;
+  - 🟡 la interfaz a pantalla completa, sin Pixi y sin usarla en el juego: se ve en `/gm/#carrera` (PR 7c, `carrera-grafica.md` §8).
+    Falta el merge;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ⬜ 👤 el tope de 63 colores, que Peregrina, Caracara y Cernícala pasan.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.

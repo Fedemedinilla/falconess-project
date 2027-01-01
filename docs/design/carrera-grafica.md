@@ -237,6 +237,17 @@ La vista nueva no pierde nada de lo que hoy da `apps/web/src/race/flight/FlightR
 | Resultado                                   | La tarjeta de hoy                                         |
 | Primera persona                             | Sigue, con el dibujo de hoy; sacarla pide el sí del dueño |
 
+**Programada en el paso 7c** (propuesta aprobada por el dueño el 2027-01-01), todavía fuera del juego: `apps/web/src/race/full/`.
+`FullRace.tsx` recibe la pista y las caras por props (`track.ts`): el lienzo de Pixi entra ahí sin tocar lo demás. Se ve en
+`/gm/#carrera`, con una pista y unas caras de relleno. Lo que no se ve leyendo el código:
+
+- La cara de la cinta pasa por la mitad del cambio justo en la fila en que pasa a la otra, y tarda cinco filas.
+- En la gran picada solo una habilidad suya tapa el nombre de la picada, y el impacto borra lo que se dijo al bajar.
+- Un corte largo entre dos cuadros (pestaña oculta, celular bloqueado) no adelanta la carrera: sigue desde su fila.
+- Los controles se cierran solos a los 4 s, salvo en pausa, en «Momentos», en «Datos», con el dedo en la barra o con el foco del
+  teclado adentro.
+- Desde 700 px de ancho **del lugar que le dan**, no de la ventana, los controles van a la derecha y las tarjetas no se estiran.
+
 Se prueba en el celular, con la muesca y la barra de abajo, y en la columna de escritorio. Los textos van en `es.json` y en `en.json`.
 Con movimiento reducido no hay destello, sacudida ni cámara lenta.
 

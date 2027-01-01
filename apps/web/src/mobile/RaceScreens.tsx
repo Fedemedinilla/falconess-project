@@ -443,7 +443,8 @@ function prizeOf(state: SeasonState, turn: number, points: number): string {
   ].join(", ");
 }
 
-function ResultCard({
+/** The race against its goal: her place, her time, her position and what it paid. */
+export function ResultCard({
   met,
   place,
   field,
