@@ -6,6 +6,8 @@ import { ResultCard } from "../../mobile/RaceScreens";
 import { usePace } from "../../mobile/usePace";
 import { PlayerAdviceNote } from "../../race/AdviceNote";
 import { FullRace } from "../../race/full/FullRace";
+import type { TrackProps } from "../../race/full/track";
+import { PixelTrack, useGpu } from "../../race/pixel/PixelTrack";
 import { pageLabels } from "../../race/RaceReplay";
 import { cx } from "../../ui/cx";
 import { useFlowTimer } from "../../ui/flowTimer";
@@ -15,8 +17,8 @@ import { SimpleTrack } from "./SimpleTrack";
 
 /**
  * The full-screen race on a page of its own, `#carrera` (`?carrera=19028` picks the seed): the race
- * is real, the track and the faces are stand-ins. What the game's race screen will do, its flow
- * does here: the stage, the time her place holds and the result card.
+ * is real, Pixi draws the track, and the runners and the faces are stand-ins. What the race screen of
+ * the game will do, its flow does here: the stage, the time her place holds and the result card.
  */
 export function RacePage() {
   const params = new URLSearchParams(window.location.search);
@@ -32,6 +34,13 @@ export function RacePage() {
     ),
     [log, labels],
   );
+  const gpu = useGpu();
+  const track = useMemo(() => {
+    const colours = (lane: number) => liveryOf(log, labels, lane);
+    return (props: TrackProps) => (
+      <PixelTrack {...props} fallback={SimpleTrack} liveryOf={colours} />
+    );
+  }, [log, labels]);
   useFlowTimer(
     stage === "finish" ? held(MOTION.finishHold, pace, MOTION.finishHoldMin) : undefined,
     () => setStage("result"),
@@ -52,9 +61,9 @@ export function RacePage() {
           log={log}
           labels={labels}
           idPrefix="c7"
-          track={SimpleTrack}
+          track={track}
           face={face}
-          ready={!params.has("espera")}
+          ready={gpu !== "starting" && !params.has("espera")}
           pace={pace}
           stage={stage}
           onEnd={() => setStage("finish")}

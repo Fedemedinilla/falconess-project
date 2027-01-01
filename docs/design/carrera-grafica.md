@@ -88,7 +88,8 @@ Lo que sigue vale para las tres:
 
 ### La pista y la cámara en el código
 
-Está hecha la parte que no depende de Pixi. Se ve en `/gm/#carrera`, con una pista de relleno. Vive en `packages/race-view`, junto al reloj
+Se ve en `/gm/#carrera`, dibujada con Pixi (`apps/web/src/race/pixel/`, ADR-0056) y con bolos en lugar de las corredoras: el
+arte sigue provisorio y no sale en ninguna página. La parte que no depende de Pixi vive en `packages/race-view`, junto al reloj
 (ADR-0056, decisión 4), porque sale entera del registro y del instante. Usa senos y raíces, que la guarda del reloj prohíbe:
 el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
 
@@ -114,7 +115,10 @@ el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
 - **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta.
 - **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
   dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
-  clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas.
+  clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas, y todavía no lo hace.
+- **El suelo se barre con los metros que ella corre** en un treintavo de segundo, no con lo que se mueve la cámara
+  (`apps/web/src/race/pixel/scene.ts`): un corte no deja estela, y pasada la meta no hay barrido.
+- **El impacto dibuja a la mitad y duplica cada píxel.** Esos programas se arman con la primera imagen, para que no se trabe ahí.
 
 ## 5. La pisada
 
@@ -284,8 +288,8 @@ y el resultado suma la clasificación, plegada.
 | Primera persona                             | Sigue, con el dibujo de hoy; sacarla pide el sí del dueño |
 
 **Programada en el paso 7c** (propuesta aprobada por el dueño el 2027-01-01), todavía fuera del juego: `apps/web/src/race/full/`.
-`FullRace.tsx` recibe la pista y las caras por props (`track.ts`): el lienzo de Pixi entra ahí sin tocar lo demás. Se ve en
-`/gm/#carrera`, con una pista y unas caras de relleno. Lo que no se ve leyendo el código:
+`FullRace.tsx` recibe la pista y las caras por props (`track.ts`): el lienzo de Pixi entró ahí sin tocar lo demás. Se ve en
+`/gm/#carrera`, con unas caras de relleno. Lo que no se ve leyendo el código:
 
 - La cara de la cinta pasa por la mitad del cambio justo en la fila en que pasa a la otra, y tarda cinco filas.
 - En la gran picada solo una habilidad suya tapa el nombre de la picada, y el impacto borra lo que se dijo al bajar.

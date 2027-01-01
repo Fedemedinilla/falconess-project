@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { artifactPage } from "./scripts/artifact-plugin.ts";
+import { pixiWithoutNetwork } from "./scripts/pixi-plugin.ts";
 
 /** The game-master build starts at its own entry, so the players' never sees its tools. */
 const gmEntry: Plugin = {
@@ -26,6 +27,7 @@ export default defineConfig(({ mode }) => {
     publicDir: artifact ? false : "public",
     plugins: [
       react(),
+      pixiWithoutNetwork(),
       ...(artifact ? [viteSingleFile(), artifactPage()] : mode === "gm" ? [gmEntry] : []),
     ],
     build: {

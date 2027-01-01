@@ -1,16 +1,18 @@
+import { globSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { RaceArtManifest } from "@falconess/schema";
 import { build, type Plugin } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { carriesPackage, mayShip, readPackage } from "../src/race/art/testing/package";
+import { withoutNetwork } from "./pixi-plugin";
 
 /**
  * The pages of the game-master build (the PvP tool, `src/gm/pvp/`, owner 2026-12-26; the frame
  * meter, `src/gm/fps/`, 2026-12-31; the full-screen race, `src/gm/carrera/` and the view it shows,
- * `src/race/full/`, until the game uses it) add nothing to the players' builds: with every file of them
+ * `src/race/full/` and its Pixi track, `src/race/pixel/`, until the game uses them) add nothing to the players' builds: with every file of them
  * broken they still build, and give the same files byte by byte. The game-master build does carry
  * them, and breaks with either, so the plugin that breaks them works.
- * None of the three carries the race art while it is provisional (ADR-0057 §6).
+ * None of them carries the race art while it is provisional (ADR-0057 §6).
  */
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -20,6 +22,7 @@ const PAGES = [
   ["/src/gm/fps/", "fps-medir"],
   ["/src/gm/carrera/", "pista-simple"],
   ["/src/race/full/", "saltar-suelto"],
+  ["/src/race/pixel/", "uSheet"],
 ] as const;
 
 const breakPages = (...folders: string[]): Plugin => ({
@@ -78,6 +81,7 @@ describe("the players' build", () => {
       expect(changed.map(([name]) => name)).toEqual([]);
       expect(carried(now)).toEqual([]);
       expect(heldArt(now)).toEqual([]);
+      expect([...now.values()].some((c) => c.includes("PixiJS"))).toBe(false);
     },
     60_000,
   );
@@ -86,7 +90,45 @@ describe("the players' build", () => {
     const gm = await files("gm");
     expect(carried(gm)).toEqual(PAGES.map(([folder]) => folder));
     expect(heldArt(gm)).toEqual([]);
+    // the frame meter asks for the version of its page; Pixi's own loaders cannot ask for anything
+    const code = [...gm].flatMap(([name, c]) => (name.endsWith(".js") ? [c] : [])).join("\n");
+    expect(code).toContain("PixiJS");
+    expect(code.match(/\bfetch\s*\([^)]*/g)).toEqual(["fetch(`./version.txt`"]);
+    expect(code).not.toMatch(/new\s+Worker\s*\(|XMLHttpRequest|importScripts\s*\(/);
     for (const [folder] of PAGES)
       await expect(files("gm", [breakPages(folder)])).rejects.toThrow("the build reads");
   }, 60_000);
+});
+
+/** ADR-0056: the page loads nothing, so nothing of Pixi that loads is used. */
+describe("Pixi", () => {
+  const read = (path: string) => readFileSync(`${root}/${path}`, "utf8");
+
+  it("is the version the patch is for, exactly", () => {
+    expect(JSON.parse(read("package.json")).dependencies["pixi.js"]).toBe("8.24.0");
+    const patch = read("../../patches/pixi.js@8.24.0.patch");
+    for (const ext of ["js", "mjs"]) expect(patch).toContain(`GlUniformGroupSystem.${ext}`);
+  });
+
+  it("loses every way to the network in its own files", () => {
+    const files = globSync("node_modules/pixi.js/lib/**/*.mjs", { cwd: root });
+    const loads = /\bfetch\s*\(|new\s+Worker\s*\(|XMLHttpRequest\s*\(|importScripts\s*\(/;
+    const before = files.filter((f) => loads.test(read(f)));
+    expect(before.length).toBeGreaterThan(5);
+    expect(before.filter((f) => loads.test(withoutNetwork(read(f))))).toEqual([]);
+  });
+
+  it("is only drawn with: no loader, no application, no clock of its own", () => {
+    const users = globSync("src/**/*.{ts,tsx}", { cwd: root }).filter((f) =>
+      /from "pixi\.js|import "pixi\.js/.test(read(f)),
+    );
+    expect(users.map((f) => f.replaceAll("\\", "/")).sort()).toEqual([
+      "src/race/pixel/gpu.ts",
+      "src/race/pixel/scene.ts",
+    ]);
+    for (const f of users)
+      expect(read(f)).not.toMatch(
+        /\b(?:Assets|Application|Loader|autoDetectRenderer|Ticker\.(?:shared|system\.(?:add|start)))\b/,
+      );
+  });
 });

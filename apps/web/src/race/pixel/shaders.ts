@@ -1,0 +1,143 @@
+/**
+ * The colours of the pixel race, computed per pixel (carrera-grafica.md §1): grass with its mown
+ * bands and its lines, fences with the makers' arrows, the valley, the hills and the sky, and the
+ * simple pictures that face the camera. GLSL ES 3.00, in px of the small buffer.
+ *
+ * The look is the one of the approved clips. The colours here are of the ground, not of the art
+ * package: that one is still provisional and no page carries it (ADR-0057).
+ */
+
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+`;
+/** Camera: size and focal (px); centre and shake (px); origin, right, up and forward. */
+const CAMERA = `
+uniform vec4 uSize;
+uniform vec4 uCentre;
+uniform vec4 uO;
+uniform vec4 uR;
+uniform vec4 uU;
+uniform vec4 uF;
+const float NEAR=1.,FAR=14000.;
+float clipZ(float d){ return d*(FAR+NEAR)/(FAR-NEAR)-2.*FAR*NEAR/(FAR-NEAR); }
+`;
+/** Dither and noise, always the same for the same place. */
+const TOOLS = `
+const float BAY[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+ivec2 pixel(){ return ivec2(gl_FragCoord.x,uSize.y-gl_FragCoord.y); }
+float bayer(ivec2 p){ return BAY[(p.y&3)*4+(p.x&3)]/16.-.47; }
+vec3 hx(int c){ return vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.; }
+float hash(ivec2 p){ uint h=uint(p.x)*1597334677u^uint(p.y)*3812015801u; h=(h^(h>>15))*2246822519u; return float((h^(h>>13))>>8)/16777216.; }
+float noise(vec2 p,float cell){ p/=cell; vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); ivec2 q=ivec2(i);
+ return mix(mix(hash(q),hash(q+ivec2(1,0)),f.x),mix(hash(q+ivec2(0,1)),hash(q+ivec2(1,1)),f.x),f.y); }
+const vec3 HAZE=vec3(.706,.863,.957);
+vec3 haze(vec3 c,float depth,float b){ return mix(c,HAZE,clamp(floor((1.-exp(-depth/2600.))*9.+b*.8+.5)/9.,0.,.86)); }
+`;
+
+const ints = (colors: readonly string[]) =>
+  `int[${colors.length}](${colors.map((c) => `0x${c}`).join(",")})`;
+/** Eleven tones, dark to light, of each kind of ground. */
+const RAMPS = {
+  track: "1f6a1c 2a7c20 348c22 3e9c26 49aa2a 55b830 66c63c 7ed650 a4e678 d4f4b4 f8fcec",
+  meadow: "2c7434 388440 44964a 54a650 66b45a 7ac264 92ce74 aeda8c c8e4a4 e0ecc4 f4f4e0",
+  sand: "8c6c40 a07c4c b48e5a c49e68 d2b07a dcc08c e6ce9e eedab0 f4e4c4 f8eed8 fcf6e8",
+  road: "6c6c70 7c7c80 8c8c8e 9a9a9a a8a8a6 b4b4b0 c0c0ba ccccc4 d8d8d0 e4e4dc f0f0e8",
+} as const;
+const SKY = ["2c78e0", "3c8cec", "50a0f4", "6cb4f8", "8cc8fc", "acdcfc", "c8ecfc"];
+/** Cloth and arrow of the four makers of the fences. */
+export const MAKERS = [
+  ["c0392b", "f1c40f"],
+  ["1b2a49", "2ec4f1"],
+  ["e4eaf0", "4a5a6a"],
+  ["5c6c30", "ece4cc"],
+] as const;
+
+export const GROUND_VERTEX = `${HEAD}in vec3 aPosition; in vec2 aPlace; in float aMaterial;
+${CAMERA}
+out vec3 vAt; out vec2 vPlace; flat out int vMaterial;
+void main(){ vec3 q=aPosition-uO.xyz; float d=dot(q,uF.xyz);
+ vec2 middle=(uCentre.xy+uCentre.zw)*2./uSize.xy-1.,side=vec2(dot(q,uR.xyz),dot(q,uU.xyz))*uSize.z*2./uSize.xy;
+ gl_Position=vec4(vec2(middle.x,-middle.y)*d+side,clipZ(d),d);
+ vAt=aPosition; vPlace=aPlace; vMaterial=int(aMaterial+.5); }`;
+
+/** `uMove`: metres of a shutter along x, y and the course. `uLine`: the finish and the fences. */
+export const GROUND_FRAGMENT = `${HEAD}in vec3 vAt; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
+${CAMERA}${TOOLS}
+uniform vec4 uMove;
+uniform vec4 uLine;
+const int TONES[44]=${ints(Object.values(RAMPS).flatMap((ramp) => ramp.split(" ")))};
+const int CLOTH[4]=${ints(MAKERS.map((m) => m[0]))},ARROW[4]=${ints(MAKERS.map((m) => m[1]))};
+const float EDGE0=-32.,EDGE1=48.;
+// tone 0..10, ramp, white paint
+vec3 course(vec2 p,float mpp){ float s=p.x,v=p.y,k1=clamp(1.5-mpp*1.7,0.,1.),k2=clamp(1.6-mpp,0.,1.);
+ float h1=hash(ivec2(floor(s/2.9),floor(v/.42)+400.)),h2=hash(ivec2(floor(s/8.5+3.),floor(v/1.15)+900.));
+ if(abs(s-uLine.x)<4.){ float c=mod(floor(s/2.)+floor(v/2.),2.),f=clamp(1.5-mpp/2.4,0.,1.); return vec3(clamp((c<.5?10.:-3.)*f+5.5*(1.-f),0.,10.),3.,0.); }
+ float t=4.+1.15*mod(floor(s/36.),2.)+k1*(h1>.9?2.6:h1<.1?-2.3:0.)+k2*(h2>.93?1.5:h2<.1?-1.4:0.)-clamp(noise(vec2(s*.12,v),3.2)-.62,0.,1.)*4.*k2;
+ float ink=0.,q=abs(mod(v-EDGE0+5.,10.)-5.); if(q<max(.24,mpp*.42)) ink=1.-.45*clamp(mpp-.35,0.,1.2);
+ if(min(abs(v-EDGE0-.6),abs(v-EDGE1+.6))<max(.55,mpp*.7)) ink=1.;
+ if(mod(s,75.)<max(1.5,mpp*.8)) ink=max(ink,.9);
+ return vec3(mpp>2.2?max(t,5.6):t,0.,ink); }
+vec3 meadow(vec2 g,vec2 p,bool verge,float mpp){ float f=clamp(1.4-mpp/2.2,0.,1.),h=hash(ivec2(floor(g.x/2.2),floor(g.y/.9))),v=p.y;
+ if(verge){ if(abs(v-104.)<4.||abs(v+66.)<3.2) return vec3(4.5,3.,0.);
+  if(min(abs(v-EDGE0),abs(v-EDGE1))<max(5.2,mpp*2.4)) return vec3(4.6+(h-.5)*2.*f,2.,0.); }
+ float t=2.2+4.6*(noise(g,90.)*.6+noise(vec2(g.x+500.,g.y),28.)*.4);
+ if(noise(g+vec2(900.,300.),150.)>.6) t=1.+1.8*noise(g,14.);
+ return vec3(t+(h-.5)*2.2*f*clamp(1.5-mpp*1.2,0.,1.),1.,0.); }
+vec3 ground(vec2 g,vec2 p,float mpp){ return vMaterial==1?course(p,mpp):meadow(g,p,vMaterial==2,mpp); }
+vec3 panel(float x,float z,float h){ float a=mod(x,24.); int i=int(mod(floor(x/24.),4.)); vec3 c=hx(CLOTH[i]);
+ float q=mod(a-4.5,7.5)-(4.4-abs(z-h/2.)*(3.4/h)); if(abs(q)<.8&&a>4.5&&a<19.5&&abs(z-h/2.)<h*.36) c=hx(ARROW[i]);
+ if(z>h*.88) c=vec3(.957,.973,.988); return a<.7?vec3(.173,.22,.314):c; }
+void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel()),mpp=depth/uSize.z;
+ if(vMaterial>2){ float h=vMaterial==3?uLine.y:uLine.z; vec3 c=vec3(0.);
+  for(int a=0;a<4;a++) c+=panel(vPlace.x+uMove.z*float(a)*.25,vPlace.y,h);
+  outColor=vec4(haze(floor(c*255./40.+.5)*10./255.,depth,b),1.); return; }
+ float wide=mpp*clamp(sqrt(length(r)/max(-r.z,1e-3))*.6,1.,3.);
+ vec2 mg=depth>1500.?vec2(0.):uMove.xy,mp=depth>1500.?vec2(0.):vec2(uMove.z,0.);
+ vec3 a=ground(vAt.xy,vPlace,wide); float tone=a.x,ink=a.z;
+ if(dot(mg,mg)>mpp*mpp*.12){ for(int k=1;k<6;k++){ float q=float(k)/6.; vec3 o=ground(vAt.xy+mg*q,vPlace+mp*q,wide); tone+=o.x; ink+=o.z; } tone/=6.; ink/=6.; }
+ tone+=(9.6-tone)*clamp(max(ink,a.z*.6),0.,1.);
+ vec3 c=hx(TONES[int(a.y+.5)*11+int(floor(clamp(tone+b*.55,0.,10.)+.5))]);
+ outColor=vec4(haze(c,depth,b),1.); }`;
+
+/** Over the whole picture, behind everything. */
+export const SKY_VERTEX = `${HEAD}in vec2 aCorner; void main(){ gl_Position=vec4(aCorner,.99999,1.); }`;
+export const SKY_FRAGMENT = `${HEAD}out vec4 outColor;
+${CAMERA}${TOOLS}
+const int SKY[7]=${ints(SKY)};
+void main(){ if(uSize.x<1.){ outColor=vec4(1.,0.,1.,1.); return; } // no numbers arrived: an empty picture
+ ivec2 ip=pixel(); float b=bayer(ip); vec2 p=vec2(ip)+.5-uCentre.zw-uCentre.xy;
+ vec3 r=uF.xyz+(p.x*uR.xyz-p.y*uU.xyz)/uSize.z; float up=r.z/length(r);
+ vec3 c=hx(SKY[int(clamp(clamp(pow(1.-clamp(up,0.,1.)/.95,1.25),0.,.999)*7.+b*.34,0.,6.))]);
+ float az=atan(-r.x,r.y),te=r.z/length(r.xy);
+ for(int k=0;k<3;k++){ vec3 h=k==0?vec3(.085,.05,7.):k==1?vec3(.055,.03,13.):vec3(.028,.016,23.); float kk=float(k);
+  float m=h.x+h.y*(abs(sin(az*h.z+kk))*.9+sin(az*h.z*2.7+kk*2.)*.5+.35*abs(sin(az*h.z*7.+1.)));
+  if(te<m) c=sin(az*h.z*9.+te*160.)>.25?hx(k==0?0xbcdcf4:k==1?0x9cc8e6:0x8cc8b0):hx(k==0?0xa4ccec:k==1?0x84b8dc:0x78b8a8); }
+ outColor=vec4(c,1.); }`;
+
+/** What a picture that faces the camera is. */
+export const PICTURE = { cone: 0, banner: 1, mast: 2, runner: 3, shadow: 4 } as const;
+
+/** `aBox`: left, top, width and height in px. `aLook`: depth, picture and its two colours. */
+export const PICTURE_VERTEX = `${HEAD}in vec2 aCorner; in vec4 aBox; in vec4 aLook;
+${CAMERA}
+out vec2 vIn; flat out vec2 vBox; flat out int vKind; flat out ivec2 vColors;
+void main(){ vec2 p=aBox.xy+aCorner*aBox.zw; float d=max(aLook.x,1.01);
+ gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,clipZ(d)/d,1.);
+ vIn=aCorner*aBox.zw; vBox=aBox.zw; vKind=int(aLook.y+.5); vColors=ivec2(aLook.zw); }`;
+export const PICTURE_FRAGMENT = `${HEAD}in vec2 vIn; flat in vec2 vBox; flat in int vKind; flat in ivec2 vColors; out vec4 outColor;
+${CAMERA}${TOOLS}
+const vec3 DARK=vec3(.078,.098,.227),WHITE=vec3(.957,.973,.988);
+void main(){ vec2 q=vIn/vBox; vec3 a=hx(vColors.x),b=hx(vColors.y),c=a; float side=abs(q.x-.5)*2.;
+ if(vKind==0){ if(side>.25+.75*q.y) discard; c=q.y>.4&&q.y<.7?WHITE:a; }
+ else if(vKind==1){ bool pole=vIn.x<1.; if(!pole&&q.y>.72) discard; c=pole?DARK:abs(q.y-.36)<.1?b:a; }
+ else if(vKind==2){ c=mod(floor(q.y*9.),2.)<.5?a:WHITE; }
+ else if(vKind==3){ float w=vBox.x*.5,head=vBox.x*.57; vec2 h=vec2(vIn.x-w,vIn.y-head); bool up=length(h)<head;
+  vec2 t=vec2(abs(vIn.x-w),vIn.y); bool body=t.y>=head*2.-1.&&(t.y<vBox.y-w||length(vec2(t.x,t.y-vBox.y+w))<w);
+  if(!up&&!body) discard; c=up?b:a; bool rim=up?length(h)>head-1.2:t.x>w-1.2||t.y>vBox.y-1.2; if(rim) c=DARK; }
+ else { if(length((q-.5)*2.)>1.||((pixel().x+pixel().y)&1)==1) discard; c=vec3(.1,.22,.1); }
+ outColor=vec4(c,1.); }`;
+
+/** The impact's close-up: the sheet at half resolution, each px as four. */
+export const TWICE_FRAGMENT = `${HEAD}precision highp sampler2D; out vec4 outColor; uniform sampler2D uSheet;
+void main(){ outColor=vec4(texelFetch(uSheet,ivec2(gl_FragCoord.xy)/2,0).rgb,1.); }`;

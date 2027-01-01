@@ -423,14 +423,15 @@ convence, el elenco no se produce.
   - ✅ el reloj de presentación, con Ritmo Normal, Rápido y Directo (#268). Todavía no lo usa ninguna pantalla.
   - ✅ el paquete de arte de las dos carreras de la Demo, provisorio y con sus controles (#270, ADR-0057, nota del 2026-12-31).
     Ninguna pantalla lo usa. Entra al dibujo con Pixi, en otro PR.
-  - ✅ la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (#272, `docs/design/carrera-grafica.md` §4). Las dibuja
-    el PR de Pixi; ninguna pantalla las usa todavía;
+  - ✅ la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (#272, `docs/design/carrera-grafica.md` §4), y las cámaras
+    de Seguimiento y Televisiva (#278);
+  - 🟡 la pista dibujada con Pixi en `/gm/#carrera`, con bolos en lugar de corredoras (ADR-0056, nota del 2027-01-01). Falta el merge;
+  - ⬜ las corredoras con su arte, dibujadas con Pixi;
   - ✅ qué dibujo lleva cada corredora en cada cuadro, sin Pixi (#274, `docs/design/carrera-grafica.md` §5). Ninguna pantalla lo usa;
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
   - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
   - ✅ un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (#273, ADR-0058). La pantalla no cambia;
-  - 🟡 la interfaz a pantalla completa, sin Pixi y sin usarla en el juego: se ve en `/gm/#carrera` (PR 7c, `carrera-grafica.md` §8).
-    Falta el merge;
+  - ✅ la interfaz a pantalla completa, sin usarla en el juego: se ve en `/gm/#carrera` (#276 y #277, `carrera-grafica.md` §8);
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
   - ✅ 👤 los tamaños de la toma aérea, con 37 px de mínimo para una rival fuera de ella y 45 para la que se sigue (2027-01-01);
@@ -451,4 +452,4 @@ convence, el elenco no se produce.
 1. 👤 La historia de Alcotana y Eleonora, sobre el borrador del canon. Con eso cierra la etapa 3.
 2. Arte: las alas de Caracara, el sistema de capas y los bastidores (§11).
 3. 👤 Medir cuánto dura una temporada repetida (etapa 2) y decidir si la energía frena también en la demo.
-4. En paralelo, el arte de la carrera (§13): cerrar E0 con la medición que falta en el iPhone y seguir E1: primero la pista y la cámara, después Pixi.
+4. En paralelo, el arte de la carrera (§13): cerrar E0 con la medición que falta en el iPhone y seguir E1: la pista con Pixi y después las corredoras.
