@@ -79,7 +79,7 @@ export type Face = {
   readonly up: number;
 };
 
-/** A face at `row`. `still` (reduced motion): it goes from place to place with no glide. */
+/** A face at `row`. `still` (reduced motion, a pause): it goes from place to place with no glide. */
 export function faceAt(
   model: FlightModel,
   places: Places,

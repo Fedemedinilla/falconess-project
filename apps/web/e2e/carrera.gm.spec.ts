@@ -28,6 +28,12 @@ const openPaused = async (page: Page) => {
   await expect(controls(page)).toHaveAttribute("data-open", "true");
   await expect(race(page)).toHaveAttribute("data-playing", "false");
 };
+/** Where each face stands on the strip, in per cent of its own width. */
+const facesAt = (page: Page) =>
+  page
+    .locator("#c7-cinta [data-lane]")
+    .evaluateAll((els) => els.map((e) => (e as HTMLElement).style.transform));
+const WHOLE = /^translate3d\((\d+00|0)%/;
 const WIDE = `*, *::before, *::after { font-family: "DejaVu Sans" !important; }`;
 
 /** The buttons a thumb cannot hit, and the words that do not fit, of what is on the screen. */
@@ -189,8 +195,9 @@ test("a race from its card to its result: what leaves, what stays, and the end",
   await openFromTrack(page);
   await seek(page, 1000);
   await expect(page.locator("#c7-cinta")).toHaveAttribute("data-order", /^6,/);
-  const first = await page.locator("#c7-seguir-c7").boundingBox();
-  expect(first?.x).toBeGreaterThan(300);
+  await expect
+    .poll(async () => (await page.locator("#c7-seguir-c7").boundingBox())?.x)
+    .toBeGreaterThan(300);
   // the race ends by itself: her place, then the result
   await page.click("#c7-reproducir");
   await expect(page.locator("#c7-llegada")).toBeVisible({ timeout: 15_000 });
@@ -248,6 +255,103 @@ test("following, the moments, the dive and her own eyes", async ({ page }) => {
   await page.waitForTimeout(200);
   await expect(controls(page)).toHaveAttribute("data-open", "false");
   await openFromTrack(page);
+});
+
+test("a runner on the track, the filters, the start again and what the next race remembers", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#carrera");
+  await page.click("#c7-vuelo-salida");
+  await openPaused(page);
+  await page.click("#c7-cerrar");
+  // a tap on a rival of the track follows her and opens nothing
+  const spots = (await page.locator("#c7-pista canvas").getAttribute("data-spots")) ?? "";
+  const rival = spots
+    .split(" ")
+    .map((spot) => spot.split(",").map(Number))
+    .find(([lane, x = 0, y = 0]) => lane !== 6 && x > 30 && x < 360 && y > 220 && y < 740);
+  const [lane = -1, x = 0, y = 0] = rival ?? [];
+  await page.mouse.click(x, y);
+  await expect(race(page)).not.toHaveAttribute("data-focus", "6");
+  expect(lane).toBeGreaterThanOrEqual(0);
+  await expect(controls(page)).toHaveAttribute("data-open", "false");
+  // one kind of moments, and a tap on one starts a little before it
+  await openFromTrack(page);
+  await page.click("#c7-hoja-momentos");
+  const all = await page.locator("#c7-momentos li").count();
+  await page.click("#c7-momentos-dv");
+  await expect(page.locator("#c7-momentos-dv")).toHaveAttribute("aria-pressed", "true");
+  expect(await page.locator("#c7-momentos li").count()).toBeLessThan(all);
+  const dive = page.locator('#c7-momentos [data-lane="6"]').first();
+  const tick = Number(await dive.getAttribute("data-tick"));
+  await dive.click();
+  const from = await rowOf(page);
+  expect(from).toBeLessThan(tick);
+  expect(from).toBeGreaterThan(tick - 60);
+  // back to the card: the race waits at its first row
+  await openPaused(page);
+  await page.click("#c7-hoja-carrera");
+  await page.click("#c7-vuelo-x2");
+  await expect(page.locator("#c7-puesto")).toContainText("×2");
+  await page.click("#c7-vuelo-lenta");
+  await expect(page.locator("#c7-vuelo-lenta")).toHaveAttribute("aria-pressed", "false");
+  await page.click("#c7-vuelo-inicio");
+  await expect(page.locator("#c7-vuelo-tarjeta")).toBeVisible();
+  await expect(race(page)).toHaveAttribute("data-playing", "false");
+  expect(await rowOf(page)).toBe(0);
+  // the speed stays for the next race
+  await page.reload();
+  await page.click("#c7-vuelo-salida");
+  await openPaused(page);
+  await expect(page.locator("#c7-vuelo-x2")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("in pause every face stands on its own place, also in the middle of a pass", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 634 });
+  await page.goto("./#carrera");
+  await page.click("#c7-vuelo-salida");
+  await openPaused(page);
+  // the start, where many pass at once
+  for (let row = 1; row <= 60; row += 3) {
+    await seek(page, row);
+    await expect.poll(() => rowOf(page)).toBe(row);
+    const places = await facesAt(page);
+    expect(
+      places.filter((p) => !WHOLE.test(p)),
+      `row ${row}`,
+    ).toEqual([]);
+    expect(new Set(places).size).toBe(8);
+  }
+  for (const lane of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    await page.click(`#c7-seguir-c${lane}`, { timeout: 2000 });
+    await expect(race(page)).toHaveAttribute("data-focus", String(lane - 1));
+  }
+});
+
+test("the end is the player's, whoever is followed, and a tap on her place goes on", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#carrera");
+  await page.click("#c7-vuelo-salida");
+  await openPaused(page);
+  await page.click("#c7-seguir-c2");
+  // the name of who is followed leaves after 2.5 s, once the controls are closed and it runs
+  await page.click("#c7-reproducir");
+  await page.click("#c7-cerrar");
+  await expect(page.locator("#c7-barras")).toHaveAttribute("data-wide", "false", { timeout: 4500 });
+  await openPaused(page);
+  await seek(page, 1038);
+  await page.click("#c7-reproducir");
+  const place = page.locator("#c7-llegada");
+  await expect(place).toBeVisible();
+  // Rival 2 comes in last; the race is Peregrina's
+  await expect(place).toHaveText(t("ui.m.race.place", { place: 1 }));
+  await place.click();
+  await expect(page.locator("#c7-resultado")).toBeVisible({ timeout: 400 });
 });
 
 test("the keys and the screen reader go through it all", async ({ page }) => {
@@ -390,10 +494,8 @@ test("with reduced motion nothing slides, and no slow motion is offered", async 
   );
   expect(moving).toEqual([]);
   // every face on a whole place
-  const places = await page
-    .locator("#c7-cinta [data-lane]")
-    .evaluateAll((els) => els.map((e) => (e as HTMLElement).style.transform));
-  expect(places.every((p) => /^translate3d\((\d+00|0)%/.test(p))).toBe(true);
+  const places = await facesAt(page);
+  expect(places.every((p) => WHOLE.test(p))).toBe(true);
   expect(new Set(places).size).toBe(8);
 });
 

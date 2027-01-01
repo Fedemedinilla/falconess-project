@@ -172,6 +172,9 @@
   width: calc(100% / var(--n));
   height: 100%;
 }
+.race[data-playing="false"] .spot {
+  transition: transform 0.15s var(--ease);
+}
 .race .spotHers {
   z-index: 2;
 }

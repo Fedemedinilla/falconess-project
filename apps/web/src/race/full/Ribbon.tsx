@@ -30,7 +30,7 @@ export function Ribbon({
   focus,
   player,
   waiting,
-  reduced,
+  settled,
   size,
   face,
   positionName,
@@ -47,7 +47,8 @@ export function Ribbon({
   focus: number;
   player: number;
   waiting: boolean;
-  reduced: boolean;
+  /** Every face on a whole place: with reduced motion, and in pause, so none hides another. */
+  settled: boolean;
   size: Geometry;
   face: FaceOf;
   positionName: (lane: number) => string;
@@ -68,14 +69,14 @@ export function Ribbon({
     }));
     return clock.onFrame((state) => {
       for (const { lane, spot, face, stem } of spots) {
-        const at = waiting ? { x: lane, up: 0 } : faceAt(model, places, lane, state.row, reduced);
+        const at = waiting ? { x: lane, up: 0 } : faceAt(model, places, lane, state.row, settled);
         // in her own widths: a slot is as wide as its button
         if (spot) spot.style.transform = `translate3d(${at.x * 100}%, 0, 0)`;
         if (face) face.style.transform = `translate3d(0, ${-at.up * size.step}px, 0)`;
         if (stem) stem.style.transform = `scaleY(${at.up / 3})`;
       }
     });
-  }, [clock, model, places, waiting, reduced, size.step]);
+  }, [clock, model, places, waiting, settled, size.step]);
 
   const order = orderAt(model, row);
   return (

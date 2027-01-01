@@ -100,6 +100,10 @@ export function SimpleTrack(props: TrackProps) {
       }
       spots.current = seen.map((s) => ({ ...s, x: s.x * k, y: s.y * k, r: s.r * k }));
       cv.dataset.row = String(Math.round(state.row));
+      // where each one is, for the tests that tap her
+      cv.dataset.spots = spots.current
+        .map((p) => [p.lane, Math.round(p.x), Math.round(p.y - p.r * 2)].join(","))
+        .join(" ");
     };
     const off = clock.onFrame(draw);
     const sized = new ResizeObserver(() => draw());

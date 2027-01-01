@@ -442,7 +442,7 @@ function Race({
         focus={focus}
         player={player}
         waiting={mode === "before"}
-        reduced={reduced}
+        settled={reduced || !playing}
         size={geo}
         face={face}
         positionName={(lane) => labels.positionName(log.entries[lane]?.position ?? "pack")}
