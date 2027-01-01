@@ -94,6 +94,7 @@ export class FirstPersonStage {
   readonly #ground: Float32Array;
   /** The picture's heading (radians) at every metre, for the horizon's drift in the curves. */
   readonly #heading: Float32Array;
+  readonly #fill: boolean;
   #W = 360;
   #H = 470;
   #DPR = 1;
@@ -117,7 +118,14 @@ export class FirstPersonStage {
   #pos = 0;
   #sprites: { lane: number; x: number; y: number; r: number }[] = [];
 
-  constructor(cv: HTMLCanvasElement, log: RaceLog, model: FlightModel, words: StageWords) {
+  constructor(
+    cv: HTMLCanvasElement,
+    log: RaceLog,
+    model: FlightModel,
+    words: StageWords,
+    { fill = false }: { /** As tall as its parent (full screen). */ fill?: boolean } = {},
+  ) {
+    this.#fill = fill;
     const ctx = cv.getContext("2d");
     if (ctx === null) throw new Error("no 2d canvas");
     this.#cv = cv;
@@ -148,11 +156,12 @@ export class FirstPersonStage {
     this.layout();
   }
 
-  /** The same box as the side view (a phone: as tall as 1.3 × its width, 450-560 px). */
+  /** The same box as the side view (a phone: as tall as 1.3 × its width, 450-560 px), or its parent's. */
   layout(): void {
     const r = this.#cv.getBoundingClientRect();
     this.#W = Math.max(280, r.width || this.#cv.parentElement?.clientWidth || 360);
-    this.#H = Math.round(clamp(this.#W * 1.32, 450, 560));
+    const tall = this.#fill ? (this.#cv.parentElement?.clientHeight ?? 0) : 0;
+    this.#H = Math.round(tall || clamp(this.#W * 1.32, 450, 560));
     this.#DPR = Math.min(2, window.devicePixelRatio || 1);
     this.#cv.style.height = `${this.#H}px`;
     this.#cv.width = Math.round(this.#W * this.#DPR);
