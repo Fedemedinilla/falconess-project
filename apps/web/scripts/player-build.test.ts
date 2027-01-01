@@ -6,7 +6,8 @@ import { carriesPackage, mayShip, readPackage } from "../src/race/art/testing/pa
 
 /**
  * The pages of the game-master build (the PvP tool, `src/gm/pvp/`, owner 2026-12-26; the frame
- * meter, `src/gm/fps/`, 2026-12-31) add nothing to the players' builds: with every file of them
+ * meter, `src/gm/fps/`, 2026-12-31; the full-screen race, `src/gm/carrera/` and the view it shows,
+ * `src/race/full/`, until the game uses it) add nothing to the players' builds: with every file of them
  * broken they still build, and give the same files byte by byte. The game-master build does carry
  * them, and breaks with either, so the plugin that breaks them works.
  * None of the three carries the race art while it is provisional (ADR-0057 §6).
@@ -17,6 +18,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const PAGES = [
   ["/src/gm/pvp/", "pvp-importar"],
   ["/src/gm/fps/", "fps-medir"],
+  ["/src/gm/carrera/", "pista-simple"],
+  ["/src/race/full/", "saltar-suelto"],
 ] as const;
 
 const breakPages = (...folders: string[]): Plugin => ({
