@@ -165,11 +165,13 @@ test("a race from its card to its result: what leaves, what stays, and the end",
   await openFromTrack(page);
   await expect(race(page)).toHaveAttribute("data-playing", "true");
   await expect(controls(page)).toHaveAttribute("data-open", "false", { timeout: 7000 });
-  // in «Datos» they stay
+  // in «Datos» and in «Momentos» they stay
   await openFromTrack(page);
-  await page.click("#c7-hoja-datos");
-  await page.waitForTimeout(4600);
-  await expect(controls(page)).toHaveAttribute("data-open", "true");
+  for (const tab of ["datos", "momentos"]) {
+    await page.click(`#c7-hoja-${tab}`);
+    await page.waitForTimeout(4600);
+    await expect(controls(page), tab).toHaveAttribute("data-open", "true");
+  }
   // in pause they stay too, and closing them keeps the pause
   await page.click("#c7-hoja-carrera");
   await page.click("#c7-reproducir");
@@ -182,13 +184,18 @@ test("a race from its card to its result: what leaves, what stays, and the end",
   await openFromTrack(page);
   const bar = await page.locator("#c7-tiempo").boundingBox();
   if (bar === null) throw new Error("no bar");
+  await page.click("#c7-reproducir");
   const at = (row: number) => bar.x + 11 + ((bar.width - 22) * row) / 1041;
   await page.mouse.move(at(300), bar.y + 20);
   await page.mouse.down();
   await page.mouse.move(at(450), bar.y + 20, { steps: 5 });
   await page.mouse.move(at(579), bar.y + 20, { steps: 5 });
   await expect.poll(() => rowOf(page)).toBe(582);
+  await page.waitForTimeout(600);
+  expect(await rowOf(page)).toBe(582);
   await page.mouse.up();
+  await expect.poll(() => rowOf(page)).toBeGreaterThan(582);
+  await page.click("#c7-reproducir");
   await page.mouse.click(12, 200);
   await expect(controls(page)).toHaveAttribute("data-open", "false");
   // the strip follows the log: the last one on the left, and her face over her place
@@ -229,8 +236,19 @@ test("following, the moments, the dive and her own eyes", async ({ page }) => {
   await page.click("#c7-seguir-c7");
   await expect(race(page)).toHaveAttribute("data-focus", "6");
   await expect(page.locator("#c7-barras")).toContainText("Peregrina");
-  // the dive: only the speed and the pause
+  // her two bars say what «Datos» says, and the thin line how far the race is
   await openPaused(page);
+  await page.click("#c7-hoja-datos");
+  await seek(page, 690);
+  const tiles = page.locator("#c7-vuelo-hud dd b");
+  const energy = (await tiles.nth(3).textContent()) ?? "";
+  expect(Number(energy)).toBeLessThan(90);
+  const body = Number.parseInt((await tiles.nth(4).textContent()) ?? "", 10);
+  await expect(page.locator("#c7-barras small")).toHaveText([energy, String(body)]);
+  await page.click("#c7-cerrar");
+  await expect(page.locator("#c7-avance > i")).toHaveAttribute("style", /scaleX\(0\.66/);
+  await openFromTrack(page);
+  // the dive: only the speed and the pause
   await page.click("#c7-hoja-carrera");
   await seek(page, 704);
   await page.click("#c7-cerrar");

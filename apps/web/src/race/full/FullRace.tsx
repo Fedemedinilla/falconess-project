@@ -536,7 +536,7 @@ function Race({
         </div>
       )}
       {racing && !open && (
-        <div className={s.thin} aria-hidden="true">
+        <div className={s.thin} id={`${idPrefix}-avance`} aria-hidden="true">
           <i style={{ transform: `scaleX(${row / model.rows})` }} />
           <Marks moments={moments} lane={focus} rows={model.rows} />
         </div>
