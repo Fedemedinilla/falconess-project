@@ -23,10 +23,20 @@ const FORMATTERS = new Set([
 const ARITHMETIC = new Set(["abs", "min", "max", "round", "floor", "ceil", "trunc", "Number"]);
 /** Functions that fill the `{placeholders}` of a text. */
 const TEXT = new Set(["ui", "uiAt", "uiPlural", "uiCount", "tx"]);
+/** Attributes a player reads or hears. */
+const SPOKEN = new Set(["title", "alt", "aria-label", "aria-valuetext", "aria-description"]);
 /** What carries an engine distance or speed: the log's units, or a length in engine metres. */
 const ENGINE_NAME = /(?:^mm|^mms|Mm|Mms|Mms2)$|^(?:lengthM|leftM|metres|metresHalf|untilMeters)$/;
 const ENGINE_CALL = new Set(["positionAt", "speedAt", "courseLength"]);
-const UNIT_AFTER = /^(?:<\/b>)?[ \u00a0\u202f]?(?:m\/s²?|km\/h|m)(?![\p{L}\d])/u;
+const UNIT_AFTER =
+  /^(?:<\/b>)?[ \u00a0\u202f]?(?:m\/s²?|km\/h|m|metros?|metres?|meters?)(?![\p{L}\d])/u;
+/** Placeholders that hold a speed whose unit is not right after them. */
+const UNIT_ELSEWHERE: Readonly<Record<string, string>> = {
+  "ui.flight.cap.peak": "from",
+  "ui.flight.ov.takeoffCost": "speed",
+};
+/** Engine mm turned into metres or km/h by a product instead of a division. */
+const SMALL_FACTOR = new Set(["0.001", "0.0036"]);
 
 /** The drawing works in engine metres: these expressions place things, no player reads them. */
 const DRAWING: Readonly<Record<string, readonly string[]>> = {
@@ -190,8 +200,14 @@ function problems(
       if (ts.isConditionalExpression(e)) {
         read(e.whenTrue);
         read(e.whenFalse);
-      } else if (ts.isStringLiteralLike(e)) add(new RegExp(`^${quoted(e.text)}(\\..+)?$`));
-      else if (ts.isTemplateExpression(e))
+      } else if (ts.isIdentifier(e)) {
+        const value = constantOf(e);
+        if (value) read(value);
+      } else if (ts.isStringLiteralLike(e)) {
+        add(new RegExp(`^${quoted(e.text)}(\\..+)?$`));
+        const elsewhere = UNIT_ELSEWHERE[e.text];
+        if (elsewhere) names.add(elsewhere);
+      } else if (ts.isTemplateExpression(e))
         add(
           new RegExp(
             `^${quoted(e.head.text)}${e.templateSpans.map((s) => `.+${quoted(s.literal.text)}`).join("")}(\\..+)?$`,
@@ -223,6 +239,8 @@ function problems(
       const right = ts.isNumericLiteral(n.right) ? n.right.text : "";
       if (op === ts.SyntaxKind.SlashToken && right === "1000" && isEngine(n.left))
         flag(n, "metres made here");
+      if (op === ts.SyntaxKind.AsteriskToken && SMALL_FACTOR.has(right) && isEngine(n.left))
+        flag(n, "metres made here");
       if (
         op === ts.SyntaxKind.PlusToken &&
         ts.isStringLiteralLike(n.right) &&
@@ -239,10 +257,21 @@ function problems(
       const name = calleeName(n);
       if (FORMATTERS.has(name) && n.arguments.some((a) => isEngine(a)))
         flag(n, "an engine value formatted here");
+      // `mm.toFixed(0)`: the value is what the method is called on
+      if (
+        FORMATTERS.has(name) &&
+        ts.isPropertyAccessExpression(n.expression) &&
+        isEngine(n.expression.expression)
+      )
+        flag(n, "an engine value formatted here");
+      // no number shows it while the scale is 1, and it comes out nine times too big with 3
+      if (isHelper(n) && n.arguments.some((a) => some(a, isHelper))) flag(n, "scaled twice");
       const key = n.arguments[0];
       if (TEXT.has(name) && key)
-        for (const a of n.arguments.slice(1))
-          if (ts.isObjectLiteralExpression(a)) checkVars(a, unitNames(key));
+        for (const a of n.arguments.slice(1)) {
+          const vars = ts.isIdentifier(a) ? constantOf(a) : a;
+          if (vars && ts.isObjectLiteralExpression(vars)) checkVars(vars, unitNames(key));
+        }
     }
     // texts worded later: `{ key, vars }` of the advice
     if (
@@ -274,10 +303,22 @@ function problems(
       (ts.isJsxElement(n.parent) || ts.isJsxFragment(n.parent))
     ) {
       const next = n.parent.children[n.parent.children.indexOf(n) + 1];
-      if (next && ts.isJsxText(next) && UNIT_AFTER.test(next.text) && !isShown(n.expression))
+      // the unit as text, or as a literal: `{m}{" m"}`
+      const unit = next && ts.isJsxExpression(next) ? next.expression : next;
+      const after = unit && (ts.isJsxText(unit) || ts.isStringLiteralLike(unit)) ? unit.text : "";
+      if (UNIT_AFTER.test(after) && !isShown(n.expression))
         flag(n.expression, "a number with its unit");
       else if (isEngine(n.expression)) flag(n.expression, "an engine value on the page");
     }
+    if (
+      ts.isJsxAttribute(n) &&
+      SPOKEN.has(text(n.name)) &&
+      n.initializer &&
+      ts.isJsxExpression(n.initializer) &&
+      n.initializer.expression &&
+      isEngine(n.initializer.expression)
+    )
+      flag(n.initializer.expression, "an engine value on the page");
   });
   return [...new Set(out)];
 }
@@ -306,6 +347,11 @@ describe("shown scale (ADR-0058)", () => {
     );
     expect(UNITS.get("ui.position.race")).toEqual(new Set(["m"]));
     expect(UNITS.size).toBeGreaterThan(40);
+  });
+
+  it("the texts whose unit is not next to its number still have both", () => {
+    for (const [key, name] of Object.entries(UNIT_ELSEWHERE))
+      expect(TEXTS[key], key).toContain(`{${name}}`);
   });
 
   it("both languages put a unit after the same placeholders", () => {
@@ -347,6 +393,16 @@ describe("shown scale (ADR-0058)", () => {
     ["Object.assign(v, { kmh: fast })"],
     ["v.kmh = e.speed * 4"],
     ["const s = e.speed * 3.6"],
+    ["const s = x.posMm.toFixed(0)"],
+    ["const s = (x.posMm * 0.001).toFixed(1)"],
+    ["const v = speedAt(t, row) * 0.0036"],
+    ["ui('ui.race.track.metres', { m: metres(toShown(x.posMm)) })"],
+    ["const key = 'ui.position.race'; ui(key, { m: far })"],
+    ["const vars = { m: far }; ui('ui.position.race', vars)"],
+    ["ui('ui.flight.cap.peak', { from: fast, kmh: kmh(w) })"],
+    ["const s = <b>{far}{' m'}</b>"],
+    ["const s = <b title={card.lengthM}>x</b>"],
+    [`const s = <b aria-label={\`\${card.lengthM} metros\`}>x</b>`],
     ["const kmh = (v) => v * 4; ui('ui.flight.cap.dive', { kmh: kmh(e.vMms) })"],
   ])("finds %s", (code) => {
     expect(problems(code, UNITS)).not.toEqual([]);
