@@ -1,12 +1,17 @@
 import {
   drawnLateral,
   drawnMetres,
+  drawRunners,
   type Livery,
   MATERIAL,
   POST_STRIDE,
   POSTS,
   project,
   type RaceCamera,
+  type RunnerDraw,
+  type RunnerDraws,
+  type RunnersPlan,
+  runnerDraws,
   type ShotPlan,
   type TrackMesh,
   type TrackPath,
@@ -17,6 +22,7 @@ import {
 import type { RaceLog } from "@falconess/schema";
 import {
   Buffer,
+  BufferImageSource,
   BufferUsage,
   Container,
   Geometry,
@@ -29,7 +35,9 @@ import {
   TextureSource,
   UniformGroup,
 } from "pixi.js";
+import type { RunnerLook } from "../art/look";
 import { BLANK, type Gpu } from "./gpu";
+import { addRunners, Batch, PICTURE_SIZE, palettesOf, VEIL_SIZE } from "./runners";
 import {
   GROUND_FRAGMENT,
   GROUND_VERTEX,
@@ -40,12 +48,15 @@ import {
   SKY_FRAGMENT,
   SKY_VERTEX,
   TWICE_FRAGMENT,
+  VEIL_FRAGMENT,
+  VEIL_VERTEX,
 } from "./shaders";
+import type { ArtSheet } from "./sheet";
 import type { Spot } from "./spots";
 
-/** Numbers per picture that faces the camera, and how many a frame can hold. */
-const PICTURE_SIZE = 8;
+/** Pictures that face the camera and veils over the ground that a frame can hold. */
 const PICTURES = 1024;
+const VEILS = 768;
 /** Rows of the race between a picture and the one its blur starts from, and how much it keeps. */
 const BEFORE_ROWS = 0.5;
 const SHUTTER = 0.6;
@@ -58,6 +69,7 @@ const programs = {
   sky: () => GlProgram.from({ name: "sky", vertex: SKY_VERTEX, fragment: SKY_FRAGMENT }),
   picture: () =>
     GlProgram.from({ name: "picture", vertex: PICTURE_VERTEX, fragment: PICTURE_FRAGMENT }),
+  veil: () => GlProgram.from({ name: "veil", vertex: VEIL_VERTEX, fragment: VEIL_FRAGMENT }),
   twice: () => GlProgram.from({ name: "twice", vertex: SKY_VERTEX, fragment: TWICE_FRAGMENT }),
 };
 
@@ -70,12 +82,30 @@ const solid = (depth: boolean): State => {
   state.depthMask = depth;
   return state;
 };
+/** Over what is already there, which hides it but is never hidden by it. */
+const veiled = (): State => {
+  const state = solid(true);
+  state.depthMask = false;
+  state.blend = true;
+  return state;
+};
 const vertices = (data: Float32Array, moves = false): Buffer =>
   new Buffer({
     data,
     usage: BufferUsage.VERTEX | BufferUsage.COPY_DST | (moves ? 0 : BufferUsage.STATIC),
   });
+/** Groups of four numbers per picture, one after the other in its buffer. */
+const instanced = (buffer: Buffer, size: number, names: readonly string[]) =>
+  Object.fromEntries(
+    names.map((name, i) => [
+      name,
+      { buffer, format: "float32x4" as const, stride: size * 4, offset: i * 16, instance: true },
+    ]),
+  );
 const colour = (hex: string): number => Number.parseInt(hex.replace("#", ""), 16);
+
+/** The race drawn with the art of the package: its sheet on the video card, and who wears what. */
+export type SceneArt = { readonly sheet: ArtSheet; readonly looks: readonly RunnerLook[] };
 
 /**
  * The pixel race on the video card, for one race: the course of `trackMesh` in one draw, the posts
@@ -98,19 +128,52 @@ export class TrackScene {
     uF: vec4(),
   });
   readonly #ground = new UniformGroup({ uMove: vec4(), uLine: vec4() });
-  readonly #pictures = new Float32Array(PICTURES * PICTURE_SIZE);
-  readonly #pictureBuffer = vertices(this.#pictures, true);
+  readonly #pictures = new Batch(PICTURES, PICTURE_SIZE);
+  readonly #pictureBuffer = vertices(this.#pictures.data, true);
   readonly #pictureGeometry: Geometry;
+  readonly #veils = new Batch(VEILS, VEIL_SIZE);
+  readonly #veilBuffer = vertices(this.#veils.data, true);
+  readonly #veilGeometry: Geometry;
+  readonly #art: SceneArt | null;
+  readonly #palettes: BufferImageSource;
+  /** Without art, the sheet of the runners is one px of nothing. */
+  readonly #noSheet: BufferImageSource | null;
   readonly #liveries: readonly (readonly [number, number])[];
   readonly #twiceShader: Shader;
   #sheet: RenderTarget;
-  #count = 0;
+  #draws: { plan: RunnersPlan; out: RunnerDraws } | null = null;
 
-  constructor(gpu: Gpu, log: RaceLog, path: TrackPath, liveries: readonly Livery[]) {
+  constructor(
+    gpu: Gpu,
+    log: RaceLog,
+    path: TrackPath,
+    liveries: readonly Livery[],
+    art: SceneArt | null = null,
+  ) {
     this.#gpu = gpu;
     this.#path = path;
     this.#mesh = trackMesh(log.geometry, path);
     this.#liveries = liveries.map((l) => [colour(l.primary), colour(l.secondary)]);
+    this.#art = art;
+    const colours = art && palettesOf(art.sheet.art.sheets, art.looks);
+    this.#palettes = new BufferImageSource({
+      resource: colours?.data ?? new Uint8Array(16),
+      width: colours?.width ?? 4,
+      height: colours?.height ?? 1,
+      format: "rgba8unorm",
+      alphaMode: "no-premultiply-alpha",
+      scaleMode: "nearest",
+    });
+    this.#noSheet = art
+      ? null
+      : new BufferImageSource({
+          resource: new Uint8Array(4),
+          width: 4,
+          height: 1,
+          format: "r8unorm",
+          alphaMode: "no-premultiply-alpha",
+          scaleMode: "nearest",
+        });
     // nobody asks where the pictures are: without this Pixi would measure them
     this.#root.boundsArea = new Rectangle(0, 0, 4096, 4096);
     this.#twice.boundsArea = this.#root.boundsArea;
@@ -136,30 +199,24 @@ export class TrackScene {
       },
       indexBuffer: indices,
     });
-    this.#pictureGeometry = new Geometry({
-      attributes: {
-        aCorner: {
-          buffer: vertices(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1])),
-          format: "float32x2",
+    const many = (buffer: Buffer, size: number, names: readonly string[]) =>
+      new Geometry({
+        attributes: {
+          aCorner: {
+            buffer: vertices(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1])),
+            format: "float32x2",
+          },
+          ...instanced(buffer, size, names),
         },
-        aBox: {
-          buffer: this.#pictureBuffer,
-          format: "float32x4",
-          stride: PICTURE_SIZE * 4,
-          offset: 0,
-          instance: true,
-        },
-        aLook: {
-          buffer: this.#pictureBuffer,
-          format: "float32x4",
-          stride: PICTURE_SIZE * 4,
-          offset: 16,
-          instance: true,
-        },
-      },
-      indexBuffer: new Uint16Array([0, 1, 2, 0, 2, 3]),
-      instanceCount: 0,
-    });
+        indexBuffer: new Uint16Array([0, 1, 2, 0, 2, 3]),
+        instanceCount: 0,
+      });
+    this.#pictureGeometry = many(this.#pictureBuffer, PICTURE_SIZE, [
+      ...["aBox", "aLook", "aNear", "aFar"],
+    ]);
+    this.#veilGeometry = many(this.#veilBuffer, VEIL_SIZE, [
+      ...["aTop", "aBottom", "aDeep", "aTone"],
+    ]);
     const cover = () =>
       new Geometry({
         attributes: {
@@ -170,17 +227,23 @@ export class TrackScene {
         },
       });
     const camera = this.#camera;
-    // the sky goes last: it only paints what nothing covers
-    this.#add(this.#root, this.#pictureGeometry, programs.picture(), { camera }, true);
-    this.#add(this.#root, ground, programs.ground(), { camera, ground: this.#ground }, true);
-    this.#add(this.#root, cover(), programs.sky(), { camera }, true);
+    const drawings = {
+      camera,
+      uRunners: art?.sheet.source ?? (this.#noSheet as TextureSource),
+      uPalettes: this.#palettes,
+    };
+    // the sky only paints what nothing covers, and the veils go over everything
+    this.#add(this.#root, this.#pictureGeometry, programs.picture(), drawings, solid(true));
+    this.#add(this.#root, ground, programs.ground(), { camera, ground: this.#ground }, solid(true));
+    this.#add(this.#root, cover(), programs.sky(), { camera }, solid(true));
+    if (art) this.#add(this.#root, this.#veilGeometry, programs.veil(), drawings, veiled());
     this.#sheet = sheetOf(2, 2);
     this.#twiceShader = this.#add(
       this.#twice,
       cover(),
       programs.twice(),
       { uSheet: this.#sheet.colorTexture },
-      false,
+      solid(false),
     );
   }
 
@@ -189,10 +252,10 @@ export class TrackScene {
     geometry: Geometry,
     glProgram: GlProgram,
     resources: Record<string, UniformGroup | TextureSource>,
-    depth: boolean,
+    state: State,
   ): Shader {
     const shader = new Shader({ glProgram, resources });
-    const mesh = new Mesh({ geometry, shader, state: solid(depth) });
+    const mesh = new Mesh({ geometry, shader, state });
     this.#parts.push(mesh);
     to.addChild(mesh);
     return shader;
@@ -209,32 +272,53 @@ export class TrackScene {
     dropSheet(old);
   }
 
-  draw(plan: ShotPlan, cam: RaceCamera, row: number, spots: readonly Spot[]): void {
+  /** The picture of a row. With art it says how each runner was drawn, until the next one. */
+  draw(
+    plan: ShotPlan,
+    cam: RaceCamera,
+    row: number,
+    spots: readonly Spot[],
+    crew: RunnersPlan | null = null,
+  ): readonly RunnerDraw[] {
     const { renderer, gl } = this.#gpu;
     // drawing on a lost context only leaves half-made programs behind
-    if (gl.isContextLost()) return;
-    this.#count = 0;
+    if (gl.isContextLost()) return [];
+    const pictures = this.#pictures;
+    const veils = this.#veils;
+    pictures.count = 0;
+    veils.count = 0;
     this.#posts(cam);
-    this.#runners(plan, cam, row, spots);
+    if (crew === null) this.#pins(plan, cam, row, spots);
     this.#move(plan, row);
-    this.#pictureGeometry.instanceCount = this.#count;
-    this.#pictureBuffer.update(Math.max(1, this.#count) * PICTURE_SIZE * 4);
+    if (cam.punch)
+      for (let i = 0; i < pictures.count * PICTURE_SIZE; i += PICTURE_SIZE)
+        for (let k = i; k < i + 4; k++) pictures.data[k] = Math.round((pictures.data[k] ?? 0) / 2);
+    const drawn = crew === null ? [] : this.#runners(plan, cam, row, crew);
+    this.#pictureGeometry.instanceCount = pictures.count;
+    this.#pictureBuffer.update(Math.max(1, pictures.count) * PICTURE_SIZE * 4);
+    this.#veilGeometry.instanceCount = veils.count;
+    this.#veilBuffer.update(Math.max(1, veils.count) * VEIL_SIZE * 4);
     if (!cam.punch) {
       this.#look(cam, renderer.width, renderer.height, 1);
       renderer.render(this.#root);
-      return;
+      return drawn;
     }
-    for (let i = 0; i < this.#count * PICTURE_SIZE; i += PICTURE_SIZE)
-      for (let k = i; k < i + 4; k++) this.#pictures[k] = Math.round((this.#pictures[k] ?? 0) / 2);
     this.#look(cam, renderer.width / 2, renderer.height / 2, 2);
     renderer.render({ container: this.#root, target: this.#sheet });
     renderer.render(this.#twice);
+    return drawn;
   }
 
   /** Both pictures once, the close-up too: making its programs at the impact would be a jolt. */
-  warm(plan: ShotPlan, cam: RaceCamera, row: number, spots: readonly Spot[]): void {
-    this.draw(plan, { ...cam, punch: true }, row, spots);
-    this.draw(plan, { ...cam, punch: false }, row, spots);
+  warm(
+    plan: ShotPlan,
+    cam: RaceCamera,
+    row: number,
+    spots: readonly Spot[],
+    crew: RunnersPlan | null = null,
+  ): void {
+    this.draw(plan, { ...cam, punch: true }, row, spots, crew);
+    this.draw(plan, { ...cam, punch: false }, row, spots, crew);
   }
 
   /** Nothing was drawn: one px of the sky still has the colour it is cleared with. Right after `draw`. */
@@ -254,6 +338,11 @@ export class TrackScene {
       geometry.destroy(true);
       shader?.destroy();
     }
+    if (this.#art === null) {
+      this.#veilGeometry.destroy(true);
+      this.#noSheet?.destroy();
+    }
+    this.#palettes.destroy();
     dropSheet(this.#sheet);
     this.#root.destroy();
     this.#twice.destroy();
@@ -298,11 +387,9 @@ export class TrackScene {
     a: number,
     b: number,
   ): void {
-    if (this.#count >= PICTURES) return;
     const { renderer } = this.#gpu;
     if (x > renderer.width || y > renderer.height || x + width < 0 || y + height < 0) return;
-    this.#pictures.set([x, y, width, height, depth, kind, a, b], this.#count * PICTURE_SIZE);
-    this.#count++;
+    this.#pictures.add(x, y, width, height, depth, kind, a, b);
   }
 
   #posts(cam: RaceCamera): void {
@@ -328,7 +415,36 @@ export class TrackScene {
       }
   }
 
-  #runners(plan: ShotPlan, cam: RaceCamera, row: number, spots: readonly Spot[]): void {
+  /** The eight with their drawings. The close-up asks for them in its own px: half as many. */
+  #runners(plan: ShotPlan, cam: RaceCamera, row: number, crew: RunnersPlan): readonly RunnerDraw[] {
+    const art = this.#art;
+    if (art === null) return [];
+    if (this.#draws?.plan !== crew) this.#draws = { plan: crew, out: runnerDraws(crew) };
+    const shrink = cam.punch ? 2 : 1;
+    const seen = {
+      ...cam,
+      width: cam.width / shrink,
+      height: cam.height / shrink,
+      top: (cam.top ?? 0) / shrink,
+      focal: cam.focal / shrink,
+    };
+    const { list } = drawRunners(crew, seen, row, this.#draws.out);
+    const scene = { path: this.#path, stage: plan.stage, sheets: art.sheet.art.sheets };
+    const shake = [Math.round(cam.shake[0] / shrink), Math.round(cam.shake[1] / shrink)] as const;
+    addRunners(
+      this.#pictures,
+      this.#veils,
+      { ...scene, followed: plan.stage.followed },
+      seen,
+      row,
+      list,
+      shake,
+    );
+    return list;
+  }
+
+  /** The stand-ins, without art: a pin in her colours. */
+  #pins(plan: ShotPlan, cam: RaceCamera, row: number, spots: readonly Spot[]): void {
     for (const { lane, x, y, r, depth } of spots) {
       const [a, b] = this.#liveries[lane] ?? [0x8ea0cf, 0x14193a];
       const w = Math.max(4, Math.round(r * 1.4));

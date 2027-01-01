@@ -98,6 +98,8 @@ export type RunnerDraw = {
   tilt: number;
   /** Corners of the shadow on the ground, x and y by turns. */
   shadow: Float64Array;
+  /** Drawn metres from the camera to each corner. */
+  shadowDepth: Float64Array;
   shadowShown: boolean;
   /** What her wing does, rows since it began and rows it lasts. */
   effect: RunnerEffect;
@@ -255,6 +257,7 @@ export function runnerDraws(plan: RunnersPlan): RunnerDraws {
       step: 0,
       tilt: 0,
       shadow: new Float64Array(8),
+      shadowDepth: new Float64Array(4),
       shadowShown: false,
       effect: "none",
       effectRow: 0,
@@ -748,6 +751,7 @@ function shadowAt(plan: RunnersPlan, cam: RaceCamera, w: Scratch, d: RunnerDraw)
     const y = w.other[1];
     d.shadow[2 * i] = x;
     d.shadow[2 * i + 1] = y;
+    d.shadowDepth[i] = w.other[2];
     if (w.other[2] < 5) d.shadowShown = false;
     left = Math.min(left, x);
     right = Math.max(right, x);

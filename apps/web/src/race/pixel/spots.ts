@@ -3,6 +3,7 @@ import {
   frameOf,
   project,
   type RaceCamera,
+  type RunnerDraw,
   raceStage,
   runnerPoint,
   type ShotPlan,
@@ -67,6 +68,22 @@ export function spotsAt(plan: ShotPlan, cam: RaceCamera, row: number): Spot[] {
     seen.push({ lane, x, y, depth, r: Math.max(3, (2.2 * cam.focal) / depth) });
   }
   return seen.sort((a, b) => b.depth - a.depth);
+}
+
+/** The same, by the box of each drawing: where the bars hang, and what a tap on her hits. */
+export function drawnSpots(
+  spots: readonly Spot[],
+  drawn: readonly RunnerDraw[],
+  cam: RaceCamera,
+): Spot[] {
+  // the close-up's drawings are in px twice as big
+  const px = cam.punch ? 2 : 1;
+  return spots.map((s) => {
+    const d = drawn.find((one) => one.lane === s.lane);
+    const tall = d?.frame[3] ?? 0;
+    // flying or diving, her lowest px is not at her feet
+    return d?.shown ? { ...s, y: (d.y + tall) * px + cam.shake[1], r: (tall * px) / 4 } : s;
+  });
 }
 
 /** The same spots in css px. */
