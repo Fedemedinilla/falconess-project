@@ -320,10 +320,35 @@ test("a runner on the track, the filters, the start again and what the next race
   await expect(page.locator("#c7-vuelo-tarjeta")).toBeVisible();
   await expect(race(page)).toHaveAttribute("data-playing", "false");
   expect(await rowOf(page)).toBe(0);
-  // the speed stays for the next race
+  // another camera is another picture, and it cuts to it; her own eyes do not replace the choice
+  await page.click("#c7-vuelo-salida");
+  await openPaused(page);
+  await expect(page.locator("#c7-camara-seguimiento")).toHaveAttribute("aria-pressed", "true");
+  const seen = () => page.locator("#c7-pista canvas").getAttribute("data-spots");
+  const before = await seen();
+  await page.click("#c7-camara-televisiva");
+  await expect.poll(seen).not.toBe(before);
+  await expect(page.locator("#c7-vuelo [data-cut]")).toHaveCount(1);
+  // her name goes with her at once, also in pause
+  const under = async () => {
+    const at = ((await seen()) ?? "").split(" ").find((spot) => spot.startsWith("6,"));
+    const [, x = 0, y = 0] = (at ?? "").split(",").map(Number);
+    const bars = await page.locator("#c7-barras").boundingBox();
+    if (bars === null) return Number.POSITIVE_INFINITY;
+    return Math.max(Math.abs(bars.x + bars.width / 2 - x), y - bars.y);
+  };
+  await seek(page, 660);
+  for (const camera of ["seguimiento", "televisiva"]) {
+    await page.click(`#c7-camara-${camera}`);
+    await expect.poll(under, camera).toBeLessThan(3);
+  }
+  await page.click("#c7-vista-fpv");
+  await expect(page.locator("#c7-camara-televisiva")).toHaveAttribute("aria-pressed", "false");
+  // the speed and the camera stay for the next race
   await page.reload();
   await page.click("#c7-vuelo-salida");
   await openPaused(page);
+  await expect(page.locator("#c7-camara-televisiva")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#c7-vuelo-x2")).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -502,6 +527,8 @@ test("with reduced motion nothing slides, and no slow motion is offered", async 
   await page.click("#c7-vuelo-salida");
   await openPaused(page);
   await expect(page.locator("#c7-vuelo-lenta")).toHaveCount(0);
+  // nor the camera that cuts
+  await expect(page.locator("#c7-camara-televisiva")).toHaveCount(0);
   await seek(page, 704);
   await page.click("#c7-seguir-c2");
   await expect(page.locator("#c7-vuelo [data-cut]")).toHaveCount(0);

@@ -59,15 +59,24 @@ se dibuja solo donde el registro ya marca un bloqueo o una pasada; qué evento s
 
 ## 4. La cámara
 
-| Momento               | Plano                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Toma aérea            | Alta, con cerca de 1 km de pista y su curva; dura 1 a 2 s y baja a la persecución                            |
-| Carrera en general    | Costado en diagonal, desde arriba, con los 80 m de ancho a la vista; se desliza según persiga o vaya primera |
-| Despegue y duelo      | Cercano, 48 a 60 m dibujados a lo ancho; la rival pasada queda al lado                                       |
-| Vuelo                 | Sube hasta 34° para mostrar el ala abierta                                                                   |
-| Picada e impacto      | Seguimiento corto, y ×2 en el impacto                                                                        |
-| Meta                  | Fijo y sin giro, con foto de llegada si hace falta                                                           |
-| Recta final, desde E7 | Tres cuartos de frente                                                                                       |
+Hay tres, las eligió el dueño el 2027-01-01 sobre doce capturas y cuatro videos, y se cambian con un botón. Las tres siguen a la
+corredora elegida y la tienen siempre en cuadro. El teléfono parado y el acostado llevan tomas distintas.
+
+| Cámara                | En el suelo                  | En el aire                             | En la acción                                                                      |
+| --------------------- | ---------------------------- | -------------------------------------- | --------------------------------------------------------------------------------- |
+| Seguimiento, acostado | Lejos y baja, de costado     | Baja y mira hacia arriba, con el cielo | La misma: nunca corta                                                             |
+| Seguimiento, parado   | Un poco más cerca y más alta | Igual que acostado                     | Gira hacia el frente en su picada y cuando va primera en la recta final           |
+| Televisiva            | Un dron, alto y lejos        | La del cielo de Seguimiento            | Se acerca: a su lado en el suelo, desde abajo en su despegue, encima en su picada |
+- **La cámara nunca anuncia.** La carrera ya está corrida cuando se ve, y eso sirve para no hacer algo de más (ir al cielo por un
+  vuelo de 3 s, volver al dron para cortar enseguida), nunca para apuntar antes de que pase. Los dos permisos están en `PEEKS`.
+- **La Televisiva corta solo en su despegue y en su picada.** Todo lo demás es un movimiento. Volver del vuelo al dron con un corte
+  giraba el cuadro 45° de golpe y era lo único que rompía la vista (dueño, 2027-01-01): mientras ella vuela, la calma es el cielo.
+- **No es solo de ella.** Con el dron entran de cinco a ocho corredoras; cuando no pasa nada por 7 s se acerca igual, así que
+  acercarse no quiere decir que viene algo.
+- Con movimiento reducido queda Seguimiento, sin sacudida.
+
+Lo que sigue vale para las tres:
+
 - **Al salir de una picada, ella se adelanta en la pantalla** y la cámara la alcanza. Cuánto se escapa es de cada picada (§6): 30 px
   Peregrina, 14 Cernícala y 6 Caracara [MUESTRA].
 - **Siempre de izquierda a derecha.** No se espeja: el mechón de Peregrina cambiaría de lado.
@@ -79,7 +88,7 @@ se dibuja solo donde el registro ya marca un bloqueo o una pasada; qué evento s
 
 ### La pista y la cámara en el código
 
-Está hecha la parte que no depende de Pixi, va en un PR anterior al que lo suma y ninguna pantalla la usa todavía. Vive en `packages/race-view`, junto al reloj
+Está hecha la parte que no depende de Pixi. Se ve en `/gm/#carrera`, con una pista de relleno. Vive en `packages/race-view`, junto al reloj
 (ADR-0056, decisión 4), porque sale entera del registro y del instante. Usa senos y raíces, que la guarda del reloj prohíbe:
 el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
 
@@ -95,10 +104,14 @@ el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
   persecución dura dos tercios de la carrera, y la que quedaba ahí llegaba a tapar la lente cuando volaba más alto. Las siete
   van del otro lado (`packages/race-view/src/race-stage.ts:28`).
 - **Las lomas se dibujan al 35 % de su pendiente** (`packages/race-view/src/track-path.ts:31`), y la cámara acompaña el suelo.
-- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:225`). La
-  toma aérea sale en la largada y en el primer vuelo largo, con los dos únicos cortes de la carrera; el resto se desliza.
-- **Los 34° son de la línea que va de la cámara a ella.** Como no está en el centro del cuadro, la cámara puede inclinarse más.
-- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:201`). En el clip aprobado seguía con ella.
+- **Las tres cámaras están en `packages/race-view/src/race-shots.ts`** (`shotPlan` y `shotCamera`). Su prueba esconde el futuro:
+  atrasa cada picada de ella cuatro segundos y pide que hasta ese momento el cuadro sea el mismo.
+- **Cada movimiento sale de lo que ya pasó:** es un promedio de las filas anteriores, así que arranca y termina quieto.
+- **La pantalla entera decide la toma** (`frameOf`), no el lugar que dejan los controles: abrirlos no cambia de cámara.
+- **La cámara anterior, la de los primeros clips, sigue en `race-camera.ts`** (`cameraPlan`) y ya no la usa ninguna pantalla. Se
+  adelantaba 0,8 s a la picada. La necesitan las pruebas del dibujo de las corredoras, que supone 56 px fijos; sale cuando ese dibujo
+  pase a las tomas nuevas, donde ella mide entre 36 y 58 px.
+- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta.
 - **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
   dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
   clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas.
@@ -267,6 +280,7 @@ y el resultado suma la clasificación, plegada.
 | Relato para el lector de pantalla           | Igual                                                     |
 | Reiniciar, velocidad, cámara lenta y saltar | En el panel de controles                                  |
 | Resultado                                   | La tarjeta de hoy                                         |
+| Cámara                                      | Seguimiento o Televisiva; queda guardada                  |
 | Primera persona                             | Sigue, con el dibujo de hoy; sacarla pide el sí del dueño |
 
 **Programada en el paso 7c** (propuesta aprobada por el dueño el 2027-01-01), todavía fuera del juego: `apps/web/src/race/full/`.

@@ -198,6 +198,14 @@ export {
 } from "./race-draws.js";
 export { footMetres, footRow, type Gait } from "./race-gait.js";
 export {
+  CAMERA_MODES,
+  type CameraMode,
+  frameOf,
+  type ShotPlan,
+  shotCamera,
+  shotPlan,
+} from "./race-shots.js";
+export {
   BAND_HEIGHT,
   drawnHeight,
   drawnLateral,

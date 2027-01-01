@@ -1,10 +1,11 @@
 import {
-  cameraAt,
-  cameraPlan,
+  frameOf,
   project,
   type RaceCamera,
   raceStage,
   runnerPoint,
+  shotCamera,
+  shotPlan,
   trackPath,
   trackPoint,
 } from "@falconess/race-view";
@@ -12,8 +13,6 @@ import { useImperativeHandle, useLayoutEffect, useMemo, useRef } from "react";
 import type { TrackHandle, TrackProps } from "../../race/full/track";
 import { liveryOf } from "./Face";
 
-/** The buffer the camera was framed on: it grows with the screen. */
-const FRAME = { width: 234, height: 507 };
 /** Edges of the track and of the lanes across it, drawn metres. */
 const ACROSS = [-32, -12, 8, 28, 48] as const;
 /** Drawn metres between two stripes of the track. */
@@ -28,14 +27,14 @@ type Spot = { lane: number; x: number; y: number; r: number; depth: number };
  * drawn with the camera and the stage of race-view. No art of the game: only the harness uses it.
  */
 export function SimpleTrack(props: TrackProps) {
-  const { log, model, labels, clock, focus, reduced, top, bottom, right, handle } = props;
+  const { log, model, labels, clock, focus, camera, top, bottom, right, handle } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const spots = useRef<Spot[]>([]);
   const path = useMemo(() => trackPath(log.geometry), [log]);
   const plan = useMemo(() => {
     const player = log.entries.findIndex((e) => e.falconessId !== null);
-    return cameraPlan(raceStage(model, path, Math.max(0, player), focus), { reduced });
-  }, [log, model, path, focus, reduced]);
+    return shotPlan(raceStage(model, path, Math.max(0, player), focus), camera);
+  }, [log, model, path, focus, camera]);
 
   useImperativeHandle(
     handle,
@@ -67,10 +66,13 @@ export function SimpleTrack(props: TrackProps) {
         cv.width = Math.round(w * dpr);
         cv.height = Math.round(h * dpr);
       }
-      const free = Math.max(160, h - bottom);
-      const wide = Math.max(160, w - right);
-      const k = Math.max(wide / 480, Math.min(wide / FRAME.width, free / FRAME.height));
-      const cam = cameraAt(plan, state, { width: wide / k, height: free / k, top: top / k });
+      const { px: k, wide } = frameOf(w, h);
+      const size = {
+        width: Math.max(160, w - right) / k,
+        height: Math.max(160, h - bottom) / k,
+        top: top / k,
+      };
+      const cam = shotCamera(plan, state, size, wide);
       g.setTransform(dpr * k, 0, 0, dpr * k, cam.shake[0] * dpr * k, cam.shake[1] * dpr * k);
       ground(g, cam, path, w / k, h / k);
       spots.current = [];

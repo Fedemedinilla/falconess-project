@@ -13,8 +13,8 @@ const SCHEMA_SRC = join(process.cwd(), "packages/schema/src");
 /** The presentation clock (ADR-0056, decision 4): the same instant gives the same picture. */
 const CLOCK_SRC = join(process.cwd(), "packages/race-view/src/presentation-clock.ts");
 /** The course, the places and the camera of the pixel view: they draw, so they may turn angles. */
-const PIXEL_VIEW_SRC = ["race-camera.ts", "track-mesh.ts", "race-draws.ts"].map((f) =>
-  join(process.cwd(), "packages/race-view/src", f),
+const PIXEL_VIEW_SRC = ["race-camera.ts", "race-shots.ts", "track-mesh.ts", "race-draws.ts"].map(
+  (f) => join(process.cwd(), "packages/race-view/src", f),
 );
 
 const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [

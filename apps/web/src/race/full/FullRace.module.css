@@ -663,6 +663,12 @@
 .race .seg * + .bt {
   border-left: 1px solid rgb(255 255 255 / 0.13);
 }
+.race .cams {
+  margin-top: 8px;
+}
+.race .cams .bt {
+  font-size: 16px;
+}
 .race .seg .bt[aria-pressed="true"] {
   background: #fff;
 }
