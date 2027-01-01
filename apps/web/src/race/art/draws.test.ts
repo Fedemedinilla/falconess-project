@@ -337,6 +337,34 @@ describe("the runners of the pixel view", () => {
     expect(RUNNER_PX).toMatchObject({ player: 56, followed: 45, rival: 37 });
   });
 
+  it("whoever the player is, she is the big one in the picture, and Peregrina a rival like any", () => {
+    const peregrina = sprint.kits[sprint.player];
+    if (!peregrina) throw new Error("no kit");
+    for (const id of ["peregrina", "caracara", "cernicala"]) {
+      const r = race(id, "sprint", 7100);
+      const rival = (r.player + 1) % 8;
+      const kits = r.kits.map((k, i) => (i === rival ? peregrina : k));
+      // Caracara and Cernícala lack sizes in the package of the Demo: here the rule is what matters
+      const f = film(r, r.player, kits, everySize());
+      const { open } = cameraPlan(f.stage, { reduced: false });
+      // the camera stops past the line and lets her go
+      const line = r.model.tracks[r.player]?.events.find((e) => e.kind === "finish")?.tick ?? 0;
+      let most = 0;
+      for (const { row, draws } of frames(f)) {
+        if (row < 24 || row > line || (open >= 0 && row >= open && row < open + 20.5)) continue;
+        const her = hers(draws.list, r.player);
+        expect(her, `${id} ${row}`).toMatchObject({ shown: true, size: 56 });
+        expect(her.x, `${id} ${row}`).toBeGreaterThan(0);
+        expect(her.x, `${id} ${row}`).toBeLessThan(SIZE.width);
+        // far from the lens, the rule gives her the least of a rival
+        most = Math.max(most, draws.list.filter((d) => d.size < 40).length);
+        const other = hers(draws.list, rival);
+        expect(other.size, `${id} ${row}`).toBeLessThanOrEqual(56);
+      }
+      expect(most, id).toBe(7);
+    }
+  });
+
   it("gives way to the nearest size there is, and counts it", () => {
     const { frames: all, ...rest } = sheets;
     const without = Object.entries(all).filter(([k]) => !k.startsWith("peregrina/low/0"));
