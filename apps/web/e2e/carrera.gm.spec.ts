@@ -235,6 +235,8 @@ test("following, the moments, the dive and her own eyes", async ({ page }) => {
   // a face, in the race: back to Peregrina, with her name for a while
   await page.click("#c7-seguir-c7");
   await expect(race(page)).toHaveAttribute("data-focus", "6");
+  // the picture cuts: once to the moment, once to her
+  await expect(page.locator("#c7-vuelo [data-cut]")).toHaveAttribute("data-cut", "2");
   await expect(page.locator("#c7-barras")).toContainText("Peregrina");
   // her two bars say what «Datos» says, and the thin line how far the race is
   await openPaused(page);
@@ -502,6 +504,7 @@ test("with reduced motion nothing slides, and no slow motion is offered", async 
   await expect(page.locator("#c7-vuelo-lenta")).toHaveCount(0);
   await seek(page, 704);
   await page.click("#c7-seguir-c2");
+  await expect(page.locator("#c7-vuelo [data-cut]")).toHaveCount(0);
   await page.click("#c7-cerrar");
   const moving = await page.evaluate(
     () =>

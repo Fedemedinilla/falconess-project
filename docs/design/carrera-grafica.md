@@ -246,7 +246,9 @@ La vista nueva no pierde nada de lo que hoy da `apps/web/src/race/flight/FlightR
 - Un corte largo entre dos cuadros (pestaña oculta, celular bloqueado) no adelanta la carrera: sigue desde su fila.
 - Los controles se cierran solos a los 4 s, salvo en pausa, en «Momentos», en «Datos», con el dedo en la barra o con el foco del
   teclado adentro.
-- Desde 700 px de ancho **del lugar que le dan**, no de la ventana, los controles van a la derecha y las tarjetas no se estiran.
+- En pausa cada cara va a su lugar entero: a mitad de un cambio una tapaba a otra y no se la podía tocar.
+- Desde 700 px de ancho **del lugar que le dan**, no de la ventana, y con el teléfono acostado, los controles van a la derecha y
+  las tarjetas no se estiran. La pista recibe cuánto tapan (`right`) y la encuadra al lado.
 
 Se prueba en el celular, con la muesca y la barra de abajo, y en la columna de escritorio. Los textos van en `es.json` y en `en.json`.
 Con movimiento reducido no hay destello, sacudida ni cámara lenta.

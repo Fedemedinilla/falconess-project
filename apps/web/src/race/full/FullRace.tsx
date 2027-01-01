@@ -409,7 +409,9 @@ function Race({
           />
         )}
       </button>
-      {cuts > 0 && !reduced && <span key={cuts} className={s.cut} aria-hidden="true" />}
+      {cuts > 0 && !reduced && (
+        <span key={cuts} className={s.cut} data-cut={cuts} aria-hidden="true" />
+      )}
       <p className="visually-hidden" id={`${idPrefix}-ahora`}>
         {ui("ui.race.full.now", { name, place, height: heightText(rowOf(her.band, row)), m: left })}
       </p>
