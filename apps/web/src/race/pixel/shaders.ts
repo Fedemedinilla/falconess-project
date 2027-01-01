@@ -168,7 +168,7 @@ void main(){ if(vKind>4){ ivec2 p=pixel(); int i;
  if(vKind==0){ if(side>.25+.75*q.y) discard; c=q.y>.4&&q.y<.7?WHITE:a; }
  else if(vKind==1){ bool pole=vIn.x<1.; if(!pole&&q.y>.72) discard; c=pole?DARK:abs(q.y-.36)<.1?b:a; }
  else if(vKind==2){ c=mod(floor(q.y*9.),2.)<.5?a:WHITE; }
- else if(vKind==3){ float w=vBox.x*.5,head=vBox.x*.57; vec2 h=vec2(vIn.x-w,vIn.y-head); bool up=length(h)<head;
+ else if(vKind==3){ float w=vBox.x*.5,head=vBox.x*.57; vec2 h=vec2(vIn.x-w,vIn.y-head); bool up=head>length(h);
   vec2 t=vec2(abs(vIn.x-w),vIn.y); bool body=t.y>=head*2.-1.&&(t.y<vBox.y-w||length(vec2(t.x,t.y-vBox.y+w))<w);
   if(!up&&!body) discard; c=up?b:a; bool rim=up?length(h)>head-1.2:t.x>w-1.2||t.y>vBox.y-1.2; if(rim) c=DARK; }
  else { if(length((q-.5)*2.)>1.||((pixel().x+pixel().y)&1)==1) discard; c=vec3(.1,.22,.1); }
