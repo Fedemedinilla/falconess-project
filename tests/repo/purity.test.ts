@@ -13,7 +13,7 @@ const SCHEMA_SRC = join(process.cwd(), "packages/schema/src");
 /** The presentation clock (ADR-0056, decision 4): the same instant gives the same picture. */
 const CLOCK_SRC = join(process.cwd(), "packages/race-view/src/presentation-clock.ts");
 /** The course, the places and the camera of the pixel view: they draw, so they may turn angles. */
-const PIXEL_VIEW_SRC = ["race-camera.ts", "track-mesh.ts"].map((f) =>
+const PIXEL_VIEW_SRC = ["race-camera.ts", "track-mesh.ts", "race-draws.ts"].map((f) =>
   join(process.cwd(), "packages/race-view/src", f),
 );
 
@@ -119,11 +119,12 @@ describe("purity guard", () => {
     expect(violations(files)).toEqual([]);
   });
 
-  it("the course and the camera of the pixel view read no clock, page or chance", () => {
+  it("the course, the camera and the runners of the pixel view read no clock, page or chance", () => {
     const files = [...new Set(PIXEL_VIEW_SRC.flatMap((f) => reached(f)))];
     const names = files.map((f) => f.slice(f.lastIndexOf("/") + 1));
     expect(names).toContain("track-path.ts");
     expect(names).toContain("race-stage.ts");
+    expect(names).toContain("race-gait.ts");
     // sines and roots, whose last bit may differ between engines, cannot reach a result from here
     const drawing = FORBIDDEN.filter(({ why }) => !/exact Math|exponent/.test(why));
     expect(drawing.length).toBe(FORBIDDEN.length - 2);
