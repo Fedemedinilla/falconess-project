@@ -94,10 +94,10 @@ el reloj no la importa, y tiene su propia prueba en `tests/repo/purity.test.ts`.
   persecución dura dos tercios de la carrera, y la que quedaba ahí llegaba a tapar la lente cuando volaba más alto. Las siete
   van del otro lado (`packages/race-view/src/race-stage.ts:28`).
 - **Las lomas se dibujan al 35 % de su pendiente** (`packages/race-view/src/track-path.ts:31`), y la cámara acompaña el suelo.
-- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:221`). La
+- **Las tomas son las de los clips aprobados,** atadas a lo que marca el registro (`packages/race-view/src/race-camera.ts:225`). La
   toma aérea sale en la largada y en el primer vuelo largo, con los dos únicos cortes de la carrera; el resto se desliza.
 - **Los 34° son de la línea que va de la cámara a ella.** Como no está en el centro del cuadro, la cámara puede inclinarse más.
-- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:197`). En el clip aprobado seguía con ella.
+- **Al cruzar la raya, la cámara se frena** pasada la meta y queda quieta (`packages/race-view/src/race-camera.ts:201`). En el clip aprobado seguía con ella.
 - **Lo que se repite cumple la regla de la mitad a ×1 y a ×2.** En las dos carreras de la Demo nadie avanza más de 1,5 m
   dibujados por cuadro. Los postes, cada 24 m, la cumplen hasta ×8 y a 60 cuadros por segundo; las flechas de la valla del
   clip, cada 7,5 m, no la cumplen desde ×4: ahí el dibujo tiene que apagarlas.
@@ -145,23 +145,26 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 ### Las corredoras en el código
 
 La parte que no depende de Pixi está en `packages/race-view`: los pasos en `race-gait.ts` y la lista de dibujos en
-`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:833`) recibe la fila que
+`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:862`) recibe la fila que
 da el reloj y la cámara, y llena una lista con las ocho, de la más lejana a la más cercana: qué dibujo del paquete, en qué píxel,
 con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no se agranda, no se gira ni se espeja.
 
 - **El pie apoyado queda a 0,71 px o menos de donde cayó,** en toda la carrera: es lo que cuesta redondear a píxeles enteros. De un
   cuadro al otro puede correrse hasta 1,38 px, y 0,46 en el cuadro del medio. La fábrica baja ese número mirando el cuadro
   anterior; acá no se puede, porque el mismo instante dejaría de dar la misma imagen.
-- **Los pasos se acomodan a lo que marca el registro** (`packages/race-view/src/race-gait.ts:107`): empuja cada impulso con el pie
+- **Los pasos se acomodan a lo que marca el registro** (`packages/race-view/src/race-gait.ts:110`): empuja cada impulso con el pie
   derecho en su primera fila, cae con el izquierdo en la última, sale del patinazo sobre un pie y cruza la raya en una zancada larga.
-- **Tamaños** (`packages/race-view/src/race-draws.ts:52`; dueño, 2026-12-31 y 2027-01-01), sobre el paquete de 56 px: la jugadora 56,
+- **Tamaños** (`packages/race-view/src/race-draws.ts:53`; dueño, 2026-12-31 y 2027-01-01), sobre el paquete de 56 px: la jugadora 56,
   la rival seguida 45 y las demás entre 37 y 56, según lo lejos que estén. En la toma aérea, 41, 37 y 23 como mínimo. Reemplazan
   a los de §2, que se midieron sobre una figura de 49.
 - **El tamaño que no está en el paquete se cambia por el más cercano y se cuenta** en `missing`. Los tamaños y las vistas se leen del
   paquete: si trae otros, esto no cambia.
+- **En la toma aérea las ocho usan su vista,** que las muestra más de frente (`packages/race-view/src/race-draws.ts:442`). Esa vista no
+  trae las poses del impulso: ahí van las parecidas, la zancada en el aire y el vuelo.
 - **Cuerpo, ala, forma de correr, picada, fuego y paleta llegan sueltos,** una fila por corredora.
-- **Picada es solo la que el registro marca con su empuje.** Quien baja planeando desde la banda más baja, o se cae sin energía, no
-  lleva pose ni estela de picada.
+- **Picada es la que ella decide desde la segunda banda para arriba** (`packages/race-view/src/race-gait.ts:59`), la misma cuenta
+  que hacen hoy los carteles. Si al final le falla el coraje, igual se ve la picada, pero sale sin empuje. Quien baja planeando
+  desde la banda más baja, o se cae sin energía, no lleva pose ni estela de picada.
 
 ## 6. El dibujo
 
