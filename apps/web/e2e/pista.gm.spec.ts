@@ -15,7 +15,7 @@ type Probe = Window & {
   contexts: WebGL2RenderingContext[];
   lost: WEBGL_lose_context | null;
 };
-type Trouble = { bornLost?: number; noWebgl?: boolean; lostAtDraw?: boolean };
+type Trouble = { bornLost?: number; noWebgl?: boolean; slow?: boolean; lostAtDraw?: boolean };
 
 /** Reads each picture in the task that drew it: afterwards its buffer is gone. */
 const watch = (page: Page, trouble: Trouble = {}) =>
@@ -31,6 +31,9 @@ const watch = (page: Page, trouble: Trouble = {}) =>
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args) {
       const kind = String(args[0]);
       if (kind.startsWith("webgl") && wrong.noWebgl) return null;
+      // a browser without a video card says no to who asks for one
+      const options = args[1] as WebGLContextAttributes | undefined;
+      if (kind === "webgl2" && wrong.slow && options?.failIfMajorPerformanceCaveat) return null;
       const made = real.apply(this, args);
       if (kind !== "webgl2" || w.contexts.includes(made as WebGL2RenderingContext)) return made;
       const gl = made as WebGL2RenderingContext;
@@ -202,6 +205,7 @@ test("born lost: the second canvas draws", async ({ page }) => {
 for (const [name, trouble] of [
   ["born lost twice", { bornLost: 2 }],
   ["without WebGL", { noWebgl: true }],
+  ["with WebGL drawn by the processor", { slow: true }],
 ] as const)
   test(`${name}: the drawn view, and the race goes on`, async ({ page }) => {
     await watch(page, trouble);

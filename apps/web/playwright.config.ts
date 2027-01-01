@@ -72,10 +72,21 @@ export default defineConfig({
     ...(dev
       ? []
       : [
+          // the pixel track, with WebGL on the processor. The other pages go without it: on CI it
+          // leaves no time for the races that play, so their race is the drawn view
+          {
+            name: "pista",
+            testMatch: /pista\.gm\.spec\.ts$/,
+            use: { baseURL: GM_URL, launchOptions: { ...launchOptions, args: WEBGL } },
+          },
           {
             name: "gm",
             testMatch: /(^|[/.])gm\.spec\.ts$/,
-            use: { baseURL: GM_URL, launchOptions: { ...launchOptions, args: WEBGL } },
+            testIgnore: /pista\.gm\.spec\.ts$/,
+            use: {
+              baseURL: GM_URL,
+              launchOptions: { ...launchOptions, args: ["--disable-3d-apis"] },
+            },
           },
         ]),
     ...(shots ? [{ name: "shots", testMatch: /shots\.spec\.ts$/ }] : []),

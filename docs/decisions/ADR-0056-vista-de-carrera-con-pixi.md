@@ -113,14 +113,16 @@ velocidad, altura, línea y orden salen de funciones de `packages/race-view/src/
 
 La pista se dibuja con Pixi en `/gm/#carrera` (`apps/web/src/race/pixel/`). Lo que cambió respecto de lo escrito arriba:
 
-- **Un solo lienzo y un solo renderer por sesión** (`apps/web/src/race/pixel/gpu.ts:53`). La carrera lo pone y lo saca; no lo cierra. En WebKitGTK,
+- **Un solo lienzo y un solo renderer por sesión** (`apps/web/src/race/pixel/gpu.ts:55`). La carrera lo pone y lo saca; no lo cierra. En WebKitGTK,
   abrir y cerrar 15 le sacó el contexto a otro lienzo vivo, y con uno solo reusado 40 veces no pasó.
-- **El contexto WebGL 2 lo crea el juego y no Pixi** (`apps/web/src/race/pixel/gpu.ts:57`): Pixi puede seguir con WebGL 1 sin avisar.
+- **El contexto WebGL 2 lo crea el juego y no Pixi** (`apps/web/src/race/pixel/gpu.ts:59`): Pixi puede seguir con WebGL 1 sin avisar.
 - **Pixi 8.24.0 lleva un parche** (`patches/pixi.js@8.24.0.patch`) por dos fallas con el contexto perdido: `init()` no termina nunca si ya está
   perdido, y si se pierde mientras se compilan los programas la imagen vuelve negra. Al cambiar de versión hay que volver a mirar las dos.
 - **El respaldo, con tiempos.** Un contexto perdido tiene 3 s para volver, contados con la página a la vista. Después se prueba con un
   lienzo más, y si tampoco, la vista dibujada. Un píxel testigo dice si la primera imagen, y la que sigue a cada vuelta, salió vacía
   (`apps/web/src/race/pixel/scene.ts:241`).
-- **El reloj interno de Pixi queda parado** (`apps/web/src/race/pixel/gpu.ts:81`): pedía un cuadro todo el tiempo, también sin carrera.
+- **Sin placa de video se pide la vista dibujada** (`failIfMajorPerformanceCaveat`): con WebGL en el procesador la carrera va a los
+  tirones. El Chromium de las pruebas no le hace caso a ese pedido, así que `pista.gm.spec.ts` corre con WebGL y las demás sin.
+- **El reloj interno de Pixi queda parado** (`apps/web/src/race/pixel/gpu.ts:83`): pedía un cuadro todo el tiempo, también sin carrera.
 - **La última imagen se dibuja dos veces** (`apps/web/src/race/pixel/PixelTrack.tsx:87`). En WebKitGTK, con la carrera en pausa quedaba a la vista la anterior.
 - **El código de red de Pixi se saca al compilar** (`apps/web/scripts/pixi-plugin.ts`), y `apps/web/scripts/player-build.test.ts` lo comprueba.

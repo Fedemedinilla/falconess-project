@@ -40,6 +40,8 @@ const OPTIONS: WebGLContextAttributes = {
   premultipliedAlpha: true,
   preserveDrawingBuffer: false,
   powerPreference: "high-performance",
+  // drawn by the processor it would crawl: then the drawn view is the better one
+  failIfMajorPerformanceCaveat: true,
 };
 
 let state: GpuState | undefined;
