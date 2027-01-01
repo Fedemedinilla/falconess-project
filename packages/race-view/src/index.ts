@@ -186,6 +186,18 @@ export {
   type RaceCamera,
 } from "./race-camera.js";
 export {
+  drawRunners,
+  RUNNER_PX,
+  type RunnerDraw,
+  type RunnerDraws,
+  type RunnerEffect,
+  type RunnerKit,
+  type RunnersPlan,
+  runnerDraws,
+  runnersPlan,
+} from "./race-draws.js";
+export { footMetres, footRow, type Gait } from "./race-gait.js";
+export {
   BAND_HEIGHT,
   drawnHeight,
   drawnLateral,

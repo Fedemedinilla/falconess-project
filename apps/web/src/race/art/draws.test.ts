@@ -1,0 +1,376 @@
+import {
+  cameraAt,
+  cameraPlan,
+  clockStateAt,
+  demoRace,
+  drawnHeight,
+  drawnLateral,
+  drawnMetres,
+  drawRunners,
+  flightModel,
+  footMetres,
+  footRow,
+  presentationClock,
+  project,
+  type RaceCamera,
+  RUNNER_PX,
+  type RunnerDraw,
+  type RunnerKit,
+  raceStage,
+  runnerDraws,
+  runnersPlan,
+  trackPath,
+  trackPoint,
+} from "@falconess/race-view";
+import { RaceArtSheets, type RaceEntry } from "@falconess/schema";
+import {
+  CURRENT_RULESET,
+  freezeEntry,
+  generateField,
+  neutralFixtureEntry,
+  simulateRace,
+} from "@falconess/sim";
+import { describe, expect, it } from "vitest";
+import { seasonContent } from "../../content/load";
+import { runnerLook } from "./look";
+import { readPackage } from "./testing/package";
+
+const sheets = RaceArtSheets.parse(readPackage("sheets.json"));
+const content = seasonContent(CURRENT_RULESET.version);
+const engine = { generateField, freezeEntry, neutralFixtureEntry, simulateRace };
+const SIZE = { width: 234, height: 507 };
+/** The drawings of the package, counted in px per unit: 2.8 units stand up. */
+const UNIT = 1 / 2.8;
+
+const wears = ({ falconessId, frameId }: RaceEntry): RunnerKit => {
+  const frame = content.frames.get(frameId);
+  if (!frame) throw new Error(frameId);
+  return runnerLook(sheets, { falconessId, frame });
+};
+
+function race(falconessId: string, course: string, n: number) {
+  const ctx = { ruleset: CURRENT_RULESET, content };
+  const { name, log, player } = demoRace(engine, ctx, falconessId, course, n);
+  const model = flightModel(log);
+  if (!model) throw new Error(name);
+  return { name, model, path: trackPath(log.geometry), player, kits: log.entries.map(wears) };
+}
+type Race = ReturnType<typeof race>;
+const sprint = race("peregrina", "sprint", 7100);
+const races = [
+  sprint,
+  race("peregrina", "sprint", 19028),
+  race("caracara", "open-sky", 1),
+  race("cernicala", "ridge", 2),
+  race("peregrina", "canyon", 4),
+];
+
+/** A race set to be drawn, with one runner followed and the kits and the package one wants. */
+function film(r: Race, followed = r.player, kits = r.kits, pack = sheets) {
+  const stage = raceStage(r.model, r.path, r.player, followed);
+  const shots = cameraPlan(stage, { reduced: false });
+  const plan = runnersPlan(stage, pack, kits, r.player);
+  const clock = presentationClock(r.model, {
+    ...{ lane: followed, playerLane: r.player, skills: [], pace: "normal", speed: 1 },
+    ...{ slow: true, reduced: false },
+  });
+  const draws = runnerDraws(plan);
+  const at = (t: number, out = draws) => {
+    const state = clockStateAt(clock, t);
+    const cam = cameraAt(shots, state, SIZE);
+    return { row: state.row, cam, draws: drawRunners(plan, cam, state.row, out) };
+  };
+  return { stage, plan, clock, at };
+}
+type Film = ReturnType<typeof film>;
+
+/** Every `1 / rate` seconds of the race. */
+function* frames(f: Film, rate = 10) {
+  for (let i = 0; i / rate < f.clock.duration; i++) yield f.at(i / rate);
+}
+const copy = (list: readonly RunnerDraw[]) =>
+  structuredClone(list.map((d) => ({ ...d, shadow: [...d.shadow] })));
+const hers = (list: readonly RunnerDraw[], lane: number) => {
+  const d = list.find((q) => q.lane === lane);
+  if (!d) throw new Error(`no lane ${lane}`);
+  return d;
+};
+
+/** Where footfall `d.step` is on the screen: the drawing must have its foot there. */
+function footOnScreen(f: Film, cam: RaceCamera, row: number, d: RunnerDraw): [number, number] {
+  const { stage } = f;
+  const r = f.plan.runners[d.lane];
+  if (!r) throw new Error("no runner");
+  const here = trackPoint(
+    stage.path,
+    drawnMetres(stage, d.lane, row),
+    drawnLateral(stage, d.lane, row),
+  );
+  const perMetre = cam.focal / project(cam, here.x, here.y, here.z)[2];
+  const out = (sheets.gait.footLateral * d.size * r.tall * UNIT) / perMetre;
+  const across = drawnLateral(stage, d.lane, footRow(r.gait, d.step)) - d.foot * out;
+  const p = trackPoint(stage.path, footMetres(r.gait, d.step), across);
+  const [x, y] = project(cam, p.x, p.y, p.z);
+  return [x, y];
+}
+
+describe("the runners of the pixel view", () => {
+  it("the same instant gives the same list, played, sought or rewound, in a list used or new", () => {
+    const f = film(sprint);
+    const times = Array.from({ length: 140 }, (_, i) => (i * f.clock.duration) / 139);
+    const played = times.map((t) => copy(f.at(t).draws.list));
+    const missing = times.map((t) => f.at(t).draws.missing);
+    expect(Math.max(...missing)).toBeGreaterThan(0);
+    const other = film(sprint);
+    for (let i = 0; i < times.length; i++) {
+      const k = (i * 89 + 31) % times.length;
+      const t = times[k] ?? 0;
+      expect(copy(other.at(t).draws.list)).toEqual(played[k]);
+      expect(other.at(t).draws.missing).toBe(missing[k]);
+      expect(copy(other.at(t, runnerDraws(other.plan)).draws.list)).toEqual(played[k]);
+    }
+  });
+
+  it("writes in the list it is given, without making another", () => {
+    const f = film(sprint);
+    const out = runnerDraws(f.plan);
+    const before = [...out.list].sort((a, b) => a.lane - b.lane);
+    const shadows = before.map((d) => d.shadow);
+    for (const t of [1, 20, 46, 60]) expect(f.at(t, out).draws).toBe(out);
+    const after = [...out.list].sort((a, b) => a.lane - b.lane);
+    after.forEach((d, i) => {
+      expect(d).toBe(before[i]);
+      expect(d.shadow).toBe(shadows[i]);
+    });
+  });
+
+  it("every drawing is one of the package, and the farthest goes first", () => {
+    for (const r of races) {
+      const f = film(r);
+      for (const { row, draws } of frames(f, 15)) {
+        const { list } = draws;
+        expect(new Set(list.map((d) => d.lane)).size).toBe(8);
+        list.forEach((d, i) => {
+          const what = `${r.name} ${row} lane ${d.lane} ${d.pose}${d.index}`;
+          if (i > 0 && d.depth > (list[i - 1]?.depth ?? 0)) expect.fail(`order: ${what}`);
+          if (!d.shown) return;
+          const body = sheets.frames[`${d.kit.body}/${d.view}/${d.tier}`];
+          if (body?.[d.pose]?.[d.index] !== d.frame) expect.fail(what);
+          if (!Number.isInteger(d.x) || !Number.isInteger(d.y)) expect.fail(`px: ${what}`);
+        });
+      }
+    }
+  });
+
+  it("a foot on the ground stays where it fell", () => {
+    let planted = 0;
+    let worst = 0;
+    for (const r of races) {
+      const f = film(r);
+      for (const { row, cam, draws } of frames(f, 15))
+        for (const d of draws.list) {
+          if (!d.shown || d.foot === 0) continue;
+          planted++;
+          const [x, y] = footOnScreen(f, cam, row, d);
+          const ball = d.foot < 0 ? 8 : 10;
+          const dx = d.x + (d.frame[ball] ?? 0) / sheets.points.scale - x;
+          const dy = d.y + (d.frame[ball + 1] ?? 0) / sheets.points.scale - y;
+          worst = Math.max(worst, Math.sqrt(dx * dx + dy * dy));
+        }
+    }
+    expect(planted).toBeGreaterThan(5000);
+    // half a px each way: what rounding to whole px costs, and nothing else
+    expect(worst).toBeLessThan(Math.SQRT1_2 + 1e-6);
+  });
+
+  it("a hop is a low flight that goes forward, not a jump", () => {
+    const f = film(sprint);
+    const lane = sprint.player;
+    const hops = sprint.model.tracks[lane]?.hops ?? [];
+    expect(hops.length).toBe(4);
+    for (const [from] of hops) {
+      const seen: string[] = [];
+      const high: number[] = [];
+      for (let k = -0.5; k < 8.95; k += 0.1) {
+        const row = from + k;
+        const cam = cameraAt(cameraPlan(f.stage, { reduced: false }), { ...STILL, row }, SIZE);
+        const d = hers(drawRunners(f.plan, cam, row, runnerDraws(f.plan)).list, lane);
+        seen.push(d.pose);
+        if (k >= 0) expect(d.effect).toBe("hop");
+        if (!d.pose.startsWith("dash")) continue;
+        const p = trackPoint(
+          f.stage.path,
+          drawnMetres(f.stage, lane, row),
+          drawnLateral(f.stage, lane, row),
+        );
+        const [, y, depth] = project(cam, p.x, p.y, p.z);
+        high.push(((y - d.y - (d.frame[5] ?? 0) / sheets.points.scale) * depth) / cam.focal);
+      }
+      expect(seen[0]).toBe("pR");
+      expect([...new Set(seen)].map((p) => p.replace(/^dash.*/, "dash"))).toEqual(
+        expect.arrayContaining(["pR", "ign", "dash", "settle", "tL"]),
+      );
+      expect(high.length).toBeGreaterThan(40);
+      // her soles: never over a third of her height, and flat for most of the way
+      expect(Math.max(...high)).toBeLessThan(2.9);
+      expect(high.filter((h) => h > 1.2).length / high.length).toBeGreaterThan(0.8);
+    }
+  });
+
+  it("draws the player at 56 px, a rival at 45 when followed and never under 37", () => {
+    const rival = (sprint.player + 1) % 8;
+    const sizes = sheets.tiers.map((t) => t * sheets.size);
+    const nearest = (px: number) =>
+      sizes.reduce((a, b) => (Math.abs(Math.log(px / b)) < Math.abs(Math.log(px / a)) ? b : a));
+    for (const r of races.slice(0, 3))
+      for (const followed of [r.player, rival]) {
+        const f = film(r, followed);
+        for (const { row, cam, draws } of frames(f)) {
+          // not in an open shot, where everyone is smaller
+          if (row < 24 || (drawnHeight(f.stage, followed, row) > 1 && followed === r.player))
+            continue;
+          for (const d of draws.list) {
+            if (!d.shown || d.sizeMissing) continue;
+            const mine = followed === r.player ? 56 : 45;
+            // seen as far as she is, she would stand 2.8 units of 2.3 m, drawn for 49 px
+            const far = (2.8 * 2.3 * (56 / 49) * cam.focal) / d.depth;
+            const want =
+              d.lane === r.player
+                ? 56
+                : d.lane === followed
+                  ? 45
+                  : Math.min(Math.max(far, 37), mine);
+            if (d.size !== nearest(want)) expect.fail(`${r.name} ${row} ${d.lane}: ${d.size}`);
+          }
+        }
+      }
+    expect(RUNNER_PX).toMatchObject({ player: 56, followed: 45, rival: 37 });
+  });
+
+  it("gives way to the nearest size there is, and counts it", () => {
+    const { frames: all, ...rest } = sheets;
+    const without = Object.entries(all).filter(([k]) => !k.startsWith("peregrina/low/0"));
+    const poor = { ...rest, frames: Object.fromEntries(without) };
+    const full = film(sprint).at(10);
+    expect(hers(full.draws.list, sprint.player)).toMatchObject({ tier: 0, sizeMissing: false });
+    const less = film(sprint, sprint.player, sprint.kits, poor).at(10);
+    expect(hers(less.draws.list, sprint.player)).toMatchObject({ tier: 1, sizeMissing: true });
+    expect(less.draws.missing).toBe(full.draws.missing + 1);
+  });
+
+  it("takes the sizes the package brings, not the ones of today", () => {
+    // the open shot of the real one lacks sizes: with them, nobody goes without
+    const more = { ...sheets.frames };
+    for (const key of Object.keys(more)) {
+      const [body, view] = key.split("/");
+      const any = more[key];
+      for (let t = 0; t < sheets.tiers.length; t++) if (any) more[`${body}/${view}/${t}`] ??= any;
+    }
+    const whole = film(sprint, sprint.player, sprint.kits, { ...sheets, frames: more });
+    let missing = 0;
+    let lacked = 0;
+    for (const { draws } of frames(whole)) missing += draws.missing;
+    for (const { draws } of frames(film(sprint))) lacked += draws.missing;
+    expect(missing).toBe(0);
+    expect(lacked).toBeGreaterThan(0);
+
+    // other sizes, without the 0.53 the rivals do not use, and a name of its own for each
+    const keep = [0, 1, 2, 4];
+    const fewer = Object.entries(sheets.frames).flatMap(([key, v]) => {
+      const [body, view, tier] = key.split("/");
+      const t = keep.indexOf(Number(tier));
+      return t < 0 ? [] : [[`${body}/${view}/${t}`, v] as const];
+    });
+    const tiers = keep.map((t) => sheets.tiers[t] ?? 0);
+    const pack = { ...sheets, tiers, frames: Object.fromEntries(fewer) };
+    const a = film(sprint).at(40).draws.list;
+    const b = film(sprint, sprint.player, sprint.kits, pack).at(40).draws.list;
+    expect(b.map((d) => d.size)).toEqual(a.map((d) => d.size));
+    expect(b.map((d) => d.frame)).toEqual(a.map((d) => d.frame));
+  });
+
+  it("body, wing, run, dive, fire and palette come apart", () => {
+    const lane = sprint.player;
+    const mine = sprint.kits[lane];
+    if (!mine) throw new Error("no kit");
+    const dressed = (kit: Partial<RunnerKit>) => {
+      const kits = sprint.kits.map((k, i) => (i === lane ? { ...mine, ...kit } : k));
+      return film(sprint, lane, kits);
+    };
+    // each body of the package lives through the whole race, in any wing, run and dive
+    const ids = (table: object) => Object.keys(table);
+    for (const [i, body] of ids(sheets.bodies).entries()) {
+      const pick = (table: object) => ids(table)[i % ids(table).length] ?? "";
+      const [wing, run, dive] = [pick(sheets.drawnWings), pick(sheets.runs), pick(sheets.dives)];
+      const f = dressed({ body, wing, run, dive });
+      for (const { draws } of frames(f, 4)) {
+        const d = hers(draws.list, lane);
+        if (d.shown) expect(d.frame.length).toBeGreaterThan(4);
+      }
+    }
+    // the clothes never move her, and the paint changes nothing else
+    const t = 46;
+    const was = hers(dressed({}).at(t).draws.list, lane);
+    const body = hers(dressed({ body: "caracara", run: "lope" }).at(t).draws.list, lane);
+    expect([body.depth, body.effect]).toEqual([was.depth, was.effect]);
+    expect(body.frame).not.toBe(was.frame);
+    const paint = { palette: "caracara", fire: "verde" };
+    const painted = hers(dressed(paint).at(t).draws.list, lane);
+    expect(painted).toEqual({ ...was, kit: { ...mine, ...paint } });
+  });
+
+  it("each dive has its landing and its way out, on whoever wears it", () => {
+    const burns: number[] = [];
+    for (const [id, look] of Object.entries(sheets.looks)) {
+      const kit = { ...look, palette: look.body };
+      const kits = sprint.kits.map((k, i) => (i === sprint.player ? kit : k));
+      const seen = new Set<string>();
+      const long: number[] = [];
+      for (const { draws } of frames(film(sprint, sprint.player, kits), 30)) {
+        const d = hers(draws.list, sprint.player);
+        if (d.effect === "dive") expect(d.tilt).toBeLessThan(0);
+        if (d.effect === "surge") {
+          expect(d.kit.dive).toBe(look.dive);
+          long.push(d.flameLength / d.size / (sheets.drawnWings[look.wing]?.flame[0] ?? 1));
+        }
+        if (["lunge", "stomp", "point", "skid"].includes(d.pose)) seen.add(d.pose);
+      }
+      expect([...seen], id).toEqual([sheets.dives[look.dive]?.landing]);
+      burns.push(Math.max(...long));
+    }
+    const [peregrina = 0, ...others] = burns;
+    expect(others.length).toBe(2);
+    expect(peregrina).toBeGreaterThan(Math.max(...others));
+  });
+
+  it("who comes down from the lowest band does not dive", () => {
+    const low = races[2];
+    if (!low) throw new Error("no race");
+    const events = low.model.tracks[low.player]?.events ?? [];
+    expect(events.some((e) => e.kind === "touchdown" && e.cause === "plan")).toBe(true);
+    expect(events.some((e) => e.kind === "dive")).toBe(false);
+    for (const { draws } of frames(film(low), 30)) {
+      const d = hers(draws.list, low.player);
+      if (d.pose === "stoop" || d.effect === "dive" || d.effect === "surge") expect.fail(d.pose);
+    }
+  });
+
+  it("says who is out of the picture, and draws nothing burning on who only runs", () => {
+    const f = film(sprint);
+    let out = 0;
+    for (const { row, draws } of frames(f))
+      for (const d of draws.list) {
+        const [, , w = 0, h = 0] = d.frame;
+        const inside = d.x < 234 && d.x + w > 0 && d.y < 507 && d.y + h > 0;
+        if (d.shown) expect(inside).toBe(true);
+        else out++;
+        if (d.effect === "none") expect(d.flameLength).toBe(0);
+        if (!d.shown || drawnHeight(f.stage, d.lane, row) > 1) continue;
+        expect(["none", "hop", "surge"]).toContain(d.effect);
+      }
+    expect(out).toBeGreaterThan(50);
+  });
+});
+
+/** An instant without pause nor shake. */
+const STILL = { slow: false, skill: null, impact: false, shake: 0, shakeAmp: 0 };
