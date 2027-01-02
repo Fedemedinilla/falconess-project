@@ -1,8 +1,9 @@
 /**
  * The entry of the game-master build (`vite.config.ts` puts it in place of `src/main.tsx`): the
  * creator of Falconess at `#creador`, their race table at `#mesa`, the frame meter at `#medir`, the
- * full-screen race at `#carrera`, the game anywhere else. The players' build never reads this folder
- * nor `gm/fps/` and `gm/carrera/`, so nothing in them can change a byte of it (`scripts/player-build.test.ts`).
+ * full-screen race at `#carrera`, the game anywhere else. The players' builds never read this
+ * folder nor `gm/fps/`; the site's one does read `gm/carrera/`, for its trial, and what the game
+ * starts with carries nothing of it (`scripts/player-build.test.ts`).
  */
 import "../../styles/tokens.css";
 import "../../styles/global.css";

@@ -1,6 +1,6 @@
 /**
  * The entry of the private page (`vite build --mode arte`): the full-screen race alone, with the
- * runners' art that no published page may carry yet (ADR-0057 §6), and the frame meter for it.
+ * runners' art, which the site only brings behind its trial (ADR-0057 §6), and the frame meter for it.
  */
 import "../../styles/tokens.css";
 import "../../styles/global.css";

@@ -195,3 +195,19 @@ El punto 6 pide que lo provisorio se vea en una página privada. Así se hace, y
 - **Las pruebas** (`apps/web/scripts/player-build.test.ts`) exigen que la privada lo lleve, que las demás no y que ningún
   workflow la arme. Los e2e del proyecto `pista` sí la arman, para probarla, y no la publican.
 - **La huella `pixels` del manifiesto** es el SHA-256 de «(alto, ancho)» seguido de los índices. El juego la calcula igual.
+
+## Nota del 2027-01-02: el botón de prueba, hecho
+
+Cumple la nota «El botón de prueba» del 2026-12-31. El paquete sigue provisorio.
+
+- **Dónde se ve:** la pantalla de título de la demo tiene «Carrera nueva (prueba)» (`apps/web/src/mobile/TitleScreen.tsx`). Abre
+  `?prueba=carrera` (`apps/web/src/main.tsx`), con un aviso de que el arte es provisional y un enlace para volver al juego,
+  que queda aunque la carrera falle
+  (`apps/web/src/gm/carrera/trial.tsx`). No lee ni guarda la partida. Si el archivo no baja, vuelve al juego.
+- **Qué baja:** la carrera nueva, su arte y Pixi van en archivos aparte, que se piden recién al abrir la prueba.
+- **Dónde no está:** `/gm/` y la página de un solo archivo siguen sin el paquete (`WITH_ART`,
+  `apps/web/scripts/race-art-plugin.ts`).
+- **El control nuevo:** `PROVISIONAL_ART_IN_APP` ya no existe. Su lugar lo toma `PROVISIONAL_ART_READER`
+  (`apps/web/src/race/art/testing/package.ts`): mientras el paquete sea provisorio, un solo módulo puede leerlo. Y
+  `apps/web/scripts/player-build.test.ts` exige que nada de lo que el juego carga, al abrir o después, llegue
+  al arte sin pasar por la prueba.

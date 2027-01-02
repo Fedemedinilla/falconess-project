@@ -10,7 +10,7 @@ import { PixelTrack, useArt, useGpu } from "../../race/pixel/PixelTrack";
 import { liveryOf, SimpleFace } from "./Face";
 import { SimpleTrack } from "./SimpleTrack";
 
-/** This build brings the runners' art: only the private page does (`scripts/race-art-plugin.ts`). */
+/** This build brings the runners' art: the site's trial and the private page do (`scripts/race-art-plugin.ts`). */
 export const HAS_ART = raceArt !== null;
 
 /**
