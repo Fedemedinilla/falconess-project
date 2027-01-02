@@ -4,6 +4,7 @@
  */
 import { PHASES, type PhaseName } from "@falconess/race-view";
 import type { RaceGeometry, SegmentType } from "@falconess/schema";
+import { shownMm } from "../text/shown";
 
 export type TrackSegment = {
   readonly index: number;
@@ -28,15 +29,16 @@ export type TrackLayout = {
   readonly phases: readonly TrackPhase[];
   /** Where the 60 m sprint reserve starts (spec 2); null on a course shorter than 60 m. */
   readonly reserve: { readonly mm: number; readonly at: number } | null;
-  /** Distance marks (mm), from 0 to the finish. */
+  /** Distance marks (mm), from 0 to the finish, round in the metres the player reads (ADR-0058). */
   readonly scale: readonly { readonly mm: number; readonly at: number }[];
 };
 
-const SCALE_STEPS_M = [50, 100, 200, 250, 500, 1000, 2000] as const;
+/** Steps of the whole-course scale, in shown metres. */
+const SCALE_STEPS_M = [50, 100, 200, 250, 500, 1000, 2000, 5000] as const;
 
-/** The smallest round step that gives at most `maxMarks` intervals. */
+/** The smallest round step, in shown metres, that gives at most `maxMarks` intervals. */
 export function scaleStepM(lengthMm: number, maxMarks: number): number {
-  for (const step of SCALE_STEPS_M) if (lengthMm <= step * 1000 * maxMarks) return step;
+  for (const step of SCALE_STEPS_M) if (lengthMm <= shownMm(step) * maxMarks) return step;
   return SCALE_STEPS_M[SCALE_STEPS_M.length - 1] ?? 1000;
 }
 
@@ -133,22 +135,23 @@ export function packWindow(
   return b - width < 0 ? { a: 0, b: width, span: wanted } : { a: b - width, b, span: wanted };
 }
 
-const TICK_STEPS_M = [10, 20, 25, 50, 100, 200, 250, 500, 1000] as const;
+/** Steps of the lanes' marks, in shown metres. */
+const TICK_STEPS_M = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000] as const;
 
-/** A round distance step (mm) giving at most `maxTicks` marks over `spanMm`. */
+/** A step (mm) that reads as a round distance, giving at most `maxTicks` marks over `spanMm`. */
 export function tickStepMm(spanMm: number, maxTicks: number): number {
   for (const step of TICK_STEPS_M)
-    if (spanMm <= step * 1000 * Math.max(1, maxTicks)) return step * 1000;
-  return (TICK_STEPS_M[TICK_STEPS_M.length - 1] ?? 1000) * 1000;
+    if (spanMm <= shownMm(step) * Math.max(1, maxTicks)) return shownMm(step);
+  return shownMm(TICK_STEPS_M[TICK_STEPS_M.length - 1] ?? 1000);
 }
 
 export function trackLayout(geometry: RaceGeometry, maxMarks = 6): TrackLayout {
   const L = Math.max(1, geometry.lengthMm);
   const at = (mm: number) => Math.max(0, Math.min(1, mm / L));
   const bounds = [0, geometry.startEndMm, geometry.finalStartMm, geometry.lengthMm];
-  const stepMm = scaleStepM(L, maxMarks) * 1000;
+  const stepMm = shownMm(scaleStepM(L, maxMarks));
   const scale: { mm: number; at: number }[] = [];
-  for (let mm = 0; mm < L; mm += stepMm) scale.push({ mm, at: at(mm) });
+  for (let k = 0; k * stepMm < L; k++) scale.push({ mm: k * stepMm, at: at(k * stepMm) });
   // the finish is always marked; a mark too close to it gives way
   if (scale.length > 1 && L - (scale[scale.length - 1]?.mm ?? 0) < stepMm / 2) scale.pop();
   scale.push({ mm: L, at: 1 });

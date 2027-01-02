@@ -1,7 +1,7 @@
 # ADR-0058: Los metros y los km/h que ve el jugador van por tres
 
-- Estado: aceptado (dueño, 2026-12-30, card «Sí, y los km/h también por tres»). El momento del cambio (punto 6) y las
-  preguntas abiertas se confirman con el merge de su PR.
+- Estado: aceptado (dueño, 2026-12-30, card «Sí, y los km/h también por tres»). Las preguntas del final
+  las respondió el 2027-01-02.
 - Fecha: 2026-12-30
 - Alcance: los números que muestra `apps/web` y los textos de `packages/content/text`. Este ADR no cambia código.
 - Relacionadas: ADR-0056 (la vista nueva), ADR-0003 D1 (unidades del motor), ADR-0032 (pistas de la v5).
@@ -39,6 +39,12 @@ como tres, y el Sprint de 1200 m se ve de 3600 m. Si el cartel dijera 72 km/h, n
    `toShown`, para lo que ya viene en metros o en m/s. Los números de línea de abajo son los de `0cba950`. La guarda está en
    `tests/repo/shown-scale.test.ts`. El 7b además pasa por `metres` los dos números pelados de «Los cinco dígitos», que en el
    7a siguen igual para no cambiar la pantalla en inglés.
+
+   **Nota del 2027-01-02, con el 7b hecho.** El factor es 3 (`apps/web/src/text/shown.ts:11`). Los dos números pelados llevan
+   separador por `formatInt` y `formatSigned`, porque ya vienen en metros y no en mm. Los pasos de la escala se eligen en metros
+   mostrados y vuelven a mm con `shownMm`, del mismo ayudante (`apps/web/src/race/track.ts`): el Sprint se marca 0, 1000, 2000,
+   3000 y 3600. Entre los consejos cambió una prueba más de las de la lista: la que arma los metros con el registro de una
+   carrera.
 
 ## Por qué ahí
 
@@ -116,15 +122,15 @@ Cuatro detalles para esos PR:
 
 ### Textos con el número escrito
 
-| Clave (línea)                                  | Hoy                 | Queda     |
-| ---------------------------------------------- | ------------------- | --------- |
-| `quirk.hot-head.brief` (200)                   | primeros 300 m      | 900 m     |
-| `skill.last-gasp.brief` (255)                  | +1 m/s              | +3 m/s    |
-| `ui.race.legend.reserve` y `.brief` (815, 816) | últimos 60 m        | 180 m     |
-| `story.peregrina-long.1` (1922)                | 3600 m, tres veces  | ver abajo |
-| `story.peregrina-long-lost.1` (1942)           | faltando 400 m      | ver abajo |
-| `story.peregrina-long-won.1` (1957)            | últimos 100 m       | ver abajo |
-| `ev.boneyard-spare-screw.opt1` (2348)          | a un metro del piso | igual     |
+| Clave (línea)                                  | Hoy                 | Queda    |
+| ---------------------------------------------- | ------------------- | -------- |
+| `quirk.hot-head.brief` (200)                   | primeros 300 m      | 900 m    |
+| `skill.last-gasp.brief` (255)                  | +1 m/s              | +3 m/s   |
+| `ui.race.legend.reserve` y `.brief` (815, 816) | últimos 60 m        | 180 m    |
+| `story.peregrina-long.1` (1922)                | 3600 m, tres veces  | 10.800 m |
+| `story.peregrina-long-lost.1` (1942)           | faltando 400 m      | 1200 m   |
+| `story.peregrina-long-won.1` (1957)            | últimos 100 m       | 300 m    |
+| `ev.boneyard-spare-screw.opt1` (2348)          | a un metro del piso | igual    |
 
 Los demás textos con unidad llevan un hueco (`{m}`, `{kmh}`, `{v}`, `{at}`…) y no se tocan. Los que dicen «cuesta metros» sin
 cifra, tampoco. La clave `ui.flight.meta` (1169) no la usa ningún archivo de `apps/web/src`.
@@ -169,15 +175,18 @@ los e2e, así que las dos últimas salen de leerlas.
 Se suman dos: una del ayudante (1200 m del motor dan «3600 m» y 20 m/s dan «216 km/h») y otra que falla si un archivo de
 `apps/web/src` arma metros o velocidades para mostrar sin pasar por él.
 
-## Preguntas abiertas, para el dueño
+## Las preguntas para el dueño, respondidas
 
-1. **La gran Larga de Peregrina.** El texto dice «Tres mil seiscientos metros: tres veces su Sprint», y el canon dice 3600
-   (`docs/design/canon-peregrina.md:19`). Con la escala nueva, 3600 m es lo que mide el Sprint. Opciones: 10.800 m, que mantiene
+1. **La gran Larga de Peregrina.** Respondida (dueño, vía el Manager, 2027-01-02): 10.800 metros, que mantiene el «tres veces su
+   Sprint»; los 400 y los 100 metros del final pasan a 1200 y 300, también en el canon (`docs/design/canon-peregrina.md:19`, `:24`).
+   Lo que se preguntó: el texto decía «Tres mil seiscientos metros: tres veces su Sprint», y el canon, 3600. Con la escala nueva, 3600 m es lo que mide el Sprint. Opciones: 10.800 m, que mantiene
    el «tres veces», o decirlo sin cifra. Los 400 y los 100 metros del final van con la misma respuesta. Son textos de historia:
    se escriben con la biblia y los aprueba él.
-2. **«Milla».** Es la de 1400 a 1800 m del motor. La Escalera, de 1600, diría 4800 m, que son tres millas. La propuesta es
+2. **«Milla».** Respondida (dueño, vía el Manager, 2027-01-02): los cuatro nombres quedan como están. Es la de
+   1400 a 1800 m del motor. La Escalera, de 1600, diría 4800 m, que son tres millas. La propuesta era
    dejar los cuatro nombres como nombres de categoría.
-3. **Alturas y viento.** Hoy el juego no muestra ninguno en metros ni en km/h: la altura se dice por banda
+3. **Alturas y viento.** Respondida (dueño, vía el Manager, 2027-01-02): no se muestran alturas en metros; se siguen diciendo por
+   banda. Hoy el juego no muestra ninguno en metros ni en km/h: la altura se dice por banda
    (`race/flight/words.ts:32-37`) y las pistas ya no tienen viento (ADR-0007). El registro no trae la altura en metros. Si la vista nueva
    quiere mostrar una, hace falta decidir de dónde sale.
 4. **El ritmo.** Respondida (dueño, 2026-12-30, después de probar los dos en su iPhone): la vista nueva corre a 15 filas por

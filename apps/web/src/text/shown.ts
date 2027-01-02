@@ -8,14 +8,17 @@ import { formatFixed } from "./format";
  *
  * Every function multiplies first and rounds last: 24,4 m of the engine times three are 73 m, not 72.
  */
-export const SHOWN_SCALE = 1;
+export const SHOWN_SCALE = 3;
 
 /** A value in engine metres, m/s or m/s² as the player sees it, still unrounded. */
 export const toShown = (value: number): number => value * SHOWN_SCALE;
 
-/** mm as metres: metres(1234567) = "1.235", metres(1234, 2) = "1,23". */
+/** mm as metres: metres(1200000) = "3600", metres(1234, 2) = "3,70". */
 export const metres = (mm: number, decimals = 0): string =>
   formatFixed(toShown(mm), 1000, decimals);
+
+/** A round distance as the player reads it, in metres, back to engine mm: where a scale puts its marks. */
+export const shownMm = (shownM: number): number => (shownM * 1000) / SHOWN_SCALE;
 
 /** mm as a whole number of metres, for a count that runs every frame or a text that formats it. */
 export const wholeMetres = (mm: number): number => Math.round(toShown(mm) / 1000);

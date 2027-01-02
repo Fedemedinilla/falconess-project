@@ -132,7 +132,7 @@ test("the goal card: the track's profile, its distance class and letters; tap fo
     t("ui.m.track.final"),
   ]);
   await expect(page.locator("#m-pista-distancia")).toHaveText(
-    t("ui.m.track.distance", { distance: t("ui.flight.distance.sprint"), m: 1200 }),
+    t("ui.m.track.distance", { distance: t("ui.flight.distance.sprint"), m: 3600 }),
   );
   await expect(page.locator("#m-pista-hoja-perfil svg polyline")).toHaveCount(2);
   await expect(page.locator("#m-pista-hoja-pide [data-stat]")).toHaveCount(asks.length);

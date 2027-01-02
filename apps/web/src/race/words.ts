@@ -1,7 +1,8 @@
 /**
  * The race told in Spanish: the shared view models of `@falconess/race-view` (events, "why",
  * timeline) worded with `ui.race.*` keys of es.json, numbers in Spanish style. The CLI words the
- * same models in its own lines, so both always show the same facts.
+ * same models in its own lines: the same facts, with its distances and speeds in engine metres while
+ * the page shows them times three (ADR-0058).
  */
 import {
   type Compressed,

@@ -271,7 +271,8 @@ export function LaneChart({ view, clock, mode }: LaneChartProps) {
         if (!tick) return;
         const mm = first + k * step;
         const x = xOf(mm);
-        const visible = mm <= Math.min(L, win.b) && inside(x);
+        // a millimetre of room: a round shown distance may be a third of a mm in the engine's
+        const visible = mm <= Math.min(L, win.b) + 1 && inside(x);
         tick.style.visibility = visible ? "visible" : "hidden";
         if (!visible) return;
         tick.setAttribute("transform", `translate(${x.toFixed(1)} 0)`);
