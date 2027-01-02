@@ -1,7 +1,6 @@
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildField } from "@falconess/race-view";
 import {
   RACE_ART_LIMIT_BYTES,
   RaceArtManifest,
@@ -9,9 +8,10 @@ import {
   type RaceArtView,
   raceArtProblems,
 } from "@falconess/schema";
-import { CURRENT_RULESET, freezeEntry, generateField, neutralFixtureEntry } from "@falconess/sim";
+import { CURRENT_RULESET } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { simContext } from "../../content/load";
+import { DEMO_RACES } from "../demo";
 import { runnerLook } from "./look";
 import {
   ART,
@@ -113,32 +113,9 @@ describe("the two races of the Demo", () => {
       );
   });
 
-  // the recipe of packages/race-view/src/presentation-clock.test.ts
-  it.each([
-    [7100, 12],
-    [19028, 12],
-  ])("demo-sprint-%i: its eight runners have drawings", (n, turn) => {
+  it.each([7100, 19028] as const)("demo-sprint-%i: its eight runners have drawings", (n) => {
     const { content } = ctx;
-    const her = content.getFalconess("peregrina");
-    const unique = [...content.skills.values()].find(
-      (s) => s.uniqueTo === her.id && s.inheritOf === undefined,
-    );
-    const entries = buildField(
-      { generateField, freezeEntry, neutralFixtureEntry },
-      ctx,
-      content.getCourse("sprint"),
-      `demo-sprint-${n}`,
-      {
-        kind: "player",
-        falconessId: her.id,
-        frameId: "shiden",
-        parts: [],
-        skills: [unique?.id ?? "", ...(her.repertoire?.whites ?? []).slice(0, 3)],
-        stats: Math.round((75 + 9 * turn) * 1.1),
-        turn,
-        position: her.preferredPosition,
-      },
-    );
+    const { entries } = DEMO_RACES[n]().log;
     expect(entries).toHaveLength(8);
     for (const e of entries) {
       const frame = content.frames.get(e.frameId);

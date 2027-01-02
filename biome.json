@@ -9,6 +9,7 @@
       "!tests/golden/**/*.json",
       "!apps/cli/src/race/__fixtures__/logs",
       "!apps/web/src/race/art/demo",
+      "!apps/web/src/race/demo/*.json",
       "!docs/design/prototipo",
       "!apps/web/public/historia/index.html"
     ]

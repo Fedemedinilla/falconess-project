@@ -426,16 +426,18 @@ convence, el elenco no se produce.
   - ✅ la pista en 3D, el lugar de cada corredora y la cámara, sin Pixi (#272, `docs/design/carrera-grafica.md` §4), y las cámaras
     de Seguimiento y Televisiva (#278);
   - ✅ la pista dibujada con Pixi en `/gm/#carrera`, con bolos en lugar de corredoras (#279; ADR-0056, nota del 2027-01-01);
-  - ⬜ las corredoras con su arte, dibujadas con Pixi;
   - ✅ qué dibujo lleva cada corredora en cada cuadro, sin Pixi (#274, `docs/design/carrera-grafica.md` §5). Ninguna pantalla lo usa;
   - ✅ 👤 cinco tamaños por corredora y no diez (2026-12-31);
   - 🟡 la medición estándar de fluidez, en `/gm/#medir` (dueño, 2026-12-31; `docs/design/medir-fluidez.md`; #271). Falta terminar de medir la carrera en un teléfono;
   - ✅ un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (#273, ADR-0058). La pantalla no cambia;
   - ✅ la interfaz a pantalla completa, sin usarla en el juego: se ve en `/gm/#carrera` (#276 y #277, `carrera-grafica.md` §8);
+  - ✅ la cámara de Seguimiento, con más pista por delante (#283), y las tribunas con el público nuevo (#284);
+  - 🟡 los metros y km/h por tres en todo el juego (#285, ADR-0058). Falta el merge;
+  - 🟡 las dos carreras de la Demo, grabadas (`carrera-grafica.md` §9). Falta el merge;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
-  - 🟡 los tamaños y las vistas de las tres cámaras en el dibujo y en el paquete (ADR-0057, segunda nota del 2027-01-01). Falta el merge;
-  - 🟡 las corredoras con su arte, sombra, llama y estela, en una página privada (ADR-0057, tercera nota). Falta el merge;
+  - ✅ los tamaños y las vistas de las tres cámaras en el dibujo y en el paquete (#280; ADR-0057, segunda nota del 2027-01-01);
+  - ✅ las corredoras con su arte, sombra, llama y estela, en una página privada (#281; ADR-0057, tercera nota);
   - ✅ 👤 la interfaz propuesta (2027-01-01; `docs/design/carrera-grafica.md` §8);
   - ✅ el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
     Sigue provisorio y ninguna pantalla lo usa (#275);

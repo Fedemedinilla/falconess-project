@@ -34,6 +34,7 @@ import {
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { seasonContent } from "../../content/load";
+import { sprintDemo } from "../../gm/demo";
 import { runnerLook } from "./look";
 import { readPackage } from "./testing/package";
 
@@ -54,7 +55,11 @@ const wears = ({ falconessId, frameId }: RaceEntry): RunnerKit => {
 
 function race(falconessId: string, course: string, n: number) {
   const ctx = { ruleset: CURRENT_RULESET, content };
-  const { name, log, player } = demoRace(engine, ctx, falconessId, course, n);
+  // Peregrina's in the Sprint are the Demo's: the recorded ones
+  const { name, log, player } =
+    falconessId === "peregrina" && course === "sprint"
+      ? sprintDemo(n)
+      : demoRace(engine, ctx, falconessId, course, n);
   const model = flightModel(log);
   if (!model) throw new Error(name);
   return { name, model, path: trackPath(log.geometry), player, kits: log.entries.map(wears) };
