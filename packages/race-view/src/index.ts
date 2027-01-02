@@ -225,6 +225,8 @@ export {
   POST_STRIDE,
   POSTS,
   type Stretch,
+  type Surface,
+  standMesh,
   type TrackMesh,
   trackMesh,
   visibleStretches,
