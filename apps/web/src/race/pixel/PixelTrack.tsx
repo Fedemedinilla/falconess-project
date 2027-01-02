@@ -1,5 +1,6 @@
-import { type Livery, trackPath } from "@falconess/race-view";
+import { type Livery, runnersPlan, trackPath } from "@falconess/race-view";
 import {
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -7,10 +8,21 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import type { RaceArt, RunnerLook } from "../art/look";
 import type { Track, TrackProps } from "../full/track";
 import { type GpuState, gpuState, subscribeGpu } from "./gpu";
 import { TrackScene } from "./scene";
-import { cameraIn, handleOf, markSpots, planOf, type Spot, shownAt, spotsAt } from "./spots";
+import { type ArtSheet, openArt } from "./sheet";
+import {
+  cameraIn,
+  drawnSpots,
+  handleOf,
+  markSpots,
+  planOf,
+  type Spot,
+  shownAt,
+  spotsAt,
+} from "./spots";
 
 /** The session's video card, started by the first one who asks: the card before the race waits for it. */
 export const useGpu = (): GpuState => useSyncExternalStore(subscribeGpu, gpuState);
@@ -20,17 +32,46 @@ export type PixelTrackProps = TrackProps & {
   readonly fallback: Track;
   /** Her colours, by lane. */
   readonly liveryOf: (lane: number) => Livery;
+  /** The art of the race and who wears what; without it, pins in her colours. */
+  readonly art?: { readonly pack: RaceArt; readonly looks: readonly RunnerLook[] } | undefined;
 };
+
+/** The sheet of `pack` on the video card: `undefined` while it loads, null when it cannot be used. */
+export function useArt(gpu: GpuState, pack: RaceArt | undefined): ArtSheet | null | undefined {
+  const [got, setGot] = useState<{ gpu: GpuState; pack: RaceArt; sheet: ArtSheet | null }>();
+  useEffect(() => {
+    if (pack === undefined || typeof gpu === "string") return;
+    let gone = false;
+    openArt(gpu, pack).then((sheet) => {
+      if (!gone) setGot({ gpu, pack, sheet });
+    });
+    return () => {
+      gone = true;
+    };
+  }, [gpu, pack]);
+  return got?.gpu === gpu && got.pack === pack ? got.sheet : undefined;
+}
 
 /**
  * The race drawn with Pixi (ADR-0056). It holds no time and no state of its own: every frame of the
  * clock is a picture of that row, so going back, jumping and playing give the same one. The canvas
  * is the session's: it is put in and taken out, never closed.
  */
-export function PixelTrack({ fallback: Fallback, liveryOf, ...props }: PixelTrackProps) {
+export function PixelTrack({ fallback: Fallback, liveryOf, art, ...props }: PixelTrackProps) {
   const gpu = useGpu();
-  if (gpu === "none") return <Fallback {...props} />;
-  return <Picture {...props} gpu={gpu} liveryOf={liveryOf} />;
+  const sheet = useArt(gpu, art?.pack);
+  // drawings that came out different from the package would be the wrong colours everywhere
+  if (gpu === "none" || (art !== undefined && sheet === null)) return <Fallback {...props} />;
+  const waits = art !== undefined && !sheet;
+  return (
+    <Picture
+      {...props}
+      gpu={waits ? "starting" : gpu}
+      liveryOf={liveryOf}
+      sheet={sheet ?? null}
+      looks={art?.looks}
+    />
+  );
 }
 
 const BOX = {
@@ -45,10 +86,13 @@ const BOX = {
 type PictureProps = TrackProps & {
   gpu: Exclude<GpuState, "none">;
   liveryOf: (l: number) => Livery;
+  sheet: ArtSheet | null;
+  looks: readonly RunnerLook[] | undefined;
 };
 
 function Picture(props: PictureProps) {
   const { log, model, clock, focus, camera, top, bottom, right, handle, gpu, liveryOf } = props;
+  const { sheet, looks } = props;
   const box = useRef<HTMLSpanElement>(null);
   const spots = useRef<Spot[]>([]);
   const path = useMemo(() => trackPath(log.geometry), [log]);
@@ -59,6 +103,11 @@ function Picture(props: PictureProps) {
   const [scene, setScene] = useState<TrackScene | null>(null);
   useImperativeHandle(handle, () => handleOf(() => spots.current), []);
 
+  const crew = useMemo(
+    () =>
+      sheet && looks ? runnersPlan(plan.stage, sheet.art.sheets, looks, plan.stage.followed) : null,
+    [plan, sheet, looks],
+  );
   // one scene per race and canvas, freed with them
   useLayoutEffect(() => {
     const el = box.current;
@@ -68,6 +117,7 @@ function Picture(props: PictureProps) {
       log,
       path,
       model.tracks.map((t) => liveryOf(t.lane)),
+      sheet && looks ? { sheet, looks } : null,
     );
     el.append(gpu.canvas);
     setScene(made);
@@ -75,7 +125,7 @@ function Picture(props: PictureProps) {
       made.destroy();
       gpu.canvas.remove();
     };
-  }, [gpu, log, path, model, liveryOf]);
+  }, [gpu, log, path, model, liveryOf, sheet, looks]);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -104,13 +154,13 @@ function Picture(props: PictureProps) {
       canvas.style.width = `${width * px}px`;
       canvas.style.height = `${height * px}px`;
       const seen = spotsAt(plan, cam, state.row);
-      if (fresh) scene.warm(plan, cam, state.row, seen);
-      scene.draw(plan, cam, state.row, seen);
+      if (fresh) scene.warm(plan, cam, state.row, seen, crew);
+      const drawn = scene.draw(plan, cam, state.row, seen, crew);
       if (fresh && !gpu.gl.isContextLost()) {
         fresh = false;
         if (scene.blank()) gpu.fail();
       }
-      spots.current = shownAt(seen, px);
+      spots.current = shownAt(drawnSpots(seen, drawn, cam), px);
       markSpots(canvas, state.row, spots.current);
     };
     const offClock = clock.onFrame(draw);
@@ -126,7 +176,7 @@ function Picture(props: PictureProps) {
       offBack();
       sized.disconnect();
     };
-  }, [scene, gpu, clock, plan, top, bottom, right]);
+  }, [scene, gpu, clock, plan, crew, top, bottom, right]);
 
   return <span ref={box} data-pista="pixi" style={BOX} />;
 }

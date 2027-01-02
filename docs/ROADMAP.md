@@ -435,6 +435,7 @@ convence, el elenco no se produce.
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
   - 🟡 los tamaños y las vistas de las tres cámaras en el dibujo y en el paquete (ADR-0057, segunda nota del 2027-01-01). Falta el merge;
+  - 🟡 las corredoras con su arte, sombra, llama y estela, en una página privada (ADR-0057, tercera nota). Falta el merge;
   - ✅ 👤 la interfaz propuesta (2027-01-01; `docs/design/carrera-grafica.md` §8);
   - ✅ el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
     Sigue provisorio y ninguna pantalla lo usa (#275);

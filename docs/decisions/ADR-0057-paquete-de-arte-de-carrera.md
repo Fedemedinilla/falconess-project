@@ -184,3 +184,14 @@ difiere de la nota anterior, vale esta.
 - **A menos del 4 % de los dibujos le falta su tamaño** en las dos carreras de la Demo, con las dos cámaras y el teléfono parado o
   acostado. Lo exige `apps/web/src/race/art/draws.test.ts`. En la mayor parte es una rival de 24 px a la que le toca el de 30.
 - **Quedan 15 KB libres.** Lo que sigue afuera: los tres cuartos de la recta final y correr visto desde arriba.
+
+## Nota del 2027-01-01 (3): la página privada
+
+El punto 6 pide que lo provisorio se vea en una página privada. Así se hace, y así se cuida.
+
+- **Una sola puerta:** `virtual:race-art` (`apps/web/scripts/race-art-plugin.ts`). Trae el paquete con
+  `vite build --mode arte` y da `null` en toda otra compilación. Ningún módulo de la app nombra los archivos del paquete.
+- **La página es un archivo solo,** `out/arte/index.html`, fuera de git y de lo que publica `demo.yml`.
+- **Las pruebas** (`apps/web/scripts/player-build.test.ts`) exigen que la privada lo lleve, que las demás no y que ningún
+  workflow la arme. Los e2e del proyecto `pista` sí la arman, para probarla, y no la publican.
+- **La huella `pixels` del manifiesto** es el SHA-256 de «(alto, ancho)» seguido de los índices. El juego la calcula igual.
