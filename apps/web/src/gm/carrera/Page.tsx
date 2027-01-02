@@ -1,23 +1,16 @@
-import raceArt from "virtual:race-art";
 import { flightModel } from "@falconess/race-view";
-import { CURRENT_RULESET } from "@falconess/sim";
-import { useCallback, useMemo, useState } from "react";
-import { simContext } from "../../content/load";
+import { useMemo, useState } from "react";
 import mobile from "../../mobile/Mobile.module.css";
 import { held, MOTION } from "../../mobile/motion";
 import { ResultCard } from "../../mobile/RaceScreens";
 import { usePace } from "../../mobile/usePace";
 import { PlayerAdviceNote } from "../../race/AdviceNote";
-import { looksOf } from "../../race/art/look";
 import { FullRace } from "../../race/full/FullRace";
-import type { TrackProps } from "../../race/full/track";
-import { PixelTrack, useArt, useGpu } from "../../race/pixel/PixelTrack";
 import { pageLabels } from "../../race/RaceReplay";
 import { cx } from "../../ui/cx";
 import { useFlowTimer } from "../../ui/flowTimer";
 import { sprintDemo } from "../demo";
-import { liveryOf, SimpleFace } from "./Face";
-import { SimpleTrack } from "./SimpleTrack";
+import { usePixelRace } from "./pixelRace";
 
 /**
  * The full-screen race on a page of its own, `#carrera` (`?carrera=19028` picks the seed): the race
@@ -33,26 +26,7 @@ export function RacePage() {
   const pace = usePace();
   const [stage, setStage] = useState<"race" | "finish" | "result">("race");
   const [round, setRound] = useState(0);
-  const face = useCallback(
-    (lane: number, px: number) => (
-      <SimpleFace lane={lane} px={px} livery={liveryOf(log, labels, lane)} />
-    ),
-    [log, labels],
-  );
-  const gpu = useGpu();
-  const art = useMemo(() => {
-    if (raceArt === null) return undefined;
-    const { frames } = simContext(CURRENT_RULESET.version).content;
-    return { pack: raceArt, looks: looksOf(raceArt.sheets, log, frames) };
-  }, [log]);
-  const sheet = useArt(gpu, art?.pack);
-  const waits = gpu === "starting" || (gpu !== "none" && art !== undefined && sheet === undefined);
-  const track = useMemo(() => {
-    const colours = (lane: number) => liveryOf(log, labels, lane);
-    return (props: TrackProps) => (
-      <PixelTrack {...props} fallback={SimpleTrack} liveryOf={colours} art={art} />
-    );
-  }, [log, labels, art]);
+  const { track, face, waits } = usePixelRace(log, labels);
   useFlowTimer(
     stage === "finish" ? held(MOTION.finishHold, pace, MOTION.finishHoldMin) : undefined,
     () => setStage("result"),
@@ -67,7 +41,8 @@ export function RacePage() {
   return (
     <main className={cx(mobile.app, mobile.appContents)}>
       <h1 className="visually-hidden">{labels.courseName(log.courseId)}</h1>
-      <div style={{ position: "fixed", inset: 0 }}>
+      {/* the private page puts a strip above it until the race starts */}
+      <div style={{ position: "fixed", inset: "var(--above, 0px) 0 0" }}>
         <FullRace
           key={round}
           log={log}

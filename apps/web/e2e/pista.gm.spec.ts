@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, stubFonts, test } from "./fixtures";
+import { expect, GM_PREFIX, stubFonts, test } from "./fixtures";
 
 /**
  * The pixel track (ADR-0056) on `#carrera`, in Chromium's software WebGL 2: the same instant is the
@@ -340,5 +340,137 @@ test.describe("with the runners' art", () => {
     await page.click("#c7-vuelo-salida");
     await expect(drawn(page)).toBeVisible();
     await expect(pixi(page)).toHaveCount(0);
+  });
+});
+
+test.describe("the frame meter with the pixel race", () => {
+  const verdict = (page: Page) => page.locator("#fps-veredicto");
+  const report = (page: Page) => page.getByLabel("Resultado completo");
+  const measure = async (page: Page, view: string) => {
+    await page.click(`#fps-ver-${view}`);
+    await page.click("#fps-medir");
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+  };
+  const counts = async (page: Page) =>
+    // this machine may not pass D6: what matters is that it counts
+    await expect(verdict(page)).toHaveAttribute("data-veredicto", /^run\.(pass|fail|capped)$/, {
+      timeout: 30_000,
+    });
+
+  test("it is played on the whole screen, and the report says Pixi drew it", async ({ page }) => {
+    await watch(page);
+    await page.setViewportSize({ width: 375, height: 634 });
+    // the speed and the camera she chose for her races stay hers
+    const keys = ["velocidad", "camara"].map((k) => `${GM_PREFIX}falconess.juego.${k}`);
+    await page.addInitScript(([speed = "", camera = ""]) => {
+      localStorage.setItem(speed, "4");
+      localStorage.setItem(camera, "tv");
+    }, keys);
+    await page.goto("./?prueba=4#medir");
+    await measure(page, "pista");
+    const race = page.locator("#fps-vuelo");
+    expect(await race.boundingBox()).toEqual({ x: 0, y: 0, width: 375, height: 634 });
+    await expect(page.locator("#fps-vuelo-x1")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#fps-camara-seguimiento")).toHaveAttribute("aria-pressed", "true");
+    // its button is the one on top, over the race
+    await page.click("#fps-medir", { trial: true });
+    await counts(page);
+    await expect(page.locator("#fps-dibujo")).toHaveText("La dibujó Pixi.");
+    await expect(report(page)).toHaveValue(
+      /vista Pixi sin corredoras, pantalla completa de 375 × 634, dibujó Pixi\)/,
+    );
+    expect(await page.evaluate((all) => all.map((k) => localStorage.getItem(k)), keys)).toEqual([
+      "4",
+      "tv",
+    ]);
+    expect(await contexts(page)).toBe(1);
+
+    // Pixi stops drawing: the race goes on, and its frames would come out free
+    await page.click("#fps-medir");
+    await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+    await lose(page);
+    await expect(page.locator("#fps-motivo")).toContainText("Pixi dejó de dibujar");
+    await expect(verdict(page)).toHaveAttribute("data-veredicto", "run.bad");
+
+    // asked again with the card still gone: it waits for it
+    await page.click("#fps-medir");
+    await expect(page.locator("#fps-queda")).toHaveText("Arrancando");
+    await page.waitForTimeout(300);
+    await expect(page.locator("#fps-queda")).toHaveText("Arrancando");
+    await giveBack(page);
+    await counts(page);
+    await expect(page.locator("#fps-dibujo")).toHaveText("La dibujó Pixi.");
+  });
+
+  test("without a video card it says the backup view came in", async ({ page }) => {
+    await watch(page, { noWebgl: true });
+    await page.goto("./?prueba=2#medir");
+    await measure(page, "pista");
+    await counts(page);
+    await expect(page.locator("#fps-dibujo")).toContainText("Entró la vista de respaldo");
+    await expect(report(page)).toHaveValue(/entró la vista de respaldo: Pixi no dibujó\)/);
+  });
+
+  test("a race that never gets ready is not measured", async ({ page }) => {
+    await page.clock.install();
+    await page.addInitScript(() => {
+      // the sheet never opens
+      HTMLImageElement.prototype.decode = () => new Promise(() => undefined);
+    });
+    await page.goto(`${ART}?prueba=4#medir`);
+    await page.click("#fps-medir");
+    await expect(page.locator("#fps-queda")).toHaveText("Arrancando");
+    await page.clock.runFor(16_000);
+    await expect(page.locator("#fps-queda")).toContainText("no terminó de prepararse");
+    await expect(verdict(page)).toHaveCount(0);
+  });
+
+  test("the private page measures the track with the runners and without them", async ({
+    page,
+  }) => {
+    await watch(page);
+    await page.setViewportSize({ width: 375, height: 634 });
+    await page.goto(`${ART}?prueba=2`);
+    // its button is out of the race, and gone once it starts
+    const button = await page.locator("#ir-a-medir").boundingBox();
+    const race = await page.locator("#c7-vuelo").boundingBox();
+    expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(race?.y ?? 0);
+    await startPaused(page);
+    await expect(page.locator("#ir-a-medir")).toBeHidden();
+    expect((await page.locator("#c7-vuelo").boundingBox())?.height).toBe(634);
+    await page.click("#c7-vuelo-inicio");
+    await page.click("#ir-a-medir");
+
+    const colours: number[] = [];
+    for (const [n, view, name] of [
+      [1, "corredoras", "Pixi con corredoras"],
+      [2, "pista", "Pixi sin corredoras"],
+    ] as const) {
+      await page.evaluate(() => {
+        (window as unknown as Probe).pictures = [];
+      });
+      await measure(page, view);
+      await expect(page.locator("#fps-resultado header")).toContainText(`medición ${n}`, {
+        timeout: 30_000,
+      });
+      await counts(page);
+      await expect(page.locator("#fps-dibujo")).toHaveText("La dibujó Pixi.");
+      await expect(report(page)).toHaveValue(
+        new RegExp(`vista ${name}, pantalla completa de 375 × 634, dibujó Pixi\\)`),
+      );
+      colours.push(
+        await page.evaluate(() =>
+          Math.max(...(window as unknown as Probe).pictures.map((p) => p.colors)),
+        ),
+      );
+      // each view is a series of its own, whether or not this machine passes
+      await expect(page.locator("#fps-medir")).toHaveText("Medir otra vez (2 de 3)");
+    }
+    // the drawings bring dozens of colours that the pins do not have
+    expect(colours[0]).toBeGreaterThan((colours[1] ?? 0) + 60);
+    // one file, without version.txt: the commit it is made of
+    await expect(report(page)).toHaveValue(/Versión: [0-9a-f]{7,}/);
+    await page.click("#fps-volver");
+    await expect(pixi(page)).toBeVisible();
   });
 });

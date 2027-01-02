@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
@@ -14,6 +15,10 @@ const startsAt = (entry: string): Plugin => ({
   },
 });
 
+/** The commit a page is made of, and whether something in it was not committed. */
+const builtFrom = () =>
+  execFileSync("git", ["describe", "--always", "--dirty"], { encoding: "utf8" }).trim();
+
 /**
  * `vite` / `vite build`: the standard app (dist/). `vite build --mode artifact`: one HTML fragment
  * with everything inlined, for the claude.ai Artifact testers open (dist-artifact/).
@@ -27,6 +32,8 @@ export default defineConfig(({ mode }) => {
   const art = mode === ART_MODE;
   return {
     base: "./",
+    // one file has no version.txt next to it: the frame meter says this
+    ...(art ? { define: { "import.meta.env.VITE_BUILD": JSON.stringify(builtFrom()) } } : {}),
     // public/ (the story-mode demo, its music) ships with the site, never inside the single page
     publicDir: artifact || art ? false : "public",
     plugins: [

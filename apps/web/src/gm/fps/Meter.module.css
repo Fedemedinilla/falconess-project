@@ -76,3 +76,67 @@
 .no {
   color: var(--bad);
 }
+
+/* a look at the race before it is measured on the whole screen */
+.stage {
+  position: relative;
+  height: min(70svh, 34rem);
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+/* as it is played: nothing but the race, and the way out over it */
+.whole {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  /* Safari hides its bar as the page scrolls: three in a row have to be the same size */
+  height: 100svh;
+  border-radius: 0;
+  box-shadow: 0 8rem 0 #14193a;
+}
+
+.over {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  z-index: 11;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.back,
+.toMeter {
+  min-height: 2.75rem;
+  border: 0;
+  cursor: pointer;
+}
+
+.back {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* the private page: a strip over the race for the meter's button, gone once the race starts */
+.private:has([data-mode="before"]) {
+  --above: calc(env(safe-area-inset-top, 0px) + 3.25rem);
+}
+
+.toMeter {
+  display: none;
+}
+
+.private:has([data-mode="before"]) .toMeter {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--above);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background: #14193a;
+  color: #fff;
+  text-decoration: underline;
+}
