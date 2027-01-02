@@ -93,11 +93,13 @@ vec3 people(vec2 p,float t,float mpp,bool aisle){ float row=floor(p.y/5.),f=p.y/
  if(up&&at>1.3&&at<1.95&&f>.34&&f<.84) return f<.68?shirt*.84:face*.9;
  if(f>.06&&f<.44&&at<max(1.62-1.6*max(f-.32,0.),wide)) return f<.18?shirt*.72:shirt;
  return SHADE; }
-// each one stands up: seen on the upright plane of its row, not lying on the slope
+float cross2(vec2 a,vec2 b){ return a.x*b.y-a.y*b.x; }
+// each one stands up: seen on the upright plane of its row, not lying on the slope. In a curve a
+// metre of the course is not a metre out here, so the ray is split between the two axes
 vec3 crowd(float mpp){ vec3 dx=dFdx(vRay),dy=dFdy(vRay); vec2 px=dFdx(vPlace),py=dFdy(vPlace);
  float det=px.x*py.y-py.x*px.y; vec2 p=vPlace;
  if(abs(det)>1e-6){ vec2 along=(dx.xy*py.y-dy.xy*px.y)/det,across=(dy.xy*px.x-dx.xy*py.x)/det;
-  p.x-=dot(vRay.xy,along)/max(dot(vRay.xy,across),.05)*mod(p.y,5.); }
+  p.x-=cross2(vRay.xy,across)/max(cross2(along,vRay.xy),.05)*mod(p.y,5.); }
  bool aisle=mod(vPlace.x,52.)<2.4; vec3 c=people(p,uMove.w,mpp,aisle);
  // she runs by at 200 km/h: what is all swept is stripes, and people read with most of them still
  if(abs(uMove.z)>mpp){ vec3 o=vec3(0.); for(int k=1;k<4;k++) o+=people(p+vec2(uMove.z*float(k)/3.,0.),uMove.w,mpp,aisle); c=c*.72+o*.0933; }

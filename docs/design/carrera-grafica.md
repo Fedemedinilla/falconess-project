@@ -373,7 +373,7 @@ esa parte.
 
 Fallas a la vista en el clip aprobado. El 2027-01-01 el dueño aprobó el arreglo de dos: el público nuevo, que son personas y se
 dibuja en la tarjeta de video (`CROWD`, `apps/web/src/race/pixel/shaders.ts`), y el ala plegada, que ya viene en el paquete. Cada
-persona ocupa 4,4 m dibujados a lo largo y 5 hacia arriba, como en la muestra aprobada: el público va más grande que la escala para
+persona ocupa 4,4 m dibujados a lo largo y cada fila tiene 5 de fondo, como en la muestra aprobada: el público va más grande que la escala para
 que se lea como gente. Los fuselajes sobre los techos son de la E3.
 
 - la toma aérea arranca lenta;

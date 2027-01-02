@@ -236,6 +236,29 @@ describe("the drawn course", () => {
         expect(area / 2 / STAND.deep).toBeCloseTo(metres, 1);
       });
 
+      it("keeps every part of a stand between the far fence and the edge of the verge", () => {
+        const { standFront, seats, standWall, standRoof, standBeam } = MATERIAL;
+        const over = new Map<number, number[]>();
+        for (const s of mesh.stretches)
+          for (const corners of triangles(mesh, s.start, s.count))
+            for (const p of corners) {
+              if (p.material < standFront) continue;
+              const q = trackPoint(path, p.along, 0);
+              const across = Math.hypot(p.x - q.x, p.y - q.y);
+              expect(across).toBeGreaterThan(54.5);
+              expect(across).toBeLessThan(100);
+              over.set(p.material, [...(over.get(p.material) ?? []), p.z - q.z]);
+            }
+        expect([...over.keys()].sort()).toEqual(
+          [standFront, seats, standWall, standRoof, standBeam].sort(),
+        );
+        // the front hides no one, and the roof leaves the last row room to stand
+        expect(Math.max(...(over.get(standFront) ?? []))).toBeLessThan(6);
+        const top = Math.max(...(over.get(seats) ?? []));
+        expect(Math.min(...(over.get(standBeam) ?? []))).toBeGreaterThan(top + 4);
+        expect(Math.min(...(over.get(standRoof) ?? []))).toBeGreaterThan(top + 4);
+      });
+
       it("closes each stand at both ends", () => {
         const ends: number[] = [];
         for (const s of mesh.stretches)
