@@ -1,4 +1,4 @@
-import type { Frame, RaceArtSheets } from "@falconess/schema";
+import type { Frame, RaceArtManifest, RaceArtSheets, RaceLog } from "@falconess/schema";
 
 /** What decides how a runner looks: her id (null for a rival) and the frame she races with. */
 export type RunnerWear = {
@@ -19,6 +19,14 @@ export type RunnerLook = {
   facePalette: string;
   /** What could not be drawn as asked, so that a check or a tester can tell. */
   standIns: readonly ("body" | "wing" | "maker")[];
+};
+
+/** An art package in the page (ADR-0057): what the files say, and where the drawings are. */
+export type RaceArt = {
+  manifest: RaceArtManifest;
+  sheets: RaceArtSheets;
+  /** The sheet of the runners, as an address the page already has. */
+  runners: string;
 };
 
 const has = Object.hasOwn;
@@ -63,3 +71,15 @@ export function runnerLook(sheets: RaceArtSheets, { falconessId, frame }: Runner
     standIns,
   };
 }
+
+/** The looks of a race, by lane. */
+export const looksOf = (
+  sheets: RaceArtSheets,
+  log: RaceLog,
+  frames: ReadonlyMap<string, Frame>,
+): RunnerLook[] =>
+  log.entries.map(({ falconessId, frameId }) => {
+    const frame = frames.get(frameId);
+    if (frame === undefined) throw new Error(`race art: no frame "${frameId}"`);
+    return runnerLook(sheets, { falconessId, frame });
+  });

@@ -159,9 +159,21 @@ avanza** (dueño, 2026-12-30). La vista de hoy ya lo saca del registro y lo dibu
 ### Las corredoras en el código
 
 La parte que no depende de Pixi está en `packages/race-view`: los pasos en `race-gait.ts` y la lista de dibujos en
-`race-draws.ts`. Ninguna pantalla la usa todavía. `drawRunners` (`packages/race-view/src/race-draws.ts:833`) recibe la fila que
+`race-draws.ts`. `drawRunners` (`packages/race-view/src/race-draws.ts:837`) recibe la fila que
 da el reloj y la cámara, y llena una lista con las ocho, de la más lejana a la más cercana: qué dibujo del paquete, en qué píxel,
 con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no se agranda, no se gira ni se espeja.
+
+La otra parte está en `apps/web/src/race/pixel`, y por ahora solo se ve en una página privada (ADR-0057, tercera nota del
+2027-01-01): en `/gm/#carrera` siguen los bolos.
+
+- **La lámina se comprueba antes de usarla** (`sheet.ts:19`): se sube a la placa de video, se vuelve a leer y se compara con la
+  huella del paquete. Si un solo píxel cambió, la carrera va a la vista dibujada.
+- **Dos corredoras que se tapan llevan un borde claro de 1 px** entre ellas, solo donde una tapa a la otra, como en los videos.
+- **Las llamas salen de las toberas del dibujo** y van contra el movimiento en la pantalla; la estela sigue el camino que hizo
+  (`runners.ts:96`). En crucero la llama es corta y el cuerpo la tapa casi entera, igual que en los videos.
+- **En el impacto de la Televisiva los píxeles se duplican,** y los dibujos se piden para esa pantalla de la mitad: ella se ve
+  cerca de un tercio más grande.
+- **Falta:** la explosión del impacto, el polvo y el rayo de cada picada (E4).
 
 - **El pie apoyado queda a 0,71 px o menos de donde cayó,** en toda la carrera: es lo que cuesta redondear a píxeles enteros. De un
   cuadro al otro puede correrse hasta 1,38 px, y 0,46 en el cuadro del medio. La fábrica baja ese número mirando el cuadro

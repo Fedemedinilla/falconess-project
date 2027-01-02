@@ -90,10 +90,12 @@ const lose = (page: Page) => page.evaluate(() => (window as unknown as Probe).lo
 const giveBack = (page: Page) =>
   page.evaluate(() => (window as unknown as Probe).lost?.restoreContext());
 
-const open = async (page: Page) => {
+const open = async (page: Page, url = "./#carrera") => {
   await page.setViewportSize({ width: 375, height: 634 });
-  await page.goto("./#carrera");
+  await page.goto(url);
 };
+/** The private page, with the runners' art (ADR-0057 §6). */
+const ART = process.env.E2E_ART_URL ?? "";
 const startPaused = async (page: Page) => {
   await page.click("#c7-vuelo-salida");
   await page.click("#c7-pausa");
@@ -277,4 +279,66 @@ test("in a frame without height it waits, and draws when it gets one", async ({ 
   expect(await last(page)).toBeNull();
   await page.evaluate(() => (window as unknown as { giveHeight(): void }).giveHeight());
   await expect.poll(async () => (await last(page))?.colors ?? 0).toBeGreaterThan(40);
+});
+
+test.describe("with the runners' art", () => {
+  test("the same instant is the same picture, also after losing the context", async ({ page }) => {
+    await watch(page);
+    await open(page, ART);
+    await startPaused(page);
+    const first = [];
+    for (const row of [300, 706, 900]) first.push(await at(page, row));
+    expect(new Set(first.map((p) => p.hash)).size).toBe(3);
+    await lose(page);
+    await page.waitForTimeout(200);
+    await giveBack(page);
+    await page.waitForTimeout(200);
+    for (const p of [...first].reverse()) expect(await at(page, p.row)).toEqual(p);
+    expect(await contexts(page)).toBe(1);
+  });
+
+  test("the runners are the drawings and not the pins", async ({ page }) => {
+    const pins: number[] = [];
+    for (const url of ["./#carrera", ART]) {
+      const one = await page.context().newPage();
+      await stubFonts(one);
+      await watch(one);
+      await open(one, url);
+      await startPaused(one);
+      pins.push((await at(one, 300)).colors);
+      await one.close();
+    }
+    // the pins have two colours each; the drawings, dozens
+    expect(pins[1]).toBeGreaterThan((pins[0] ?? 0) + 60);
+  });
+
+  test("the close-up doubles its px too", async ({ page }) => {
+    await watch(page);
+    await open(page, ART);
+    await startPaused(page);
+    await page.click("#c7-camara-televisiva");
+    await at(page, 700);
+    await page.click("#c7-reproducir");
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as Probe).pictures.some((p) => p.doubled)))
+      .toBe(true);
+  });
+
+  test("a sheet that is not the one of the package: the drawn view", async ({ page }) => {
+    await watch(page);
+    await page.addInitScript(() => {
+      // one px of the first rows that are read back
+      const real = WebGL2RenderingContext.prototype.readPixels;
+      let first = true;
+      WebGL2RenderingContext.prototype.readPixels = function (this: unknown, ...args: unknown[]) {
+        (real as (...a: unknown[]) => void).apply(this, args);
+        if (first) (args[6] as Uint8Array)[0] = 7;
+        first = false;
+      } as typeof real;
+    });
+    await open(page, ART);
+    await page.click("#c7-vuelo-salida");
+    await expect(drawn(page)).toBeVisible();
+    await expect(pixi(page)).toHaveCount(0);
+  });
 });

@@ -1,13 +1,17 @@
+import raceArt from "virtual:race-art";
 import { flightModel } from "@falconess/race-view";
+import { CURRENT_RULESET } from "@falconess/sim";
 import { useCallback, useMemo, useState } from "react";
+import { simContext } from "../../content/load";
 import mobile from "../../mobile/Mobile.module.css";
 import { held, MOTION } from "../../mobile/motion";
 import { ResultCard } from "../../mobile/RaceScreens";
 import { usePace } from "../../mobile/usePace";
 import { PlayerAdviceNote } from "../../race/AdviceNote";
+import { looksOf } from "../../race/art/look";
 import { FullRace } from "../../race/full/FullRace";
 import type { TrackProps } from "../../race/full/track";
-import { PixelTrack, useGpu } from "../../race/pixel/PixelTrack";
+import { PixelTrack, useArt, useGpu } from "../../race/pixel/PixelTrack";
 import { pageLabels } from "../../race/RaceReplay";
 import { cx } from "../../ui/cx";
 import { useFlowTimer } from "../../ui/flowTimer";
@@ -17,7 +21,8 @@ import { SimpleTrack } from "./SimpleTrack";
 
 /**
  * The full-screen race on a page of its own, `#carrera` (`?carrera=19028` picks the seed): the race
- * is real, Pixi draws the track, and the runners and the faces are stand-ins. What the race screen of
+ * is real, Pixi draws the track, and the runners and the faces are stand-ins; the private build
+ * brings the runners' art (`scripts/race-art-plugin.ts`). What the race screen of
  * the game will do, its flow does here: the stage, the time her place holds and the result card.
  */
 export function RacePage() {
@@ -35,12 +40,19 @@ export function RacePage() {
     [log, labels],
   );
   const gpu = useGpu();
+  const art = useMemo(() => {
+    if (raceArt === null) return undefined;
+    const { frames } = simContext(CURRENT_RULESET.version).content;
+    return { pack: raceArt, looks: looksOf(raceArt.sheets, log, frames) };
+  }, [log]);
+  const sheet = useArt(gpu, art?.pack);
+  const waits = gpu === "starting" || (gpu !== "none" && art !== undefined && sheet === undefined);
   const track = useMemo(() => {
     const colours = (lane: number) => liveryOf(log, labels, lane);
     return (props: TrackProps) => (
-      <PixelTrack {...props} fallback={SimpleTrack} liveryOf={colours} />
+      <PixelTrack {...props} fallback={SimpleTrack} liveryOf={colours} art={art} />
     );
-  }, [log, labels]);
+  }, [log, labels, art]);
   useFlowTimer(
     stage === "finish" ? held(MOTION.finishHold, pace, MOTION.finishHoldMin) : undefined,
     () => setStage("result"),
@@ -63,7 +75,7 @@ export function RacePage() {
           idPrefix="c7"
           track={track}
           face={face}
-          ready={gpu !== "starting" && !params.has("espera")}
+          ready={!waits && !params.has("espera")}
           pace={pace}
           stage={stage}
           onEnd={() => setStage("finish")}

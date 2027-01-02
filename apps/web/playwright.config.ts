@@ -21,6 +21,8 @@ import { chromium, defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 4317);
 /** The game-master build's server (project `gm`): the next port. */
 const GM_URL = `http://127.0.0.1:${PORT + 1}/`;
+/** The private page with the race's art (project `pista`): the one after. Nothing publishes it. */
+process.env.E2E_ART_URL ??= `http://127.0.0.1:${PORT + 2}/`;
 const dev = process.env.E2E_DEV === "1";
 const shots = process.env.E2E_SHOTS === "1";
 
@@ -108,6 +110,12 @@ export default defineConfig({
             url: GM_URL,
             reuseExistingServer: false,
             timeout: 60_000,
+          },
+          {
+            command: `vite build --mode arte && vite preview --outDir ../../out/arte --port ${PORT + 2} --strictPort --host 127.0.0.1`,
+            url: process.env.E2E_ART_URL,
+            reuseExistingServer: false,
+            timeout: 120_000,
           },
         ]),
   ],

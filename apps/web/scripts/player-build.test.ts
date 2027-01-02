@@ -5,6 +5,7 @@ import { build, type Plugin } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { carriesPackage, mayShip, readPackage } from "../src/race/art/testing/package";
 import { withoutNetwork } from "./pixi-plugin";
+import { ART_MODE, raceArt } from "./race-art-plugin";
 
 /**
  * The pages of the game-master build (the PvP tool, `src/gm/pvp/`, owner 2026-12-26; the frame
@@ -100,6 +101,27 @@ describe("the players' build", () => {
   }, 60_000);
 });
 
+/** ADR-0057 §6: the art gets into a page by one door, open only in the private one. */
+describe("the private page with the race art", () => {
+  it("carries it, in one file", async () => {
+    const page = await files(ART_MODE);
+    expect([...page.keys()]).toEqual(["index.html"]);
+    expect(carriesPackage(atob(page.get("index.html") ?? ""))).toBe(true);
+  }, 60_000);
+
+  it("is the only mode with it, and no workflow nor script builds it", () => {
+    const load = raceArt("gm").load as (id: string) => string | null;
+    expect(load("\0virtual:race-art")).toBe("export default null;");
+    const builds = [
+      `${root}/package.json`,
+      ...globSync("../../.github/workflows/*.yml", { cwd: root }).map((f) => `${root}/${f}`),
+    ];
+    expect(builds.length).toBeGreaterThan(3);
+    const word = new RegExp(`(?:mode[ =]+|out/)${ART_MODE}\\b`);
+    expect(builds.filter((f) => word.test(readFileSync(f, "utf8")))).toEqual([]);
+  });
+});
+
 /** ADR-0056: the page loads nothing, so nothing of Pixi that loads is used. */
 describe("Pixi", () => {
   const read = (path: string) => readFileSync(`${root}/${path}`, "utf8");
@@ -125,6 +147,7 @@ describe("Pixi", () => {
     expect(users.map((f) => f.replaceAll("\\", "/")).sort()).toEqual([
       "src/race/pixel/gpu.ts",
       "src/race/pixel/scene.ts",
+      "src/race/pixel/sheet.ts",
     ]);
     for (const f of users)
       expect(read(f)).not.toMatch(

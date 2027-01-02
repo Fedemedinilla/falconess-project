@@ -115,28 +115,83 @@ void main(){ if(uSize.x<1.){ outColor=vec4(1.,0.,1.,1.); return; } // no numbers
   if(te<m) c=sin(az*h.z*9.+te*160.)>.25?hx(k==0?0xbcdcf4:k==1?0x9cc8e6:0x8cc8b0):hx(k==0?0xa4ccec:k==1?0x84b8dc:0x78b8a8); }
  outColor=vec4(c,1.); }`;
 
-/** What a picture that faces the camera is. */
-export const PICTURE = { cone: 0, banner: 1, mast: 2, runner: 3, shadow: 4 } as const;
+/** The sheet of the runners, an index a px, and a row of colours for each palette. */
+const RUNNERS = `
+precision highp sampler2D;
+uniform sampler2D uRunners;
+uniform sampler2D uPalettes;
+`;
 
-/** `aBox`: left, top, width and height in px. `aLook`: depth, picture and its two colours. */
-export const PICTURE_VERTEX = `${HEAD}in vec2 aCorner; in vec4 aBox; in vec4 aLook;
+/** What a picture that faces the camera is. */
+export const PICTURE = {
+  cone: 0,
+  banner: 1,
+  mast: 2,
+  runner: 3,
+  shadow: 4,
+  drawing: 5,
+  rim: 6,
+  flame: 7,
+} as const;
+
+/**
+ * `aBox`: left, top, width and height in px. `aLook`: depth, picture and its two colours; a drawing
+ * and a flame have there the row of their palette. `aNear` and `aFar`: a drawing is its place in the
+ * picture, where it is in the sheet and its size; a rim has there the two it separates, and a flame
+ * where it starts, where it goes, how long, wide and hot it is, and its beat.
+ */
+export const PICTURE_VERTEX = `${HEAD}in vec2 aCorner; in vec4 aBox; in vec4 aLook; in vec4 aNear; in vec4 aFar;
 ${CAMERA}
-out vec2 vIn; flat out vec2 vBox; flat out int vKind; flat out ivec2 vColors;
+out vec2 vIn; flat out vec2 vBox; flat out int vKind; flat out ivec2 vColors; flat out vec4 vNear; flat out vec4 vFar;
 void main(){ vec2 p=aBox.xy+aCorner*aBox.zw; float d=max(aLook.x,1.01);
  gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,clipZ(d)/d,1.);
- vIn=aCorner*aBox.zw; vBox=aBox.zw; vKind=int(aLook.y+.5); vColors=ivec2(aLook.zw); }`;
-export const PICTURE_FRAGMENT = `${HEAD}in vec2 vIn; flat in vec2 vBox; flat in int vKind; flat in ivec2 vColors; out vec4 outColor;
-${CAMERA}${TOOLS}
+ vIn=aCorner*aBox.zw; vBox=aBox.zw; vKind=int(aLook.y+.5); vColors=ivec2(aLook.zw); vNear=aNear; vFar=aFar; }`;
+export const PICTURE_FRAGMENT = `${HEAD}in vec2 vIn; flat in vec2 vBox; flat in int vKind; flat in ivec2 vColors; flat in vec4 vNear; flat in vec4 vFar; out vec4 outColor;
+${CAMERA}${TOOLS}${RUNNERS}
 const vec3 DARK=vec3(.078,.098,.227),WHITE=vec3(.957,.973,.988);
-void main(){ vec2 q=vIn/vBox; vec3 a=hx(vColors.x),b=hx(vColors.y),c=a; float side=abs(q.x-.5)*2.;
+int ink(ivec2 p,vec4 f){ ivec4 r=ivec4(f); ivec2 q=p-r.xy; if(q.x<0||q.y<0||q.x>=(r.w&255)||q.y>=(r.w>>8)) return 0;
+ return int(texelFetch(uRunners,ivec2(r.z&4095,r.z>>12)+q,0).r*255.+.5); }
+// hard edges and four tones, no glow: a share of its length along, px from its axis across
+int flame(vec2 p){ vec2 q=p-vNear.xy; float x=dot(q,vNear.zw)/vFar.x,w=vFar.y,t=vFar.z; if(x<0.||x>=1.) return -1;
+ float y=q.x*-vNear.w+q.y*vNear.z+w*.28*x*sin(x*7.-t*1.9);
+ float e=abs(y)/max((x<.1?.62+3.8*x:1.-.86*pow((x-.1)/.9,.72))*w*(1.+.16*sin(x*vFar.x*.55-t*2.6)),.01);
+ if(e>=1.||x+.25*bayer(pixel())>=.97) return -1;
+ float knot=x<.6?max(0.,cos(x*28.27433))*(1.-x):0.;
+ return e<.34*vFar.w*(1.-x*1.15)+.3*knot?3:e<.62-.42*x?2:e<.86-.25*x?1:0; }
+void main(){ if(vKind>4){ ivec2 p=pixel(); int i;
+  if(vKind==5){ i=ink(p,vNear); if(i==0) discard; }
+  else if(vKind==6){ if(ink(p,vNear)!=0||ink(p,vFar)==0||ink(p+ivec2(1,0),vNear)+ink(p-ivec2(1,0),vNear)+ink(p+ivec2(0,1),vNear)+ink(p-ivec2(0,1),vNear)==0) discard;
+   outColor=vec4(hx(0xf4f8e0),1.); return; }
+  else { i=flame(vec2(p)+.5); if(i<0) discard; }
+  outColor=vec4(texelFetch(uPalettes,ivec2(i,vColors.y),0).rgb,1.); return; }
+ vec2 q=vIn/vBox; vec3 a=hx(vColors.x),b=hx(vColors.y),c=a; float side=abs(q.x-.5)*2.;
  if(vKind==0){ if(side>.25+.75*q.y) discard; c=q.y>.4&&q.y<.7?WHITE:a; }
  else if(vKind==1){ bool pole=vIn.x<1.; if(!pole&&q.y>.72) discard; c=pole?DARK:abs(q.y-.36)<.1?b:a; }
  else if(vKind==2){ c=mod(floor(q.y*9.),2.)<.5?a:WHITE; }
- else if(vKind==3){ float w=vBox.x*.5,head=vBox.x*.57; vec2 h=vec2(vIn.x-w,vIn.y-head); bool up=length(h)<head;
+ else if(vKind==3){ float w=vBox.x*.5,head=vBox.x*.57; vec2 h=vec2(vIn.x-w,vIn.y-head); bool up=head>length(h);
   vec2 t=vec2(abs(vIn.x-w),vIn.y); bool body=t.y>=head*2.-1.&&(t.y<vBox.y-w||length(vec2(t.x,t.y-vBox.y+w))<w);
   if(!up&&!body) discard; c=up?b:a; bool rim=up?length(h)>head-1.2:t.x>w-1.2||t.y>vBox.y-1.2; if(rim) c=DARK; }
  else { if(length((q-.5)*2.)>1.||((pixel().x+pixel().y)&1)==1) discard; c=vec3(.1,.22,.1); }
  outColor=vec4(c,1.); }`;
+
+/**
+ * What lets the ground show through, by its four corners: shadows and trails. `aTop` and `aBottom`:
+ * the corners, px; `aDeep`: their depths; `aTone`: row and place of its colour (below 0, a shadow)
+ * and how solid it is where it starts and where it ends.
+ */
+export const VEIL_VERTEX = `${HEAD}in vec2 aCorner; in vec4 aTop; in vec4 aBottom; in vec4 aDeep; in vec4 aTone;
+${CAMERA}
+out vec3 vIn; flat out ivec2 vColor;
+void main(){ vec4 k=vec4((1.-aCorner.x)*(1.-aCorner.y),aCorner.x*(1.-aCorner.y),aCorner.x*aCorner.y,(1.-aCorner.x)*aCorner.y);
+ vec2 p=aTop.xy*k.x+aTop.zw*k.y+aBottom.xy*k.z+aBottom.zw*k.w; float d=max(dot(aDeep,k),1.01);
+ gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,clipZ(d)/d,1.);
+ vIn=vec3(aCorner*2.-1.,mix(aTone.z,aTone.w,aCorner.x)); vColor=ivec2(aTone.xy); }`;
+export const VEIL_FRAGMENT = `${HEAD}in vec3 vIn; flat in ivec2 vColor; out vec4 outColor;
+${CAMERA}${TOOLS}${RUNNERS}
+void main(){ float a=vIn.z; vec3 c=vec3(0.,.098,.047);
+ if(vColor.y<0){ if(dot(vIn.xy,vIn.xy)>=1.) discard; }
+ else { a=clamp(floor(a*7.+bayer(pixel())*.9+.5)/7.,0.,1.); c=texelFetch(uPalettes,ivec2(vColor.y,vColor.x),0).rgb; }
+ if(a<=0.) discard; outColor=vec4(c*a,a); }`;
 
 /** The impact's close-up: the sheet at half resolution, each px as four. */
 export const TWICE_FRAGMENT = `${HEAD}precision highp sampler2D; out vec4 outColor; uniform sampler2D uSheet;
