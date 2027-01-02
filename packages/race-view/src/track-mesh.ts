@@ -12,7 +12,7 @@ import {
 
 /**
  * The ground of the pixel view as arrays for a mesh: the track with its verges, a fence on each
- * side, the stands with the crowd, and the valley around. It is built once per race and cut into stretches, so that a frame
+ * side, and the valley around; the stands are another mesh. It is built once per race and cut into stretches, so that a frame
  * draws only those the camera sees. No colours: each vertex says its material and its place on it
  * (`s`, `v` on the ground; metres along and height on a fence; metres along and from its front row
  * on a stand), and the patterns below say where the lines go. The posts are points: each is drawn as a picture that faces the camera.
@@ -89,7 +89,7 @@ export type Stretch = {
   readonly segment: SegmentType;
 };
 
-export type TrackMesh = {
+export type Surface = {
   /** x, y, z per vertex. */
   readonly positions: Float32Array;
   /** Metres along and across (or up, on a fence) per vertex. */
@@ -97,6 +97,9 @@ export type TrackMesh = {
   /** `MATERIAL` per vertex. */
   readonly materials: Uint8Array;
   readonly indices: Uint32Array;
+};
+
+export type TrackMesh = Surface & {
   /** The course, in order. */
   readonly stretches: readonly Stretch[];
   /** The valley's part of `indices`: always drawn. */
@@ -163,6 +166,12 @@ export function standsOf(length: number): readonly (readonly [number, number])[]
 }
 
 type Build = { positions: number[]; uvs: number[]; materials: number[]; indices: number[] };
+const surface = (out: Build): Surface => ({
+  positions: Float32Array.from(out.positions),
+  uvs: Float32Array.from(out.uvs),
+  materials: Uint8Array.from(out.materials),
+  indices: Uint32Array.from(out.indices),
+});
 
 /** The valley: a wide grid that follows the course from below, finer around it. */
 function addValley(out: Build, path: TrackPath): void {
@@ -232,32 +241,34 @@ function addStretch(
   }
 }
 
-/** The part of a stand inside a stretch, with the wall that closes it where it starts or ends. */
-function addStand(
-  out: Build,
-  path: TrackPath,
-  [a, b]: readonly [number, number],
-  from: number,
-  to: number,
-): void {
-  if (b > from && a < to) addStretch(out, path, Math.max(a, from), Math.min(b, to), standBands());
+/**
+ * The stands of a course: a mesh of its own, because a shader of their own draws them. Some video
+ * cards run both sides of every branch, so the crowd in the ground's shader cost time in each px of
+ * grass too.
+ */
+export function standMesh(path: TrackPath): Surface {
+  const out: Build = { positions: [], uvs: [], materials: [], indices: [] };
   const { v, deep, low, high } = STAND;
-  for (const s of [a, b]) {
-    if (s < from || s >= to) continue;
-    const first = out.positions.length / 3;
-    for (const [across, up] of [
-      [v, 0],
-      [v + deep, 0],
-      [v, low],
-      [v + deep, high],
-    ] as const) {
-      const p = trackPoint(path, s, across, up);
-      out.positions.push(p.x, p.y, p.z);
-      out.uvs.push(s, up);
-      out.materials.push(MATERIAL.standWall);
+  for (const [from, to] of standsOf(path.length)) {
+    addStretch(out, path, from, to, standBands());
+    // the wall that closes each end
+    for (const s of [from, to]) {
+      const first = out.positions.length / 3;
+      for (const [across, up] of [
+        [v, 0],
+        [v + deep, 0],
+        [v, low],
+        [v + deep, high],
+      ] as const) {
+        const p = trackPoint(path, s, across, up);
+        out.positions.push(p.x, p.y, p.z);
+        out.uvs.push(s, up);
+        out.materials.push(MATERIAL.standWall);
+      }
+      out.indices.push(first, first + 1, first + 3, first, first + 3, first + 2);
     }
-    out.indices.push(first, first + 1, first + 3, first, first + 3, first + 2);
   }
+  return surface(out);
 }
 
 /** The mesh of a race's course, once per log. */
@@ -268,13 +279,11 @@ export function trackMesh(geometry: RaceGeometry, path: TrackPath): TrackMesh {
   addValley(out, path);
   const valley = { start: 0, count: out.indices.length };
   const end = path.length + RUN_OUT;
-  const stands = standsOf(path.length);
   for (let from = -RUN_IN; from < end; from += STRETCH) {
     const to = Math.min(from + STRETCH, end);
     const start = out.indices.length;
     const firstPost = posts.length / POST_STRIDE;
     addStretch(out, path, from, to, bands());
-    for (const stand of stands) addStand(out, path, stand, from, to);
     POSTS.forEach((post, row) => {
       for (let k = Math.ceil(from / post.every); k * post.every < to; k++) {
         const p = trackPoint(path, k * post.every, post.v);
@@ -297,10 +306,7 @@ export function trackMesh(geometry: RaceGeometry, path: TrackPath): TrackMesh {
     });
   }
   return {
-    positions: Float32Array.from(out.positions),
-    uvs: Float32Array.from(out.uvs),
-    materials: Uint8Array.from(out.materials),
-    indices: Uint32Array.from(out.indices),
+    ...surface(out),
     stretches,
     valley,
     posts: Float32Array.from(posts),

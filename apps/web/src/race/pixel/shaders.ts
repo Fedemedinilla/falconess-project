@@ -110,13 +110,25 @@ vec3 stand(vec2 p){ if(vMaterial==7) return mod(floor(p.x/14.),2.)<.5?vec3(.486,
  vec3 c=mod(floor(p.x/7.),2.)<.5?vec3(.894,.925,.957):vec3(.8,.847,.894); return vRay.z>0.?c*.55:c; }
 `;
 
-/** `uMove`: metres of a shutter along x, y and the course, and the crowd's time. `uLine`: the finish, the fences and the front of a stand. */
-export const GROUND_FRAGMENT = `${HEAD}in vec3 vAt; in vec3 vRay; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
+/** What the ground and the stands share: the boards of the makers, `h` high, swept by the shutter. */
+const PANEL = `
+const int CLOTH[4]=${ints(MAKERS.map((m) => m[0]))},ARROW[4]=${ints(MAKERS.map((m) => m[1]))};
+vec3 panel(float x,float z,float h){ float a=mod(x,24.); int i=int(mod(floor(x/24.),4.)); vec3 c=hx(CLOTH[i]);
+ float q=mod(a-4.5,7.5)-(4.4-abs(z-h/2.)*(3.4/h)); if(abs(q)<.8&&a>4.5&&a<19.5&&abs(z-h/2.)<h*.36) c=hx(ARROW[i]);
+ if(z>h*.88) c=vec3(.957,.973,.988); return a<.7?vec3(.173,.22,.314):c; }
+vec3 boards(float h){ vec3 c=vec3(0.); for(int a=0;a<4;a++) c+=panel(vPlace.x+uMove.z*float(a)*.25,vPlace.y,h);
+ return floor(c*255./40.+.5)*10./255.; }
+`;
+
+/**
+ * `uMove`: metres of a shutter along x, y and the course, and the crowd's time. `uLine`: the finish,
+ * the heights of the fences and of the front of a stand.
+ */
+export const GROUND_FRAGMENT = `${HEAD}in vec3 vAt; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
 ${CAMERA}${TOOLS}
 uniform vec4 uMove;
 uniform vec4 uLine;
 const int TONES[44]=${ints(Object.values(RAMPS).flatMap((ramp) => ramp.split(" ")))};
-const int CLOTH[4]=${ints(MAKERS.map((m) => m[0]))},ARROW[4]=${ints(MAKERS.map((m) => m[1]))};
 const float EDGE0=-32.,EDGE1=48.;
 // tone 0..10, ramp, white paint
 vec3 course(vec2 p,float mpp){ float s=p.x,v=p.y,k1=clamp(1.5-mpp*1.7,0.,1.),k2=clamp(1.6-mpp,0.,1.);
@@ -134,14 +146,8 @@ vec3 meadow(vec2 g,vec2 p,bool verge,float mpp){ float f=clamp(1.4-mpp/2.2,0.,1.
  if(noise(g+vec2(900.,300.),150.)>.6) t=1.+1.8*noise(g,14.);
  return vec3(t+(h-.5)*2.2*f*clamp(1.5-mpp*1.2,0.,1.),1.,0.); }
 vec3 ground(vec2 g,vec2 p,float mpp){ return vMaterial==1?course(p,mpp):meadow(g,p,vMaterial==2,mpp); }
-vec3 panel(float x,float z,float h){ float a=mod(x,24.); int i=int(mod(floor(x/24.),4.)); vec3 c=hx(CLOTH[i]);
- float q=mod(a-4.5,7.5)-(4.4-abs(z-h/2.)*(3.4/h)); if(abs(q)<.8&&a>4.5&&a<19.5&&abs(z-h/2.)<h*.36) c=hx(ARROW[i]);
- if(z>h*.88) c=vec3(.957,.973,.988); return a<.7?vec3(.173,.22,.314):c; }
-${CROWD}void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel()),mpp=depth/uSize.z;
- if(vMaterial>5){ outColor=vec4(haze(vMaterial==6?crowd(mpp):stand(vPlace),depth,b),1.); return; }
- if(vMaterial>2){ float h=vMaterial==3?uLine.y:vMaterial==4?uLine.z:uLine.w; vec3 c=vec3(0.);
-  for(int a=0;a<4;a++) c+=panel(vPlace.x+uMove.z*float(a)*.25,vPlace.y,h);
-  outColor=vec4(haze(floor(c*255./40.+.5)*10./255.,depth,b),1.); return; }
+${PANEL}void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel()),mpp=depth/uSize.z;
+ if(vMaterial>2){ outColor=vec4(haze(boards(vMaterial==3?uLine.y:uLine.z),depth,b),1.); return; }
  float wide=mpp*clamp(sqrt(length(r)/max(-r.z,1e-3))*.6,1.,3.);
  vec2 mg=depth>1500.?vec2(0.):uMove.xy,mp=depth>1500.?vec2(0.):vec2(uMove.z,0.);
  vec3 a=ground(vAt.xy,vPlace,wide); float tone=a.x,ink=a.z;
@@ -149,6 +155,14 @@ ${CROWD}void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel(
  tone+=(9.6-tone)*clamp(max(ink,a.z*.6),0.,1.);
  vec3 c=hx(TONES[int(a.y+.5)*11+int(floor(clamp(tone+b*.55,0.,10.)+.5))]);
  outColor=vec4(haze(c,depth,b),1.); }`;
+
+/** The stands. Its vertices are the ground's. */
+export const STAND_FRAGMENT = `${HEAD}in vec3 vRay; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
+${CAMERA}${TOOLS}
+uniform vec4 uMove;
+uniform vec4 uLine;
+${PANEL}${CROWD}void main(){ float depth=dot(vRay,uF.xyz),b=bayer(pixel());
+ vec3 c=vMaterial==6?crowd(depth/uSize.z):vMaterial==5?boards(uLine.w):stand(vPlace); outColor=vec4(haze(c,depth,b),1.); }`;
 
 /** Over the whole picture, behind everything. */
 export const SKY_VERTEX = `${HEAD}in vec2 aCorner; void main(){ gl_Position=vec4(aCorner,.99999,1.); }`;

@@ -13,6 +13,8 @@ import {
   type RunnersPlan,
   runnerDraws,
   type ShotPlan,
+  type Surface,
+  standMesh,
   type TrackMesh,
   type TrackPath,
   trackMesh,
@@ -47,6 +49,7 @@ import {
   PICTURE_VERTEX,
   SKY_FRAGMENT,
   SKY_VERTEX,
+  STAND_FRAGMENT,
   TWICE_FRAGMENT,
   VEIL_FRAGMENT,
   VEIL_VERTEX,
@@ -68,6 +71,7 @@ const STAND = 1;
 const programs = {
   ground: () =>
     GlProgram.from({ name: "ground", vertex: GROUND_VERTEX, fragment: GROUND_FRAGMENT }),
+  stand: () => GlProgram.from({ name: "stand", vertex: GROUND_VERTEX, fragment: STAND_FRAGMENT }),
   sky: () => GlProgram.from({ name: "sky", vertex: SKY_VERTEX, fragment: SKY_FRAGMENT }),
   picture: () =>
     GlProgram.from({ name: "picture", vertex: PICTURE_VERTEX, fragment: PICTURE_FRAGMENT }),
@@ -110,8 +114,8 @@ const colour = (hex: string): number => Number.parseInt(hex.replace("#", ""), 16
 export type SceneArt = { readonly sheet: ArtSheet; readonly looks: readonly RunnerLook[] };
 
 /**
- * The pixel race on the video card, for one race: the course of `trackMesh` in one draw, the posts
- * and the runners in another, the sky behind. It knows no time: `draw` gets the camera and the row,
+ * The pixel race on the video card, for one race: the course of `trackMesh` in one draw, its
+ * stands in another, the posts and the runners in a third, the sky behind. It knows no time: `draw` gets the camera and the row,
  * and the same ones give the same picture.
  */
 export class TrackScene {
@@ -180,8 +184,8 @@ export class TrackScene {
     this.#root.boundsArea = new Rectangle(0, 0, 4096, 4096);
     this.#twice.boundsArea = this.#root.boundsArea;
 
-    const { positions, uvs, materials, indices } = this.#mesh;
-    const fence = (material: number) => {
+    const stands = standMesh(path);
+    const fence = ({ materials, uvs }: Surface, material: number) => {
       let top = 0;
       for (let i = 0; i < materials.length; i++)
         if (materials[i] === material) top = Math.max(top, uvs[i * 2 + 1] ?? 0);
@@ -189,18 +193,19 @@ export class TrackScene {
     };
     this.#ground.uniforms.uLine.set([
       path.length,
-      fence(MATERIAL.nearFence),
-      fence(MATERIAL.farFence),
-      fence(MATERIAL.standFront),
+      fence(this.#mesh, MATERIAL.nearFence),
+      fence(this.#mesh, MATERIAL.farFence),
+      fence(stands, MATERIAL.standFront),
     ]);
-    const ground = new Geometry({
-      attributes: {
-        aPosition: { buffer: vertices(positions), format: "float32x3" },
-        aPlace: { buffer: vertices(uvs), format: "float32x2" },
-        aMaterial: { buffer: vertices(Float32Array.from(materials)), format: "float32" },
-      },
-      indexBuffer: indices,
-    });
+    const solidOf = ({ positions, uvs, materials, indices }: Surface) =>
+      new Geometry({
+        attributes: {
+          aPosition: { buffer: vertices(positions), format: "float32x3" },
+          aPlace: { buffer: vertices(uvs), format: "float32x2" },
+          aMaterial: { buffer: vertices(Float32Array.from(materials)), format: "float32" },
+        },
+        indexBuffer: indices,
+      });
     const many = (buffer: Buffer, size: number, names: readonly string[]) =>
       new Geometry({
         attributes: {
@@ -234,9 +239,12 @@ export class TrackScene {
       uRunners: art?.sheet.source ?? (this.#noSheet as TextureSource),
       uPalettes: this.#palettes,
     };
-    // the sky only paints what nothing covers, and the veils go over everything
+    // what covers goes first, so that no px is painted twice: the sky only paints what nothing covers,
+    // and the veils go over everything
     this.#add(this.#root, this.#pictureGeometry, programs.picture(), drawings, solid(true));
-    this.#add(this.#root, ground, programs.ground(), { camera, ground: this.#ground }, solid(true));
+    const still = { camera, ground: this.#ground };
+    this.#add(this.#root, solidOf(stands), programs.stand(), still, solid(true));
+    this.#add(this.#root, solidOf(this.#mesh), programs.ground(), still, solid(true));
     this.#add(this.#root, cover(), programs.sky(), { camera }, solid(true));
     if (art) this.#add(this.#root, this.#veilGeometry, programs.veil(), drawings, veiled());
     this.#sheet = sheetOf(2, 2);
