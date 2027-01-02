@@ -19,6 +19,7 @@ const PIXEL_VIEW_SRC = [
   "track-mesh.ts",
   "race-draws.ts",
   "race-impacts.ts",
+  "race-bolt.ts",
 ].map((f) => join(process.cwd(), "packages/race-view/src", f));
 
 const FORBIDDEN: ReadonlyArray<{ re: RegExp; why: string }> = [

@@ -317,15 +317,19 @@ test.describe("with the runners' art", () => {
     expect(pins[1]).toBeGreaterThan((pins[0] ?? 0) + 60);
   });
 
-  test("the impact leaves its mark and its dust in the picture", async ({ page }) => {
+  test("the impact leaves its mark, its dust and its light in the picture", async ({ page }) => {
     await page.addInitScript(() => {
-      // how many the programs of the mark and the dust draw, by an attribute only they have
+      // how many the programs of the mark, the dust and the bolt draw, by an attribute only they
+      // have, and how dark the scene is
       const w = window as unknown as { drew: Record<string, number> };
       w.drew = {};
       const own = (gl: WebGL2RenderingContext) => {
         const p = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram;
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return "broken";
+        const size = gl.getUniformLocation(p, "uSize");
+        if (size !== null) w.drew.dark = (gl.getUniform(p, size) as Float32Array)[3] ?? -1;
         if (gl.getAttribLocation(p, "aMark") >= 0) return "mark";
+        if (gl.getAttribLocation(p, "aTone") >= 0) return "veil";
         const box = gl.getAttribLocation(p, "aBox") >= 0;
         return box && gl.getAttribLocation(p, "aNear") < 0 ? "dust" : "other";
       };
@@ -350,9 +354,18 @@ test.describe("with the runners' art", () => {
       await at(page, row);
       return page.evaluate(() => (window as unknown as { drew: Record<string, number> }).drew);
     };
-    const before = await drew(700);
+    const before = await drew(695);
     expect(before).toMatchObject({ dust: 1 });
     expect(before.mark).toBeUndefined();
+    expect(before.dark).toBe(0);
+    // she falls in her bolt, and the scene darkens around it
+    const falls = await drew(705);
+    expect(falls.dark).toBeCloseTo(0.14, 2);
+    // the star and the rings: no trail grows like that in two rows
+    const lands = await drew(707);
+    expect(lands.veil).toBeGreaterThan((falls.veil ?? 0) + 60);
+    // a row reached by a seek is the end of her pause: the darkest part has gone by
+    expect(lands.dark).toBeGreaterThan(0.1);
     const hit = await drew(709);
     expect(hit.dust).toBeGreaterThan(40);
     expect(hit.mark).toBeGreaterThan(0);
@@ -360,7 +373,8 @@ test.describe("with the runners' art", () => {
     const after = await drew(760);
     expect(after).toMatchObject({ dust: 1 });
     expect(after.mark).toBeGreaterThan(0);
-    for (const all of [before, hit, after]) expect(all.broken).toBeUndefined();
+    expect(after.dark).toBe(0);
+    for (const all of [before, falls, lands, hit, after]) expect(all.broken).toBeUndefined();
   });
 
   test("the close-up doubles its px too", async ({ page }) => {

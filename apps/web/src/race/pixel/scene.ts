@@ -1,4 +1,7 @@
 import {
+  type Bolt,
+  boltOn,
+  boltsOf,
   drawnLateral,
   drawnMetres,
   drawRunners,
@@ -17,6 +20,7 @@ import {
   type ShotPlan,
   type Spray,
   type Surface,
+  sceneLight,
   standMesh,
   type TrackMesh,
   type TrackPath,
@@ -75,7 +79,7 @@ import type { Spot } from "./spots";
 
 /** Pictures that face the camera and veils over the ground that a frame can hold. */
 const PICTURES = 1024;
-const VEILS = 768;
+const VEILS = 1536;
 /** Impacts in the air at once, and marks on the turf of a whole race. */
 const BURSTS = 3;
 const MARKS = 24;
@@ -176,6 +180,8 @@ export class TrackScene {
   readonly #markBuffer = vertices(this.#marks.data, true);
   readonly #markMesh: Mesh<Geometry, Shader> | null;
   readonly #pieces: Spray[] = [];
+  /** How much light the scene keeps in the picture being drawn: 1, all. */
+  #light = 1;
   readonly #art: SceneArt | null;
   readonly #palettes: BufferImageSource;
   /** Without art, the sheet of the runners is one px of nothing. */
@@ -183,7 +189,12 @@ export class TrackScene {
   readonly #liveries: readonly (readonly [number, number])[];
   readonly #twiceShader: Shader;
   #sheet: RenderTarget;
-  #draws: { plan: RunnersPlan; out: RunnerDraws; impacts: readonly Impact[] } | null = null;
+  #draws: {
+    plan: RunnersPlan;
+    out: RunnerDraws;
+    impacts: readonly Impact[];
+    bolts: readonly Bolt[];
+  } | null = null;
 
   constructor(
     gpu: Gpu,
@@ -364,6 +375,7 @@ export class TrackScene {
     veils.count = 0;
     this.#spray.count = 0;
     this.#marks.count = 0;
+    this.#light = 1;
     this.#posts(cam);
     if (crew === null) this.#pins(plan, cam, row, spots);
     this.#move(plan, row);
@@ -441,7 +453,7 @@ export class TrackScene {
 
   #look(cam: RaceCamera, width: number, height: number, shrink: number): void {
     const u = this.#camera.uniforms;
-    u.uSize.set([width, height, cam.focal / shrink, 0]);
+    u.uSize.set([width, height, cam.focal / shrink, 1 - this.#light]);
     u.uCentre.set([
       cam.width / 2 / shrink,
       cam.height / 2 / shrink,
@@ -517,7 +529,9 @@ export class TrackScene {
     if (art === null) return [];
     if (this.#draws?.plan !== crew) {
       const dives = art.looks.map((look) => look.dive);
-      this.#draws = { plan: crew, out: runnerDraws(crew), impacts: impactsOf(plan.stage, dives) };
+      const impacts = impactsOf(plan.stage, dives);
+      const bolts = boltsOf(plan.stage, dives);
+      this.#draws = { plan: crew, out: runnerDraws(crew), impacts, bolts };
     }
     const shrink = cam.punch ? 2 : 1;
     const seen = {
@@ -530,10 +544,17 @@ export class TrackScene {
     const { list } = drawRunners(crew, seen, row, this.#draws.out);
     const scene = { path: this.#path, stage: plan.stage, sheets: art.sheet.art.sheets };
     const shake = [Math.round(cam.shake[0] / shrink), Math.round(cam.shake[1] / shrink)] as const;
+    const bolts = new Map<number, readonly [Bolt, number]>();
+    for (const bolt of this.#draws.bolts) {
+      const seconds = since(bolt.row);
+      if (!boltOn(bolt, row, seconds)) continue;
+      bolts.set(bolt.lane, [bolt, seconds]);
+    }
+    this.#light = sceneLight(bolts, row, plan.stage.followed, still);
     addRunners(
       this.#pictures,
       this.#veils,
-      { ...scene, followed: plan.stage.followed },
+      { ...scene, followed: plan.stage.followed, bolts, still },
       seen,
       row,
       list,

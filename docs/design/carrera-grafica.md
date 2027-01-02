@@ -184,8 +184,14 @@ notas del 2027-01-01 (3) y del 2027-01-02): en `/gm/#carrera` siguen los bolos.
 - **Una habilidad que se suelta en el golpe de una picada no frena la carrera** en la vista nueva: su nombre sale mientras baja.
   Antes la imagen quedaba quieta un segundo justo antes del golpe. En una caída sin golpe (desde la banda más baja, sin coraje)
   sigue frenando como siempre.
-- **Falta:** el rayo, el estallido, los anillos y el destello de Peregrina, que van en el PR siguiente, y el golpe de Caracara y
-  Cernícala. Las otras Falconess siguen con 0,08 s de pausa y sin marca.
+- **El rayo de Peregrina** (`packages/race-view/src/race-bolt.ts`) usa las formas y los tiempos de los clips aprobados, con los tonos
+  de su fuego. Baja del cielo hasta ella y reemplaza a la estela; aguanta 0,23 s después del golpe y se parte en sus quiebres. Al
+  caer abre una estrella y dos anillos, y mientras dura su empuje deja un trazo corto en el pasto. Si le fallan los nervios, el
+  rayo baja igual y se corta al tocar el suelo, sin estrella ni anillos: antes de eso, la imagen no avisa. Una caída por un golpe
+  ajeno no lleva rayo.
+- **La escena se oscurece** hasta un 40 % en el golpe y vuelve en un tercio de segundo. Baja una vez y sube: nunca parpadea ni
+  hay un cuadro blanco. Pasa solo en la picada de la seguida.
+- **Falta:** el golpe de Caracara y Cernícala. Las otras Falconess siguen con 0,08 s de pausa y sin marca.
 
 - **El pie apoyado queda a 0,71 px o menos de donde cayó,** en toda la carrera: es lo que cuesta redondear a píxeles enteros. De un
   cuadro al otro puede correrse hasta 1,38 px, y 0,46 en el cuadro del medio. La fábrica baja ese número mirando el cuadro
@@ -323,7 +329,8 @@ y el resultado suma la clasificación, plegada.
   las tarjetas no se estiran. La pista recibe cuánto tapan (`right`) y la encuadra al lado.
 
 Se prueba en el celular, con la muesca y la barra de abajo, y en la columna de escritorio. Los textos van en `es.json` y en `en.json`.
-Con movimiento reducido no hay destello, sacudida, pausa en el golpe, terrones ni cámara lenta: quedan el cráter y el polvo.
+Con movimiento reducido no hay estrella, anillos, oscurecida, sacudida, pausa en el golpe, terrones ni cámara lenta: quedan el rayo,
+el cráter y el polvo.
 
 ## 9. Cuándo está aprobada la Demo
 

@@ -177,6 +177,18 @@ export {
   shakeAmpOf,
   timeAtRow,
 } from "./presentation-clock.js";
+export {
+  type Bolt,
+  BURST_S,
+  boltAt,
+  boltOn,
+  boltsOf,
+  burstAt,
+  type Eye,
+  type Piece,
+  ringsAt,
+  sceneLight,
+} from "./race-bolt.js";
 export { type FrameSize, project, type RaceCamera } from "./race-camera.js";
 export {
   drawRunners,
