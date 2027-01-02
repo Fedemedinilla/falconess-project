@@ -46,26 +46,23 @@ export type RunnerKit = {
 };
 
 /**
- * Height (px, standing) in the package of 56 px (owner, 2026-12-31 and 2027-01-01): the player's
- * and the other ones' at least, and exactly that of a rival the camera follows. `open` is for the
- * open shot, where everyone is small.
+ * Height (px, standing, in the package of 56 px) by how close the shot is, in px per drawn metre
+ * where she stands: the sizes of the videos of the three cameras (owner, 2027-01-01). Her true one
+ * would be a third less from afar, and nobody could be told apart; the player is always a little
+ * bigger than a rival at the same distance.
  */
 export const RUNNER_PX = {
-  player: 56,
-  followed: 45,
-  rival: 37,
-  open: { player: 41, followed: 37, rival: 23 },
+  scale: [1.5, 2.9, 3.3, 4.3, 7],
+  player: [24, 36, 38, 45, 58],
+  rival: [24, 35, 36, 41, 47],
 } as const;
 const PACKAGE_PX = 56;
 
-/** The model of the factory stands 2.8 units; the clips drew its unit 2.3 m long for 49 px. */
+/** The model of the factory stands 2.8 units. */
 const UNITS_TALL = 2.8;
-const CLIP_PX = 49;
-/** An open shot looks back from high: degrees from the side to the face, and over the ground. */
-const OPEN_TURN = [40, 52] as const;
-const OPEN_HIGH = [16, 24] as const;
-/** From this part of an open shot on, the eight are drawn in its view. */
-const OPEN_VIEW = 0.02;
+
+/** What a degree to the side counts for, against one up or down, to choose the view. */
+const SIDEWAYS = 0.8;
 
 /** Nearer than this (drawn metres) nobody is drawn: she would fill the picture. */
 const NEAR = 8;
@@ -137,8 +134,6 @@ type Runner = {
   readonly kit: RunnerKit;
   readonly gait: Gait;
   readonly views: readonly ViewSheet[];
-  /** Her view for the open shot, if her body has it. */
-  readonly opened: ViewSheet | null;
   readonly feet: readonly number[];
   readonly tall: number;
   readonly landing: RaceArtPose;
@@ -159,7 +154,6 @@ export type RunnersPlan = {
   readonly tiers: readonly number[];
   readonly scale: number;
   readonly metresPerUnit: number;
-  readonly clipMetresPerUnit: number;
   readonly footLateral: number;
   /** Drawings of a step in the air. */
   readonly airs: number;
@@ -218,7 +212,6 @@ export function runnersPlan(
         leaps: has("finish"),
       }),
       views,
-      opened: views.find((v) => v.view === "intro") ?? null,
       feet: body.feet,
       tall: body.tall,
       landing: body.landing,
@@ -236,7 +229,6 @@ export function runnersPlan(
     tiers: sheets.tiers.map((t) => t * size),
     scale: sheets.points.scale,
     metresPerUnit: gait.metresPerUnit,
-    clipMetresPerUnit: (gait.metresPerUnit * size) / CLIP_PX,
     footLateral: gait.footLateral,
     airs: gait.airs,
   };
@@ -436,29 +428,20 @@ function stanceAt(plan: RunnersPlan, lane: number, w: Scratch): void {
 }
 
 /**
- * The view nearest to how the camera sees her, of those of her body with the pose. An open shot has
- * its own, for all eight: if each took hers, some would be seen from the side and some from ahead.
+ * The view nearest to how the camera sees her, of those of her body with the pose: the angle between
+ * the two, where a turn to the side counts a little less than going up or down.
  */
-function viewFor(
-  r: Runner,
-  pose: RaceArtPose,
-  turn: number,
-  elevation: number,
-  open: number,
-): ViewSheet {
-  const { opened } = r;
-  if (open > OPEN_VIEW && opened !== null && opened.has.has(standIn(opened, pose))) return opened;
+function viewFor(r: Runner, pose: RaceArtPose, turn: number, elevation: number): ViewSheet {
   let best: ViewSheet | undefined;
-  let high = 0;
-  let side = 0;
+  let far = Number.POSITIVE_INFINITY;
   for (const v of r.views) {
     if (!v.has.has(pose)) continue;
-    const h = Math.abs(elevation - v.elevation);
-    const s = Math.abs(turn - v.turn);
-    if (best !== undefined && (h > high || (h === high && s >= side))) continue;
+    const side = SIDEWAYS * (turn - v.turn);
+    const high = elevation - v.elevation;
+    const d = side * side + high * high;
+    if (d >= far) continue;
     best = v;
-    high = h;
-    side = s;
+    far = d;
   }
   // `runnersPlan` checked that each pose has one
   return best as ViewSheet;
@@ -480,28 +463,22 @@ function tierFor(plan: RunnersPlan, sizes: readonly SizeSheet[] | null, want: nu
   return best;
 }
 
-/** How tall she should be: her true size, but never too small to be read. */
-function wantedPx(plan: RunnersPlan, lane: number, truePx: number, open: number): number {
-  const { player, stage } = plan;
-  const { open: small } = RUNNER_PX;
+/** How tall she should be at `ppm` px per drawn metre: between two sizes of the table, the part. */
+function wantedPx(plan: RunnersPlan, lane: number, ppm: number): number {
+  const { scale } = RUNNER_PX;
+  const px = lane === plan.player ? RUNNER_PX.player : RUNNER_PX.rival;
   const k = (plan.tiers[0] ?? PACKAGE_PX) / PACKAGE_PX;
-  if (lane === player) return Math.max(truePx, k * mix(RUNNER_PX.player, small.player, open));
-  if (lane === stage.followed) return k * mix(RUNNER_PX.followed, small.followed, open);
-  // and no rival is bigger than the one the camera follows
-  const most = stage.followed === player ? RUNNER_PX.player : RUNNER_PX.followed;
-  return clamp(truePx, k * mix(RUNNER_PX.rival, small.rival, open), k * most);
+  let i = 1;
+  while (i < scale.length - 1 && ppm > (scale[i] ?? 0)) i++;
+  const [a = 1, b = 1] = [scale[i - 1], scale[i]];
+  return k * mix(px[i - 1] ?? 0, px[i] ?? 0, clamp((ppm - a) / (b - a), 0, 1));
 }
 
 /**
- * A view without the poses of a hop gives the plain ones: the same foot, the flight for the way
- * between, and the take-off for the push and to land, or a wing that runs folded would open at once.
+ * A view without the poses of a hop still knows where the foot before and after it goes: the plain
+ * step has it in the same place.
  */
-const PLAIN: Partial<Record<RaceArtPose, RaceArtPose>> = {
-  ...{ pR: "cR", tL: "cL", ign: "take", settle: "take" },
-  ...{ dash: "low", dashLow: "low", dashWide: "low" },
-};
-const standIn = (view: ViewSheet, pose: RaceArtPose): RaceArtPose =>
-  view.has.has(pose) ? pose : (PLAIN[pose] ?? pose);
+const PLAIN: Partial<Record<RaceArtPose, RaceArtPose>> = { pR: "cR", tL: "cL" };
 
 function frameOf(size: SizeSheet, pose: RaceArtPose, index: number): RaceArtFrame | null {
   const set = size.poses[pose] ?? size.poses[PLAIN[pose] ?? pose];
@@ -781,13 +758,7 @@ function shadowAt(plan: RunnersPlan, cam: RaceCamera, w: Scratch, d: RunnerDraw)
     d.shadowShown = false;
 }
 
-function drawOne(
-  plan: RunnersPlan,
-  cam: RaceCamera,
-  open: number,
-  w: Scratch,
-  d: RunnerDraw,
-): void {
+function drawOne(plan: RunnersPlan, cam: RaceCamera, w: Scratch, d: RunnerDraw): void {
   const { stage } = plan;
   const { lane } = d;
   const r = plan.runners[lane] as Runner;
@@ -808,7 +779,7 @@ function drawOne(
   if (w.sole[2] < NEAR || w.floor[2] < NEAR) return;
 
   const ppm = cam.focal / w.sole[2];
-  const want = wantedPx(plan, lane, UNITS_TALL * plan.clipMetresPerUnit * ppm, open);
+  const want = wantedPx(plan, lane, ppm);
   const ideal = tierFor(plan, null, want);
   look(plan, cam, w, metres, lateral, height + 3);
   const { turn, high } = w;
@@ -821,7 +792,7 @@ function drawOne(
   let size = view.sizes[0] as SizeSheet;
   for (let round = 0; round < 2; round++) {
     stanceAt(plan, lane, w);
-    view = viewFor(r, w.stance.pose, turn, high, open);
+    view = viewFor(r, w.stance.pose, turn, high);
     size = view.sizes[tierFor(plan, view.sizes, want)] as SizeSheet;
     if (size.tier === ideal) break;
     w.hm = perUnit(plan.tiers[size.tier] ?? PACKAGE_PX);
@@ -831,9 +802,8 @@ function drawOne(
   d.tier = size.tier;
   d.size = plan.tiers[size.tier] ?? PACKAGE_PX;
   d.sizeMissing = size.tier !== ideal;
-  d.pose = standIn(view, st.pose);
-  // of the take-off only the second drawing travels, whatever pose it stands for
-  d.index = d.pose === "take" ? 1 : st.index % (size.poses[d.pose]?.length ?? 1);
+  d.pose = st.pose;
+  d.index = st.index % (size.poses[d.pose]?.length ?? 1);
   d.frame = frameOf(size, d.pose, d.index) ?? NOTHING;
   d.foot = st.mode === "foot" ? (isRight(st.k) ? 1 : -1) : 0;
   d.step = st.k;
@@ -866,25 +836,13 @@ export function drawRunners(
   row: number,
   out: RunnerDraws,
 ): RunnerDraws {
-  const { stage } = plan;
   const { list } = out;
   const w = out.work;
   w.row = row;
-  const her = stage.followed;
-  look(
-    plan,
-    cam,
-    w,
-    drawnMetres(stage, her, row),
-    drawnLateral(stage, her, row),
-    drawnHeight(stage, her, row) + 3,
-  );
-  const open =
-    smoothstep(OPEN_TURN[0], OPEN_TURN[1], w.turn) * smoothstep(OPEN_HIGH[0], OPEN_HIGH[1], w.high);
   out.missing = 0;
   for (let i = 0; i < list.length; i++) {
     const d = list[i] as RunnerDraw;
-    drawOne(plan, cam, open, w, d);
+    drawOne(plan, cam, w, d);
     if (d.shown && d.sizeMissing) out.missing++;
   }
   // in place, and a tie goes by lane: nothing of the order of the last frame is left

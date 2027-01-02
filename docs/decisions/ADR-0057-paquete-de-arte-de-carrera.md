@@ -170,3 +170,17 @@ de la fábrica: pesa 1 151 317 bytes de 1 200 000, sigue en el formato 1 y sigue
   Peregrina. El público nuevo **no** viaja en el paquete: está en los videos de la fábrica y el juego tendrá que dibujar el suyo.
 
 Que el dueño haya elegido estos diseños no aprueba las piezas: eso es `art approve`, en la fábrica. `PROVISIONAL_ART_IN_APP` sigue en no.
+
+## Nota del 2027-01-01 (2): los tamaños de las tres cámaras
+
+El paquete se volvió a copiar de la fábrica: pesa 1 184 642 bytes de 1 200 000, sigue en el formato 1 y sigue provisorio. Donde
+difiere de la nota anterior, vale esta.
+
+- **Los tamaños son los de las tres cámaras** que el dueño eligió ese día (`docs/design/carrera-grafica.md` §4 y §5), más lejanas que
+  la anterior. Con ellas una rival del fondo mide 30 px y la jugadora, 37 casi todo el tiempo. Las rivales vuelven a traer el
+  escalón 0,53 y dejan el de 56 px, que ya nadie les pide. El 0,43 no lo trae ninguna: a ese tamaño les toca el de 30.
+- **La vista `intro` salió y entró `front`.** La toma aérea se fue con la cámara anterior. `front` es como se ven la picada de la
+  jugadora y la recta final con el teléfono parado. Cambia la lista de vistas de `RaceArtView`; ningún paquete publicado la usaba.
+- **A menos del 4 % de los dibujos le falta su tamaño** en las dos carreras de la Demo, con las dos cámaras y el teléfono parado o
+  acostado. Lo exige `apps/web/src/race/art/draws.test.ts`. En la mayor parte es una rival de 24 px a la que le toca el de 30.
+- **Quedan 15 KB libres.** Lo que sigue afuera: los tres cuartos de la recta final y correr visto desde arriba.

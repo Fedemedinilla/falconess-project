@@ -13,11 +13,11 @@
  "limitBytes": 1200000,
  "files": {
   "runners.webp": {
-   "sha256": "6198b23384c82cbff2a5e29eb9c4d605e8779db202b13552d72bd0ad9b69105c",
-   "bytes": 829848,
+   "sha256": "4407c0c618d248c14ae4bf4268648732bdd5f213b122877e44fdc8fa42c3dcf1",
+   "bytes": 827604,
    "width": 4080,
-   "height": 1308,
-   "pixels": "83c6879d18ca4964c2f027dbee23276e30e482b990f036bf3df5d9feda54d1ef"
+   "height": 1236,
+   "pixels": "b4a437b0124378f84c185d4b31663e5e1f6d18dd6fb03fdf3c9429dc2be757f8"
   },
   "scenery.webp": {
    "sha256": "0c1f3c8d8d93936af336afc2effa51102960674bba0aeac3c47e212bf8c796c6",
@@ -27,38 +27,38 @@
    "pixels": "fe3240b5117517fe43adee826c8210792169144de7a6cbc9625f4bed2c6246a3"
   },
   "sheets.json": {
-   "sha256": "51855afc9f7590fe05600e86bddcad923cd0f0f4db2d1ac1ac4d288a81f3e715",
-   "bytes": 258795
+   "sha256": "1f189ba96d345a0f9199c7ccc7a38488fbe5fa9042ad193991672a5d6b1ca037",
+   "bytes": 294364
   }
  },
  "pieces": {
   "peregrina": {
    "state": "provisional",
-   "seal": "af05481eda3060e57ee930d7020753f0ddb684899278c397e484dcf924a2549d"
+   "seal": "9f829406b251599733ad54c12bd9add33bf8d2d2bb8ad0f1f9e7c8678f833df8"
   },
   "caracara": {
    "state": "provisional",
-   "seal": "02c4a6c0befdbeddbb3644de8d9051da8e3dbbe5bb3bab54399fe43bac053d7d"
+   "seal": "82abc014bddcb90e223f5ed8e4aabe267404aa96340bd30c1e330a9616ad5858"
   },
   "cernicala": {
    "state": "provisional",
-   "seal": "998ad35da9e5cf6ac9aa5cc2ee881ba0aedcd12ce7cb7922b8980d1a69eb5699"
+   "seal": "32b52051f1664cf921fee04352214e6ebccd67d1e8d45fac63d72607c5d5fc0c"
   },
   "rival-mohawk": {
    "state": "provisional",
-   "seal": "1e3949e78fe8db2404e07619c3125af4bf0bbf1c611e4f519aa0e4af4595de8c"
+   "seal": "02757e801512e46d05e3b54e5f426017d23569e664de600e6ef833a4a9955fd9"
   },
   "rival-round": {
    "state": "provisional",
-   "seal": "ac8cb4f1927ef52ecaa2bb10f275aa058a51806d39d4d5083eae65ff67b7b6f2"
+   "seal": "9bb2de75716a9531e714ba695a2df3e5311e5c5b70f6f4b046408e833abb663a"
   },
   "rival-goggle": {
    "state": "provisional",
-   "seal": "2134073d02092b330c4ac5f94270aca1fe3cbd6a3b8a3af8a487fddbd4717c34"
+   "seal": "5225b22607db0c9c8e07a459ea958a02038d3862afb633d20e8bf54c265efa42"
   },
   "rival-beak": {
    "state": "provisional",
-   "seal": "7f63609a92d4ee431234d3581454d7f9ae5143d4d886589e103b75e4e0a7f114"
+   "seal": "3d12266b46b230db21cdc28133e1717e5d64243d266efe7944063149403423dd"
   },
   "scenery": {
    "state": "provisional",
@@ -72,6 +72,6 @@
   "date": "2027-01-01",
   "license": "Obra propia de Falconess. Hecha con scripts propios en Blender, sin imágenes de IA generativa. blender.org/about/license: lo que se crea con Blender es de quien lo crea.",
   "generativeAi": false,
-  "sourceKey": "ed34ab732124904ba8f5eeb28b00a6da5ac7eaf8ed193f2dfdb7df4ab75b8477"
+  "sourceKey": "4cd71dc3d9a47320affbe77f8c551b5589306be7a9e62855a5150cd70ce32641"
  }
 }

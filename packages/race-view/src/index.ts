@@ -175,16 +175,7 @@ export {
   shakeAmpOf,
   timeAtRow,
 } from "./presentation-clock.js";
-export {
-  type CameraPlan,
-  type CameraPlanOptions,
-  cameraAt,
-  cameraPlan,
-  ELEVATION_MAX_DEG,
-  type FrameSize,
-  project,
-  type RaceCamera,
-} from "./race-camera.js";
+export { type FrameSize, project, type RaceCamera } from "./race-camera.js";
 export {
   drawRunners,
   RUNNER_PX,
