@@ -81,6 +81,8 @@ export type Bad =
   | { readonly kind: "hidden" }
   | { readonly kind: "size" }
   | { readonly kind: "view" }
+  /** The video card stopped drawing it, or another view took its place. */
+  | { readonly kind: "drawer" }
   /** The race went out of sight, where the browser does not draw it. */
   | { readonly kind: "out" }
   /** The race did not move. */

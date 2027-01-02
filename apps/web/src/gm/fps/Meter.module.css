@@ -76,3 +76,57 @@
 .no {
   color: var(--bad);
 }
+
+/* a look at the race before it is measured on the whole screen */
+.stage {
+  position: relative;
+  height: min(70svh, 34rem);
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+/* as it is played: nothing but the race, and the way out over it */
+.whole {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  height: auto;
+  border-radius: 0;
+}
+
+.over {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  z-index: 11;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.back,
+.toMeter {
+  min-height: 2.75rem;
+  border: 0;
+  cursor: pointer;
+}
+
+.back {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* on the private page, in the corner the race leaves free */
+.toMeter {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  left: calc(env(safe-area-inset-left, 0px) + 8px);
+  z-index: 10;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: rgb(15 21 42 / 0.84);
+  color: #fff;
+}

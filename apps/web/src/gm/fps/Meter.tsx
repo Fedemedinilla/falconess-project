@@ -1,14 +1,11 @@
 import { CURRENT_RULESET } from "@falconess/sim";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { copyOrSelect } from "../../app/copy";
-import { REPLAY_TICKS_PER_SECOND } from "../../race/clock";
-import { FlightReplay } from "../../race/flight/FlightReplay";
-import { pageLabels } from "../../race/RaceReplay";
-import { rememberSpeed, startSpeed } from "../../race/speed";
 import { interpolate, type TextVars } from "../../text/interpolate";
 import { lang, locale } from "../../text/lang";
 import { Button } from "../../ui/Button";
+import { cx } from "../../ui/cx";
 import { Panel } from "../../ui/Panel";
 import { reducedMotion } from "../../ui/useMedia";
 import page from "../pvp/Creator.module.css";
@@ -16,6 +13,7 @@ import { type Figures, FrameLog, IN_A_ROW, LIMITS, PART, type Run, trend } from 
 import s from "./Meter.module.css";
 import { type Race, theRace } from "./race";
 import TEXT from "./text.json";
+import { type Drawer, type Playing, VIEWS } from "./views";
 
 type TextKey = keyof typeof TEXT.es;
 const tx = (key: TextKey, vars?: TextVars) => interpolate(TEXT[lang()][key], vars);
@@ -31,79 +29,13 @@ const TAIL_ROWS = 6;
 /** How often the page is looked over while it measures, and how long the race may stand still. */
 const LOOK_MS = 250;
 const STILL_MS = 2500;
-
-/** A race on the page, playing. Read at every frame, so nothing here makes the browser lay out. */
-type Playing = {
-  readonly canvas: HTMLCanvasElement;
-  readonly row: () => number;
-  readonly seek: (row: number) => void;
-  /** Which view is on, as the page says it. */
-  readonly shown: () => string;
-};
-
-/** A way of drawing the race. A new one is one more entry of `VIEWS`. */
-type View = {
-  readonly id: string;
-  readonly label: TextKey;
-  readonly rowsPerSecond: number;
-  readonly draw: (race: Race) => ReactNode;
-  /** Starts the race just mounted inside `root` at `row`, at ×1. */
-  readonly play: (root: HTMLElement, row: number) => Playing;
-};
-
-function find<T extends HTMLElement>(root: HTMLElement, id: string, type: new () => T): T {
-  const el = root.querySelector(`#fps-${id}`);
-  if (!(el instanceof type)) throw new Error(`the race has no #fps-${id}`);
-  return el;
-}
-
-/**
- * The game's race view of today, driven by its own buttons: it is the component of the players and
- * does not know it is measured.
- */
-const flight = (cam: "side" | "fpv", label: TextKey): View => ({
-  id: cam,
-  label,
-  rowsPerSecond: REPLAY_TICKS_PER_SECOND,
-  draw: ({ log }) => <FlightReplay log={log} labels={pageLabels()} idPrefix="fps" />,
-  play: (root, from) => {
-    const tap = (id: string) => {
-      const button = find(root, id, HTMLButtonElement);
-      if (button.getAttribute("aria-pressed") !== "true") flushSync(() => button.click());
-    };
-    const slider = find(root, "tiempo", HTMLInputElement);
-    const seek = (row: number) => {
-      // React hears an input only when its own setter did not write the value
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
-        slider,
-        String(row),
-      );
-      slider.dispatchEvent(new Event("input", { bubbles: true }));
-    };
-    tap(`vista-${cam}`);
-    // the replay keeps the speed tapped for the next race: the one chosen before stays kept
-    const kept = startSpeed([0.5, 2, 4]);
-    tap("vuelo-x1");
-    if (kept !== undefined) rememberSpeed(kept);
-    tap("vuelo-salida");
-    seek(from);
-    const box = find(root, "vuelo", HTMLDivElement);
-    const cams = ["side", "fpv"].map((c) => find(root, `vista-${c}`, HTMLButtonElement));
-    return {
-      canvas: find(root, "vuelo-lienzo", HTMLCanvasElement),
-      row: () => Number(box.dataset.row),
-      seek,
-      shown: () => cams.find((b) => b.getAttribute("aria-pressed") === "true")?.id ?? "",
-    };
-  },
-});
-
-const VIEWS: readonly View[] = [flight("side", "view.side"), flight("fpv", "view.fpv")];
+/** The video card and the art may take this long to get ready. */
+const READY_MS = 15_000;
 
 /** The measurements the page keeps. */
 const KEPT = 9;
 /** `n`: which measurement of this visit it is, also once the first ones are gone. */
-type Kept = Run & { readonly view: string; readonly n: number };
+type Kept = Run & { readonly view: string; readonly drawer: Drawer; readonly n: number };
 
 const num = (v: number, digits = 1, signed = false) =>
   new Intl.NumberFormat(locale(), {
@@ -117,6 +49,8 @@ const seconds = (ms: number) => num(ms / 1000);
 
 /** What the page is made of: the commit where it was published with it, else its script's name. */
 async function buildName(): Promise<string> {
+  // the private page is one file without a server: its build says it (`vite.config.ts`)
+  if (import.meta.env.VITE_BUILD) return import.meta.env.VITE_BUILD;
   try {
     const text = await (await fetch("./version.txt")).text();
     // a server may answer with the page itself
@@ -133,7 +67,9 @@ function report(runs: readonly Kept[], race: Race, build: string, ms: number): s
   if (last === undefined) return "";
   const utc = (at: number) => new Date(at).toISOString().slice(0, 16).replace("T", " ");
   const t = trend(runs, last.key);
-  const view = VIEWS.find((v) => v.id === last.view);
+  // a view plays slower than another: its last minute starts at another row
+  const used = VIEWS.filter((v) => runs.some((r) => r.view === v.id));
+  const from = used.map((v) => race.startRow(ms, v.rowsPerSecond));
   return [
     tx("report.title", { at: utc(last.at) }),
     ...(ms === FULL_MS ? [] : [tx("report.test", { s: num(ms / 1000, 0) })]),
@@ -141,7 +77,10 @@ function report(runs: readonly Kept[], race: Race, build: string, ms: number): s
     tx("report.race", {
       race: race.name,
       rows: race.rows,
-      from: race.startRow(ms, view?.rowsPerSecond ?? REPLAY_TICKS_PER_SECOND),
+      from:
+        new Set(from).size < 2
+          ? (from[0] ?? 0)
+          : used.map((v, i) => `${from[i]} (${tx(v.name)})`).join(", "),
     }),
     ...runs.map((r) => {
       const verdict = r.bad ? "bad" : r.pass ? "pass" : r.capped ? "capped" : "fail";
@@ -182,7 +121,7 @@ const badText = ({ bad }: Run) =>
  * same way his iPhone was measured with the art's test page. docs/design/medir-fluidez.md says when
  * it is used and what its numbers mean. Nothing leaves the page.
  */
-export function Meter() {
+export function Meter({ onBack }: { onBack?: () => void }) {
   const race = useMemo(theRace, []);
   const ms = useMemo(limitMs, []);
   const [view, setView] = useState(VIEWS[0]);
@@ -203,8 +142,7 @@ export function Meter() {
     if (runs.length > 0) shown.current?.scrollIntoView({ block: "start" });
   }, [runs]);
 
-  if (race === undefined || view === undefined)
-    return <p>{tx("race.none", { ruleset: CURRENT_RULESET.version })}</p>;
+  if (race === undefined) return <p>{tx("race.none", { ruleset: CURRENT_RULESET.version })}</p>;
 
   const measure = () => {
     flushSync(() => {
@@ -213,12 +151,25 @@ export function Meter() {
       setNote("");
     });
     if (root.current === null) return;
+    const box = root.current;
     const from = race.startRow(ms, view.rowsPerSecond);
-    const playing = view.play(root.current, from);
-    const { canvas } = playing;
-    bar.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    let wait = 0;
+    let since = Number.NaN;
+    /** Once the race can be drawn: a video card takes a moment the first time. */
+    const begin = (now: number) => {
+      const playing = view.play(box, from);
+      if (playing) return run(playing, from);
+      if (Number.isNaN(since)) since = now;
+      if (now - since > READY_MS) return cancel(tx("unready"));
+      wait = requestAnimationFrame(begin);
+    };
+    stop.current = () => cancelAnimationFrame(wait);
+    begin(performance.now());
+  };
+
+  const run = (playing: Playing, from: number) => {
+    if (!view.full) bar.current?.scrollIntoView({ block: "start", behavior: "instant" });
     const log = new FrameLog(ms);
-    const size = () => `${canvas.width} × ${canvas.height}`;
     let raf = 0;
     let last = Number.NaN;
     let looked = 0;
@@ -230,8 +181,9 @@ export function Meter() {
     /** Four times a second: what would make this another measurement, and the time left. */
     const look = (now: number, row: number) => {
       looked = now;
-      if (first.size === "") first = { size: size(), shown: playing.shown() };
-      else if (size() !== first.size) log.spoil({ kind: "size" });
+      if (first.size === "") first = { size: playing.size(), shown: playing.shown() };
+      else if (playing.changed()) log.spoil({ kind: "drawer" });
+      else if (playing.size() !== first.size) log.spoil({ kind: "size" });
       else if (playing.shown() !== first.shown) log.spoil({ kind: "view" });
       if (row !== at.row) at = { row, since: now };
       else if (now - at.since > STILL_MS) log.spoil({ kind: "still" });
@@ -264,6 +216,7 @@ export function Meter() {
       stop.current = undefined;
       cancelAnimationFrame(raf);
       sight.disconnect();
+      playing.stop();
       document.removeEventListener("visibilitychange", hidden);
       document.documentElement.style.overflow = "";
       void lock?.release();
@@ -271,15 +224,18 @@ export function Meter() {
     const finish = () => {
       end();
       const key =
-        tx("report.key", { view: tx(view.label).toLowerCase(), size: first.size || size() }) +
-        (reducedMotion() ? `, ${tx("report.reduced")}` : "");
-      const run = { ...log.result(key, Date.now()), view: view.id };
-      setRuns((all) => [...all, { ...run, n: (all.at(-1)?.n ?? 0) + 1 }].slice(-KEPT));
+        tx(view.full ? "report.key.full" : "report.key", {
+          view: tx(view.name),
+          size: first.size || playing.size(),
+          drawer: tx(`drawer.${playing.drawer}`),
+        }) + (reducedMotion() ? `, ${tx("report.reduced")}` : "");
+      const got = { ...log.result(key, Date.now()), view: view.id, drawer: playing.drawer };
+      setRuns((all) => [...all, { ...got, n: (all.at(-1)?.n ?? 0) + 1 }].slice(-KEPT));
       setMeasuring(false);
       setMounted((n) => n + 1);
     };
     stop.current = end;
-    sight.observe(canvas);
+    sight.observe(playing.stage);
     document.addEventListener("visibilitychange", hidden);
     document.documentElement.style.overflow = "hidden";
     // nobody touches the phone for a minute: many lock themselves before
@@ -292,13 +248,14 @@ export function Meter() {
     );
     raf = requestAnimationFrame(frame);
   };
-  const cancel = () => {
+  const cancel = (why = tx("stopped")) => {
     stop.current?.();
     setMeasuring(false);
     setMounted((n) => n + 1);
-    setNote(tx("stopped"));
+    setNote(why);
   };
 
+  const full = view.full && measuring;
   const latest = runs.at(-1);
   const series = latest?.view === view.id ? trend(runs, latest.key).n : 0;
   const start =
@@ -310,9 +267,15 @@ export function Meter() {
   return (
     <main className={page.page} aria-labelledby="fps-titulo">
       <header className={page.head}>
-        <a className={page.back} href="#juego">
-          {tx("back")}
-        </a>
+        {onBack ? (
+          <button type="button" id="fps-volver" className={s.back} onClick={onBack}>
+            {tx("back.race")}
+          </button>
+        ) : (
+          <a className={page.back} href="#juego">
+            {tx("back")}
+          </a>
+        )}
         <h1 id="fps-titulo">{tx("title")}</h1>
         <p>{tx("lead", { race: race.name, s: num(ms / 1000, 0) })}</p>
         <p className={page.hint}>{tx("before")}</p>
@@ -336,11 +299,11 @@ export function Meter() {
             </Button>
           ))}
         </fieldset>
-        <div className={s.bar} ref={bar}>
+        <div className={cx(s.bar, full && s.over)} ref={bar}>
           <Button
             id="fps-medir"
             variant={measuring ? "secondary" : "primary"}
-            onClick={measuring ? cancel : measure}
+            onClick={measuring ? () => cancel() : measure}
           >
             {measuring ? tx("stop") : start}
           </Button>
@@ -348,8 +311,14 @@ export function Meter() {
             {measuring ? tx("warm") : note}
           </span>
         </div>
+        {view.full && <p className={page.hint}>{tx("full")}</p>}
         {/* nobody can pause it, speed it up or change its view while it is measured */}
-        <div ref={root} inert={measuring} key={`${view.id}-${mounted}`}>
+        <div
+          ref={root}
+          className={cx(view.full && s.stage, full && s.whole)}
+          inert={measuring || view.full}
+          key={`${view.id}-${mounted}`}
+        >
           {view.draw(race)}
         </div>
       </div>
@@ -375,6 +344,9 @@ function Outcome({ runs, text }: { runs: readonly Kept[]; text: string }) {
       <div className={page.stack}>
         <p className={`${s.verdict} ${tone(r.pass)}`} id="fps-veredicto" data-veredicto={verdict}>
           {tx(verdict)}
+        </p>
+        <p id="fps-dibujo" className={r.drawer === "backup" ? s.no : undefined}>
+          {tx(`drawn.${r.drawer}`)}
         </p>
         {r.bad && <p id="fps-motivo">{`${badText(r)} ${tx("bad.again")}`}</p>}
         {!r.bad && r.capped && <p>{tx("run.capped.note")}</p>}

@@ -6,7 +6,7 @@
  */
 import "../../styles/tokens.css";
 import "../../styles/global.css";
-import { StrictMode } from "react";
+import { type ComponentType, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { CrashBoundary } from "../../app/CrashBoundary";
 import { restoreTheme } from "../../app/theme";
@@ -16,7 +16,7 @@ import { Meter } from "../fps/Meter";
 import { Creator } from "./Creator";
 import { RaceTable } from "./Table";
 
-const PAGES = new Map([
+const PAGES = new Map<string, ComponentType>([
   ["#creador", Creator],
   ["#mesa", RaceTable],
   ["#medir", Meter],

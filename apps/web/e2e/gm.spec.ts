@@ -412,6 +412,7 @@ for (const size of [
     page.on("request", (r) => asked.push(`${r.method()} ${new URL(r.url()).host}`));
     // four seconds and not sixty; the report says it is only a test
     await page.goto("./?prueba=4#medir");
+    await page.click("#fps-ver-side");
     const go = page.locator("#fps-medir");
     const verdict = page.locator("#fps-veredicto");
     const race = page.locator("#fps-vuelo");
@@ -432,7 +433,7 @@ for (const size of [
     expect(copied).toMatch(/PRUEBA de 4 s/);
     expect(copied).toMatch(/Carrera: demo-sprint-7100, \d+ filas/);
     expect(copied).toMatch(
-      /Medición 1 \(\d\d:\d\d, vista lateral, lienzo \d+ × \d+\): .*Recta final: \d+ cuadros/,
+      /Medición 1 \(\d\d:\d\d, vista anterior lateral, lienzo \d+ × \d+, dibujo anterior\): .*Recta final: \d+ cuadros/,
     );
     expect(copied).toContain(`Pantalla: ${size.width} × ${size.height}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
@@ -470,7 +471,9 @@ for (const size of [
     await expect(go).toHaveText("Medir 4 segundos");
     await go.click();
     await expect(page.locator("#fps-visor")).toBeVisible();
-    await expect(page.getByLabel("Resultado completo")).toHaveValue(/vista primera persona/);
+    await expect(page.getByLabel("Resultado completo")).toHaveValue(
+      /vista anterior primera persona/,
+    );
     // the page only reads its own files
     expect(asked.filter((r) => !/^GET (127\.0\.0\.1|fonts\.)/.test(r))).toEqual([]);
   });
@@ -493,6 +496,7 @@ test("the frame meter: what else spoils a measurement, and what it leaves as it 
     });
   }, `${GM_PREFIX}falconess.juego.velocidad`);
   await page.goto("./?prueba=6#medir");
+  await page.click("#fps-ver-side");
   const go = page.locator("#fps-medir");
   const reason = page.locator("#fps-motivo");
   const verdict = page.locator("#fps-veredicto");
