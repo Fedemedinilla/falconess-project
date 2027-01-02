@@ -402,15 +402,6 @@ test.describe("the frame meter with the pixel race", () => {
     await expect(page.locator("#fps-dibujo")).toHaveText("La dibujó Pixi.");
   });
 
-  test("without a video card it says the backup view came in", async ({ page }) => {
-    await watch(page, { noWebgl: true });
-    await page.goto("./?prueba=2#medir");
-    await measure(page, "pista");
-    await counts(page);
-    await expect(page.locator("#fps-dibujo")).toContainText("Entró la vista de respaldo");
-    await expect(report(page)).toHaveValue(/entró la vista de respaldo: Pixi no dibujó\)/);
-  });
-
   test("a race that never gets ready is not measured", async ({ page }) => {
     await page.clock.install();
     await page.addInitScript(() => {

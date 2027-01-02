@@ -62,7 +62,7 @@ const shot = (
 
 /** The stills the owner chose: 2 and 7 wide; 1 with some of 2, and 11, upright. */
 export const FOLLOW = {
-  wide: { ground: shot(150, 30, 3, 2.9, 0.55, 26), air: shot(112, 28, -11, 3.1, 0.52, 31) },
+  wide: { ground: shot(150, 30, 3, 2.9, 0.55, 26), air: shot(112, 28, -11, 3.1, 0.495, 31) },
   tall: {
     ground: shot(125, 30, 5, 3.6, 0.58, 24),
     air: shot(112, 28, -9, 3.65, 0.58, 30),
@@ -108,6 +108,12 @@ const BESIDE = 40;
 const HOME = 300;
 /** Across the frame: how far from the last place to the first. */
 const SLIDE = 0.3;
+/**
+ * The follow camera shows what is ahead of her: the track she has run says nothing (owner,
+ * 2027-01-02). Her place when she is in the middle of the field, and from the last place to the first.
+ */
+const AHEAD = 0.34;
+const AHEAD_SLIDE = 0.16;
 
 type Name = "drone" | "sky" | "near" | "air" | "dive";
 type Take = { from: number; name: Name; cut: boolean };
@@ -294,7 +300,7 @@ function chosen(plan: ShotPlan, row: number, wide: boolean): Shot {
     const set = wide ? FOLLOW.wide : FOLLOW.tall;
     let out = blendShots(set.ground, set.air, atRow(plan.air, row));
     if (!wide) out = blendShots(out, FOLLOW.tall.action, atRow(plan.action, row));
-    return slide(out, SLIDE);
+    return slide({ ...out, x: AHEAD }, AHEAD_SLIDE);
   }
   const set = wide ? TV.wide : TV.tall;
   let out: Shot = set.drone;
