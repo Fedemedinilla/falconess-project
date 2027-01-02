@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ui } from "../text/ui";
+import { cx } from "../ui/cx";
 import { FalconEmblem } from "./Emblem";
 import { unlockMusic } from "./music";
 import { playSound } from "./sfx";
@@ -7,6 +8,9 @@ import s from "./TitleScreen.module.css";
 
 /** The site build carries the story-mode demo in historia/; the single-page Artifact does not. */
 const STORY_DEMO = import.meta.env.MODE !== "artifact";
+
+/** The trial of the new race is in the site's build only: the other pages do not bring its art. */
+const RACE_TRIAL = import.meta.env.MODE === "production" || import.meta.env.MODE === "development";
 
 /** How long the title takes to clear after the tap. */
 const LEAVE_MS = 450;
@@ -51,6 +55,12 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
       {STORY_DEMO && !leaving && (
         <a className={s.story} id="m-titulo-historia" href="historia/">
           {ui("ui.m.title.story")}
+        </a>
+      )}
+      {/* a test, and it says so: the season's races keep the view of always (ADR-0057) */}
+      {RACE_TRIAL && !leaving && (
+        <a className={cx(s.story, s.trial)} id="m-titulo-prueba" href="?prueba=carrera">
+          {ui("ui.m.title.trial")}
         </a>
       )}
     </>
