@@ -346,10 +346,6 @@ test.describe("with the runners' art", () => {
 test.describe("the frame meter with the pixel race", () => {
   const verdict = (page: Page) => page.locator("#fps-veredicto");
   const report = (page: Page) => page.getByLabel("Resultado completo");
-  // What these tests look at is which view is measured and who drew it. CI's browser may give no frame
-  // for more than 1.5 s, and the meter does not count that one (2027-01-02), as it should: the frames
-  // come from the page's clock here. `gm.spec.ts` measures the browser's own.
-  const steadyFrames = (page: Page) => page.clock.install();
   const measure = async (page: Page, view: string) => {
     await page.click(`#fps-ver-${view}`);
     await page.click("#fps-medir");
@@ -370,7 +366,6 @@ test.describe("the frame meter with the pixel race", () => {
       localStorage.setItem(speed, "4");
       localStorage.setItem(camera, "tv");
     }, keys);
-    await steadyFrames(page);
     await page.goto("./?prueba=4#medir");
     await measure(page, "pista");
     const race = page.locator("#fps-vuelo");
@@ -407,16 +402,6 @@ test.describe("the frame meter with the pixel race", () => {
     await expect(page.locator("#fps-dibujo")).toHaveText("La dibujó Pixi.");
   });
 
-  test("without a video card it says the backup view came in", async ({ page }) => {
-    await watch(page, { noWebgl: true });
-    await steadyFrames(page);
-    await page.goto("./?prueba=2#medir");
-    await measure(page, "pista");
-    await counts(page);
-    await expect(page.locator("#fps-dibujo")).toContainText("Entró la vista de respaldo");
-    await expect(report(page)).toHaveValue(/entró la vista de respaldo: Pixi no dibujó\)/);
-  });
-
   test("a race that never gets ready is not measured", async ({ page }) => {
     await page.clock.install();
     await page.addInitScript(() => {
@@ -436,7 +421,6 @@ test.describe("the frame meter with the pixel race", () => {
   }) => {
     await watch(page);
     await page.setViewportSize({ width: 375, height: 634 });
-    await steadyFrames(page);
     await page.goto(`${ART}?prueba=2`);
     // its button is out of the race, and gone once it starts
     const button = await page.locator("#ir-a-medir").boundingBox();

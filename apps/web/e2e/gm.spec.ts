@@ -478,6 +478,29 @@ for (const size of [
     expect(asked.filter((r) => !/^GET (127\.0\.0\.1|fonts\.)/.test(r))).toEqual([]);
   });
 
+// Here and not in `pista.gm.spec.ts`: that browser draws the whole page, not only WebGL, on a video
+// card made of software, and its first pictures stop the page for seconds on CI (2027-01-02). This
+// one has no video card, as the phone that gets this view.
+test("the frame meter without a video card says the backup view came in", async ({ page }) => {
+  await page.goto("./?prueba=2#medir");
+  expect(
+    await page.evaluate(() => document.createElement("canvas").getContext("webgl2")),
+  ).toBeNull();
+  await page.click("#fps-ver-pista");
+  await page.click("#fps-medir");
+  await expect(page.locator("#fps-queda")).toHaveText(/^Quedan/);
+  // this machine may not pass D6: what matters is that it counts
+  await expect(page.locator("#fps-veredicto")).toHaveAttribute(
+    "data-veredicto",
+    /^run\.(pass|fail|capped)$/,
+    { timeout: 30_000 },
+  );
+  await expect(page.locator("#fps-dibujo")).toContainText("Entró la vista de respaldo");
+  await expect(page.getByLabel("Resultado completo")).toHaveValue(
+    /entró la vista de respaldo: Pixi no dibujó\)/,
+  );
+});
+
 test("the frame meter: what else spoils a measurement, and what it leaves as it was", async ({
   page,
 }) => {
