@@ -10,12 +10,12 @@ import {
 } from "@falconess/schema";
 
 /**
- * May the app carry a package that is still provisional? No: whatever the app imports is on the
- * public pages, `/gm/` too (ADR-0057 §6). This line is the whole rule; changing it needs the
- * owner's yes.
+ * The only module that may read a package that is still provisional: the race of the trial, which
+ * opens with a button that says it is a test (owner, 2026-12-31; ADR-0057, «El botón de prueba»).
+ * Letting another one read it needs the owner's yes.
  */
-export const PROVISIONAL_ART_IN_APP: boolean = false;
-export const mayShip = (state: RaceArtState) => state === "approved" || PROVISIONAL_ART_IN_APP;
+export const PROVISIONAL_ART_READER = "src/gm/carrera/pixelRace.tsx";
+export const mayShip = (state: RaceArtState) => state === "approved";
 
 export const WEB = fileURLToPath(new URL("../../../..", import.meta.url));
 export const ART = join(WEB, "src/race/art");

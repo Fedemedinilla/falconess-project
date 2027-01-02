@@ -22,6 +22,7 @@ import {
   losslessSize,
   mayShip,
   PACKAGE,
+  PROVISIONAL_ART_READER,
   packageCopies,
   packageFilesNamed,
   readPackage,
@@ -144,6 +145,13 @@ describe("provisional art stays out of the pages", () => {
     const copies = packageCopies([...filesOf(join(WEB, "public")), ...others]);
     const found = [...carriers, ...copies].map(shown);
     if (!mayShip(manifest.state)) expect(found).toEqual([]);
+  });
+
+  it("only the race of the trial reads it through its door", () => {
+    const readers = appSources().filter((f) =>
+      /["'`]virtual:race-art["'`]/.test(readFileSync(f, "utf8").replace(/declare module .*/, "")),
+    );
+    if (!mayShip(manifest.state)) expect(readers.map(shown)).toEqual([PROVISIONAL_ART_READER]);
   });
 
   it("a copy counts whatever its name, and helpers in other folders are sources too", () => {

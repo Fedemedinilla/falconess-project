@@ -166,8 +166,8 @@ La parte que no depende de Pixi está en `packages/race-view`: los pasos en `rac
 da el reloj y la cámara, y llena una lista con las ocho, de la más lejana a la más cercana: qué dibujo del paquete, en qué píxel,
 con qué sombra, hacia dónde va en la pantalla y qué hace su ala. El dibujo no se agranda, no se gira ni se espeja.
 
-La otra parte está en `apps/web/src/race/pixel`, y por ahora solo se ve en una página privada (ADR-0057, tercera nota del
-2027-01-01): en `/gm/#carrera` siguen los bolos.
+La otra parte está en `apps/web/src/race/pixel`, y se ve en la prueba de la demo y en una página privada (ADR-0057,
+notas del 2027-01-01 (3) y del 2027-01-02): en `/gm/#carrera` siguen los bolos.
 
 - **La lámina se comprueba antes de usarla** (`sheet.ts:19`): se sube a la placa de video, se vuelve a leer y se compara con la
   huella del paquete. Si un solo píxel cambió, la carrera va a la vista dibujada.

@@ -184,3 +184,32 @@
   text-decoration: none;
   white-space: nowrap;
 }
+/* the trial of the new race, over that one */
+.trial {
+  bottom: calc(82px + env(safe-area-inset-bottom));
+}
+/* on a short screen the words stand closer to the name, clear of the buttons */
+@media (max-height: 640px) {
+  .tap {
+    align-self: start;
+  }
+}
+/* lying down there is no room for both under the name: one at each side of «Toca para empezar» */
+@media (max-height: 500px) {
+  .story,
+  .trial {
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    transform: none;
+    padding: 12px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .story {
+    left: auto;
+    right: calc(16px + env(safe-area-inset-right));
+  }
+  .trial {
+    left: calc(16px + env(safe-area-inset-left));
+    right: auto;
+  }
+}
