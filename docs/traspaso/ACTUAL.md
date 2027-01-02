@@ -217,6 +217,7 @@ Las seis de la tanda 3, sobre el [plan](https://claude.ai/artifact/K8dS8qGwWnvv4
 - En la pregunta de la gran Larga de Peregrina se decidió por: 10.800 metros, que mantiene el «tres veces su Sprint»; los 400 y los 100 metros del final pasan a 1200 y 300 (Federico, vía el Manager, 02/01/2027).
 - En la pregunta del nombre «Milla» se decidió por: dejar los cuatro nombres de distancia como están (Federico, vía el Manager, 02/01/2027).
 - En la pregunta de las alturas se decidió por: no mostrar alturas en metros; se siguen diciendo por banda (Federico, vía el Manager, 02/01/2027).
+- En la pregunta de los textos de Peregrina con los metros por tres se decidió por: aprobados como están en #285 (Federico, vía el Manager, 02/01/2027).
 - Pendiente con Pixi ya puesto: el brief (`docs/BRIEF.md`) y `CLAUDE.md` todavía nombran a Phaser; van en un PR de documentos.
 
 Las del creador de Falconess para probar el PvP (`apps/web/src/gm/pvp/`, en `/gm/#creador` y `/gm/#mesa`):
