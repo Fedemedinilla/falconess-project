@@ -432,7 +432,7 @@ convence, el elenco no se produce.
   - ✅ un solo lugar para la cuenta de metros y velocidades que se ven, con factor 1 (#273, ADR-0058). La pantalla no cambia;
   - ✅ la interfaz a pantalla completa, sin usarla en el juego: se ve en `/gm/#carrera` (#276 y #277, `carrera-grafica.md` §8);
   - ✅ la cámara de Seguimiento, con más pista por delante (#283), y las tribunas con el público nuevo (#284);
-  - 🟡 los metros y km/h por tres en todo el juego (#285, ADR-0058). Falta el merge;
+  - ✅ los metros y km/h por tres en todo el juego (#285, ADR-0058);
   - 🟡 las dos carreras de la Demo, grabadas (`carrera-grafica.md` §9). Falta el merge;
   - ⬜ el botón de prueba en la demo, al terminar la etapa (dueño, 2026-12-31; ADR-0057);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
