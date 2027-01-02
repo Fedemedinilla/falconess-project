@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, GM_PREFIX, stubFonts, test } from "./fixtures";
+import { stopRace } from "./full-race";
 
 /**
  * The pixel track (ADR-0056) on `#carrera`, in Chromium's software WebGL 2: the same instant is the
@@ -132,9 +133,12 @@ test("the same instant is the same picture: by the bar, backwards and after play
   for (const row of [stopped, 300, 706, 900]) first.push(await at(page, row));
   expect(new Set(first.map((p) => p.hash)).size).toBe(4);
   for (const p of first) expect(p.colors).toBeGreaterThan(40);
+  // from far before the end: it may run for a while before it is stopped
+  await at(page, 300);
   await page.click("#c7-reproducir");
   await page.waitForTimeout(700);
-  await page.click("#c7-reproducir");
+  await stopRace(page);
+  expect((await last(page))?.row).toBeGreaterThan(300);
   for (const p of [...first].reverse()) expect(await at(page, p.row)).toEqual(p);
 });
 

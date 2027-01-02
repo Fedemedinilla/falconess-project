@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, GM_PREFIX, t, test } from "./fixtures";
+import { openSheet, stopRace } from "./full-race";
 import { hideTab } from "./motion";
 
 /**
@@ -166,15 +167,14 @@ test("a race from its card to its result: what leaves, what stays, and the end",
   await expect(race(page)).toHaveAttribute("data-playing", "true");
   await expect(controls(page)).toHaveAttribute("data-open", "false", { timeout: 7000 });
   // in «Datos» and in «Momentos» they stay
-  await openFromTrack(page);
   for (const tab of ["datos", "momentos"]) {
-    await page.click(`#c7-hoja-${tab}`);
+    await openSheet(page, tab, openFromTrack);
     await page.waitForTimeout(4600);
     await expect(controls(page), tab).toHaveAttribute("data-open", "true");
   }
   // in pause they stay too, and closing them keeps the pause
   await page.click("#c7-hoja-carrera");
-  await page.click("#c7-reproducir");
+  await stopRace(page);
   await page.waitForTimeout(4600);
   await expect(controls(page)).toHaveAttribute("data-open", "true");
   await page.mouse.click(12, 200);
@@ -184,7 +184,8 @@ test("a race from its card to its result: what leaves, what stays, and the end",
   await openFromTrack(page);
   const bar = await page.locator("#c7-tiempo").boundingBox();
   if (bar === null) throw new Error("no bar");
-  await page.click("#c7-reproducir");
+  // with a key: then they stay until the finger is on it, however long that takes
+  await page.locator("#c7-reproducir").press("Enter");
   const at = (row: number) => bar.x + 11 + ((bar.width - 22) * row) / 1041;
   await page.mouse.move(at(300), bar.y + 20);
   await page.mouse.down();
@@ -195,7 +196,7 @@ test("a race from its card to its result: what leaves, what stays, and the end",
   expect(await rowOf(page)).toBe(582);
   await page.mouse.up();
   await expect.poll(() => rowOf(page)).toBeGreaterThan(582);
-  await page.click("#c7-reproducir");
+  await stopRace(page);
   await page.mouse.click(12, 200);
   await expect(controls(page)).toHaveAttribute("data-open", "false");
   // the strip follows the log: the last one on the left, and her face over her place
@@ -385,8 +386,9 @@ test("the end is the player's, whoever is followed, and a tap on her place goes 
   await openPaused(page);
   await page.click("#c7-seguir-c2");
   // the name of who is followed leaves after 2.5 s, once the controls are closed and it runs
-  await page.click("#c7-reproducir");
   await page.click("#c7-cerrar");
+  await page.click("#c7-pausa");
+  await expect(race(page)).toHaveAttribute("data-playing", "true");
   await expect(page.locator("#c7-barras")).toHaveAttribute("data-wide", "false", { timeout: 4500 });
   await openPaused(page);
   await seek(page, 1038);
