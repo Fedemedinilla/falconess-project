@@ -58,10 +58,13 @@ test("the title opens the new race as a test, and one goes back to the game", as
 test("the two buttons of the title leave room for each other, also lying down", async ({
   page,
 }) => {
+  // the name grows as it comes in: at once at its size
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const size of [
     { width: 320, height: 568 },
     { width: 667, height: 375 },
     { width: 568, height: 320 },
+    { width: 844, height: 390 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(size);
@@ -74,15 +77,27 @@ test("the two buttons of the title leave room for each other, also lying down", 
     const trial = await box("#m-titulo-prueba");
     const story = await box("#m-titulo-historia");
     const tap = await box("#m-titulo > span:last-child");
+    const name = await box("#m-titulo > span:nth-child(3)");
     type Box = typeof trial;
     const apart = (a: Box, b: Box) =>
       a.y + a.height <= b.y ||
       b.y + b.height <= a.y ||
       a.x + a.width <= b.x ||
       b.x + b.width <= a.x;
-    expect(apart(trial, story)).toBe(true);
-    expect(apart(trial, tap)).toBe(true);
-    expect(apart(story, tap)).toBe(true);
+    const all = { trial, story, tap, name };
+    const touching = Object.entries(all).flatMap(([a, one], i) =>
+      Object.entries(all)
+        .slice(i + 1)
+        .filter(([, other]) => !apart(one, other))
+        .map(([b]) => `${size.width} × ${size.height}: ${a} and ${b}`),
+    );
+    expect(touching).toEqual([]);
+    // the words are over the sky, also when nothing moves
+    const top = await page.evaluate(
+      ([x = 0, y = 0]) => document.elementFromPoint(x, y)?.textContent,
+      [tap.x + tap.width / 2, tap.y + tap.height / 2],
+    );
+    expect(top).toBe(t("ui.m.title.tap"));
     expect(trial.x).toBeGreaterThanOrEqual(0);
     expect(trial.x + trial.width).toBeLessThanOrEqual(size.width);
   }

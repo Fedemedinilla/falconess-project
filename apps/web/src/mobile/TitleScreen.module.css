@@ -94,6 +94,8 @@
 
 .tap {
   grid-row: 3;
+  /* over the sky, also when it does not breathe */
+  position: relative;
   align-self: center;
   font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   font-weight: 600;
@@ -192,10 +194,14 @@
 @media (max-height: 640px) {
   .tap {
     align-self: start;
+    margin-top: 28px;
   }
 }
-/* lying down there is no room for both under the name: one at each side of «Toca para empezar» */
+/* lying down there is no room for both under the name: one at each side, and the name goes up a little */
 @media (max-height: 500px) {
+  .title {
+    grid-template-rows: 1fr auto 2fr;
+  }
   .story,
   .trial {
     bottom: calc(6px + env(safe-area-inset-bottom));
