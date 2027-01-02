@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, GM_PREFIX, stubFonts, test } from "./fixtures";
+import { stopRace } from "./full-race";
 
 /**
  * The pixel track (ADR-0056) on `#carrera`, in Chromium's software WebGL 2: the same instant is the
@@ -101,18 +102,6 @@ const startPaused = async (page: Page) => {
   await page.click("#c7-pausa");
   await expect(page.locator("#c7-vuelo")).toHaveAttribute("data-playing", "false");
 };
-/**
- * Stops a race that runs, with the button that is there: the controls leave by themselves 4 s after
- * the last touch (`CONTROLS_MS`), and a slow machine gets to them later than that.
- */
-const stop = async (page: Page) => {
-  await expect(async () => {
-    if ((await page.locator("#c7-vuelo").getAttribute("data-playing")) === "false") return;
-    const open = await page.locator("#c7-controles").getAttribute("data-open");
-    await page.click(open === "true" ? "#c7-reproducir" : "#c7-pausa", { timeout: 5000 });
-  }).toPass();
-  await expect(page.locator("#c7-vuelo")).toHaveAttribute("data-playing", "false");
-};
 /** The picture of a row, with the race stopped. */
 const at = async (page: Page, row: number): Promise<Picture> => {
   await page.locator("#c7-tiempo").evaluate((bar: HTMLInputElement, to) => {
@@ -148,7 +137,7 @@ test("the same instant is the same picture: by the bar, backwards and after play
   await at(page, 300);
   await page.click("#c7-reproducir");
   await page.waitForTimeout(700);
-  await stop(page);
+  await stopRace(page);
   expect((await last(page))?.row).toBeGreaterThan(300);
   for (const p of [...first].reverse()) expect(await at(page, p.row)).toEqual(p);
 });
