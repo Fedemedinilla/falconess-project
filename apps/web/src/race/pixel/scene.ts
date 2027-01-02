@@ -8,7 +8,6 @@ import {
   type Impact,
   impactsOf,
   type Livery,
-  lightAt,
   MATERIAL,
   POST_STRIDE,
   POSTS,
@@ -21,6 +20,7 @@ import {
   type ShotPlan,
   type Spray,
   type Surface,
+  sceneLight,
   standMesh,
   type TrackMesh,
   type TrackPath,
@@ -549,10 +549,8 @@ export class TrackScene {
       const seconds = since(bolt.row);
       if (!boltOn(bolt, row, seconds)) continue;
       bolts.set(bolt.lane, [bolt, seconds]);
-      // only her own dive darkens the picture: with a rival's it would say where to look
-      if (bolt.lane === plan.stage.followed && !still)
-        this.#light = Math.min(this.#light, lightAt(bolt, row, seconds));
     }
+    this.#light = sceneLight(bolts, row, plan.stage.followed, still);
     addRunners(
       this.#pictures,
       this.#veils,

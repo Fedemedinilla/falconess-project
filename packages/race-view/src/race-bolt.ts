@@ -258,7 +258,8 @@ export function boltAt(
   const bends: number[] = [];
   for (let n = Math.floor(tail / BOLT.period); n <= tip / BOLT.period; n++)
     bends.push(n * BOLT.period, (n + 0.16) * BOLT.period);
-  const own = [-join, join, tip - join].filter((s) => s > tail && s < tip);
+  // none of these goes with her: a knot that did would take a bend away as it passes, and it would jump
+  const own = [-join, join].filter((s) => s > tail && s < tip);
   const all = [...bends.filter((b) => own.every((o) => Math.abs(o - b) > 0.6 * join)), ...own].sort(
     (a, b) => a - b,
   );
@@ -374,4 +375,18 @@ export function lightAt(bolt: Bolt, row: number, seconds: number): number {
   if (!bolt.hit || seconds >= 0.34) return 1;
   const k = DIM.hit + (DIM.fall - DIM.hit) * steps(Math.min(1, seconds / 0.17), 3);
   return k + (1 - k) * steps(smoothstep(0.17, 0.34, seconds), 4);
+}
+
+/**
+ * How much light is left with the dives on now, by lane. Only the followed one's takes it: with a
+ * rival's it would say where to look. `still`: reduced motion, all of it.
+ */
+export function sceneLight(
+  bolts: ReadonlyMap<number, readonly [Bolt, number]>,
+  row: number,
+  followed: number,
+  still: boolean,
+): number {
+  const on = still ? undefined : bolts.get(followed);
+  return on === undefined ? 1 : lightAt(on[0], row, on[1]);
 }

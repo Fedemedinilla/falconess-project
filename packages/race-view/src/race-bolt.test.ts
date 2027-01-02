@@ -20,6 +20,7 @@ import {
   lightAt,
   RINGS_S,
   ringsAt,
+  sceneLight,
 } from "./race-bolt.js";
 import { flightsOf } from "./race-camera.js";
 import { isDive } from "./race-gait.js";
@@ -113,11 +114,64 @@ describe("the bolt", () => {
       ).length;
     expect(sky(0)).toBeGreaterThan(8);
     expect(sky(0.2)).toBe(sky(0));
+    // whole, each stretch starts where the last one ends; broken, there is a gap
+    const gaps = (seconds: number) => {
+      const all = pieces((put) => boltAt(bolt, hit, seconds, eye, null, put));
+      const edge = all.filter((p) => p.tone === 0);
+      return edge.slice(1).map(({ corners: [x = 0, y = 0] }, i) => {
+        const [, , px = 0, py = 0] = edge[i]?.corners ?? [];
+        return Math.hypot(x - px, y - py);
+      });
+    };
+    expect(Math.max(...gaps(0.2))).toBeLessThan(1e-6);
+    expect(Math.min(...gaps(0.35))).toBeGreaterThan(1);
     expect(sky(0.3)).toBeGreaterThan(0);
     expect(sky(0.48)).toBe(0);
     const ground = at(hit + 10);
     expect(ground.length).toBeGreaterThan(2);
     expect(Math.min(...ys(ground))).toBeGreaterThan(-40 - Math.abs(bolt.lateral));
+  });
+
+  it("zigzags to both sides of her way, and no bend jumps from one instant to the next", () => {
+    // its middle line, from one knot to the next
+    const line = (row: number, seconds = -1) =>
+      pieces((put) => boltAt(bolt, row, seconds, eye, null, put))
+        .filter((p) => p.tone === 3)
+        .map(
+          ({ corners: [ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0, dx = 0, dy = 0] }) =>
+            [
+              [(ax + dx) / 2, (ay + dy) / 2] as const,
+              [(bx + cx) / 2, (by + cy) / 2] as const,
+            ] as const,
+        );
+    const away = ([x = 0, y = 0]: readonly number[], to: ReturnType<typeof line>) =>
+      Math.min(
+        ...to.map(([[ax, ay], [bx, by]]) => {
+          const [vx, vy] = [bx - ax, by - ay];
+          const q = ((x - ax) * vx + (y - ay) * vy) / Math.max(1e-9, vx * vx + vy * vy);
+          const k = Math.min(1, Math.max(0, q));
+          return Math.hypot(x - ax - vx * k, y - ay - vy * k);
+        }),
+      );
+    let most = 0;
+    let before = line(bolt.from + 0.4);
+    for (let row = bolt.from + 0.402; row < hit; row += 0.002) {
+      const now = line(row);
+      for (const [a, b] of now) most = Math.max(most, away(a, before), away(b, before));
+      for (const [a, b] of before) most = Math.max(most, away(a, now), away(b, now));
+      before = now;
+    }
+    // two px a metre, and she goes some 10 m a row
+    expect(most).toBeLessThan(1);
+    // turns: the sine of the corner between each stretch and the next
+    const knots = line(hit - 1);
+    const turns = knots.slice(1).map(([[bx, by], [cx, cy]], i) => {
+      const [ax = 0, ay = 0] = knots[i]?.[0] ?? [];
+      const long = Math.hypot(bx - ax, by - ay) * Math.hypot(cx - bx, cy - by);
+      return ((bx - ax) * (cy - by) - (by - ay) * (cx - bx)) / long;
+    });
+    expect(turns.filter((n) => n > 0.5).length).toBeGreaterThan(3);
+    expect(turns.filter((n) => n < -0.5).length).toBeGreaterThan(3);
   });
 
   it("is drawn from its edge to its heart, with whole numbers and the same for the same instant", () => {
@@ -148,6 +202,15 @@ describe("the star and the rings", () => {
     expect(star(0)).toHaveLength(60);
     expect(star(0.05).length).toBe(60);
     expect(star(BURST_S)).toEqual([]);
+    const [x = 0, y = 0] = eye(bolt.along, bolt.lateral, 4.4) ?? [];
+    const inside = (seconds: number) =>
+      Math.min(
+        ...star(seconds).flatMap(({ corners: c }) =>
+          [0, 2, 4, 6].map((i) => Math.hypot((c[i] ?? 0) - x, (c[i + 1] ?? 0) - y)),
+        ),
+      );
+    expect(inside(0.05)).toBeLessThan(0.01);
+    expect(inside(0.35)).toBeGreaterThan(8);
     for (let s = 0; s < BURST_S; s += 0.01)
       for (const { corners } of star(s)) expect(corners.every(Number.isFinite)).toBe(true);
   });
@@ -174,10 +237,20 @@ describe("the star and the rings", () => {
 });
 
 describe("the light of the scene", () => {
+  it("only the dive of the followed one takes it, and never with reduced motion", () => {
+    const on = new Map([[bolt.lane, [bolt, 0] as const]]);
+    expect(sceneLight(on, hit, bolt.lane, false)).toBeCloseTo(0.6, 9);
+    expect(sceneLight(on, hit, bolt.lane + 1, false)).toBe(1);
+    expect(sceneLight(on, hit, bolt.lane, true)).toBe(1);
+    expect(sceneLight(new Map(), hit, bolt.lane, false)).toBe(1);
+  });
+
   it("goes down as she falls, more at the impact, and is all back a third of a second later", () => {
     expect(lightAt(bolt, bolt.from - 1, -1)).toBe(1);
     expect(lightAt(bolt, hit - 1, -1)).toBeCloseTo(0.86, 9);
     expect(lightAt(bolt, hit, 0)).toBeCloseTo(0.6, 9);
+    expect(lightAt(bolt, hit + 2, 0.17)).toBeCloseTo(0.86, 9);
+    expect(lightAt(bolt, hit + 2, 0.25)).toBeLessThan(1);
     expect(lightAt(bolt, hit + 3, 0.34)).toBe(1);
     // one step down and only up from there: it never flickers
     let last = 0;

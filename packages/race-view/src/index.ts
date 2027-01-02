@@ -185,9 +185,9 @@ export {
   boltsOf,
   burstAt,
   type Eye,
-  lightAt,
   type Piece,
   ringsAt,
+  sceneLight,
 } from "./race-bolt.js";
 export { type FrameSize, project, type RaceCamera } from "./race-camera.js";
 export {
