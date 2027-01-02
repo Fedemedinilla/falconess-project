@@ -112,8 +112,7 @@ export function addRunners(
   const down = Math.max(0.1, -cam.forward[2]);
   for (const d of drawn) {
     if (!d.shadowShown) continue;
-    const [a, b, c, e, f, g, h, i] = d.shadow as unknown as number[];
-    const at = [a, b, c, e, f, g, h, i].map((n, k) => (n ?? 0) + (k % 2 ? sy : sx));
+    const at = Array.from(d.shadow, (n, k) => n + (k % 2 ? sy : sx));
     veils.add(...at, ...Array.from(d.shadowDepth, (deep) => deep - 1), 0, -1, 0.56, 0.56);
   }
   let last = Number.POSITIVE_INFINITY;
