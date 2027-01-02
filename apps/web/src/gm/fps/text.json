@@ -77,7 +77,7 @@
     "unready": "La carrera no terminó de prepararse. Recarga la página y prueba otra vez.",
     "drawer.today": "dibujo anterior",
     "drawer.pixi": "dibujó Pixi",
-    "drawer.backup": "entró la vista de respaldo, no dibujó Pixi",
+    "drawer.backup": "entró la vista de respaldo: Pixi no dibujó",
     "drawn.today": "La dibujó la vista anterior.",
     "drawn.pixi": "La dibujó Pixi.",
     "drawn.backup": "Entró la vista de respaldo: Pixi no dibujó en este teléfono, así que esta medición no habla de Pixi.",

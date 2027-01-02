@@ -25,7 +25,7 @@ GM. La demo no la lleva ni cambia por ella (`apps/web/scripts/player-build.test.
 - **Dibujos de verdad,** a ×1 y con cámara lenta. No saben que los miden: la página usa sus botones
   (`apps/web/src/gm/fps/views.tsx:58`).
 - **Cada vista por separado,** porque solo se comparan mediciones de la misma. Son las entradas de `VIEWS`
-  (`apps/web/src/gm/fps/views.tsx:188`):
+  (`apps/web/src/gm/fps/views.tsx:190`):
 
 | Botón                     | Qué dibuja                                                                                 | Dónde está                       |
 | ------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- |
@@ -35,8 +35,9 @@ GM. La demo no la lleva ni cambia por ella (`apps/web/scripts/player-build.test.
 | Anterior, primera persona | La misma, con los ojos de ella                                                             | `/gm/#medir` y la página privada |
 
 Las dos de Pixi se miden a pantalla completa, como se juegan, con la cámara de seguimiento. La televisiva no se mide. La página
-privada es `vite build --mode arte`, que nadie publica: a la medición se entra con «Medir los FPS». Lo que cuestan las corredoras es la
-diferencia entre las dos vistas de Pixi, en el mismo teléfono, el mismo día y en la misma posición.
+privada es `vite build --mode arte`, que nadie publica: a la medición se entra con «Medir los FPS». Comparar las dos vistas de
+Pixi, en el mismo teléfono, el mismo día y en la misma posición, dice si las corredoras hacen perder cuadros. Si las dos pasan, no dice
+cuánto cuestan ni cuánto margen queda: eso lo mide `trace-motion.mjs` (§1).
 
 **Quién dibujó.** Si el teléfono no le da WebGL a Pixi, entra una vista de respaldo más simple. El resultado y el texto copiado lo dicen:
 «dibujó Pixi» o «entró la vista de respaldo». Una medición del respaldo no habla de Pixi, aunque pase.
@@ -84,7 +85,7 @@ Una medición que no vale no suma ni vuelve la cuenta a cero. Hay que repetirla.
   (`apps/web/src/gm/fps/Meter.tsx:242`); si el teléfono no lo permite, hay que alargar el bloqueo automático.
 - **Que cambie el tamaño de la carrera,** por ejemplo al girar el teléfono, **o la vista.**
 - **Que Pixi deje de dibujar,** aunque después vuelva: la imagen queda quieta y los cuadros salen gratis
-  (`apps/web/src/gm/fps/views.tsx:160`).
+  (`apps/web/src/gm/fps/views.tsx:162`).
 - **Que la carrera salga de la pantalla o no avance.**
 
 Con «Reducir movimiento» activado se mide igual, pero queda escrito y es otra serie: se dibuja sin cámara lenta ni sacudidas.

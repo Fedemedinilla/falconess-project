@@ -147,6 +147,8 @@ const pixel = (id: string, art: boolean, label: TextKey, name: TextKey): View =>
     const track = root.querySelector<HTMLElement>("[data-pista]");
     const canvas = track instanceof HTMLCanvasElement ? track : track?.querySelector("canvas");
     if (!canvas || find(root, "vuelo-salida", HTMLButtonElement).disabled) return undefined;
+    // a lost context comes back, or gives way, within three seconds (`race/pixel/gpu.ts`)
+    if (canvas.getContext("webgl2")?.isContextLost()) return undefined;
     const { tap, atNormalSpeed, seek } = hands(root);
     tap("vuelo-salida");
     atNormalSpeed();

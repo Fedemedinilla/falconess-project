@@ -19,7 +19,7 @@ function PrivatePage() {
   const [measures, setMeasures] = useState(() => window.location.hash === "#medir");
   if (measures) return <Meter onBack={() => setMeasures(false)} />;
   return (
-    <>
+    <div className={meter.private}>
       <RacePage />
       <button
         type="button"
@@ -29,7 +29,7 @@ function PrivatePage() {
       >
         {TEXT[lang()].toMeter}
       </button>
-    </>
+    </div>
   );
 }
 

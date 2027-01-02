@@ -41,7 +41,8 @@ export function RacePage() {
   return (
     <main className={cx(mobile.app, mobile.appContents)}>
       <h1 className="visually-hidden">{labels.courseName(log.courseId)}</h1>
-      <div style={{ position: "fixed", inset: 0 }}>
+      {/* the private page puts a strip above it until the race starts */}
+      <div style={{ position: "fixed", inset: "var(--above, 0px) 0 0" }}>
         <FullRace
           key={round}
           log={log}

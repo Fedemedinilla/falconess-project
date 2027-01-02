@@ -88,10 +88,12 @@
 /* as it is played: nothing but the race, and the way out over it */
 .whole {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 10;
-  height: auto;
+  /* Safari hides its bar as the page scrolls: three in a row have to be the same size */
+  height: 100svh;
   border-radius: 0;
+  box-shadow: 0 8rem 0 #14193a;
 }
 
 .over {
@@ -119,14 +121,22 @@
   text-decoration: underline;
 }
 
-/* on the private page, in the corner the race leaves free */
+/* the private page: a strip over the race for the meter's button, gone once the race starts */
+.private:has([data-mode="before"]) {
+  --above: calc(env(safe-area-inset-top, 0px) + 3.25rem);
+}
+
 .toMeter {
+  display: none;
+}
+
+.private:has([data-mode="before"]) .toMeter {
+  display: block;
   position: fixed;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
-  left: calc(env(safe-area-inset-left, 0px) + 8px);
-  z-index: 10;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: rgb(15 21 42 / 0.84);
+  inset: 0 0 auto;
+  height: var(--above);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background: #14193a;
   color: #fff;
+  text-decoration: underline;
 }
