@@ -1,4 +1,5 @@
 import {
+  boltsOf,
   drawRunners,
   flightModel,
   raceStage,
@@ -195,5 +196,45 @@ describe("the lists", () => {
       expect(fire?.trail.map(([tone]) => tone)).toContain(hex(lane * 2 + 1, 4));
       expect(hex(lane * 2 + 1, 6)).toBe("ffffff");
     });
+  });
+
+  it("her dive has a bolt in the tones of her fire instead of her trail, and it all fits", () => {
+    const dives = looks.map((l) => l.dive);
+    const bolt = boltsOf(stage, dives).find((b) => b.lane === player);
+    if (bolt === undefined) throw new Error("no bolt");
+    const count = (row: number, on: boolean, still = false) => {
+      const cam = shotCamera(shots, { row, ...STILL }, SIZE, false);
+      const { list } = drawRunners(crew, cam, row, draws);
+      const seconds = row < bolt.row ? -1 : (row - bolt.row) / 15;
+      const bolts = new Map(on ? [[player, [bolt, seconds] as const]] : []);
+      veils.count = 0;
+      const scene = { path, stage, sheets, followed: player, bolts, still };
+      addRunners(pictures, veils, scene, cam, row, list, [0, 0]);
+      const fire = Array.from({ length: veils.count }, (_, i) =>
+        veils.data.subarray(i * VEIL_SIZE, (i + 1) * VEIL_SIZE),
+      ).filter((v) => v[12] === player * 2 + 1);
+      expect(veils.count).toBeLessThan(ROOM.veils);
+      return { trail: fire.filter((v) => (v[13] ?? 0) >= 4).length, all: fire.length };
+    };
+    const { row } = bolt;
+    expect(count(row - 2, false).trail).toBeGreaterThan(0);
+    for (const at of [row - 2, row, row + 2]) {
+      const { trail, all } = count(at, true);
+      expect(trail).toBe(0);
+      expect(all).toBeGreaterThan(8);
+    }
+    // reduced motion: the bolt without the star or the rings
+    expect(count(row, true, true).all).toBeLessThan(count(row, true).all - 60);
+    // out of the picture, with a rival followed, her bolt is still in it
+    const cam = shotCamera(shots, { row, ...STILL }, SIZE, false);
+    const { list } = drawRunners(crew, cam, row, draws);
+    const gone = list.map((d) =>
+      d.lane === player ? { ...d, shown: false, shadowShown: false } : d,
+    );
+    veils.count = 0;
+    const bolts = new Map([[player, [bolt, 0] as const]]);
+    const scene = { path, stage, sheets, followed: player, bolts };
+    addRunners(pictures, veils, scene, cam, row, gone, [0, 0]);
+    expect(veils.count).toBeGreaterThan(80);
   });
 });

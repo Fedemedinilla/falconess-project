@@ -1,10 +1,16 @@
 import {
+  type Bolt,
+  boltAt,
+  burstAt,
   drawnHeight,
   drawnLateral,
   drawnMetres,
+  type Eye,
+  type Piece,
   project,
   type RaceCamera,
   type RunnerDraw,
+  ringsAt,
   type TrackPath,
   trackPoint,
 } from "@falconess/race-view";
@@ -101,6 +107,10 @@ export function addRunners(
     stage: Parameters<typeof drawnMetres>[0];
     sheets: RaceArtSheets;
     followed: number;
+    /** The bolts of the dives on now, by lane, and the seconds since each one landed. */
+    bolts?: ReadonlyMap<number, readonly [Bolt, number]> | undefined;
+    /** Reduced motion: the bolt without its star and its rings. */
+    still?: boolean;
   },
   cam: RaceCamera,
   row: number,
@@ -118,13 +128,6 @@ export function addRunners(
   let last = Number.POSITIVE_INFINITY;
   const before: { d: RunnerDraw; place: [number, number, number, number] }[] = [];
   for (const d of drawn) {
-    if (d.depth <= 0 || (!d.shown && !d.shadowShown)) continue;
-    const [, , w = 0, h = 0] = d.frame;
-    // her feet go below her point on the ground, where the turf is nearer than she is
-    const below = Math.max(0, h - (d.frame[GROUND_Y] ?? 0) / 10);
-    const stand = Math.min(MOST_STAND, 1 + (below * d.depth) / cam.focal / down);
-    // the nearest covers the others, whatever each one stands
-    last = Math.min(last - 0.02, d.depth - stand);
     const moved = { ...d, x: d.x + sx, y: d.y + sy };
     const jets: [number, number][] = [];
     for (let i = JETS; i + 1 < d.frame.length; i += 2)
@@ -132,7 +135,17 @@ export function addRunners(
         moved.x + (d.frame[i] ?? 0) / scene.sheets.points.scale,
         moved.y + (d.frame[i + 1] ?? 0) / scene.sheets.points.scale,
       ]);
-    addTrail(veils, scene, cam, row, d, jets, shake);
+    // her bolt is taller than she is: it stays when she is out of the picture
+    const bolt = scene.bolts?.get(d.lane);
+    if (bolt !== undefined) addBolt(veils, scene, cam, row, d, d.shown ? jets : [], shake, bolt);
+    if (d.depth <= 0 || (!d.shown && !d.shadowShown)) continue;
+    const [, , w = 0, h = 0] = d.frame;
+    // her feet go below her point on the ground, where the turf is nearer than she is
+    const below = Math.max(0, h - (d.frame[GROUND_Y] ?? 0) / 10);
+    const stand = Math.min(MOST_STAND, 1 + (below * d.depth) / cam.focal / down);
+    // the nearest covers the others, whatever each one stands
+    last = Math.min(last - 0.02, d.depth - stand);
+    if (bolt === undefined) addTrail(veils, scene, cam, row, d, jets, shake);
     if (!d.shown) continue;
     const place = placeOf(moved);
     pictures.add(moved.x, moved.y, w, h, last, PICTURE.drawing, 0, d.lane * ROWS, ...place);
@@ -252,6 +265,42 @@ function addTrail(
       const tip = line(1, side, 0.6);
       if (tip !== null) ribbon(veils, tip, 1, 0.3, 0.62, colours, WHITE);
     }
+}
+
+/** Metres her light stands behind her: she, and whoever runs nearer, covers it. */
+const BEHIND = 1.5;
+
+/** The bolt of her dive in the tones of her fire, instead of her trail, with its star and its rings. */
+function addBolt(
+  veils: Batch,
+  { path, still }: Parameters<typeof addRunners>[2],
+  cam: RaceCamera,
+  row: number,
+  d: RunnerDraw,
+  jets: readonly (readonly [number, number])[],
+  [sx, sy]: readonly [number, number],
+  [bolt, seconds]: readonly [Bolt, number],
+): void {
+  const eye: Eye = (along, lateral, up) => {
+    const p = trackPoint(path, along, lateral, up);
+    const [x, y, depth] = project(cam, p.x, p.y, p.z);
+    return depth < 12 ? null : [x + sx, y + sy, depth, cam.focal / depth];
+  };
+  const fire = d.lane * ROWS + 1;
+  const put =
+    (behind: number): Piece =>
+    (corners, depth, tone) => {
+      const deep = depth + behind;
+      veils.add(...corners, deep, deep, deep, deep, fire, tone, 1, 1);
+    };
+  const n = jets.length;
+  const start: [number, number] | null =
+    n > 0
+      ? [jets.reduce((sum, j) => sum + j[0], 0) / n, jets.reduce((sum, j) => sum + j[1], 0) / n]
+      : null;
+  if (!still) ringsAt(bolt, seconds, eye, put(-1));
+  boltAt(bolt, row, seconds, eye, start, put(BEHIND));
+  if (!still) burstAt(bolt, seconds, eye, put(BEHIND));
 }
 
 type Line = [number, number, number][];

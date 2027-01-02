@@ -13,7 +13,7 @@ const HEAD = `#version 300 es
 precision highp float;
 precision highp int;
 `;
-/** Camera: size and focal (px); centre and shake (px); origin, right, up and forward. */
+/** Camera: size and focal (px), and how dark the scene is; centre and shake (px); origin, right, up and forward. */
 const CAMERA = `
 uniform vec4 uSize;
 uniform vec4 uCentre;
@@ -22,6 +22,8 @@ uniform vec4 uR;
 uniform vec4 uU;
 uniform vec4 uF;
 const float NEAR=1.,FAR=14000.;
+// the scene around her dive: what is lit by itself does not go through here
+vec3 lit(vec3 c){ return c*(1.-uSize.w*vec3(1.,.96,.8)); }
 float clipZ(float d){ return d*(FAR+NEAR)/(FAR-NEAR)-2.*FAR*NEAR/(FAR-NEAR); }
 `;
 /** Dither and noise, always the same for the same place. */
@@ -149,14 +151,14 @@ vec3 meadow(vec2 g,vec2 p,bool verge,float mpp){ float f=clamp(1.4-mpp/2.2,0.,1.
  return vec3(t+(h-.5)*2.2*f*clamp(1.5-mpp*1.2,0.,1.),1.,0.); }
 vec3 ground(vec2 g,vec2 p,float mpp){ return vMaterial==1?course(p,mpp):meadow(g,p,vMaterial==2,mpp); }
 ${PANEL}void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel()),mpp=depth/uSize.z;
- if(vMaterial>2){ outColor=vec4(haze(boards(vMaterial==3?uLine.y:uLine.z),depth,b),1.); return; }
+ if(vMaterial>2){ outColor=vec4(lit(haze(boards(vMaterial==3?uLine.y:uLine.z),depth,b)),1.); return; }
  float wide=mpp*clamp(sqrt(length(r)/max(-r.z,1e-3))*.6,1.,3.);
  vec2 mg=depth>1500.?vec2(0.):uMove.xy,mp=depth>1500.?vec2(0.):vec2(uMove.z,0.);
  vec3 a=ground(vAt.xy,vPlace,wide); float tone=a.x,ink=a.z;
  if(dot(mg,mg)>mpp*mpp*.12){ for(int k=1;k<6;k++){ float q=float(k)/6.; vec3 o=ground(vAt.xy+mg*q,vPlace+mp*q,wide); tone+=o.x; ink+=o.z; } tone/=6.; ink/=6.; }
  tone+=(9.6-tone)*clamp(max(ink,a.z*.6),0.,1.);
  vec3 c=hx(TONES[int(a.y+.5)*11+int(floor(clamp(tone+b*.55,0.,10.)+.5))]);
- outColor=vec4(haze(c,depth,b),1.); }`;
+ outColor=vec4(lit(haze(c,depth,b)),1.); }`;
 
 /** The stands. Its vertices are the ground's. */
 export const STAND_FRAGMENT = `${HEAD}in vec3 vRay; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
@@ -164,7 +166,7 @@ ${CAMERA}${TOOLS}
 uniform vec4 uMove;
 uniform vec4 uLine;
 ${PANEL}${CROWD}void main(){ float depth=dot(vRay,uF.xyz),b=bayer(pixel());
- vec3 c=vMaterial==6?crowd(depth/uSize.z):vMaterial==5?boards(uLine.w):stand(vPlace); outColor=vec4(haze(c,depth,b),1.); }`;
+ vec3 c=vMaterial==6?crowd(depth/uSize.z):vMaterial==5?boards(uLine.w):stand(vPlace); outColor=vec4(lit(haze(c,depth,b)),1.); }`;
 
 /** Over the whole picture, behind everything. */
 export const SKY_VERTEX = `${HEAD}in vec2 aCorner; void main(){ gl_Position=vec4(aCorner,.99999,1.); }`;
@@ -179,7 +181,7 @@ void main(){ if(uSize.x<1.){ outColor=vec4(1.,0.,1.,1.); return; } // no numbers
  for(int k=0;k<3;k++){ vec3 h=k==0?vec3(.085,.05,7.):k==1?vec3(.055,.03,13.):vec3(.028,.016,23.); float kk=float(k);
   float m=h.x+h.y*(abs(sin(az*h.z+kk))*.9+sin(az*h.z*2.7+kk*2.)*.5+.35*abs(sin(az*h.z*7.+1.)));
   if(te<m) c=sin(az*h.z*9.+te*160.)>.25?hx(k==0?0xbcdcf4:k==1?0x9cc8e6:0x8cc8b0):hx(k==0?0xa4ccec:k==1?0x84b8dc:0x78b8a8); }
- outColor=vec4(c,1.); }`;
+ outColor=vec4(lit(c),1.); }`;
 
 /** The sheet of the runners, an index a px, and a row of colours for each palette. */
 const RUNNERS = `
@@ -238,7 +240,7 @@ void main(){ if(vKind>4){ ivec2 p=pixel(); int i;
   vec2 t=vec2(abs(vIn.x-w),vIn.y); bool body=t.y>=head*2.-1.&&(t.y<vBox.y-w||length(vec2(t.x,t.y-vBox.y+w))<w);
   if(!up&&!body) discard; c=up?b:a; bool rim=up?length(h)>head-1.2:t.x>w-1.2||t.y>vBox.y-1.2; if(rim) c=DARK; }
  else { if(length((q-.5)*2.)>1.||((pixel().x+pixel().y)&1)==1) discard; c=vec3(.1,.22,.1); }
- outColor=vec4(c,1.); }`;
+ outColor=vec4(lit(c),1.); }`;
 
 /**
  * What lets the ground show through, by its four corners: shadows and trails. `aTop` and `aBottom`:
@@ -286,7 +288,7 @@ void main(){ vec2 p=vPlace; float open=vMark.x,run=vMark.y,b=bayer(pixel());
  if(r>=.8&&p.x>0.&&p.x<run&&a<wide*1.4) tone=a<wide*.62?(p.y<0.?0:1):a<wide?2:3;
  if(tone<0){ vec2 cell=floor(p/1.1); float h=hash(ivec2(cell+vMark.zw)+300),far=1.9*open;
   if(r>far||h<.70+.28*(r-1.1)/(far-1.1)) discard; tone=h>.93?1:h>.84?2:3; }
- outColor=vec4(haze(EARTH[tone],vDepth,b),1.); }`;
+ outColor=vec4(lit(haze(EARTH[tone],vDepth,b)),1.); }`;
 
 /**
  * Earth, grass and dust in the air, in hard tones. `aBox`: left, top, width and height in px.

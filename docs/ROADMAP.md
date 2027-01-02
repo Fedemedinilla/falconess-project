@@ -434,7 +434,7 @@ convence, el elenco no se produce.
   - ✅ la cámara de Seguimiento, con más pista por delante (#283), y las tribunas con el público nuevo (#284);
   - ✅ los metros y km/h por tres en todo el juego (#285, ADR-0058);
   - ✅ las dos carreras de la Demo, grabadas (#286, `carrera-grafica.md` §9);
-  - 🟡 el botón de prueba en la demo (dueño, 2026-12-31; ADR-0057, nota del 2027-01-02). Falta el merge;
+  - ✅ el botón de prueba en la demo (dueño, 2026-12-31; ADR-0057, nota del 2027-01-02; #288);
   - ✅ 👤 el tope de colores por paleta: 128 en lugar de 63 (2027-01-01);
   - ✅ los tamaños y las vistas de las tres cámaras en el dibujo y en el paquete (#280; ADR-0057, segunda nota del 2027-01-01);
   - ✅ las corredoras con su arte, sombra, llama y estela, en una página privada (#281; ADR-0057, tercera nota);
@@ -442,6 +442,10 @@ convence, el elenco no se produce.
   - ✅ el paquete rehecho con esas medidas, Shiden plegada (Navaja) y la cabeza nueva de Peregrina (ADR-0057, nota del 2027-01-01).
     Sigue provisorio (#275);
   - ⬜ el público nuevo, aprobado el 2027-01-01, dibujado en el juego: no viaja en el paquete.
+- 🟡 **Velocidad y potencia** (dueño, 2027-01-02: va antes de la E2; `docs/design/carrera-grafica.md` §5):
+  - ✅ el golpe de Peregrina: la pausa al tocar el suelo, el cráter que queda, los terrones y el polvo (#289);
+  - 🟡 su rayo, la estrella, los anillos y la escena que se oscurece. Falta el merge;
+  - ⬜ las rayas del suelo y la cámara, las pisadas, el impulso, y el golpe de Caracara y Cernícala.
 - ⬜ 👤 **E2. Peregrina y Shiden:** cabeza, correr, ala y las 30 poses, de a una aprobación.
 - ⬜ 👤 **E3. Escenario** dentro del juego.
 - ⬜ 👤 **E4. La Gran picada,** con su corte y la versión con movimiento reducido.
