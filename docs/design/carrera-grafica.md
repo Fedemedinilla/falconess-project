@@ -48,7 +48,7 @@ El registro no trae todo lo que se dibuja. Esto se decide una sola vez, igual pa
 - la forma de correr de cada una: el largo del paso, los brazos y la postura (§5);
 - la inclinación en el aire y la pose con que cae;
 - lo que pasa después de la raya de llegada;
-- el público, el viento de las mangas y las nubes.
+- dónde hay tribunas (`standsOf`, `packages/race-view/src/track-mesh.ts`), el público, el viento de las mangas y las nubes.
 
 Es una excepción a la regla de ampliar el registro, y vale solo para esta lista (ADR-0056). El puesto, la distancia, la banda, la
 velocidad y la energía salen siempre del registro.
@@ -371,8 +371,10 @@ esa parte.
   Falconess.
 - **Las dos carreras de la Demo** usan niveles y habilidades aproximados.
 
-Fallas a la vista en el clip aprobado. El 2027-01-01 el dueño aprobó el arreglo de dos: el público nuevo, que son personas y todavía
-hay que dibujar en el juego, y el ala plegada, que ya viene en el paquete.
+Fallas a la vista en el clip aprobado. El 2027-01-01 el dueño aprobó el arreglo de dos: el público nuevo, que son personas y se
+dibuja en la tarjeta de video (`CROWD`, `apps/web/src/race/pixel/shaders.ts`), y el ala plegada, que ya viene en el paquete. Cada
+persona ocupa 4,4 m dibujados a lo largo y 5 hacia arriba, como en la muestra aprobada: el público va más grande que la escala para
+que se lea como gente. Los fuselajes sobre los techos son de la E3.
 
 - la toma aérea arranca lenta;
 - el público se lee como franjas de color, no como gente;

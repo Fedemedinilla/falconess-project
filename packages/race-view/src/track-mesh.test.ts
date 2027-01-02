@@ -6,6 +6,8 @@ import {
   MATERIAL,
   POST_STRIDE,
   POSTS,
+  STAND,
+  standsOf,
   type TrackMesh,
   trackMesh,
   visibleStretches,
@@ -176,14 +178,15 @@ describe("the drawn course", () => {
       });
 
       it("says of each vertex what it is made of and where on it", () => {
-        const { track, verge, nearFence, farFence } = MATERIAL;
+        const { track, verge, nearFence, farFence, standFront } = MATERIAL;
         const seen = new Set<number>();
         for (const s of mesh.stretches)
           for (const corners of triangles(mesh, s.start, s.count)) {
             const [a, b, c] = corners;
             if (!a || !b || !c) throw new Error("no triangle");
-            seen.add(a.material);
             expect([b.material, c.material]).toEqual([a.material, a.material]);
+            if (a.material >= standFront) continue;
+            seen.add(a.material);
             const across = (a.across + b.across + c.across) / 3;
             const fence = a.material === nearFence || a.material === farFence;
             const onTrack = across > TRACK_NEAR && across < TRACK_FAR;
@@ -200,12 +203,54 @@ describe("the drawn course", () => {
         expect([...seen].sort()).toEqual([track, verge, nearFence, farFence].sort());
       });
 
+      it("puts the seats where the stands are: behind the fence, climbing, with gaps between", () => {
+        const stands = standsOf(path.length);
+        stands.forEach(([a, b], i) => {
+          expect(b).toBeGreaterThan(a);
+          expect(a).toBeGreaterThanOrEqual(stands[i - 1]?.[1] ?? -RUN_IN);
+          expect(b).toBeLessThanOrEqual(path.length + RUN_OUT);
+        });
+        // the home straight is theirs: someone stands within 50 m of any place in it
+        for (let s = path.length - 1400; s < path.length; s += 20)
+          expect(stands.some(([a, b]) => s > a - 50 && s < b + 50)).toBe(true);
+        let area = 0;
+        for (const s of mesh.stretches)
+          for (const corners of triangles(mesh, s.start, s.count)) {
+            const [a, b, c] = corners;
+            if (a?.material !== MATERIAL.seats || !b || !c) continue;
+            const along = (a.along + b.along + c.along) / 3;
+            expect(stands.some(([from, to]) => along > from && along < to)).toBe(true);
+            area += Math.abs(
+              (b.along - a.along) * (c.across - a.across) -
+                (b.across - a.across) * (c.along - a.along),
+            );
+            for (const p of corners) {
+              const q = trackPoint(path, p.along, STAND.v + p.across);
+              expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeLessThan(0.01);
+              const climb = STAND.low + ((STAND.high - STAND.low) * p.across) / STAND.deep;
+              expect(p.z - q.z).toBeCloseTo(climb, 2);
+            }
+          }
+        // every stand once, none cut short at the end of a stretch
+        const metres = stands.reduce((sum, [a, b]) => sum + b - a, 0);
+        expect(area / 2 / STAND.deep).toBeCloseTo(metres, 1);
+      });
+
+      it("closes each stand at both ends", () => {
+        const ends: number[] = [];
+        for (const s of mesh.stretches)
+          for (const [a, b, c] of triangles(mesh, s.start, s.count))
+            if (a?.material === MATERIAL.standWall && a.along === b?.along && a.along === c?.along)
+              ends.push(a.along);
+        expect(ends).toEqual(standsOf(path.length).flatMap(([a, b]) => [a, a, b, b]));
+      });
+
       it("winds every triangle of the ground the same way: up", () => {
         const parts = [mesh.valley, ...mesh.stretches];
         for (const { start, count } of parts)
           for (const [a, b, c] of triangles(mesh, start, count)) {
             if (!a || !b || !c) throw new Error("no triangle");
-            if (a.material === MATERIAL.nearFence || a.material === MATERIAL.farFence) continue;
+            if (a.material >= MATERIAL.nearFence) continue;
             expect((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)).toBeGreaterThan(0);
           }
       });

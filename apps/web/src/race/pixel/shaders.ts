@@ -55,14 +55,61 @@ export const MAKERS = [
 
 export const GROUND_VERTEX = `${HEAD}in vec3 aPosition; in vec2 aPlace; in float aMaterial;
 ${CAMERA}
-out vec3 vAt; out vec2 vPlace; flat out int vMaterial;
+out vec3 vAt; out vec3 vRay; out vec2 vPlace; flat out int vMaterial;
 void main(){ vec3 q=aPosition-uO.xyz; float d=dot(q,uF.xyz);
  vec2 middle=(uCentre.xy+uCentre.zw)*2./uSize.xy-1.,side=vec2(dot(q,uR.xyz),dot(q,uU.xyz))*uSize.z*2./uSize.xy;
  gl_Position=vec4(vec2(middle.x,-middle.y)*d+side,clipZ(d),d);
- vAt=aPosition; vPlace=aPlace; vMaterial=int(aMaterial+.5); }`;
+ vAt=aPosition; vRay=q; vPlace=aPlace; vMaterial=int(aMaterial+.5); }`;
 
-/** `uMove`: metres of a shutter along x, y and the course. `uLine`: the finish and the fences. */
-export const GROUND_FRAGMENT = `${HEAD}in vec3 vAt; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
+/** Shirts of no maker, faces and hair of the crowd. */
+const SHIRTS = ["f4f4f8", "ffd458", "8cc8f0", "e8a060"];
+const FACES = ["ffcfa4", "f4b880", "d8935c", "7c4a2c"];
+const HAIR = ["3a2a34", "7c4428", "d8a040", "2c3850", "c8ccd8", "a83c34"];
+/**
+ * The crowd of the approved clip (owner, 2027-01-01): a person each 4.4 m and a row each 5, larger
+ * than the scale so that they read as people. Head, shoulders, and the arms up in the wave or when
+ * one jumps; a flag now and then; each 52 m of a stand cheers for a maker.
+ * `p`: metres along and from the front row; `t`: 30 a second of the race; `mpp`: metres a px.
+ */
+const CROWD = `
+const int SHIRT[4]=${ints(SHIRTS)},FACE[4]=${ints(FACES)},HAIR[6]=${ints(HAIR)};
+const vec3 SHADE=vec3(.22,.243,.384);
+vec3 people(vec2 p,float t,float mpp,bool aisle){ float row=floor(p.y/5.),f=p.y/5.-row;
+ if(aisle) return fract(f*3.)<.35?vec3(.518,.58,.69):vec3(.722,.769,.839);
+ float q=p.x/4.4+row*.5,i=floor(q),u=(q-i-.5)*4.4,at=abs(u),wide=mpp*.5; int y=int(row);
+ float a=hash(ivec2(i,y+50)),b=hash(ivec2(i,y+310)),c=hash(ivec2(i,y+620));
+ int m=int(mod(floor(p.x/52.)*3.+1.,4.)); vec3 cloth=hx(CLOTH[m]),arrow=hx(ARROW[m]);
+ float j=floor(q/3.),fu=(q/3.-j)*13.2,wag=.07*sin(fu*1.1+t*.35);
+ if(hash(ivec2(j,y+810))>.86){ if(fu>1.&&fu<9.4&&f>.36+wag&&f<.98+wag) return abs(f-wag-.67)<.1?arrow:cloth;
+  if(fu>.5&&fu<=1.&&f>.1) return vec3(.925,.941,.973); }
+ if(a>.95) return f<.42?vec3(.439,.502,.612):SHADE;
+ bool up=sin((p.x+t)/26.)>.72||mod(floor(t/6.)+floor(b*10.),10.)<1.; if(up) f-=.1;
+ vec3 face=hx(FACE[int(b*991.)&3]),high=vec3(u,(f-.64)*5.,0.);
+ if(length(high.xy)<max(1.06,wide)) return high.y>.14||at>.74?hx(HAIR[int(c*983.)%6]):face;
+ // Altair's sector wears its light blue: the navy is lost against the shade of the rows
+ vec3 shirt=a<.58?(m==1?arrow:cloth):a<.78?(m==1?cloth:arrow):hx(SHIRT[int(a*997.)&3]);
+ float top=max(shirt.r,max(shirt.g,shirt.b));
+ shirt=min(shirt*clamp(.784/top,1.,1.45)+clamp(.588-top,0.,.275)*.5,1.);
+ if(up&&at>1.3&&at<1.95&&f>.34&&f<.84) return f<.68?shirt*.84:face*.9;
+ if(f>.06&&f<.44&&at<max(1.62-1.6*max(f-.32,0.),wide)) return f<.18?shirt*.72:shirt;
+ return SHADE; }
+// each one stands up: seen on the upright plane of its row, not lying on the slope
+vec3 crowd(float mpp){ vec3 dx=dFdx(vRay),dy=dFdy(vRay); vec2 px=dFdx(vPlace),py=dFdy(vPlace);
+ float det=px.x*py.y-py.x*px.y; vec2 p=vPlace;
+ if(abs(det)>1e-6){ vec2 along=(dx.xy*py.y-dy.xy*px.y)/det,across=(dy.xy*px.x-dx.xy*py.x)/det;
+  p.x-=dot(vRay.xy,along)/max(dot(vRay.xy,across),.05)*mod(p.y,5.); }
+ bool aisle=mod(vPlace.x,52.)<2.4; vec3 c=people(p,uMove.w,mpp,aisle);
+ // she runs by at 200 km/h: what is all swept is stripes, and people read with most of them still
+ if(abs(uMove.z)>mpp){ vec3 o=vec3(0.); for(int k=1;k<4;k++) o+=people(p+vec2(uMove.z*float(k)/3.,0.),uMove.w,mpp,aisle); c=c*.72+o*.0933; }
+ float far=clamp(mpp-.6,0.,.8)*.4; return floor(mix(c,vec3(.588,.431,.376),far)*21.25+.5)/21.25; }
+// the walls, the roof and its beam
+vec3 stand(vec2 p){ if(vMaterial==7) return mod(floor(p.x/14.),2.)<.5?vec3(.486,.58,.675):vec3(.549,.643,.737);
+ if(vMaterial==9) return mod(p.x,30.)<15.?vec3(.173,.22,.314):vec3(1.,.784,.157);
+ vec3 c=mod(floor(p.x/7.),2.)<.5?vec3(.894,.925,.957):vec3(.8,.847,.894); return vRay.z>0.?c*.55:c; }
+`;
+
+/** `uMove`: metres of a shutter along x, y and the course, and the crowd's time. `uLine`: the finish, the fences and the front of a stand. */
+export const GROUND_FRAGMENT = `${HEAD}in vec3 vAt; in vec3 vRay; in vec2 vPlace; flat in int vMaterial; out vec4 outColor;
 ${CAMERA}${TOOLS}
 uniform vec4 uMove;
 uniform vec4 uLine;
@@ -88,8 +135,9 @@ vec3 ground(vec2 g,vec2 p,float mpp){ return vMaterial==1?course(p,mpp):meadow(g
 vec3 panel(float x,float z,float h){ float a=mod(x,24.); int i=int(mod(floor(x/24.),4.)); vec3 c=hx(CLOTH[i]);
  float q=mod(a-4.5,7.5)-(4.4-abs(z-h/2.)*(3.4/h)); if(abs(q)<.8&&a>4.5&&a<19.5&&abs(z-h/2.)<h*.36) c=hx(ARROW[i]);
  if(z>h*.88) c=vec3(.957,.973,.988); return a<.7?vec3(.173,.22,.314):c; }
-void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel()),mpp=depth/uSize.z;
- if(vMaterial>2){ float h=vMaterial==3?uLine.y:uLine.z; vec3 c=vec3(0.);
+${CROWD}void main(){ vec3 r=vAt-uO.xyz; float depth=dot(r,uF.xyz),b=bayer(pixel()),mpp=depth/uSize.z;
+ if(vMaterial>5){ outColor=vec4(haze(vMaterial==6?crowd(mpp):stand(vPlace),depth,b),1.); return; }
+ if(vMaterial>2){ float h=vMaterial==3?uLine.y:vMaterial==4?uLine.z:uLine.w; vec3 c=vec3(0.);
   for(int a=0;a<4;a++) c+=panel(vPlace.x+uMove.z*float(a)*.25,vPlace.y,h);
   outColor=vec4(haze(floor(c*255./40.+.5)*10./255.,depth,b),1.); return; }
  float wide=mpp*clamp(sqrt(length(r)/max(-r.z,1e-3))*.6,1.,3.);

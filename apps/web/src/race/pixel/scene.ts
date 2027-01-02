@@ -60,6 +60,8 @@ const VEILS = 768;
 /** Rows of the race between a picture and the one its blur starts from, and how much it keeps. */
 const BEFORE_ROWS = 0.5;
 const SHUTTER = 0.6;
+/** The crowd moves 30 times a second of the race, and a race is 15 rows a second. */
+const CROWD_BEATS = 2;
 /** Metres a picture stands in front of the ground under it, or its feet would sink. */
 const STAND = 1;
 
@@ -189,7 +191,7 @@ export class TrackScene {
       path.length,
       fence(MATERIAL.nearFence),
       fence(MATERIAL.farFence),
-      0,
+      fence(MATERIAL.standFront),
     ]);
     const ground = new Geometry({
       attributes: {
@@ -373,7 +375,7 @@ export class TrackScene {
     const run = at > this.#path.length ? 0 : (before - at) * SHUTTER;
     const a = trackPoint(this.#path, at, 0);
     const b = trackPoint(this.#path, at + run, 0);
-    this.#ground.uniforms.uMove.set([b.x - a.x, b.y - a.y, run, 0]);
+    this.#ground.uniforms.uMove.set([b.x - a.x, b.y - a.y, run, row * CROWD_BEATS]);
     this.#ground.update();
   }
 
