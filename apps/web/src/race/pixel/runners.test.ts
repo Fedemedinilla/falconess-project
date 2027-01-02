@@ -1,5 +1,4 @@
 import {
-  demoRace,
   drawRunners,
   flightModel,
   raceStage,
@@ -10,24 +9,18 @@ import {
   trackPath,
 } from "@falconess/race-view";
 import { RaceArtSheets } from "@falconess/schema";
-import {
-  CURRENT_RULESET,
-  freezeEntry,
-  generateField,
-  neutralFixtureEntry,
-  simulateRace,
-} from "@falconess/sim";
+import { CURRENT_RULESET } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { simContext } from "../../content/load";
 import { looksOf } from "../art/look";
 import { readPackage } from "../art/testing/package";
+import { DEMO_RACES } from "../demo";
 import { addRunners, Batch, PALETTE, PICTURE_SIZE, palettesOf, VEIL_SIZE } from "./runners";
 import { PICTURE } from "./shaders";
 
 const sheets = RaceArtSheets.parse(readPackage("sheets.json"));
 const ctx = simContext(CURRENT_RULESET.version);
-const engine = { freezeEntry, generateField, neutralFixtureEntry, simulateRace };
-const { log, player } = demoRace(engine, ctx, "peregrina", "sprint", 7100);
+const { log, player } = DEMO_RACES[7100]();
 const model = flightModel(log);
 if (model === null) throw new Error("no flights");
 const path = trackPath(log.geometry);

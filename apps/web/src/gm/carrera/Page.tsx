@@ -13,14 +13,15 @@ import { sprintDemo } from "../demo";
 import { usePixelRace } from "./pixelRace";
 
 /**
- * The full-screen race on a page of its own, `#carrera` (`?carrera=19028` picks the seed): the race
- * is real, Pixi draws the track, and the runners and the faces are stand-ins; the private build
- * brings the runners' art (`scripts/race-art-plugin.ts`). What the race screen of
- * the game will do, its flow does here: the stage, the time her place holds and the result card.
+ * The full-screen race on a page of its own, `#carrera` (`?carrera=19028` picks the one it opens
+ * with): the Demo's two races, recorded, and «Continuar» goes from one to the other. Pixi draws the
+ * track, and the runners and the faces are stand-ins; the private build brings the runners' art
+ * (`scripts/race-art-plugin.ts`). What the race screen of the game will do, its flow does here: the
+ * stage, the time her place holds and the result card.
  */
 export function RacePage() {
   const params = new URLSearchParams(window.location.search);
-  const seed = Number(params.get("carrera")) || undefined;
+  const [seed, setSeed] = useState(() => Number(params.get("carrera")) || 7100);
   const { log, player } = useMemo(() => sprintDemo(seed), [seed]);
   const labels = useMemo(pageLabels, []);
   const pace = usePace();
@@ -35,6 +36,10 @@ export function RacePage() {
   const again = () => {
     setStage("race");
     setRound(round + 1);
+  };
+  const other = () => {
+    setSeed(seed === 7100 ? 19028 : 7100);
+    again();
   };
   const hers = log.results.find((r) => r.lane === player);
   if (flightModel(log) === null || hers === undefined) return null;
@@ -75,7 +80,7 @@ export function RacePage() {
             />
           }
           onAgain={again}
-          onContinue={again}
+          onContinue={other}
         />
       </div>
     </main>

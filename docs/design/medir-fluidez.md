@@ -17,9 +17,9 @@ GM. La demo no la lleva ni cambia por ella (`apps/web/scripts/player-build.test.
 
 ## 2. Qué corre
 
-- **Siempre la misma carrera:** `demo-sprint-7100`, la que Peregrina gana. Su receta está en un solo lugar
-  (`packages/race-view/src/field.ts:175`), y la página la corre con las reglas del día. Un cambio de balance puede cambiarla: si dos
-  informes no traen la misma cantidad de filas, no se comparan.
+- **Siempre la misma carrera:** `demo-sprint-7100`, la que Peregrina gana. Está grabada
+  (`apps/web/src/race/demo/`), así que un cambio de balance no la mueve. Si dos informes no traen la misma cantidad de filas, no se
+  comparan.
 - **El último minuto,** que trae lo más pesado: el vuelo, la Gran picada y la recta final. Si la carrera se acaba antes, vuelve al
   mismo punto de partida. Qué filas son la picada y cuáles la recta final sale del registro (`apps/web/src/gm/fps/race.ts:24`).
 - **Dibujos de verdad,** a ×1 y con cámara lenta. No saben que los miden: la página usa sus botones

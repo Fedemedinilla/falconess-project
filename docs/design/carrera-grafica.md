@@ -319,7 +319,9 @@ Con movimiento reducido no hay destello, sacudida ni cámara lenta.
 ## 9. Cuándo está aprobada la Demo
 
 La Demo son dos carreras Sprint de la v5 con registros reales y fijos: una que Peregrina gana remontando (`demo-sprint-7100`) y
-otra que pierde por 0,01 s (`demo-sprint-19028`). Los umbrales son [PROPUESTA]. Los obligatorios frenan la producción del elenco.
+otra que pierde por 0,01 s (`demo-sprint-19028`). Están grabadas en `apps/web/src/race/demo/`: un cambio de balance no las mueve, y
+volver a grabarlas (`apps/web/scripts/demo-races.ts`) es cambiar de carrera, así que lo decide el dueño. En `/gm/#carrera`,
+«Continuar» pasa de una a la otra. Los umbrales son [PROPUESTA]. Los obligatorios frenan la producción del elenco.
 
 | #   | Criterio                                                                                                                                                 | Obligatorio |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |

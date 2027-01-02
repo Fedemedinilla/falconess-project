@@ -489,6 +489,23 @@ for (const [pace, stop, speed] of [
     await expect(page.locator(`#c7-vuelo-${speed}`)).toHaveAttribute("aria-pressed", "true");
   });
 
+test("«Continuar» goes from one of the Demo's two races to the other, and «Ver otra vez» stays", async ({
+  page,
+}) => {
+  const toResult = async (place: string) => {
+    await page.click("#c7-saltar-antes");
+    await expect(page.locator("#m-resultado")).toHaveAttribute("data-place", place);
+  };
+  await page.goto("./#carrera");
+  await toResult("1");
+  await page.click("#c7-ver-otra-vez");
+  await toResult("1");
+  await page.click("#c7-seguir");
+  await toResult("2");
+  await page.click("#c7-seguir");
+  await toResult("1");
+});
+
 test("a double tap decides once, and a page that stood still goes on from its row", async ({
   page,
 }) => {
