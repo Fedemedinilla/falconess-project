@@ -27,6 +27,7 @@ import {
   type TakeoffStyle,
 } from "@falconess/race-view";
 import type { Position, RaceLog, SegmentType, Style } from "@falconess/schema";
+import { formatSigned } from "../../text/format";
 import { toShown } from "../../text/shown";
 
 const PI = Math.PI;
@@ -1907,8 +1908,8 @@ export class FlightStage {
         }
         c.closePath();
         c.fill();
-        const d = Math.round(toShown(o.d));
-        const txt = `${P.glyph}${o.i + 1} ${d > 0 ? "+" : ""}${d} m`;
+        const d = formatSigned(Math.round(toShown(o.d)));
+        const txt = `${P.glyph}${o.i + 1} ${d} m`;
         c.font = FONT(700, 11);
         const w = c.measureText(txt).width + 8;
         c.fillStyle = "rgba(6,8,14,.6)";

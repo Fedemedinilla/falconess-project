@@ -1,7 +1,8 @@
 /**
  * The words of the v3 side view, from es.json (`ui.flight.*`): banners, chips and captions of the
- * runner she follows, the moments list and the stage's own labels. Every number is the log's
- * (km/h and seconds are unit changes, nothing recomputed).
+ * runner she follows, the moments list and the stage's own labels. Every number is the log's:
+ * seconds and km/h are unit changes, and metres and speeds go times three through `text/shown.ts`
+ * (ADR-0058); nothing is recomputed.
  */
 import type {
   FlightAhead,

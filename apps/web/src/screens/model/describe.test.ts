@@ -51,9 +51,9 @@ describe("content in plain words", () => {
   });
 
   it("says when an active skill fires and what it does", () => {
-    expect(describeActiveSkill(active("canyon-sense"))).toBe("En Pasillo: +0,5 m/s durante 3 s");
+    expect(describeActiveSkill(active("canyon-sense"))).toBe("En Pasillo: +1,5 m/s durante 3 s");
     expect(describeActiveSkill(active("stoop-strike"))).toBe(
-      "En la fase final, en Bajada: +1,5 m/s durante 3 s",
+      "En la fase final, en Bajada: +4,5 m/s durante 3 s",
     );
     expect(describeActiveSkill(active("last-gasp"))).toContain("activación ×0,8");
     for (const skill of content.skills.values())

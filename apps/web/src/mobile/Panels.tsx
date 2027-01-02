@@ -16,6 +16,7 @@ import {
 import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import { browserStore, readKey, writeKey } from "../game/storage";
 import { goalStatuses } from "../screens/model/season";
+import { formatInt } from "../text/format";
 import { toShown } from "../text/shown";
 import { gameText, ui } from "../text/ui";
 import { cx } from "../ui/cx";
@@ -280,7 +281,7 @@ export function GoalsPanel({
                   </span>
                   <small>
                     {card.distance ? `${ui(`ui.flight.distance.${card.distance}`)} · ` : ""}
-                    {toShown(card.lengthM)} m · {placeText(g.goal.minPlace)}
+                    {formatInt(toShown(card.lengthM))} m · {placeText(g.goal.minPlace)}
                   </small>
                 </span>
                 <span

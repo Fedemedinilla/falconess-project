@@ -16,12 +16,12 @@ su tercera carrera, una Falconess dormía la siesta en la tribuna; la Jefa la re
 después, una piscina que odiaba le salvó una carrera y, por primera vez, le dio la razón a su
 entrenador.
 
-Después de su cuarta victoria la invitaron a la gran Larga de fin de temporada, 3600 metros. Se
+Después de su cuarta victoria la invitaron a la gran Larga de fin de temporada, 10.800 metros. Se
 anotó antes de que nadie pudiera hablar. Su entrenador sabía que le faltaba resistencia y no quiso
 romperle la ilusión. En la semana 44 conoció a Milana, tirada en el pasto: «¿Tú eres la rápida? Qué
 pereza».
 
-En la Larga, todas las demás eran fondistas. Faltando 400 metros se quedó literalmente sin fuerzas:
+En la Larga, todas las demás eran fondistas. Faltando 1200 metros se quedó literalmente sin fuerzas:
 las alas seguían abiertas y ella ya no tenía con qué empujarlas. Primero la pasó Milana, respirando
 tranquila, como si Peregrina fuera una piedra quieta; después, una por una, todas las demás. Llegó
 última.

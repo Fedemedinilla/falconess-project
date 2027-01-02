@@ -4,7 +4,8 @@ import { lang, locale, perLang } from "./lang";
  * Numbers in the page's language (Spanish: decimal comma, thin grouping from five digits, "12,5 %";
  * English: "12.5%"). The game
  * hands out integers in public units (×1000, per-mille, ticks); these helpers round them with
- * integer arithmetic first, like the CLI does, so the browser and the terminal show the same digits.
+ * integer arithmetic first, like the CLI does. Distances and speeds come here already in the scale the
+ * player reads (`shown.ts`, ADR-0058), which is not the terminal's.
  */
 
 const MINUS = "−";

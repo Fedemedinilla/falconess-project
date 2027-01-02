@@ -1,5 +1,6 @@
 import type { RaceGeometry } from "@falconess/schema";
 import { describe, expect, it } from "vitest";
+import { metres } from "../text/shown";
 import {
   CHART,
   chartGeometry,
@@ -52,20 +53,20 @@ describe("trackLayout", () => {
   });
 
   it("marks round distances and always the finish", () => {
-    expect(layout.scale.map((m) => m.mm)).toEqual([0, 500_000, 1_000_000, 1_500_000, 2_000_000]);
+    const marks = (l: typeof layout) => l.scale.map((m) => metres(m.mm));
+    // 2000 m of the engine: the player reads 6000
+    expect(marks(layout)).toEqual(["0", "1000", "2000", "3000", "4000", "5000", "6000"]);
     const sprint = trackLayout({ ...ridge, lengthMm: 1_200_000 });
-    expect(sprint.scale.map((m) => m.mm)).toEqual([
-      0, 200_000, 400_000, 600_000, 800_000, 1_000_000, 1_200_000,
-    ]);
+    expect(marks(sprint)).toEqual(["0", "1000", "2000", "3000", "3600"]);
     const odd = trackLayout({ ...ridge, lengthMm: 2_080_000 });
     expect(odd.scale.at(-1)?.mm).toBe(2_080_000);
-    expect(odd.scale.at(-2)?.mm).toBe(1_500_000);
+    expect(marks(odd)).toEqual(["0", "2000", "4000", "6240"]);
   });
 
   it("picks the smallest round step for the marks", () => {
-    expect(scaleStepM(1_200_000, 6)).toBe(200);
-    expect(scaleStepM(3_000_000, 6)).toBe(500);
-    expect(scaleStepM(250_000, 6)).toBe(50);
+    expect(scaleStepM(1_200_000, 6)).toBe(1000);
+    expect(scaleStepM(3_000_000, 6)).toBe(2000);
+    expect(scaleStepM(250_000, 6)).toBe(200);
   });
 });
 
@@ -131,9 +132,11 @@ describe("packWindow", () => {
 
 describe("tickStepMm", () => {
   it("picks a round step with at most the asked number of marks", () => {
-    expect(tickStepMm(80_000, 5)).toBe(20_000);
-    expect(tickStepMm(80_000, 8)).toBe(10_000);
-    expect(tickStepMm(2_000_000, 5)).toBe(500_000);
-    expect(tickStepMm(9_000_000, 5)).toBe(1_000_000);
+    const step = (spanMm: number, maxTicks: number) => metres(tickStepMm(spanMm, maxTicks));
+    expect(step(80_000, 5)).toBe("50");
+    expect(step(80_000, 2)).toBe("200");
+    expect(step(2_000_000, 5)).toBe("2000");
+    expect(step(3_600_000, 2)).toBe("5000");
+    expect(step(9_000_000, 2)).toBe("5000");
   });
 });

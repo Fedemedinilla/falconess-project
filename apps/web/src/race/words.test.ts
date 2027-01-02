@@ -63,9 +63,9 @@ describe("race words", () => {
   });
 
   it("writes numbers in Spanish style", () => {
-    expect(metres(1_234_567)).toBe("1235");
-    expect(metres(12_345_678)).toBe("12.346");
-    expect(metres(1234, 2)).toBe("1,23");
+    expect(metres(1_234_567)).toBe("3704");
+    expect(metres(12_345_678)).toBe("37.037");
+    expect(metres(1234, 2)).toBe("3,70");
     expect(secsMilli(1_644_830, 2)).toBe("109,66");
     expect(withSign("1,20")).toBe("+1,20");
     expect(withSign("−0,40")).toBe("−0,40");

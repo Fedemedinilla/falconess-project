@@ -3,6 +3,7 @@ import type { RaceLog, RaceStats } from "@falconess/schema";
 import { neutralFixtureEntry, simulateRace } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { getContent, simContext } from "../content/load";
+import { metres } from "../text/shown";
 import {
   ADVICE_FROM_PLACE,
   adviceIcon,
@@ -166,10 +167,10 @@ describe("advice words", () => {
     const [hp, courage] = EVERY;
     if (!hp || !courage) throw new Error("no items");
     expect(adviceSentence(adviceWords(hp, "Peregrina", labels, "brief"))).toBe(
-      "¡Peregrina se quedó sin físico a los 1589 m! Quizás deberías entrenar Resistencia.",
+      "¡Peregrina se quedó sin físico a los 4768 m! Quizás deberías entrenar Resistencia.",
     );
     expect(adviceSentence(adviceWords(courage, "Peregrina", labels, "brief"))).toBe(
-      "¡Peregrina se quedó sin físico en el final, a los 1589 m! Quizás deberías entrenar Coraje.",
+      "¡Peregrina se quedó sin físico en el final, a los 4768 m! Quizás deberías entrenar Coraje.",
     );
     const worn = EVERY.at(-1);
     if (!worn) throw new Error("no worn tip");
@@ -181,10 +182,10 @@ describe("advice words", () => {
     expect(adviceWords(hp, "Peregrina", labels, "brief")).toMatchObject({
       icon: "flag.exhausted",
       targetIcon: "stat.stamina",
-      why: "411 m a velocidad mínima: unos 2,31 s.",
+      why: "1232 m a velocidad mínima: unos 2,31 s.",
     });
     expect(adviceWhy(hp, "full")).toBe(
-      "Corrió 411 m a velocidad mínima y sin boost; la ganadora aguantó hasta los 1800 m. Le costó unos 2,31 s. La resistencia hace durar el físico.",
+      "Corrió 1232 m a velocidad mínima y sin boost; la ganadora aguantó hasta los 5400 m. Le costó unos 2,31 s. La resistencia hace durar el físico.",
     );
     expect(new Set(EVERY.map(adviceIcon)).size).toBeGreaterThan(8);
   });
@@ -200,7 +201,7 @@ describe("advice words", () => {
     if (!first) throw new Error("no tip");
     const at = log.results.find((r) => r.runnerId === "sin-fisico")?.ledger.hpEmptyMm ?? 0;
     expect(adviceSentence(adviceWords(first, "sin-fisico", labels, "brief"))).toBe(
-      `¡sin-fisico se quedó sin físico a los ${Math.round(at / 1000)} m! Quizás deberías entrenar Resistencia.`,
+      `¡sin-fisico se quedó sin físico a los ${metres(at)} m! Quizás deberías entrenar Resistencia.`,
     );
     const slow = runnerAdvice(log, lane("lenta")).items.map((i) => i.stat);
     expect(slow).toContain("agility");
