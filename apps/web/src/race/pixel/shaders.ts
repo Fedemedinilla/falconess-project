@@ -4,7 +4,7 @@
  * simple pictures that face the camera. GLSL ES 3.00, in px of the small buffer.
  *
  * The look is the one of the approved clips. The colours here are of the ground, not of the art
- * package: that one is still provisional (ADR-0057).
+ * package: that one is still provisional and no page carries it (ADR-0057).
  */
 
 const HEAD = `#version 300 es

@@ -10,11 +10,10 @@ import { ART_MODE, raceArt } from "./race-art-plugin";
 /**
  * The pages of the game-master build (the PvP tool, `src/gm/pvp/`, owner 2026-12-26; the frame
  * meter, `src/gm/fps/`, 2026-12-31; the full-screen race, `src/gm/carrera/` and the view it shows,
- * `src/race/full/` and its Pixi track, `src/race/pixel/`, until the game uses them) add nothing to the game: with every
- * file of them broken the single page still builds, and gives the same files byte by byte. The
- * site's build brings the race too, with its art still provisional, but only in the trial that its
- * button opens (ADR-0057, «El botón de prueba»): nothing the game starts with carries any of it.
- * The game-master build does carry them, and breaks with either, so the plugin that breaks them works.
+ * `src/race/full/` and its Pixi track, `src/race/pixel/`, until the game uses them) add nothing to the players' builds: with every file of them
+ * broken they still build, and give the same files byte by byte. The game-master build does carry
+ * them, and breaks with either, so the plugin that breaks them works.
+ * None of them carries the race art while it is provisional (ADR-0057 §6).
  */
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -35,34 +34,14 @@ const breakPages = (...folders: string[]): Plugin => ({
   },
 });
 
-async function built(mode: string, plugins: Plugin[] = []) {
+async function files(mode: string, plugins: Plugin[] = []): Promise<Map<string, string>> {
   const out = await build({ root, mode, plugins, logLevel: "silent", build: { write: false } });
-  return (Array.isArray(out) ? out : [out]).flatMap((r) => ("output" in r ? r.output : []));
-}
-type Built = Awaited<ReturnType<typeof built>>;
-
-const asMap = (output: Built) =>
-  new Map(
-    output.map((f): [string, string] => [
-      f.fileName,
-      f.type === "chunk" ? f.code : Buffer.from(f.source).toString("base64"),
-    ]),
-  );
-const files = async (mode: string, plugins: Plugin[] = []) => asMap(await built(mode, plugins));
-
-/** The scripts that come down with these: they and what they import; with `later`, what they may ask for too. */
-function comesWith(output: Built, names: readonly string[], later = false): Set<string> {
-  const all = new Set<string>();
-  const add = (name: string) => {
-    if (all.has(name)) return;
-    all.add(name);
-    const f = output.find((o) => o.fileName === name);
-    if (f?.type !== "chunk") return;
-    f.imports.forEach(add);
-    if (later) f.dynamicImports.forEach(add);
-  };
-  names.forEach(add);
-  return all;
+  const map = new Map<string, string>();
+  for (const r of Array.isArray(out) ? out : [out])
+    if ("output" in r)
+      for (const f of r.output)
+        map.set(f.fileName, f.type === "chunk" ? f.code : Buffer.from(f.source).toString("base64"));
+  return map;
 }
 
 /** The pages these files carry (`files` gives a page in base64). */
@@ -89,55 +68,24 @@ afterAll(() => {
 });
 
 describe("the players' build", () => {
-  it("the single page never reads the pages of the game master", async () => {
-    const [now, without] = await Promise.all([
-      files("artifact"),
-      files("artifact", [breakPages(...PAGES.map(([f]) => f))]),
-    ]);
-    expect(now.size).toBeGreaterThan(0);
-    expect([...now.keys()].sort()).toEqual([...without.keys()].sort());
-    // by name: a changed file is not printed whole
-    const changed = [...now].filter(([name, code]) => without.get(name) !== code);
-    expect(changed.map(([name]) => name)).toEqual([]);
-    expect(carried(now)).toEqual([]);
-    expect(heldArt(now)).toEqual([]);
-    expect([...now.values()].some((c) => c.includes("PixiJS"))).toBe(false);
-  }, 60_000);
-
-  it("the site brings the new race and its art only in the trial its button opens", async () => {
-    // it never reads the tools of the game master, and the trial is where the race comes from
-    const [output] = await Promise.all([
-      built("production", [breakPages("/src/gm/pvp/", "/src/gm/fps/")]),
-      expect(files("production", [breakPages("/src/gm/carrera/trial.tsx")])).rejects.toThrow(
-        "the build reads",
-      ),
-    ]);
-    const now = asMap(output);
-    const scripts = output.filter((f) => f.type === "chunk");
-    const entry = scripts.filter((f) => f.isEntry);
-    expect(entry).toHaveLength(1);
-    // the page also names what it wants early: none of the trial
-    const page = atob(now.get("index.html") ?? "");
-    const named = [...now.keys()].filter((name) => name !== "index.html" && page.includes(name));
-    const first = comesWith(output, [...entry.map((f) => f.fileName), ...named]);
-    const start = new Map([...now].filter(([name]) => first.has(name)));
-    expect(carried(start)).toEqual([]);
-    expect([...start.values()].some((c) => c.includes("PixiJS"))).toBe(false);
-
-    const trial = scripts.find((f) => f.facadeModuleId?.endsWith("/src/gm/carrera/trial.tsx"));
-    if (!trial) throw new Error("no trial");
-    expect(scripts.filter((f) => f.dynamicImports.includes(trial.fileName))).toEqual(entry);
-    // all the art there is comes down with the trial
-    expect(heldArt(now).length).toBeGreaterThan(0);
-    const late = [...comesWith(output, [trial.fileName])];
-    expect(late).toEqual(expect.arrayContaining(heldArt(now)));
-    // and without the trial the game never gets to it, now or later, by another screen either
-    const others = output.filter((f) => f !== trial);
-    const game = comesWith(others, [...first], true);
-    expect(
-      heldArt(new Map([...now].filter(([name]) => game.has(name) && name !== trial.fileName))),
-    ).toEqual([]);
-  }, 60_000);
+  it.each(["production", "artifact"])(
+    "%s: never reads the pages of the game master",
+    async (mode) => {
+      const [now, without] = await Promise.all([
+        files(mode),
+        files(mode, [breakPages(...PAGES.map(([f]) => f))]),
+      ]);
+      expect(now.size).toBeGreaterThan(0);
+      expect([...now.keys()].sort()).toEqual([...without.keys()].sort());
+      // by name: a changed file is not printed whole
+      const changed = [...now].filter(([name, code]) => without.get(name) !== code);
+      expect(changed.map(([name]) => name)).toEqual([]);
+      expect(carried(now)).toEqual([]);
+      expect(heldArt(now)).toEqual([]);
+      expect([...now.values()].some((c) => c.includes("PixiJS"))).toBe(false);
+    },
+    60_000,
+  );
 
   it("the game-master build does carry them", async () => {
     const gm = await files("gm");
@@ -153,7 +101,7 @@ describe("the players' build", () => {
   }, 60_000);
 });
 
-/** ADR-0057 §6: the art gets into a page by one door. */
+/** ADR-0057 §6: the art gets into a page by one door, open only in the private one. */
 describe("the private page with the race art", () => {
   it("carries it, in one file", async () => {
     const page = await files(ART_MODE);
@@ -161,11 +109,9 @@ describe("the private page with the race art", () => {
     expect(carriesPackage(atob(page.get("index.html") ?? ""))).toBe(true);
   }, 60_000);
 
-  it("is the only whole page with it, and no workflow nor script builds it", () => {
-    for (const mode of ["gm", "artifact"]) {
-      const load = raceArt(mode).load as (id: string) => string | null;
-      expect(load("\0virtual:race-art")).toBe("export default null;");
-    }
+  it("is the only mode with it, and no workflow nor script builds it", () => {
+    const load = raceArt("gm").load as (id: string) => string | null;
+    expect(load("\0virtual:race-art")).toBe("export default null;");
     const builds = [
       `${root}/package.json`,
       ...globSync("../../.github/workflows/*.yml", { cwd: root }).map((f) => `${root}/${f}`),
