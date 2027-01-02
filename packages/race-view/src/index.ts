@@ -98,6 +98,7 @@ export {
   type SkillMoment,
   type SkillStop,
   type SkillTier,
+  saidInTheAir,
   skillMoments,
   skillTier,
   stopBetween,
@@ -172,6 +173,7 @@ export {
   SHAKE_S,
   SLOW_BUDGET_S,
   SLOW_FACTOR,
+  secondsSince,
   shakeAmpOf,
   timeAtRow,
 } from "./presentation-clock.js";
@@ -188,6 +190,18 @@ export {
   runnersPlan,
 } from "./race-draws.js";
 export { footMetres, footRow, type Gait } from "./race-gait.js";
+export {
+  CRATER,
+  type Impact,
+  impactPausesOf,
+  impactsOf,
+  MARK_BOX,
+  markAt,
+  SPRAY_MOST,
+  type Spray,
+  type SprayKind,
+  sprayAt,
+} from "./race-impacts.js";
 export {
   CAMERA_MODES,
   type CameraMode,

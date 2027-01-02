@@ -4,6 +4,7 @@ import {
   type SkillStop,
   stopBetween,
   stopFor,
+  withImpact,
 } from "./flight-skill.js";
 import { slowWindows } from "./flight-story.js";
 import type { FlightModel, TakeoffStyle } from "./flight-view.js";
@@ -25,6 +26,10 @@ import { TICK_HZ } from "./log.js";
  * - every impact and every row with a skill of hers stops the race (the loop skips one when two
  *   fall in the same frame); skills of the same row share one stop, chosen by `stopBetween`.
  *
+ * Two rules are its own (owner 2027-01-02). The impact is at the row where she is drawn on the
+ * ground, one after its event: the loop pauses with her still in the air. And a skill let go at the
+ * impact of her dive has no stop there, or the race would freeze a second right before it.
+ *
  * Three things the loop cannot give a clock without memory. The budget of slow motion is spent
  * from row 0, whatever the viewer jumped over. The shake is part of the instant, so it holds still
  * in a paused race and shows when one seeks into it. And the last row has no pause and no shake:
@@ -38,9 +43,11 @@ export const RACE_ROWS_PER_SECOND = TICK_HZ;
 export const SLOW_FACTOR = 0.4;
 export const SLOW_BUDGET_S = 4;
 
-/** Seconds an impact stops the race, and seconds the picture shakes from the impact on. */
+/** Seconds an impact stops the race unless her dive says another, and seconds the picture shakes. */
 export const IMPACT_PAUSE_S = 0.08;
 export const SHAKE_S = 0.15;
+/** A longer pause shakes until a little after it: the picture never goes still before she goes. */
+const SHAKE_AFTER_S = 0.07;
 
 /** How hard an impact shakes the picture: harder from a lance and with a bigger gain. */
 export function shakeAmpOf(style: TakeoffStyle | undefined, gainMms: number): number {
@@ -72,6 +79,8 @@ export type PresentationClockOptions = {
   slow: boolean;
   /** «Reducir movimiento»: no slow motion, no pauses, no shake. */
   reduced: boolean;
+  /** By lane, seconds the impacts of the one followed stop the race (`IMPACT_PAUSE_S` when absent). */
+  impactPauses?: readonly (number | undefined)[] | undefined;
   /** Rows per second at ×1 (`RACE_ROWS_PER_SECOND` when absent). */
   rowsPerSecond?: number | undefined;
 };
@@ -87,7 +96,12 @@ type Stretch = {
   readonly skill: SkillMoment | null;
 };
 
-type Impact = { readonly t: number; readonly amp: number };
+type Impact = {
+  readonly t: number;
+  readonly amp: number;
+  readonly pause: number;
+  readonly shake: number;
+};
 
 export type PresentationClock = {
   /** Last row of the race. */
@@ -109,7 +123,7 @@ export type ClockState = {
   skill: SkillMoment | null;
   /** The race is paused by an impact. */
   impact: boolean;
-  /** Seconds of shake left (`SHAKE_S` at the impact, 0 when none) and its amplitude. */
+  /** Seconds of shake left (`SHAKE_S` or more at the impact, 0 when none) and its amplitude. */
   shake: number;
   shakeAmp: number;
 };
@@ -130,15 +144,20 @@ export function presentationClock(
   const her = model.tracks[lane];
   const windows = options.slow && !reduced ? slowWindows(model, lane) : [];
   const amps = new Map<number, number>();
-  const hers = lane === playerLane ? skills.filter((m) => m.lane === lane) : [];
+  const impactPause = options.impactPauses?.[lane] ?? IMPACT_PAUSE_S;
+  const shake = Math.max(SHAKE_S, impactPause + SHAKE_AFTER_S);
+  const hers =
+    lane === playerLane ? skills.filter((m) => m.lane === lane && !withImpact(m, her)) : [];
   const stops = new Set<number>();
   if (!reduced) {
-    // an impact at row 0 or at the last one pauses nothing
-    for (const e of her?.events ?? [])
-      if (e.kind === "dive" && e.tick > 0 && e.tick < rows && !amps.has(e.tick)) {
-        amps.set(e.tick, shakeAmpOf(her?.style, e.gainMms));
-        stops.add(e.tick);
+    // an impact at the last row pauses nothing
+    for (const e of her?.events ?? []) {
+      const at = e.tick + 1;
+      if (e.kind === "dive" && at < rows && !amps.has(at)) {
+        amps.set(at, shakeAmpOf(her?.style, e.gainMms));
+        stops.add(at);
       }
+    }
     for (const m of hers) if (m.tick >= 0 && m.tick < rows) stops.add(m.tick);
   }
 
@@ -173,8 +192,8 @@ export function presentationClock(
     const m = stopBetween(hers, lane, at - 1, at, skillStop);
     const secs = m === null ? 0 : stopFor(m, skillStop);
     const amp = amps.get(at);
-    if (amp !== undefined) impacts.push({ t, amp });
-    const pause = Math.max(secs, amp === undefined ? 0 : IMPACT_PAUSE_S);
+    if (amp !== undefined) impacts.push({ t, amp, pause: impactPause, shake });
+    const pause = Math.max(secs, amp === undefined ? 0 : impactPause);
     if (pause <= 0) continue;
     // a pause on either end of a window is part of it: she comes into it, or out of it, slowed
     const slow = budget > 0 && windows.some(([a, b]) => at >= a && at <= b);
@@ -251,6 +270,19 @@ export function carryOver(prev: PresentationClock, next: PresentationClock, t: n
   return Math.min(end, arrives(next, row) + Math.max(0, t - arrives(prev, row)));
 }
 
+/**
+ * Seconds since the race got to `row`, below 0 before it: the time of what an impact leaves in the
+ * air. The pause on that row counts whole; from there on it is the race's own time, so the slow
+ * motion slows it, ×2 doubles it and a stop holds it still. The same instant, the same number.
+ */
+export function secondsSince(clock: PresentationClock, row: number, t: number): number {
+  const now = rowAtTime(clock, t);
+  if (now < row) return -1;
+  const from = arrives(clock, row);
+  const pause = leaves(clock, row) - from;
+  return now > row ? pause + (now - row) / TICK_HZ : Math.min(pause, Math.max(0, t - from));
+}
+
 /** Everything the drawing needs at `t` seconds. */
 export function clockStateAt(clock: PresentationClock, t: number): ClockState {
   const row = rowAtTime(clock, t);
@@ -259,14 +291,13 @@ export function clockStateAt(clock: PresentationClock, t: number): ClockState {
   const s = lastAt(clock.stretches, (x) => x.t, t);
   if (s === undefined) return still;
   const hit = lastAt(clock.impacts, (x) => x.t, t);
-  const since = hit === undefined ? SHAKE_S : t - hit.t;
-  const shaking = hit !== undefined && since < SHAKE_S;
+  const shaking = hit !== undefined && t - hit.t < hit.shake;
   return {
     row,
     slow: s.slow,
     skill: s.skill,
-    impact: since < IMPACT_PAUSE_S,
-    shake: shaking ? SHAKE_S - since : 0,
+    impact: hit !== undefined && t - hit.t < hit.pause,
+    shake: shaking ? hit.shake - (t - hit.t) : 0,
     shakeAmp: shaking ? hit.amp : 0,
   };
 }

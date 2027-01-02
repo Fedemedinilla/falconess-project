@@ -35,7 +35,7 @@ La carrera va a pantalla completa (dueño, 2026-12-30). La imagen se arma con un
   todo como en cámara lenta»). Está en `packages/race-view/src/presentation-clock.ts:35`. La vista de hoy sigue en 10
   (`apps/web/src/race/clock.ts:16`) y no cambia.
 - **La consecuencia: las carreras duran un tercio menos que hoy.** Hasta que llega la última, con pausas y cámara lenta, las dos
-  de la Demo pasan de 107 a 72 s y de 111 a 75. Así, a ×1, el suelo pasa a la velocidad que dice el cartel. Lo que corre en
+  de la Demo pasan de 107 a 71 s y de 111 a 74. Así, a ×1, el suelo pasa a la velocidad que dice el cartel. Lo que corre en
   segundos de pantalla no se acorta: la parada de las habilidades, la pausa del impacto y la sacudida.
 
 ## 3. Lo que se inventa
@@ -176,7 +176,16 @@ notas del 2027-01-01 (3) y del 2027-01-02): en `/gm/#carrera` siguen los bolos.
   (`runners.ts:96`). En crucero la llama es corta y el cuerpo la tapa casi entera, igual que en los videos.
 - **En el impacto de la Televisiva los píxeles se duplican,** y los dibujos se piden para esa pantalla de la mitad: ella se ve
   cerca de un tercio más grande.
-- **Falta:** la explosión del impacto, el polvo y el rayo de cada picada (E4).
+- **El golpe de Peregrina** (dueño, 2027-01-02: «Sí, primero la picada»; `packages/race-view/src/race-impacts.ts`). La carrera frena
+  0,2 s cuando ella ya está dibujada en el suelo, y no un tick antes, todavía en el aire. El cráter y su surco quedan en el pasto
+  hasta el final; los terrones y el polvo duran 1,35 s. Su tiempo sale del reloj de la carrera (`secondsSince`,
+  `packages/race-view/src/presentation-clock.ts`): pausar, saltar o rebobinar da la misma imagen. La pausa es solo de la
+  seguida; el cráter y el polvo salen en toda picada `rayo`, también si la cámara sigue a otra.
+- **Una habilidad que se suelta en el golpe de una picada no frena la carrera** en la vista nueva: su nombre sale mientras baja.
+  Antes la imagen quedaba quieta un segundo justo antes del golpe. En una caída sin golpe (desde la banda más baja, sin coraje)
+  sigue frenando como siempre.
+- **Falta:** el rayo, el estallido, los anillos y el destello de Peregrina, que van en el PR siguiente, y el golpe de Caracara y
+  Cernícala. Las otras Falconess siguen con 0,08 s de pausa y sin marca.
 
 - **El pie apoyado queda a 0,71 px o menos de donde cayó,** en toda la carrera: es lo que cuesta redondear a píxeles enteros. De un
   cuadro al otro puede correrse hasta 1,38 px, y 0,46 en el cuadro del medio. La fábrica baja ese número mirando el cuadro
@@ -314,7 +323,7 @@ y el resultado suma la clasificación, plegada.
   las tarjetas no se estiran. La pista recibe cuánto tapan (`right`) y la encuadra al lado.
 
 Se prueba en el celular, con la muesca y la barra de abajo, y en la columna de escritorio. Los textos van en `es.json` y en `en.json`.
-Con movimiento reducido no hay destello, sacudida ni cámara lenta.
+Con movimiento reducido no hay destello, sacudida, pausa en el golpe, terrones ni cámara lenta: quedan el cráter y el polvo.
 
 ## 9. Cuándo está aprobada la Demo
 
@@ -351,6 +360,9 @@ El estado de cada una está en `docs/ROADMAP.md` §13.
 | E6    | El veredicto: se congelan tamaño, paletas y formato, y se estima el resto                                    | El dueño elige seguir, seguir con cambios o cambiar de método en lo que falló  |
 | E7    | El elenco, las alas y los mundos, en cuatro tandas                                                           | Cada tanda, con su aprobación                                                  |
 | E8    | La vista nueva pasa a ser la de siempre                                                                      | Lo dice el dueño y no queda nada provisorio                                    |
+
+El golpe, el rayo y los demás efectos de la velocidad se adelantan a la E2 (dueño, 2027-01-02): no dependen de los cuerpos. La E4
+conserva el corte de la única.
 
 Mientras tanto, desde E1, avanza lo que no depende de los cuerpos: la geometría de colina, bajada, salto, agua y pasillo, los
 sonidos candidatos y los pedidos escritos.

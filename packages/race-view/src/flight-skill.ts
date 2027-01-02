@@ -1,4 +1,5 @@
 import type { ContentIndex, RaceLog } from "@falconess/schema";
+import type { FlightTrack } from "./flight-view.js";
 
 /**
  * The skills the flight replay stops on (F-7d, owner 2026-12-11): every activation in the log,
@@ -12,6 +13,8 @@ export type SkillTier = "white" | "gold" | "unique" | "inherited";
 export type SkillMoment = {
   /** The row it takes effect: its tick, or when it was released after being held in the air. */
   tick: number;
+  /** The row it fired at: before `tick` when it was held in the air. */
+  fired: number;
   lane: number;
   skillId: string;
   tier: SkillTier;
@@ -34,12 +37,40 @@ export function skillMoments(log: RaceLog, tierOf: (skillId: string) => SkillTie
     if (e.kind !== "skill") continue;
     out.push({
       tick: e.tick + (e.heldTicks ?? 0),
+      fired: e.tick,
       lane: e.lane,
       skillId: e.skillId,
       tier: tierOf(e.skillId),
     });
   }
   return out.sort((a, b) => a.tick - b.tick || a.lane - b.lane);
+}
+
+/**
+ * It takes effect with the impact of her dive: a skill held in the air is let go as she lands. In
+ * the pixel view the race stops there for the impact, not for the skill (owner 2027-01-02).
+ */
+export function withImpact(m: SkillMoment, track: FlightTrack | undefined): boolean {
+  if (m.lane !== track?.lane) return false;
+  return track.events.some(
+    (e) => e.kind === "dive" && (m.tick === e.tick || m.tick === e.tick + 1),
+  );
+}
+
+/**
+ * The moments as the pixel view says them: one let go at her impact, on the way down, at the row it
+ * fired or the one she folded her wings at if she was still holding it.
+ */
+export function saidInTheAir(
+  moments: readonly SkillMoment[],
+  tracks: readonly FlightTrack[],
+): SkillMoment[] {
+  return moments.map((m) => {
+    const track = tracks[m.lane];
+    if (!withImpact(m, track)) return m;
+    const down = track?.events.filter((e) => e.kind === "diveStart" && e.tick <= m.tick).at(-1);
+    return { ...m, tick: Math.max(m.fired, down?.tick ?? 0) };
+  });
 }
 
 /** Seconds of wall time the replay stops for a skill of the player: unique, and the others. */

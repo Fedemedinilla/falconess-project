@@ -3,15 +3,12 @@ import {
   flightAhead,
   flightModel,
   flightMoments,
-  flightOverlays,
   orderAt,
-  SKILL_WHITE,
   skillMoments,
 } from "@falconess/race-view";
 import { describe, expect, it } from "vitest";
 import { getContent } from "../../content/load";
 import { sprintDemo } from "../../gm/demo";
-import { uniqueColorsOf } from "../flight/readings";
 import {
   DIVE_ROWS,
   divingAt,
@@ -20,6 +17,7 @@ import {
   named,
   namesOf,
   noticeAt,
+  overlaysOf,
   placesOf,
   slotAt,
   snapRow,
@@ -31,14 +29,8 @@ if (model === null) throw new Error("the demo is a race of flights");
 const labels = contentLabels(getContent());
 const places = placesOf(model);
 const names = namesOf(log, labels);
-const overlaysOf = (lane: number) =>
-  flightOverlays(
-    log,
-    model,
-    lane,
-    skillMoments(log, labels.skillTier),
-    uniqueColorsOf(log, labels)[lane] ?? SKILL_WHITE,
-  );
+const skills = skillMoments(log, labels.skillTier);
+const overlaysFor = (lane: number) => overlaysOf(log, model, lane, skills, labels);
 const lanes = model.tracks.map((t) => t.lane);
 
 describe("the strip", () => {
@@ -107,7 +99,7 @@ describe("the strip", () => {
 });
 
 describe("the notices", () => {
-  const overlays = overlaysOf(player);
+  const overlays = overlaysFor(player);
   const ahead = flightAhead(log, player);
   const at = (row: number) => noticeAt(overlays, ahead, model, player, row, names);
 
@@ -134,6 +126,26 @@ describe("the notices", () => {
     expect(at(708)?.look).toBe("unique");
   });
 
+  it("a skill let go at the impact is said on the way down, and the passive waits for it", () => {
+    const unique = overlays.find((o) => o.id === "skillUnique");
+    // she folds her wings at 700, it fires at 701 and takes effect with the landing of 706
+    expect(unique?.t0).toBe(701);
+    expect(at(702)?.look).toBe("unique");
+    // a white one is worth as much as what a passive of hers says of the dive
+    const white = overlaysOf(
+      log,
+      model,
+      player,
+      skills.map((m) => ({ ...m, tier: "white" as const })),
+      labels,
+    );
+    const own = white.find((o) => o.id === "skill" && o.t0 === 701);
+    const passive = white.find((o) => o.id === "skillDive");
+    expect(passive && own && passive.t0 > own.t0 && passive.t0 < own.t1).toBe(true);
+    for (let row = own?.t0 ?? 0; row < (own?.t1 ?? 0); row++)
+      expect(noticeAt(white, ahead, model, player, row, names)?.look, `row ${row}`).toBe("white");
+  });
+
   it("the screen empties for the first two seconds of each dive and no more", () => {
     const from = overlays.find((o) => o.id === "grandDive")?.t0 ?? 0;
     expect(divingAt(overlays, from - 1)).toBe(false);
@@ -145,7 +157,7 @@ describe("the notices", () => {
   it("says names and never a lane, whoever is followed", () => {
     let said = 0;
     for (const lane of lanes) {
-      const [over, next] = [overlaysOf(lane), flightAhead(log, lane)];
+      const [over, next] = [overlaysFor(lane), flightAhead(log, lane)];
       for (let row = 0; row <= model.rows; row += 2) {
         const n = noticeAt(over, next, model, lane, row, names);
         if (n === null) continue;

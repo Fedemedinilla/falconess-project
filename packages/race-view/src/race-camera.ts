@@ -167,7 +167,9 @@ export function shaken(cam: RaceCamera, state: ClockState): RaceCamera {
   if (state.shake > 0) {
     cam.punch = true;
     const beat = Math.floor((SHAKE_S - state.shake) * 30);
-    const [x, y] = SHAKES[beat % SHAKES.length] ?? [0, 0];
+    // a shake longer than the usual one starts earlier in the round
+    const n = SHAKES.length;
+    const [x, y] = SHAKES[((beat % n) + n) % n] ?? [0, 0];
     cam.shake = [Math.round((x * state.shakeAmp) / 5), Math.round((y * state.shakeAmp) / 5)];
   }
   return cam;
