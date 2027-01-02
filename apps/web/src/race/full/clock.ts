@@ -6,6 +6,7 @@ import {
   type PresentationClock,
   type PresentationClockOptions,
   presentationClock,
+  secondsSince,
   timeAtRow,
 } from "@falconess/race-view";
 import { browserScheduler, type FrameScheduler } from "../clock";
@@ -67,6 +68,9 @@ export class RaceClock {
   get state(): ClockState {
     return clockStateAt(this.#clock, this.#t);
   }
+
+  /** Seconds of the instant on the screen since the race got to `row`, below 0 before it. */
+  readonly since = (row: number): number => secondsSince(this.#clock, row, this.#t);
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener);

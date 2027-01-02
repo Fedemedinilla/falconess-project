@@ -291,8 +291,9 @@ test.describe("with the runners' art", () => {
     await open(page, ART);
     await startPaused(page);
     const first = [];
-    for (const row of [300, 706, 900]) first.push(await at(page, row));
-    expect(new Set(first.map((p) => p.hash)).size).toBe(3);
+    // 709 and 712: what the impact throws is in the air
+    for (const row of [300, 709, 712, 900]) first.push(await at(page, row));
+    expect(new Set(first.map((p) => p.hash)).size).toBe(4);
     await lose(page);
     await page.waitForTimeout(200);
     await giveBack(page);
@@ -314,6 +315,52 @@ test.describe("with the runners' art", () => {
     }
     // the pins have two colours each; the drawings, dozens
     expect(pins[1]).toBeGreaterThan((pins[0] ?? 0) + 60);
+  });
+
+  test("the impact leaves its mark and its dust in the picture", async ({ page }) => {
+    await page.addInitScript(() => {
+      // how many the programs of the mark and the dust draw, by an attribute only they have
+      const w = window as unknown as { drew: Record<string, number> };
+      w.drew = {};
+      const own = (gl: WebGL2RenderingContext) => {
+        const p = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram;
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return "broken";
+        if (gl.getAttribLocation(p, "aMark") >= 0) return "mark";
+        const box = gl.getAttribLocation(p, "aBox") >= 0;
+        return box && gl.getAttribLocation(p, "aNear") < 0 ? "dust" : "other";
+      };
+      const gl2 = WebGL2RenderingContext.prototype;
+      const [one, many] = [gl2.drawElements, gl2.drawElementsInstanced];
+      gl2.drawElements = function (...args) {
+        w.drew[own(this)] = 1;
+        one.apply(this, args);
+      };
+      gl2.drawElementsInstanced = function (...args) {
+        w.drew[own(this)] = args[4];
+        many.apply(this, args);
+      };
+    });
+    await watch(page);
+    await open(page, ART);
+    await startPaused(page);
+    const drew = async (row: number) => {
+      await page.evaluate(() => {
+        (window as unknown as { drew: Record<string, number> }).drew = {};
+      });
+      await at(page, row);
+      return page.evaluate(() => (window as unknown as { drew: Record<string, number> }).drew);
+    };
+    const before = await drew(700);
+    expect(before).toMatchObject({ dust: 1 });
+    expect(before.mark).toBeUndefined();
+    const hit = await drew(709);
+    expect(hit.dust).toBeGreaterThan(40);
+    expect(hit.mark).toBeGreaterThan(0);
+    // the dust settles and the mark stays
+    const after = await drew(760);
+    expect(after).toMatchObject({ dust: 1 });
+    expect(after.mark).toBeGreaterThan(0);
+    for (const all of [before, hit, after]) expect(all.broken).toBeUndefined();
   });
 
   test("the close-up doubles its px too", async ({ page }) => {

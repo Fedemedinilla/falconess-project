@@ -1,4 +1,3 @@
-import type { RaceLabels } from "@falconess/race-view";
 import {
   activeOverlays,
   altitudeAt,
@@ -6,12 +5,17 @@ import {
   type FlightModel,
   type FlightMoment,
   type FlightOverlay,
+  flightOverlays,
   orderAt,
   positionAt,
+  type RaceLabels,
+  SKILL_WHITE,
+  type SkillMoment,
+  saidInTheAir,
 } from "@falconess/race-view";
 import type { RaceLog } from "@falconess/schema";
 import { ui } from "../../text/ui";
-import { COUNTDOWN_ROWS, countdownAt } from "../flight/readings";
+import { COUNTDOWN_ROWS, countdownAt, uniqueColorsOf } from "../flight/readings";
 import { countdownCaption, countdownText, overlayCaption, overlayText } from "../flight/words";
 import { runnerName } from "../words";
 
@@ -126,6 +130,22 @@ export function geometry(w: number, h: number, dpr: number): Geometry {
 
 // --- the moment ---------------------------------------------------------------------------------
 
+/** What is said of a runner along the race; a skill let go at her impact, on the way down. */
+export const overlaysOf = (
+  log: RaceLog,
+  model: FlightModel,
+  lane: number,
+  skills: readonly SkillMoment[],
+  labels: RaceLabels,
+): FlightOverlay[] =>
+  flightOverlays(
+    log,
+    model,
+    lane,
+    saidInTheAir(skills, model.tracks),
+    uniqueColorsOf(log, labels)[lane] ?? SKILL_WHITE,
+  );
+
 /** Rows from the fold of her wings on where only the speed shows: 2 s of race. */
 export const DIVE_ROWS = 30;
 const isDive = (o: FlightOverlay) => o.id === "grandDive" || o.id === "dive";
@@ -158,9 +178,9 @@ function lookOf(o: FlightOverlay): NoticeLook {
 }
 
 /**
- * One notice at a time with one line of detail, out of the banners and chips of today. Two rules of
- * this view: during the great dive nothing but a skill of hers covers its name, and the impact takes
- * away what was said on the way down.
+ * One notice at a time with one line of detail, out of the banners and chips of today. Three rules of
+ * this view: during the great dive nothing but a skill of hers covers its name, the impact takes away
+ * what was said on the way down, and what a passive adds to the dive waits for the name of a skill.
  */
 export function noticeAt(
   overlays: readonly FlightOverlay[],
@@ -174,9 +194,14 @@ export function noticeAt(
   const shown = overlays.filter(
     (o) => !(o.t0 <= hit && (isDive(o) || o.id === "kickShort" || o.id === "noKick")),
   );
-  const grand = shown.some((o) => o.kind === "grand" && row >= o.t0 && row < o.t1);
+  const on = (o: FlightOverlay) => row >= o.t0 && row < o.t1;
+  const grand = shown.some((o) => o.kind === "grand" && on(o));
+  const said = shown.some((o) => o.skill !== undefined && o.id !== "skillDive" && on(o));
   const { banner, chip } = activeOverlays(
-    grand ? shown.filter((o) => o.kind === "grand" || o.skill !== undefined) : shown,
+    shown.filter(
+      (o) =>
+        !(grand && o.kind !== "grand" && o.skill === undefined) && !(said && o.id === "skillDive"),
+    ),
     row,
   );
   const next = countdownAt(ahead, row);

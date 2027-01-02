@@ -9,9 +9,16 @@ import {
 } from "@falconess/sim";
 import { describe, expect, it } from "vitest";
 import { demoRace } from "./field.js";
-import { type SkillMoment, skillMoments, skillTier, stopBetween, stopFor } from "./flight-skill.js";
+import {
+  type SkillMoment,
+  saidInTheAir,
+  skillMoments,
+  skillTier,
+  stopBetween,
+  stopFor,
+} from "./flight-skill.js";
 import { slowWindows } from "./flight-story.js";
-import { type FlightModel, type FlightTrack, flightModel } from "./flight-view.js";
+import { altitudeAt, type FlightModel, type FlightTrack, flightModel } from "./flight-view.js";
 import {
   carryOver,
   clockStateAt,
@@ -20,6 +27,7 @@ import {
   presentationClock,
   RACE_ROWS_PER_SECOND,
   rowAtTime,
+  secondsSince,
   shakeAmpOf,
   timeAtRow,
 } from "./presentation-clock.js";
@@ -79,10 +87,17 @@ type Frame = { t: number; row: number; skill: string; shake: number; shakeAmp: n
 /**
  * The loop of `FlightReplay` (apps/web/src/race/flight/FlightReplay.tsx, `frame`) as it was on
  * 2026-12-30, with its numbers written out, frame after frame of `dt` seconds. Only the drawing
- * and the React state are left out, and the 10 rows per second are a parameter.
+ * and the React state are left out, and the 10 rows per second are a parameter. The two rules of
+ * the pixel view (owner 2027-01-02) are marked: the impact one row later, where she is drawn on the
+ * ground and for as long as her dive says, and no stop for a skill let go with it.
  */
 function replayLoop(model: FlightModel, o: PresentationClockOptions, dt: number): Frame[] {
-  const { reduced, lane: focus, playerLane, skills } = o;
+  const { reduced, lane: focus, playerLane } = o;
+  const landings = (model.tracks[focus]?.events ?? []).filter((e) => e.kind === "dive");
+  // pixel view
+  const skills = o.skills.filter(
+    (m) => m.lane !== focus || !landings.some((e) => m.tick === e.tick || m.tick === e.tick + 1),
+  );
   const skillStop = PACE_SKILL_STOP[o.pace];
   const slow = slowWindows(model, focus);
   const L = {
@@ -111,13 +126,14 @@ function replayLoop(model: FlightModel, o: PresentationClockOptions, dt: number)
       const prev = L.row;
       L.row = Math.min(model.rows, L.row + dt * rate);
       const her = model.tracks[focus];
-      const imp = her?.events.find((e) => e.kind === "dive" && e.tick > prev && e.tick <= L.row);
+      // pixel view
+      const imp = landings.find((e) => e.tick + 1 > prev && e.tick + 1 <= L.row);
       if (imp?.kind === "dive" && !reduced) {
-        L.hitstop = 0.08;
-        L.shake = 0.15;
+        L.hitstop = o.impactPauses?.[focus] ?? 0.08;
+        L.shake = Math.max(0.15, L.hitstop + 0.07);
         L.shakeAmp =
           (her?.style === "lance" ? 5 : 3.5) * Math.max(0.6, Math.min(1.3, imp.gainMms / 6500));
-        L.row = imp.tick;
+        L.row = imp.tick + 1;
       }
       if (focus === playerLane && !reduced) {
         const from = prev === 0 && L.lastStop !== 0 ? -1 : prev;
@@ -211,6 +227,7 @@ describe("the clock against the loop of FlightReplay", () => {
         { slow: false },
         { reduced: true },
         { lane: rival?.lane ?? 0 },
+        { impactPauses: PAUSES },
       ];
       for (const over of cases)
         expectParity(r.model, optionsOf(r, over), 1 / 4096, `${r.name} ${JSON.stringify(over)}`);
@@ -240,8 +257,11 @@ const grand = (from: number, to: number) => [
   { kind: "diveStart", tick: from, lane: 0, posMm: 0, cause: "plan", fromBand: 3 },
   { kind: "touchdown", tick: to, lane: 0, posMm: 0 },
 ];
+/** The same for every lane. */
+const PAUSES = Array(8).fill(0.2);
 const skill = (tick: number, tier: SkillMoment["tier"], skillId = tier): SkillMoment => ({
   tick,
+  fired: tick,
   lane: 0,
   skillId,
   tier,
@@ -375,13 +395,20 @@ describe("changing the clock in mid-race", () => {
     expect(clockStateAt(prev, carryOver(direct, prev, 10)).skill).toBeNull();
   });
 
-  it("an impact inside a skill's stop does not shake twice", () => {
-    const both = [skill(120, "white")];
-    const at = 8;
-    const prev = presentationClock(toy([dive(120)]), toyOptions({ skills: both }));
-    const next = presentationClock(toy([dive(120)]), toyOptions({ skills: both, pace: "fast" }));
-    const t = carryOver(prev, next, at + 0.2);
-    expect(clockStateAt(next, t)).toMatchObject({ row: 120, impact: false, shake: 0 });
+  it("an impact goes on from where it was, and does not shake twice", () => {
+    const over = { impactPauses: PAUSES };
+    const prev = presentationClock(toy([dive(119)]), toyOptions(over));
+    const next = presentationClock(
+      toy([dive(119)]),
+      toyOptions({ ...over, pace: "fast", speed: 2 }),
+    );
+    const t = carryOver(prev, next, 8 + 0.17);
+    expect(clockStateAt(next, t)).toMatchObject({ row: 120, impact: true });
+    expect(clockStateAt(next, t).shake).toBeCloseTo(0.1, 9);
+    expect(secondsSince(next, 120, t)).toBeCloseTo(0.17, 9);
+    // in the air too: what an impact threw goes on from where it was
+    const later = carryOver(prev, next, 8 + 0.5);
+    expect(secondsSince(next, 120, later)).toBeCloseTo(0.5, 9);
   });
 
   it("before the start and after the end it stays there", () => {
@@ -390,6 +417,40 @@ describe("changing the clock in mid-race", () => {
     expect(carryOver(prev, next, 0)).toBe(0);
     expect(carryOver(prev, next, -1)).toBe(0);
     expect(carryOver(prev, next, prev.duration + 3)).toBe(next.duration);
+  });
+});
+
+describe("the seconds since a row", () => {
+  it("counts the pause whole, then the race's own time, at any speed", () => {
+    for (const speed of [1, 2, 8]) {
+      const c = presentationClock(toy([dive(119)]), toyOptions({ speed, impactPauses: PAUSES }));
+      const at = 120 / (15 * speed);
+      expect(secondsSince(c, 120, at - 0.001)).toBe(-1);
+      expect(secondsSince(c, 120, at)).toBeCloseTo(0, 9);
+      expect(secondsSince(c, 120, at + 0.12)).toBeCloseTo(0.12, 9);
+      expect(secondsSince(c, 120, at + 0.2)).toBeCloseTo(0.2, 9);
+      expect(secondsSince(c, 120, at + 0.2 + 0.1)).toBeCloseTo(0.2 + 0.1 * speed, 9);
+    }
+  });
+
+  it("never goes back while the race plays, and a seek gives what playing gives", () => {
+    for (const r of [demoWon, demoLost]) {
+      const c = presentationClock(r.model, optionsOf(r, { impactPauses: PAUSES }));
+      for (const { t: hit } of c.impacts) {
+        const row = rowAtTime(c, hit);
+        let last = -1;
+        for (let t = hit - 0.1; t < hit + 2; t += 1 / 240) {
+          const now = secondsSince(c, row, t);
+          expect(now).toBeGreaterThanOrEqual(last);
+          expect(secondsSince(c, row, timeAtRow(c, rowAtTime(c, t)))).toBeGreaterThanOrEqual(
+            now - 1e-9,
+          );
+          last = now;
+        }
+        // a seek to the impact lands on the end of its pause
+        expect(secondsSince(c, row, timeAtRow(c, row))).toBeCloseTo(0.2, 9);
+      }
+    }
   });
 });
 
@@ -427,7 +488,7 @@ describe("what stops and slows the race", () => {
 
   it("an impact pauses 0,08 s and shakes 0,15 s, the same at every speed", () => {
     for (const speed of [1, 2, 4, 8]) {
-      const c = presentationClock(toy([dive(120)]), toyOptions({ speed }));
+      const c = presentationClock(toy([dive(119)]), toyOptions({ speed }));
       const at = 120 / (15 * speed);
       expect(c.duration).toBeCloseTo(20 / speed + 0.08, 9);
       expect(clockStateAt(c, at)).toEqual({
@@ -435,7 +496,7 @@ describe("what stops and slows the race", () => {
         slow: false,
         skill: null,
         impact: true,
-        shake: 0.15,
+        shake: expect.closeTo(0.15, 9),
         shakeAmp: 5,
       });
       expect(clockStateAt(c, at + 0.07)).toMatchObject({ row: 120, impact: true });
@@ -445,16 +506,66 @@ describe("what stops and slows the race", () => {
     }
   });
 
-  it("skills of the same row share one stop, the longest, with the impact inside it", () => {
+  it("skills of the same row share one stop, the longest", () => {
     const skills = [skill(120, "white"), skill(120, "unique"), skill(120, "gold")];
-    const c = presentationClock(toy([dive(120)]), toyOptions({ skills }));
+    const c = presentationClock(toy([]), toyOptions({ skills }));
     expect(c.duration).toBeCloseTo(21, 9);
-    expect(clockStateAt(c, 8.05)).toMatchObject({ row: 120, impact: true, skill: skills[1] });
-    expect(clockStateAt(c, 8.9)).toMatchObject({ row: 120, impact: false, skill: skills[1] });
+    expect(clockStateAt(c, 8.9)).toMatchObject({ row: 120, skill: skills[1] });
     expect(clockStateAt(c, 9.1).skill).toBeNull();
     const tie = [skill(120, "gold"), skill(120, "white")];
     const first = presentationClock(toy([]), toyOptions({ skills: tie }));
     expect(clockStateAt(first, 8.1).skill).toBe(tie[0]);
+  });
+
+  it.each(["white", "gold", "inherited", "unique"] as const)(
+    "a %s skill let go as she lands has no stop: the race only stops for the impact",
+    (tier) => {
+      // on the row of the log's landing, or on the one she is drawn on the ground
+      for (const at of [119, 120]) {
+        const skills = [skill(at, tier)];
+        const c = presentationClock(toy([dive(119)]), toyOptions({ skills, impactPauses: PAUSES }));
+        expect(c.duration).toBeCloseTo(20.2, 9);
+        expect(c.stretches.some((s) => s.skill !== null)).toBe(false);
+      }
+      // one before it keeps its own
+      const c = presentationClock(toy([dive(119)]), toyOptions({ skills: [skill(118, tier)] }));
+      expect(c.stretches.filter((s) => s.skill !== null)).toHaveLength(1);
+    },
+  );
+
+  it("the name of a skill held to the landing is said at the row it fired", () => {
+    const { tracks } = toy([dive(119)]);
+    const held = { ...skill(119, "unique"), fired: 114 };
+    const other = { ...skill(60, "gold"), fired: 50 };
+    expect(saidInTheAir([other, held], tracks).map((m) => m.tick)).toEqual([60, 114]);
+  });
+
+  it("the pause is that of the one followed", () => {
+    const secs = (lane: number) =>
+      presentationClock(toy([dive(119)]), toyOptions({ lane, impactPauses: [0.2] })).duration;
+    expect(secs(0)).toBeCloseTo(20.2, 9);
+  });
+
+  it("one held since long before is said when she starts down", () => {
+    const { tracks } = toy([
+      { kind: "diveStart", tick: 112, lane: 0, posMm: 0, fromBand: 2, vMms: 0, cause: "plan" },
+      dive(119),
+    ]);
+    const held = { ...skill(119, "gold"), fired: 20 };
+    expect(saidInTheAir([held], tracks)[0]?.tick).toBe(112);
+  });
+
+  it("in the Demo's races the pause comes with her feet on the ground, never before", () => {
+    for (const r of [demoWon, demoLost]) {
+      const her = r.model.tracks[r.player];
+      const c = presentationClock(r.model, optionsOf(r, { impactPauses: PAUSES }));
+      const stops = c.stretches.filter((s) => s.rate === 0 && s.skill === null);
+      expect(stops.length).toBeGreaterThan(0);
+      for (const { row } of stops) {
+        expect(her && altitudeAt(her, row)).toBe(0);
+        expect(her && altitudeAt(her, row - 1)).toBeGreaterThan(0);
+      }
+    }
   });
 
   it("the stops follow «Ritmo» and only the player's lane, while the camera is on her", () => {
@@ -480,7 +591,7 @@ describe("what stops and slows the race", () => {
   });
 
   it("nothing stops at the last row: the race is over", () => {
-    const c = presentationClock(toy([dive(300)]), toyOptions({ skills: [skill(300, "unique")] }));
+    const c = presentationClock(toy([dive(299)]), toyOptions({ skills: [skill(300, "unique")] }));
     expect(c.duration).toBe(20);
     expect(clockStateAt(c, 20)).toMatchObject({ row: 300, skill: null, impact: false, shake: 0 });
   });
@@ -513,7 +624,7 @@ describe("what stops and slows the race", () => {
   });
 
   it("with «reducir movimiento» nothing slows, stops or shakes", () => {
-    const model = toy([...grand(60, 69), dive(69)]);
+    const model = toy([...grand(60, 69), dive(68)]);
     const c = presentationClock(model, toyOptions({ reduced: true, skills: [skill(0, "unique")] }));
     expect(c.duration).toBe(20);
     expect(c.stretches).toHaveLength(1);
@@ -536,9 +647,9 @@ describe("how long a Sprint lasts", () => {
     // to the last runner's finish, in demo-sprint-7100 and demo-sprint-19028
     const [won15 = 0, lost15 = 0] = seconds();
     const [won10 = 0, lost10 = 0] = seconds(10);
-    expect(won15).toBeCloseTo(71.9, 1);
-    expect(lost15).toBeCloseTo(74.5, 1);
-    expect(won10).toBeCloseTo(107.05, 1);
-    expect(lost10).toBeCloseTo(110.65, 1);
+    expect(won15).toBeCloseTo(70.98, 1);
+    expect(lost15).toBeCloseTo(73.58, 1);
+    expect(won10).toBeCloseTo(106.13, 1);
+    expect(lost10).toBeCloseTo(109.73, 1);
   });
 });

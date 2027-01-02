@@ -1,3 +1,5 @@
+import { CRATER } from "@falconess/race-view";
+
 /**
  * The colours of the pixel race, computed per pixel (carrera-grafica.md §1): grass with its mown
  * bands and its lines, fences with the makers' arrows, the valley, the hills and the sky, and the
@@ -256,6 +258,51 @@ void main(){ float a=vIn.z; vec3 c=vec3(0.,.098,.047);
  if(vColor.y<0){ if(dot(vIn.xy,vIn.xy)>=1.) discard; }
  else { a=clamp(floor(a*7.+bayer(pixel())*.9+.5)/7.,0.,1.); c=texelFetch(uPalettes,ivec2(vColor.y,vColor.x),0).rgb; }
  if(a<=0.) discard; outColor=vec4(c*a,a); }`;
+
+/**
+ * The mark an impact leaves, flat on the turf: a crater with its near side in the shade, a rim of
+ * loose earth, clods around it and the furrow of her feet. All by metres of the course, so the
+ * pattern does not swim. `aPosition`: a corner in the world; `aPlace`: its metres along and
+ * across from the middle; `aMark`: how open it is, how long its furrow is, and its piece of noise.
+ */
+export const MARK_VERTEX = `${HEAD}in vec3 aPosition; in vec2 aPlace; in vec4 aMark;
+${CAMERA}
+out vec2 vPlace; out float vDepth; flat out vec4 vMark;
+void main(){ vec3 q=aPosition-uO.xyz; float d=dot(q,uF.xyz);
+ vec2 middle=(uCentre.xy+uCentre.zw)*2./uSize.xy-1.,side=vec2(dot(q,uR.xyz),dot(q,uU.xyz))*uSize.z*2./uSize.xy;
+ // a metre in front of the turf it lies on
+ float near=max(d-1.,1.01); gl_Position=vec4(vec2(middle.x,-middle.y)*d+side,clipZ(near)/near*d,d);
+ vPlace=aPlace; vDepth=d; vMark=aMark; }`;
+export const MARK_FRAGMENT = `${HEAD}in vec2 vPlace; in float vDepth; flat in vec4 vMark; out vec4 outColor;
+${CAMERA}${TOOLS}
+const vec3 EARTH[5]=vec3[5](vec3(.137,.082,.043),vec3(.243,.153,.082),vec3(.408,.275,.149),vec3(.573,.408,.231),vec3(.741,.576,.353));
+void main(){ vec2 p=vPlace; float open=vMark.x,run=vMark.y,b=bayer(pixel());
+ float rough=noise(p+vMark.zw,2.6)*.34+noise(p+vMark.wz,.9)*.16-.25;
+ float r=length(p/vec2(${CRATER.along.toFixed(1)},${CRATER.across.toFixed(1)}))/open+rough; int tone=-1;
+ if(r<1.){ float wall=p.y/${CRATER.across.toFixed(1)}; // the far wall takes the light, the near one is in the shade
+  float t=r<.5?.2:.9+wall*1.5; if(r>.8) t=2.9+wall*.9; tone=int(clamp(floor(t+b*.8+.5),0.,4.)); }
+ else if(r<1.16) tone=p.y>0.?4:3;
+ float wide=3.2*(1.-.75*clamp((p.x-4.)/${CRATER.furrow.toFixed(1)},0.,1.))+rough*1.6,a=abs(p.y);
+ if(r>=.8&&p.x>0.&&p.x<run&&a<wide*1.4) tone=a<wide*.62?(p.y<0.?0:1):a<wide?2:3;
+ if(tone<0){ vec2 cell=floor(p/1.1); float h=hash(ivec2(cell+vMark.zw)+300),far=1.9*open;
+  if(r>far||h<.70+.28*(r-1.1)/(far-1.1)) discard; tone=h>.93?1:h>.84?2:3; }
+ outColor=vec4(haze(EARTH[tone],vDepth,b),1.); }`;
+
+/**
+ * Earth, grass and dust in the air, in hard tones. `aBox`: left, top, width and height in px.
+ * `aLook`: depth, what it is (0 dust, 1 a clod), its colour and how much of it is left.
+ */
+export const SPRAY_VERTEX = `${HEAD}in vec2 aCorner; in vec4 aBox; in vec4 aLook;
+${CAMERA}
+out vec2 vIn; flat out int vKind; flat out int vColor; flat out float vSolid;
+void main(){ vec2 p=aBox.xy+aCorner*aBox.zw; float d=max(aLook.x,1.01);
+ gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,clipZ(d)/d,1.);
+ vIn=aCorner*2.-1.; vKind=int(aLook.y+.5); vColor=int(aLook.z); vSolid=aLook.w; }`;
+export const SPRAY_FRAGMENT = `${HEAD}in vec2 vIn; flat in int vKind; flat in int vColor; flat in float vSolid; out vec4 outColor;
+${CAMERA}${TOOLS}
+void main(){ if(vKind==0){ if(dot(vIn,vIn)>=1.||bayer(pixel())+.47>=vSolid) discard; }
+ else if(abs(vIn.x)+abs(vIn.y)>1.45) discard;
+ vec3 c=hx(vColor); if(vKind==1&&vIn.x+vIn.y>.35) c*=.62; outColor=vec4(c,1.); }`;
 
 /** The impact's close-up: the sheet at half resolution, each px as four. */
 export const TWICE_FRAGMENT = `${HEAD}precision highp sampler2D; out vec4 outColor; uniform sampler2D uSheet;

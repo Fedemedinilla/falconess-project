@@ -92,7 +92,7 @@ type PictureProps = TrackProps & {
 
 function Picture(props: PictureProps) {
   const { log, model, clock, focus, camera, top, bottom, right, handle, gpu, liveryOf } = props;
-  const { sheet, looks } = props;
+  const { sheet, looks, reduced } = props;
   const box = useRef<HTMLSpanElement>(null);
   const spots = useRef<Spot[]>([]);
   const path = useMemo(() => trackPath(log.geometry), [log]);
@@ -154,8 +154,9 @@ function Picture(props: PictureProps) {
       canvas.style.width = `${width * px}px`;
       canvas.style.height = `${height * px}px`;
       const seen = spotsAt(plan, cam, state.row);
-      if (fresh) scene.warm(plan, cam, state.row, seen, crew);
-      const drawn = scene.draw(plan, cam, state.row, seen, crew);
+      const moment = { row: state.row, since: clock.since, still: reduced };
+      if (fresh) scene.warm(plan, cam, moment, seen, crew);
+      const drawn = scene.draw(plan, cam, moment, seen, crew);
       if (fresh && !gpu.gl.isContextLost()) {
         fresh = false;
         if (scene.blank()) gpu.fail();
@@ -176,7 +177,7 @@ function Picture(props: PictureProps) {
       offBack();
       sized.disconnect();
     };
-  }, [scene, gpu, clock, plan, crew, top, bottom, right]);
+  }, [scene, gpu, clock, plan, crew, top, bottom, right, reduced]);
 
   return <span ref={box} data-pista="pixi" style={BOX} />;
 }

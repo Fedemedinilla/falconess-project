@@ -5,13 +5,12 @@ import {
   flightAhead,
   flightModel,
   flightMoments,
-  flightOverlays,
+  impactPausesOf,
   orderAt,
   type Pace,
   positionAt,
   type RaceLabels,
   rowOf,
-  SKILL_WHITE,
   skillMoments,
   speedAt,
 } from "@falconess/race-view";
@@ -45,7 +44,6 @@ import {
   REPLAY_SPEEDS,
   type ReplaySpeed,
   speedText,
-  uniqueColorsOf,
 } from "../flight/readings";
 import { rememberSpeed, startSpeed } from "../speed";
 import { raceView } from "../view";
@@ -54,7 +52,7 @@ import { RaceClock } from "./clock";
 import { Before, Finish, Result } from "./Ends";
 import { FirstPerson } from "./FirstPerson";
 import s from "./FullRace.module.css";
-import { divingAt, geometry, namesOf, noticeAt, placesOf } from "./model";
+import { divingAt, geometry, namesOf, noticeAt, overlaysOf, placesOf } from "./model";
 import { Mark } from "./parts";
 import { heightText, Ribbon } from "./Ribbon";
 import type { FaceOf, Track, TrackHandle } from "./track";
@@ -169,7 +167,10 @@ function Race({
 
   const [clock] = useState(
     () =>
-      new RaceClock(model, { lane: focus, playerLane: player, skills, pace, speed, slow, reduced }),
+      new RaceClock(model, {
+        ...{ lane: focus, playerLane: player, skills, pace, speed, slow, reduced },
+        impactPauses: impactPausesOf(log),
+      }),
   );
   useEffect(() => () => clock.dispose(), [clock]);
   useLayoutEffect(() => {
@@ -182,8 +183,7 @@ function Race({
   );
 
   const overlays = useMemo(
-    () =>
-      flightOverlays(log, model, focus, skills, uniqueColorsOf(log, labels)[focus] ?? SKILL_WHITE),
+    () => overlaysOf(log, model, focus, skills, labels),
     [log, model, focus, skills, labels],
   );
   const ahead = useMemo(() => flightAhead(log, focus), [log, focus]);

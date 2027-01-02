@@ -65,15 +65,15 @@ describe("skillMoments (F-7d): every activation in the log", () => {
       skillEvent(20, 1, "clean-start-gold"),
     ]);
     expect(skillMoments(log, tierOf)).toEqual([
-      { tick: 20, lane: 1, skillId: "clean-start-gold", tier: "gold" },
-      { tick: 20, lane: 5, skillId: "stoop-strike", tier: "unique" },
-      { tick: 40, lane: 3, skillId: "clean-start", tier: "white" },
+      { tick: 20, fired: 20, lane: 1, skillId: "clean-start-gold", tier: "gold" },
+      { tick: 20, fired: 20, lane: 5, skillId: "stoop-strike", tier: "unique" },
+      { tick: 40, fired: 40, lane: 3, skillId: "clean-start", tier: "white" },
     ]);
   });
 
   it("a skill held in the air shows when it is released", () => {
     const [m] = skillMoments(logOf([skillEvent(30, 0, "clean-start", 7)]), tierOf);
-    expect(m?.tick).toBe(37);
+    expect(m).toMatchObject({ tick: 37, fired: 30 });
   });
 
   it("a log without events has none", () => {
@@ -84,6 +84,7 @@ describe("skillMoments (F-7d): every activation in the log", () => {
 describe("the stop (F-7d)", () => {
   const m = (tick: number, lane: number, tier: SkillMoment["tier"]): SkillMoment => ({
     tick,
+    fired: tick,
     lane,
     skillId: tier,
     tier,
@@ -116,9 +117,9 @@ describe("the stop (F-7d)", () => {
 
 describe("glowingAt (F-7d): every runner glows, the player and the rivals", () => {
   it(`a moment glows ${GLOW_ROWS} rows from its own; the latest per lane`, () => {
-    const a: SkillMoment = { tick: 10, lane: 0, skillId: "a", tier: "white" };
-    const b: SkillMoment = { tick: 14, lane: 0, skillId: "b", tier: "gold" };
-    const c: SkillMoment = { tick: 10, lane: 4, skillId: "c", tier: "unique" };
+    const a: SkillMoment = { tick: 10, fired: 10, lane: 0, skillId: "a", tier: "white" };
+    const b: SkillMoment = { tick: 14, fired: 14, lane: 0, skillId: "b", tier: "gold" };
+    const c: SkillMoment = { tick: 10, fired: 10, lane: 4, skillId: "c", tier: "unique" };
     expect(glowingAt([a, b, c], 9).size).toBe(0);
     expect(glowingAt([a, b, c], 10).get(0)).toEqual(a);
     expect(glowingAt([a, b, c], 15).get(0)).toEqual(b);

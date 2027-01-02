@@ -2,6 +2,8 @@ import {
   drawnLateral,
   drawnMetres,
   drawRunners,
+  type Impact,
+  impactsOf,
   type Livery,
   MATERIAL,
   POST_STRIDE,
@@ -13,6 +15,7 @@ import {
   type RunnersPlan,
   runnerDraws,
   type ShotPlan,
+  type Spray,
   type Surface,
   standMesh,
   type TrackMesh,
@@ -39,16 +42,29 @@ import {
 } from "pixi.js";
 import type { RunnerLook } from "../art/look";
 import { BLANK, type Gpu } from "./gpu";
+import {
+  addMark,
+  addSpray,
+  MARK_CORNERS,
+  MARK_SIZE,
+  MARK_STEPS,
+  SPRAY_SIZE,
+  SPRAYS,
+} from "./impacts";
 import { addRunners, Batch, PICTURE_SIZE, palettesOf, VEIL_SIZE } from "./runners";
 import {
   GROUND_FRAGMENT,
   GROUND_VERTEX,
   MAKERS,
+  MARK_FRAGMENT,
+  MARK_VERTEX,
   PICTURE,
   PICTURE_FRAGMENT,
   PICTURE_VERTEX,
   SKY_FRAGMENT,
   SKY_VERTEX,
+  SPRAY_FRAGMENT,
+  SPRAY_VERTEX,
   STAND_FRAGMENT,
   TWICE_FRAGMENT,
   VEIL_FRAGMENT,
@@ -60,6 +76,9 @@ import type { Spot } from "./spots";
 /** Pictures that face the camera and veils over the ground that a frame can hold. */
 const PICTURES = 1024;
 const VEILS = 768;
+/** Impacts in the air at once, and marks on the turf of a whole race. */
+const BURSTS = 3;
+const MARKS = 24;
 /** Rows of the race between a picture and the one its blur starts from, and how much it keeps. */
 const BEFORE_ROWS = 0.5;
 const SHUTTER = 0.6;
@@ -76,6 +95,8 @@ const programs = {
   picture: () =>
     GlProgram.from({ name: "picture", vertex: PICTURE_VERTEX, fragment: PICTURE_FRAGMENT }),
   veil: () => GlProgram.from({ name: "veil", vertex: VEIL_VERTEX, fragment: VEIL_FRAGMENT }),
+  mark: () => GlProgram.from({ name: "mark", vertex: MARK_VERTEX, fragment: MARK_FRAGMENT }),
+  spray: () => GlProgram.from({ name: "spray", vertex: SPRAY_VERTEX, fragment: SPRAY_FRAGMENT }),
   twice: () => GlProgram.from({ name: "twice", vertex: SKY_VERTEX, fragment: TWICE_FRAGMENT }),
 };
 
@@ -110,13 +131,21 @@ const instanced = (buffer: Buffer, size: number, names: readonly string[]) =>
   );
 const colour = (hex: string): number => Number.parseInt(hex.replace("#", ""), 16);
 
+/** The instant of the race: its row, and the seconds since it got to another one (below 0: not yet). */
+export type Moment = {
+  readonly row: number;
+  readonly since: (row: number) => number;
+  /** Reduced motion: an impact leaves its mark and its dust, and throws nothing. */
+  readonly still: boolean;
+};
+
 /** The race drawn with the art of the package: its sheet on the video card, and who wears what. */
 export type SceneArt = { readonly sheet: ArtSheet; readonly looks: readonly RunnerLook[] };
 
 /**
  * The pixel race on the video card, for one race: the course of `trackMesh` in one draw, its
- * stands in another, the posts and the runners in a third, the sky behind. It knows no time: `draw` gets the camera and the row,
- * and the same ones give the same picture.
+ * stands in another, the posts and the runners in a third, the sky behind. It knows no time: `draw` gets the camera and
+ * the instant, and the same ones give the same picture.
  */
 export class TrackScene {
   readonly #gpu: Gpu;
@@ -140,6 +169,13 @@ export class TrackScene {
   readonly #veils = new Batch(VEILS, VEIL_SIZE);
   readonly #veilBuffer = vertices(this.#veils.data, true);
   readonly #veilGeometry: Geometry;
+  readonly #spray = new Batch(SPRAYS * BURSTS, SPRAY_SIZE);
+  readonly #sprayBuffer = vertices(this.#spray.data, true);
+  readonly #sprayGeometry: Geometry;
+  readonly #marks = new Batch(MARK_CORNERS * MARKS, MARK_SIZE);
+  readonly #markBuffer = vertices(this.#marks.data, true);
+  readonly #markMesh: Mesh<Geometry, Shader> | null;
+  readonly #pieces: Spray[] = [];
   readonly #art: SceneArt | null;
   readonly #palettes: BufferImageSource;
   /** Without art, the sheet of the runners is one px of nothing. */
@@ -147,7 +183,7 @@ export class TrackScene {
   readonly #liveries: readonly (readonly [number, number])[];
   readonly #twiceShader: Shader;
   #sheet: RenderTarget;
-  #draws: { plan: RunnersPlan; out: RunnerDraws } | null = null;
+  #draws: { plan: RunnersPlan; out: RunnerDraws; impacts: readonly Impact[] } | null = null;
 
   constructor(
     gpu: Gpu,
@@ -224,6 +260,7 @@ export class TrackScene {
     this.#veilGeometry = many(this.#veilBuffer, VEIL_SIZE, [
       ...["aTop", "aBottom", "aDeep", "aTone"],
     ]);
+    this.#sprayGeometry = many(this.#sprayBuffer, SPRAY_SIZE, ["aBox", "aLook"]);
     const cover = () =>
       new Geometry({
         attributes: {
@@ -246,6 +283,8 @@ export class TrackScene {
     this.#add(this.#root, solidOf(stands), programs.stand(), still, solid(true));
     this.#add(this.#root, solidOf(this.#mesh), programs.ground(), still, solid(true));
     this.#add(this.#root, cover(), programs.sky(), { camera }, solid(true));
+    this.#markMesh = art ? this.#addMarks(camera) : null;
+    if (art) this.#add(this.#root, this.#sprayGeometry, programs.spray(), { camera }, solid(true));
     if (art) this.#add(this.#root, this.#veilGeometry, programs.veil(), drawings, veiled());
     this.#sheet = sheetOf(2, 2);
     this.#twiceShader = this.#add(
@@ -271,6 +310,31 @@ export class TrackScene {
     return shader;
   }
 
+  /** The marks of the impacts, over the turf and under everything else. */
+  #addMarks(camera: UniformGroup): Mesh<Geometry, Shader> {
+    const buffer = this.#markBuffer;
+    const stride = MARK_SIZE * 4;
+    const index: number[] = [];
+    for (let m = 0; m < MARKS; m++)
+      for (let i = 0; i < MARK_STEPS; i++) {
+        const k = m * MARK_CORNERS + i * 2;
+        index.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+      }
+    const geometry = new Geometry({
+      attributes: {
+        aPosition: { buffer, format: "float32x3", stride, offset: 0 },
+        aPlace: { buffer, format: "float32x2", stride, offset: 12 },
+        aMark: { buffer, format: "float32x4", stride, offset: 20 },
+      },
+      indexBuffer: new Uint16Array(index),
+    });
+    // the shadows lie at its very depth: it keeps none, and they go over it
+    const flat = solid(true);
+    flat.depthMask = false;
+    this.#add(this.#root, geometry, programs.mark(), { camera }, flat);
+    return this.#parts.at(-1) as Mesh<Geometry, Shader>;
+  }
+
   /** The canvas in px of the picture: even, so that the close-up fits twice. */
   resize(width: number, height: number): void {
     const { renderer } = this.#gpu;
@@ -282,14 +346,15 @@ export class TrackScene {
     dropSheet(old);
   }
 
-  /** The picture of a row. With art it says how each runner was drawn, until the next one. */
+  /** The picture of an instant. With art it says how each runner was drawn, until the next one. */
   draw(
     plan: ShotPlan,
     cam: RaceCamera,
-    row: number,
+    moment: Moment,
     spots: readonly Spot[],
     crew: RunnersPlan | null = null,
   ): readonly RunnerDraw[] {
+    const { row } = moment;
     const { renderer, gl } = this.#gpu;
     // drawing on a lost context only leaves half-made programs behind
     if (gl.isContextLost()) return [];
@@ -297,17 +362,29 @@ export class TrackScene {
     const veils = this.#veils;
     pictures.count = 0;
     veils.count = 0;
+    this.#spray.count = 0;
+    this.#marks.count = 0;
     this.#posts(cam);
     if (crew === null) this.#pins(plan, cam, row, spots);
     this.#move(plan, row);
     if (cam.punch)
       for (let i = 0; i < pictures.count * PICTURE_SIZE; i += PICTURE_SIZE)
         for (let k = i; k < i + 4; k++) pictures.data[k] = Math.round((pictures.data[k] ?? 0) / 2);
-    const drawn = crew === null ? [] : this.#runners(plan, cam, row, crew);
+    const drawn = crew === null ? [] : this.#runners(plan, cam, moment, crew);
     this.#pictureGeometry.instanceCount = pictures.count;
     this.#pictureBuffer.update(Math.max(1, pictures.count) * PICTURE_SIZE * 4);
     this.#veilGeometry.instanceCount = veils.count;
     this.#veilBuffer.update(Math.max(1, veils.count) * VEIL_SIZE * 4);
+    // one of no size when there is none: a program is only ready once it has drawn, and `warm` counts on it
+    if (this.#spray.count === 0) this.#spray.data.fill(0, 0, SPRAY_SIZE);
+    this.#sprayGeometry.instanceCount = Math.max(1, this.#spray.count);
+    this.#sprayBuffer.update(Math.max(1, this.#spray.count) * SPRAY_SIZE * 4);
+    if (this.#markMesh) {
+      this.#markMesh.visible = this.#marks.count > 0;
+      const left = this.#marks.count * MARK_SIZE;
+      this.#marks.data.fill(0, left);
+      this.#markBuffer.update();
+    }
     if (!cam.punch) {
       this.#look(cam, renderer.width, renderer.height, 1);
       renderer.render(this.#root);
@@ -323,12 +400,14 @@ export class TrackScene {
   warm(
     plan: ShotPlan,
     cam: RaceCamera,
-    row: number,
+    moment: Moment,
     spots: readonly Spot[],
     crew: RunnersPlan | null = null,
   ): void {
-    this.draw(plan, { ...cam, punch: true }, row, spots, crew);
-    this.draw(plan, { ...cam, punch: false }, row, spots, crew);
+    // as if every impact had just been, so that what draws them is made now too
+    const all = { ...moment, since: () => 0.1 };
+    this.draw(plan, { ...cam, punch: true }, all, spots, crew);
+    this.draw(plan, { ...cam, punch: false }, all, spots, crew);
   }
 
   /** Nothing was drawn: one px of the sky still has the colour it is cleared with. Right after `draw`. */
@@ -349,6 +428,8 @@ export class TrackScene {
       shader?.destroy();
     }
     if (this.#art === null) {
+      this.#sprayGeometry.destroy(true);
+      this.#markBuffer.destroy();
       this.#veilGeometry.destroy(true);
       this.#noSheet?.destroy();
     }
@@ -426,10 +507,18 @@ export class TrackScene {
   }
 
   /** The eight with their drawings. The close-up asks for them in its own px: half as many. */
-  #runners(plan: ShotPlan, cam: RaceCamera, row: number, crew: RunnersPlan): readonly RunnerDraw[] {
+  #runners(
+    plan: ShotPlan,
+    cam: RaceCamera,
+    { row, since, still }: Moment,
+    crew: RunnersPlan,
+  ): readonly RunnerDraw[] {
     const art = this.#art;
     if (art === null) return [];
-    if (this.#draws?.plan !== crew) this.#draws = { plan: crew, out: runnerDraws(crew) };
+    if (this.#draws?.plan !== crew) {
+      const dives = art.looks.map((look) => look.dive);
+      this.#draws = { plan: crew, out: runnerDraws(crew), impacts: impactsOf(plan.stage, dives) };
+    }
     const shrink = cam.punch ? 2 : 1;
     const seen = {
       ...cam,
@@ -450,6 +539,13 @@ export class TrackScene {
       list,
       shake,
     );
+    let marks = 0;
+    for (const impact of this.#draws.impacts) {
+      const seconds = since(impact.row);
+      if (marks < MARKS && addMark(this.#marks, this.#path, plan.stage, impact, seconds, row))
+        marks++;
+      addSpray(this.#spray, this.#path, seen, impact, seconds, still, shake, this.#pieces);
+    }
     return list;
   }
 
