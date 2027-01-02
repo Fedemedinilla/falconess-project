@@ -194,6 +194,21 @@ describe("the camera of a shot", () => {
     }
   });
 
+  it.each(races)(
+    "$name: the follow camera shows more of what is ahead than of what is behind",
+    (r) => {
+      for (const { lane, finishRow } of r.model.tracks) {
+        const stage = raceStage(r.model, r.stage.path, r.player, lane);
+        const plan = shotPlan(stage, "follow");
+        for (const wide of [false, true])
+          for (let row = 0; row < finishRow; row += 17) {
+            const { x } = shotAt(plan, row, wide);
+            if (x > 0.43 || x < 0.25) expect.fail(`lane ${lane} row ${row}: ${x}`);
+          }
+      }
+    },
+  );
+
   it.each(races)("$name: nobody covers the picture", ({ model, stage, player }) => {
     for (const mode of CAMERA_MODES) {
       const plan = shotPlan(stage, mode);

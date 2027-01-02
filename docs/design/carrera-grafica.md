@@ -72,6 +72,9 @@ corredora elegida y la tienen siempre en cuadro. El teléfono parado y el acosta
   giraba el cuadro 45° de golpe y era lo único que rompía la vista (dueño, 2027-01-01): mientras ella vuela, la calma es el cielo.
 - **No es solo de ella.** Con el dron entran de cinco a ocho corredoras; cuando no pasa nada por 7 s se acerca igual, así que
   acercarse no quiere decir que viene algo.
+- **Seguimiento muestra lo que viene.** Ella va en la mitad de atrás del cuadro: a un cuarto del ancho si va última y a dos quintos si
+  va primera, que es cuando importa quién la sigue. Antes iba de un tercio a dos tercios, y la pista ya corrida ocupaba hasta dos
+  tercios del cuadro sin decir nada (dueño, 2027-01-02). `AHEAD` en `packages/race-view/src/race-shots.ts`.
 - Con movimiento reducido queda Seguimiento, sin sacudida.
 
 Lo que sigue vale para las tres:
